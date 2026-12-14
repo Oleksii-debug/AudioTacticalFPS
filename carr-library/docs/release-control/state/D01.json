@@ -986,7 +986,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T16:15:33Z",
+  "updated_utc": "2026-12-14T16:39:12.713Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1194,5 +1194,102 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217848"
     ],
     "updated_utc": "2026-12-14T16:15:33Z"
+  },
+  "res15_a01_live_receiver_recheck_20261214": {
+    "observed_utc": "2026-12-14T16:39:12.713Z",
+    "status": "LIVE_RECEIVER_VERIFIED_SOURCE_ADMISSION_QUEUED_FULL_PRODUCT_NOT_OBSERVED",
+    "gate_id": "D01-A",
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "base_branch": "carr-library",
+      "canonical_head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "candidate_is_ancestor_of_receiver": true,
+      "receiver_ahead_of_elected_candidate": 1389,
+      "receiver_behind_elected_candidate": 0
+    },
+    "current_runs": {
+      "full_product": {
+        "id": 49330896983,
+        "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "status": "pending",
+        "jobs": 0,
+        "acceptance": "NOT_OBSERVED",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983"
+      },
+      "source_admission": {
+        "id": 49330908288,
+        "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151799479021,
+            "name": "Source admission only / final build and install NOT_RUN",
+            "status": "queued"
+          }
+        ],
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288"
+      }
+    },
+    "canonical_transfers": {
+      "pr3045": {
+        "state": "merged",
+        "merge_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "exact_postimages_present_in_current_receiver": "5/5"
+      },
+      "pr3006": {
+        "state": "closed_unmerged",
+        "paths": 18,
+        "exact": 10,
+        "evolved": 8,
+        "absent": 0,
+        "decision": "KEEP_RECEIVER; no wholesale transplant or cherry-pick"
+      }
+    },
+    "cloud_handoff": {
+      "branch_head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "versus_canonical": {
+        "status": "diverged",
+        "branch_ahead": 2094,
+        "branch_behind": 445
+      },
+      "versus_receiver": {
+        "status": "diverged",
+        "branch_ahead": 2094,
+        "branch_behind": 2558
+      },
+      "decision": "Do not merge or transplant wholesale; inspect individual paths only."
+    },
+    "ledger": {
+      "current_ceu_done": 33,
+      "current_ceu_total": 54,
+      "accepted_directions": [
+        3,
+        11,
+        14,
+        15
+      ],
+      "three_of_three_directions": [
+        11,
+        13,
+        14,
+        15
+      ],
+      "accepted_plan": 7,
+      "end_to_end_routes": "2/2 DONE"
+    },
+    "verified_scope": "Re-read current #2204 PR metadata and exact Actions run/job state. Reconfirmed PR #3045 merged into canonical at 34f329 and fetched all five exact file blobs at current receiver 852a53; all five match expected SHAs. PR #3006 remains closed unmerged; current D01 three-way record reports 18 donor paths, 10 exact, 8 evolved, none absent, so keep receiver. Current full product run 49330896983 is pending with zero jobs; source admission run 49330908288 is queued and explicitly says final build/install NOT_RUN. Cloud-handoff is heavily diverged; no branch movement performed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/carr-library...resonance/cloud-handoff",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/resonance/product-completion-current-20261204...resonance/cloud-handoff"
+    ],
+    "next_action": "Consume the exact source-admission run 49330908288; its scope is source admission only. Independently wait for the full product run 49330896983 to materialize jobs and reach terminal state. Inspect every job and first causal FAIL, then obtain full Windows/Linux Source+Installed qualification on the exact resulting receiver head. Do not treat source admission, historical 4cdafe runs, or stale 45d5/9161 snapshots as current acceptance. No CEU promotion until exact current-head product gates pass."
   }
 }
