@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T19:41:35.424Z",
+  "updated_utc": "2026-12-14T19:50:58.859Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -8609,5 +8609,70 @@
     "next_action": "Keep #4397 active head aaa891 frozen until exact runs 49371979226 and 49371979244 are terminal; inspect Windows/Ubuntu primary logs, JUnit, checkout SHA and installed-wheel origin. If both pass, advance the existing PR branch to prepared successor d18553620d08872d4208fd271c3655f8777ce01a using expected-head aaa891, then require fresh exact-head Windows/Ubuntu Source+Installed and RES-08 runs. Keep parent #4393 frozen until 49369257300/49369257292 terminal. Then re-read current receiver and parent ancestry, recompose only qualified D08 source/test deltas with expected-head protection and full selector preservation. D08-C remains BLOCKED pending a supported Windows output device, actual play/stop/retry, physical listening, keyboard and manual NVDA.",
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
+  },
+  "res15_apstep32_d08_singleflight_successor_pr4398_20261214": {
+    "status": "SINGLEFLIGHT_WEAKREF_SUCCESSOR_OPEN_EXACT_CI_QUEUED_CROSS_DIALOG_REGRESSION_NOT_COMMITTED",
+    "direction": "D08",
+    "selected_pr": 4398,
+    "selected_branch": "resonance/product-completion-d08-inventory-singleflight-20261214",
+    "parent_pr": 4397,
+    "parent_head_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "candidate_sha": "f6feedc6b23f4a00d959bac08be22099cb84ca48",
+    "base_branch": "resonance/product-completion-d08-async-inventory-daemon-20261214",
+    "base_sha": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "changed_paths": [
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/ui/test_playback_controls.py"
+    ],
+    "source_blob": "a10a8eabcece4ba91969bff2fdda951a71cf531e",
+    "test_blob": "371a7ce2f320af32a06965dba04a232122d38588",
+    "verified_scope": "Successor to #4397. Adds a module-wide nonblocking `_PLAYBACK_INVENTORY_LOCK` around Studio's identified WinMM inventory call; a second dialog receives a bounded retry diagnostic while an earlier native call remains stuck. Releases the lock in `finally`. Future completion captures a weak dialog reference, wx CallAfter callable and notification boolean, not `self` or the original event. Adds helper-level overlap/exception-release test and closed-dialog weak-reference test. Exact PR head and both runs are recorded below. PR body reports an isolated two-dialog blocked-call replay, but that scenario is not yet a committed repository regression.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4398",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f6feedc6b23f4a00d959bac08be22099cb84ca48",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49375662409",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49375662414",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4398#issuecomment-7711825968"
+    ],
+    "runs": [
+      {
+        "id": 49375662409,
+        "head_sha": "f6feedc6b23f4a00d959bac08be22099cb84ca48",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151960164745,
+            "os": "Windows",
+            "status": "queued"
+          },
+          {
+            "id": 151960165992,
+            "os": "Ubuntu",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "id": 49375662414,
+        "head_sha": "f6feedc6b23f4a00d959bac08be22099cb84",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151960164459,
+            "os": "Linux",
+            "status": "queued"
+          },
+          {
+            "id": 151960164985,
+            "os": "Windows",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "blocker": "Exact-head source/installed and RES-08 runs have not started. The PR is a draft and is based on #4397, which is itself based on stale composite #4393 rather than live #2204 HEAD 26df3ea86ea86811ff74daa61021c1972ec66347. D08-C physical device, actual playback/Stop/retry, listening and manual NVDA/keyboard remain unaccepted.",
+    "next_action": "Keep #4398 head and runs frozen until 49375662409/49375662414 are terminal. Inspect Windows/Ubuntu primary logs, JUnit, checkout SHA and installed-wheel origin. Add a committed two-dialog integration regression (first native-like call blocked; close first dialog; second dialog receives retry-later without entering native enumeration; release first; third request succeeds; peak concurrency one) in a successor after the exact runs terminate. Then reconcile parent #4397/#4393 with the live #2204 receiver, re-read exact preimages, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Do not mark D08-C DONE from source CI or isolated replay.",
+    "whole_criterion_promoted": false,
+    "updated_utc": "2026-12-14T19:50:58.859Z"
   }
 }
