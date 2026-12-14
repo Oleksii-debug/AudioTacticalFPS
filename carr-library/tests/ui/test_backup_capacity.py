@@ -43,3 +43,51 @@ def test_invalid_selection_cannot_invent_backup_admission(monkeypatch, selection
     with pytest.raises(ValueError):
         choose_backup_capacity(object())
     assert dialog.destroyed
+
+
+@pytest.mark.parametrize('point', ['modal', 'selection'])
+def test_primary_backup_capacity_failure_survives_destroy(monkeypatch, point):
+    first = RuntimeError('primary modal failure')
+    destroyed = []
+
+    def show():
+        if point == 'modal':
+            raise first
+        return 1
+
+    def destroy():
+        destroyed.append(True)
+        raise RuntimeError('secondary native cleanup failure')
+
+    dialog = SimpleNamespace(SetName=lambda value: None, SetSelection=lambda value: None,
+        ShowModal=show, GetSelection=lambda: -1, Destroy=destroy)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1,
+        SingleChoiceDialog=lambda *args: dialog))
+    with pytest.raises(RuntimeError if point == 'modal' else ValueError) as caught:
+        choose_backup_capacity(object())
+    if point == 'modal':
+        assert caught.value is first
+    else:
+        assert 'explicit complete-backup capacity profile' in str(caught.value)
+    assert 'could not be destroyed' in caught.value.__notes__[0]
+    assert destroyed == [True]
+
+
+@pytest.mark.parametrize('accepted', [True, False])
+def test_cleanup_failure_prevents_return_and_clean_retry(monkeypatch, accepted):
+    calls = []
+
+    def destroy():
+        calls.append(True)
+        raise RuntimeError('native cleanup failure')
+
+    dialog = SimpleNamespace(SetName=lambda value: None, SetSelection=lambda value: None,
+        ShowModal=lambda: 1 if accepted else 2, GetSelection=lambda: 1, Destroy=destroy)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1,
+        SingleChoiceDialog=lambda *args: dialog))
+    with pytest.raises(RuntimeError, match='native cleanup failure'):
+        choose_backup_capacity(object())
+    assert calls == [True]
+    dialog.Destroy = lambda: calls.append(True)
+    assert choose_backup_capacity(object()) == ((True, 'large-source-v1') if accepted else (False, None))
+    assert calls == [True, True]

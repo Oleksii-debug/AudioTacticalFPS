@@ -16,6 +16,7 @@ def choose_backup_capacity(parent):
         translate('Choose the capacity profile for this complete backup. The large profile is required '
         'for explicitly prepared large TXT/PDF requests. Individual audio and other sidecar limits remain unchanged.'),
         translate('Complete-backup capacity'), tuple(translate(choice) for choice in CHOICES))
+    primary = None
     try:
         from .research_actions import localize_dialog_buttons
         dialog.SetName(translate('Complete-backup capacity'))
@@ -27,5 +28,13 @@ def choose_backup_capacity(parent):
         if type(selected) is not int or selected not in (0, 1):
             raise ValueError(translate('Choose an explicit complete-backup capacity profile.'))
         return True, None if selected == 0 else LARGE_SOURCE_PROFILE
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        dialog.Destroy()
+        try:
+            dialog.Destroy()
+        except BaseException:
+            if primary is None:
+                raise
+            primary.add_note('The backup capacity dialog could not be destroyed after the primary failure.')

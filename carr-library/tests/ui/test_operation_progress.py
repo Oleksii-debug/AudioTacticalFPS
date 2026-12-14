@@ -737,3 +737,23 @@ class ReentrantMediaAdmissionTests(unittest.TestCase):
         self.release.assert_called_once_with()
         self.failure.assert_not_called()
         self.assertTrue(self.request.closed)
+
+    def test_ready_invalidates_only_owner(self):
+        self.fixture()
+        def ready():
+            self.alive.return_value = False
+            return True
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_waiting_invalidates_only_owner(self):
+        self.fixture()
+        def ready():
+            self.alive.return_value = False
+            return False
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
