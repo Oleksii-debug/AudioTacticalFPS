@@ -125,11 +125,20 @@ def test_long_mp3_scan_bounded_checkpoints(tmp_path, indexed, mode):
         else:
             check_mp3_extent(stream, cancelled=cancelled)
         assert stream.tell() == 2
-    if mode != 'cancel':
+    if mode == 'cancel':
+        scan_offsets = offsets
+    else:
+        # The cursor-restoration settlement performs one final cancellation
+        # poll after seek(position); it is not a frame-scan checkpoint.
+        assert offsets[-1] == 2
+        scan_offsets = offsets[:-1]
         # Eager first-block checks preserve short-scan Stop behavior; later
         # full checks are bounded to one per 32 frames, including final checks.
-        assert 159 <= len(offsets) <= 166
-    assert all(b - a <= 32 * _FRAME_BYTES for a, b in zip(offsets, offsets[1:]))
+        assert 159 <= len(scan_offsets) <= 166
+    assert all(
+        b - a <= 32 * _FRAME_BYTES
+        for a, b in zip(scan_offsets, scan_offsets[1:])
+    )
     assert path.read_bytes() == data
 
 
