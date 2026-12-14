@@ -626,3 +626,45 @@ def test_notification_configure_does_not_replay_retained_resume_after_throttle_w
         if worker._thread is not None:
             worker._thread.join(3)
             assert not worker._thread.is_alive()
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_process_control_from_native_player_close_retains_handle_and_tempdir(signal):
+    from tempfile import TemporaryDirectory
+    from carr_library.progress_audio import LocalNotificationOutput
+
+    calls = []
+
+    class Player:
+        state = 'stopped'
+
+        def play(self, path):
+            calls.append('play')
+
+        def close(self):
+            calls.append('close')
+            raise signal('native close interrupted')
+
+    def factory():
+        calls.append('factory')
+        return Player()
+
+    output = LocalNotificationOutput(player_factory=factory)
+    try:
+        with pytest.raises(signal, match='native close interrupted'):
+            output.beep(b'cue', cancelled=lambda: False)
+
+        assert calls == ['factory', 'play', 'close']
+        assert not output.quiescent
+        retained_players = [item for item in output._retained if isinstance(item, Player)]
+        retained_directories = [item for item in output._retained if isinstance(item, TemporaryDirectory)]
+        assert len(retained_players) == 1
+        assert len(retained_directories) == 1
+
+        # A process-control close failure must not permit a second native device.
+        with pytest.raises(RuntimeError, match='has not released'):
+            output.beep(b'cue', cancelled=lambda: False)
+        assert calls == ['factory', 'play', 'close']
+    finally:
+        for item in output._retained:
+            if isinstance(item, TemporaryDirectory):
+                item.cleanup()
