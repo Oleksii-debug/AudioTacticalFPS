@@ -1526,7 +1526,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T17:41:26.101Z",
+  "updated_utc": "2026-12-14T17:52:05.614Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -2860,5 +2860,45 @@
       },
       "composition_rule": "After both exact parent and child gates pass, re-read all four current receiver preimages and compose only the one workflow selector plus the two OCR source/test paths onto the live receiver. Preserve the existing helper. Do not merge the stale parent branch wholesale or receive its historical base changes."
     }
+  },
+  "res10_apstep27_context_manager_order_recheck_20261214": {
+    "observed_utc": "2026-12-14T17:52:05.614Z",
+    "status": "SECOND_TEMPFILE_ALLOCATION_LEAK_CLAIM_RETRACTED_BASELINE_CONTEXT_MANAGER_ALREADY_CLOSES_FIRST_RESOURCE",
+    "direction": "D10-A",
+    "pr": 4377,
+    "pr_head": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+    "exact_run": {
+      "id": 49347325603,
+      "status": "queued",
+      "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "jobs": [
+        {
+          "id": 151858677391,
+          "os": "windows-2022",
+          "status": "queued"
+        },
+        {
+          "id": 151858677999,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        }
+      ]
+    },
+    "correction": {
+      "prior_claim": "The second TemporaryFile expression is evaluated before either context manager is entered, leaving the first file open if the second allocation fails.",
+      "verified_semantics": "False. In Python 3.13.5, a parenthesized multi-item with statement enters the first context manager before evaluating the second item. If the second allocation raises, the first manager exits and closes its resource.",
+      "direct_reproduction": "Using the exact _close_stage_resource control-flow shape and a real TemporaryFile: events were allocate stdout, enter stdout, fail stderr allocation, close stdout; first_closed=true.",
+      "conclusion": "The existing two-item with statement already provides the required acquisition/cleanup ordering. The ExitStack-only source change in scratch commit 55cb795599c47374d885c7b577925c1c10ef2c1c is redundant and must not be advanced as a required fix."
+    },
+    "consumer_test_successor": {
+      "commit": "ca287b1408c004e0f501217d347e92a10c09925d",
+      "scope": "One public discover_languages() close-failure/retry regression plus saved-preset byte/SHA256 invariants.",
+      "status": "SOURCE_REVIEW_ONLY_NOT_EXECUTED",
+      "decision": "May be considered separately as a test-only addition after run 49347325603 is terminal and current receiver preimages are re-read; do not carry the redundant ExitStack source change."
+    },
+    "next_action": "Keep PR #4377 frozen until exact run 49347325603 is terminal. Inspect both OS primary logs, JUnit and installed-origin receipts. Do not advance scratch source commit 55cb795: the second-allocation leak claim is retracted. After terminal evidence, decide whether the separate public discover_languages() consumer retry test at ca287b1408c004e0f501217d347e92a10c09925d adds useful coverage; if so, apply only the test change to the existing PR branch with expected-head protection and run a fresh exact-head Windows/Ubuntu Source+Installed gate. D10-B quality/rights/human corpus and D10-C native/manual acceptance remain separate.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
   }
 }
