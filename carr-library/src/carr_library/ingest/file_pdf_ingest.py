@@ -57,7 +57,9 @@ class FilePdfIngest(RuntimeBoundIngest):
         with self._open(path, cancelled=cancelled) as (reader, document, snapshot):
             count, settings = len(document), self._settings(config)
         job = digest(canonical([workspace, edition, snapshot.digest, settings]))
+        check_cancelled(cancelled)
         with self.transaction():
+            check_cancelled(cancelled)
             self.db.execute('INSERT INTO job VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
                 (job, workspace, edition, snapshot.digest, settings, count,
                  self._active(workspace, edition), 'pending', None))
@@ -65,6 +67,7 @@ class FilePdfIngest(RuntimeBoundIngest):
             if (row['edition'], row['asset'], row['config'], row['count']) != (
                     edition, snapshot.digest, settings, count):
                 raise IngestError('file-backed PDF journal identity changed')
+            check_cancelled(cancelled)
         return job
 
     def _rows(self, job):
@@ -77,8 +80,14 @@ class FilePdfIngest(RuntimeBoundIngest):
         if (saved['ordinal'] != ordinal or ordinal > row['count'] or not isinstance(raw, str)
                 or len(raw.encode('utf-8')) > MAX_RECORD_BYTES or digest(raw) != saved['digest']):
             raise IngestError('file-backed PDF checkpoint integrity failure')
-        value = json.loads(raw)
-        if (type(value) is not dict or set(value) != _RECORD_KEYS or canonical(value) != raw
+        try:
+            value = json.loads(raw)
+            if json.dumps(value, sort_keys=True, ensure_ascii=False,
+                          separators=(',', ':'), allow_nan=False) != raw:
+                raise ValueError('noncanonical checkpoint')
+        except (ValueError, RecursionError, UnicodeError) as exc:
+            raise IngestError('invalid file-backed PDF checkpoint JSON') from exc
+        if (type(value) is not dict or set(value) != _RECORD_KEYS
                 or type(value['physical_index']) is not int or value['physical_index'] != ordinal
                 or value['printed_label'] is not None
                 or value['printed_label_verified'] is not False
@@ -176,6 +185,7 @@ class FilePdfIngest(RuntimeBoundIngest):
         if type(max_steps) is not int or not 1 <= max_steps <= 1001:
             raise IngestError('invalid file-backed PDF step limit')
         row = self._job(workspace, job)
+        previous_cancelled = self._cancelled
         self._cancelled = cancelled
         completion_write = False
         publishing = False
@@ -258,3 +268,5 @@ class FilePdfIngest(RuntimeBoundIngest):
             self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
                                  preserve_terminal=completion_write)
             raise
+        finally:
+            self._cancelled = previous_cancelled
