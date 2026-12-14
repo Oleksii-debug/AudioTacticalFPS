@@ -28,6 +28,22 @@ def check_stop(cancelled):
         raise InterruptedError('Backup merge cancelled.')
 
 
+def _settle_read_stop(cancelled, primary, label):
+    """Observe Stop after a reader closes, without replacing active control flow."""
+    if primary is not None and isinstance(
+            primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+        return
+    try:
+        check_stop(cancelled)
+    except BaseException as cancellation:
+        if primary is not None and cancellation is not primary:
+            for note in getattr(primary, '__notes__', ()):
+                if note not in getattr(cancellation, '__notes__', ()):
+                    cancellation.add_note(note)
+            cancellation.add_note(f'{label} also failed: {type(primary).__name__}.')
+        raise
+
+
 def canonical(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True,
                        separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
@@ -48,22 +64,28 @@ def copy_checked(source, target, entry, *, cancelled=lambda: False):
     target = local_path(target)
     target.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     digest, count = sha256(), 0
-    with verified_reader(source, expected_identity=file_identity(before)) as incoming, target.open('xb') as outgoing:
-        while True:
-            check_stop(cancelled)
-            block = incoming.read(min(1024**2, before.st_size - count + 1))
-            if not block:
-                break
-            count += len(block)
-            if count > before.st_size:
-                raise ValueError('Merge input grew during copying.')
-            outgoing.write(block)
-            digest.update(block)
-        if count != before.st_size or digest.hexdigest() != entry['sha256']:
-            raise ValueError('Merge input content changed.')
-        outgoing.flush()
-        os.fsync(outgoing.fileno())
-    check_stop(cancelled)
+    primary = None
+    try:
+        with verified_reader(source, expected_identity=file_identity(before)) as incoming, target.open('xb') as outgoing:
+            while True:
+                check_stop(cancelled)
+                block = incoming.read(min(1024**2, before.st_size - count + 1))
+                if not block:
+                    break
+                count += len(block)
+                if count > before.st_size:
+                    raise ValueError('Merge input grew during copying.')
+                outgoing.write(block)
+                digest.update(block)
+            if count != before.st_size or digest.hexdigest() != entry['sha256']:
+                raise ValueError('Merge input content changed.')
+            outgoing.flush()
+            os.fsync(outgoing.fileno())
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _settle_read_stop(cancelled, primary, 'Merge history source copy')
 
 
 def _validate_manifest(value, *, cancelled=lambda: False):
@@ -139,9 +161,15 @@ def state_paths(root, *, cancelled=lambda: False):
         before = regular(manifest_path)
         if before.st_nlink != 1 or not 0 < before.st_size <= MAX_MANIFEST:
             raise ValueError('Merge history manifest exceeds its bound.')
-        with verified_reader(manifest_path, expected_identity=file_identity(before)) as stream:
-            raw = stream.read(before.st_size + 1)
-        check_stop(cancelled)
+        primary = None
+        try:
+            with verified_reader(manifest_path, expected_identity=file_identity(before)) as stream:
+                raw = stream.read(before.st_size + 1)
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            _settle_read_stop(cancelled, primary, 'Merge history manifest read')
         if len(raw) != before.st_size or sha256(raw).hexdigest() != archive.name:
             raise ValueError('Merge history manifest identity differs.')
         value = _validate_manifest(json.loads(raw, object_pairs_hook=_unique_object,
