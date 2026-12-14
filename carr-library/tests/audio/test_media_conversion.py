@@ -1093,3 +1093,93 @@ def test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix(en
     assert (source.read_bytes(), second.read_bytes()) == original_sources
     assert broker.snapshot()['leases'] == []
     assert not list(job.glob('.work-*'))
+
+
+@pytest.mark.parametrize('changed', ['retained', 'inventory', 'definition', 'checkpoint'])
+def test_res08_prepare_rejects_changed_final_stage(environment, changed):
+    """An admitted job must retain the reviewed originals and exact manifests."""
+    _, service, source, broker = environment
+    original = source.read_bytes()
+    selected = service.inspect([source])[0]
+    choice = MediaChoice(selected, selected.streams[0].index)
+    previous = service.jobs()
+    changed_stage = False
+
+    def observe():
+        nonlocal changed_stage
+        if changed_stage or not service.root.is_dir():
+            return False
+        for stage in service.root.glob('.prepare-*'):
+            if not (stage / 'job.json').is_file():
+                continue
+            changed_stage = True
+            if changed == 'retained':
+                retained = stage / 'inputs/000001.media'
+                data = retained.read_bytes()
+                retained.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+            elif changed == 'inventory':
+                (stage / 'inputs/unreviewed.media').write_bytes(b'unreviewed fixture')
+            else:
+                target = stage / ('definition.json' if changed == 'definition' else 'job.json')
+                value = read_json(target)
+                value['title' if changed == 'definition' else 'message'] = 'Changed before acceptance'
+                atomic_json(target, value)
+            break
+        return False
+
+    with pytest.raises((ValueError, RuntimeError)):
+        service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                        cancelled=observe)
+    assert changed_stage
+    assert service.jobs() == previous
+    assert not list(service.root.glob('.prepare-*'))
+    assert source.read_bytes() == original and broker.snapshot()['leases'] == []
+    job = prepared(environment)
+    assert service.definition(job)['inputs'][0]['sha256'] == selected.sha256
+
+
+def test_res08_prepare_preserves_unowned_stage_on_stop(environment):
+    _, service, source, broker = environment
+    selected = service.inspect([source])[0]
+    choice = MediaChoice(selected, selected.streams[0].index)
+    stop = threading.Event()
+    replaced = []
+
+    def progress(*_):
+        stage = next(service.root.glob('.prepare-*'))
+        saved = service.root / '.retained-test-stage'
+        stage.rename(saved)
+        stage.mkdir()
+        (stage / 'unrelated.txt').write_bytes(b'keep this unrelated fixture')
+        replaced.append(stage)
+        stop.set()
+
+    with pytest.raises(InterruptedError):
+        service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                        cancelled=stop.is_set, progress=progress)
+    assert len(replaced) == 1
+    assert (replaced[0] / 'unrelated.txt').read_bytes() == b'keep this unrelated fixture'
+    assert service.jobs() == () and broker.snapshot()['leases'] == []
+
+
+def test_res08_prepare_honors_pure_stop_during_final_check(environment, monkeypatch):
+    _, service, source, broker = environment
+    selected = service.inspect([source])[0]
+    choice = MediaChoice(selected, selected.streams[0].index)
+    stop = threading.Event()
+    actual = store._recheck_results
+    entered = []
+
+    def final_check(*args, **kwargs):
+        entered.append(True)
+        stop.set()
+        return actual(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, '_recheck_results', final_check)
+        with pytest.raises(InterruptedError):
+            service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                            content_cancelled=stop.is_set)
+    assert entered == [True] and service.jobs() == ()
+    assert not list(service.root.glob('.prepare-*')) and broker.snapshot()['leases'] == []
+    assert service.definition(prepared(environment))['inputs'][0]['sha256'] == selected.sha256
