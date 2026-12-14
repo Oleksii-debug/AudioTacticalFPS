@@ -1,0 +1,53 @@
+{
+  "scope": "D04-A canonical Studio import modal Stop; real stored legacy JSON and two current synthetic WAVs, real LibraryApp, SQLite, StudioController, actual AudioStudioDialog._run and worker executor; synthetic wx boundaries only",
+  "base_sha": "6f3228e1143fd4f9f4281a87413da241561ff856",
+  "tested_base_sha": "534dae62ce89316f0f0f68cae6003910e3d0714c",
+  "base_source_tree": "c419dbed734391a22641bf62ac47cef4231267c5",
+  "base_delta": "Only unrelated tests/ui/probe_ebook_native.py changed, no source changes.",
+  "historical_wheel": {
+    "source_sha": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "run": 49194582904,
+    "artifact": 16712461973,
+    "zip_sha256": "a55d627c5246ce479c8cb02000c7fff6dc23d125a319f56d8809ed9731a73ac2",
+    "wheel_sha256": "7735b22597de9340e51821b6f4f389f7b1f8abddadb9cf3068a55e362a2b362f",
+    "record_verified": 628
+  },
+  "overlay": {
+    "player": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+    "old_source": "30d36c4931fffc3c06e5411073a20569abb1999e",
+    "new_source": "89df00cc56410429b09451f81702ea59ad0d8eb9"
+  },
+  "test_blob": "c3930b111d241b12c1d133370c01d18b1384b947",
+  "test_sha256": "39299b33fed1146ff4019c95bfa141665a0bd6720f72d78b78127e991fbddda6",
+  "loaded_module_manifest": {
+    "count": 97,
+    "bytes": 8215,
+    "baseline_fnv1a": "d372fd23",
+    "fixed_fnv1a": "4806e277",
+    "baseline_sha256": "531f07b69faac1c9914b7810979ae2904b011df6292507446a6b99d1119a7dd0",
+    "fixed_sha256": "e83175e56dd44d11cfbd89b3930ebb3e326b317dc6325c3812b085f934a5a4ad",
+    "check": "sorted JSON path→Git blob identity compared against complete nontruncated base source tree, fixed differs only at tested source; FNV/length match both local manifests"
+  },
+  "local": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "os": "Linux",
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=<verified extracted wheel or source overlay> python -m pytest -q tests/ui/test_legacy_studio_import_stop.py",
+    "baseline": {
+      "failed": 22,
+      "passed": 2,
+      "skipped": 0,
+      "log_sha256": "1a0aee87a8a9bb1bbe8c965ba27a9e33a3d036c6e5c7d93a00a55b9fd8bd0aef",
+      "junit_sha256": "22d2d83049fd8441fc91d06a37be1fe19500aabbcdd8318305d087d869907be4"
+    },
+    "fixed": {
+      "failed": 0,
+      "passed": 24,
+      "skipped": 0,
+      "log_sha256": "bc5aff8c1ef7b8a60f33ce747a3cc5b9a196cf00d91d8fe62d42154441d7eee7",
+      "junit_sha256": "ec21eb6840127c80f5caa68694cb8b3ef0694b6c00656147b2e9d28214e44521"
+    },
+    "expected": "Stop stays set, no new project or next modal read/worker; explicit retry reopens newly saved project with exact original JSON/script and both WAV SHA256; old saved project and external inputs byte-identical; Stop after actual commit still acknowledges committed project",
+    "limits": "Synthetic native controls, no actual Windows wx/NVDA, audible listening, microphone, current full installed product or model. Existing native/physical CEUs unchanged. Local Python emits pathlib deprecation warnings. Full original UI/backend suites on current source pending CI."
+  }
+}
