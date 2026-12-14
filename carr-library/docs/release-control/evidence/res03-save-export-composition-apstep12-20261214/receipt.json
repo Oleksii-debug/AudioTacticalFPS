@@ -1,0 +1,241 @@
+{
+  "schema": "resonance-scoped-composition-evidence/1",
+  "apstep": "scenario-work:scenario-mxmk9shj-egadb74:chat:generation-1:12",
+  "direction": "D03-A",
+  "status": "LOCAL_COMPOSITION_PASS_SEPARATE_CI_PENDING",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver_reviewed": "cac243a30f477ed8123864fced9eec60a711d8b4",
+  "receiver_tree": "6270933513f3ad3d6f56eea33b36ae52d73da8f1",
+  "latest_receiver": "ecc1f6f829611e63ee13f6c0eec5386827859607",
+  "latest_tree": "892b97adff37076e3403eb599c9a8df1b882d06b",
+  "latest_delta_paths": [
+    "carr-library/src/carr_library/ui/assistant_templates.py",
+    "carr-library/src/carr_library/ui/job_control_state.py",
+    "carr-library/tests/ui/test_res13_job_control_state.py",
+    "carr-library/tests/ui/test_res13_workflow_templates_locale.py"
+  ],
+  "latest_loaded_differences": [
+    {
+      "path": "carr_library/audio/book_export.py",
+      "composed": "0e84183628dbf6aa3ac39dc3c5bd194c108f0035",
+      "receiver": "525c09fd36402ea9c8b842b74716d039e15ffa35"
+    },
+    {
+      "path": "carr_library/audio/book_store.py",
+      "composed": "06ffa3f859405d2debe618b43db4047937fb5552",
+      "receiver": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7"
+    }
+  ],
+  "tree_listing_truncated": false,
+  "composed_runtime": "Local overlay of exactly two product postimages onto receiver-compatible imported modules, not a merged full-tree commit.",
+  "candidate_paths": [
+    {
+      "pr": 4133,
+      "head": "40569f15b0110da4e9f381df5e8ef1eb9792a9f1",
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "preimage": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "postimage": "0e84183628dbf6aa3ac39dc3c5bd194c108f0035",
+      "pending_runs": [
+        49200212834,
+        49201819785
+      ],
+      "note": "Successor adds six consumer cases; old 12-case source run does not qualify expanded test blob."
+    },
+    {
+      "pr": 4150,
+      "head": "d0e451ad25c8bfc83baea77dbc8da950c11b4406",
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "preimage": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "postimage": "06ffa3f859405d2debe618b43db4047937fb5552",
+      "pending_runs": [
+        49202205268
+      ]
+    }
+  ],
+  "loaded_modules": 94,
+  "manifest_git_blob": "27eefbf3d571da4cc745c50b33cd90cbc232bc66",
+  "manifest_sha256": "8651291fe4e661b4365e91ae94a9a453ae010406d4abad5769383aa88c01e713",
+  "manifest": {
+    "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+    "carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+    "carr_library/audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+    "carr_library/audio/book_audio.py": "4f47ffa04a5d1cfa4cacb187958ab3a8b9e0e7c2",
+    "carr_library/audio/book_batch.py": "78844b89828e4974f255ae5f313cf160ff22e90d",
+    "carr_library/audio/book_export.py": "0e84183628dbf6aa3ac39dc3c5bd194c108f0035",
+    "carr_library/audio/book_plan.py": "b92eea86048cf1b134b87379184e057faa269699",
+    "carr_library/audio/book_store.py": "06ffa3f859405d2debe618b43db4047937fb5552",
+    "carr_library/audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+    "carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "carr_library/audio/dordiai_discovery.py": "950cb851039120f4b2051154dfd0a837db74eac3",
+    "carr_library/audio/dordiai_worker.py": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+    "carr_library/audio/engines.py": "09adb7923084e4b453f36985c8bc6315fb02497c",
+    "carr_library/audio/export_measurement.py": "2848d64d17f45f7ac24ea3b3f4ac740f300da305",
+    "carr_library/audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+    "carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+    "carr_library/audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+    "carr_library/audio/managed.py": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98",
+    "carr_library/audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+    "carr_library/audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+    "carr_library/audio/media_worker.py": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+    "carr_library/audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+    "carr_library/audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+    "carr_library/audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+    "carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+    "carr_library/audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+    "carr_library/audio/peak_guard.py": "d478d295d2aa6b5e9d33663aed1b944711752aa0",
+    "carr_library/audio/production.py": "d54d7aa795899c7a193a6e036ee0b62a8dee33d2",
+    "carr_library/audio/production_markers.py": "64e91f78d141e9264888bac1bcefff94b7e44701",
+    "carr_library/audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+    "carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "carr_library/backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+    "carr_library/catalog/_filetype/archive.py": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+    "carr_library/catalog/_filetype/base.py": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+    "carr_library/catalog/intake.py": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+    "carr_library/catalog/membership.py": "72f73d21babfe281240b88768f3b46a8677d1a80",
+    "carr_library/catalog/office_archive.py": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+    "carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+    "carr_library/catalog/registration.py": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+    "carr_library/citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+    "carr_library/citations/historical.py": "151990630a7a7e5a383d44d80f2054d37293def8",
+    "carr_library/citations/pdf_review_attestation.py": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+    "carr_library/citations/printed_label_attestation.py": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+    "carr_library/citations/text_attestation.py": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+    "carr_library/data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+    "carr_library/extract/document_formats.py": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+    "carr_library/extract/epub_ordered.py": "caad93aa285d10ad7edc801cacf27f2258224099",
+    "carr_library/extract/language_manager.py": "1b9330c456c14f07cf99b0aa9817df85b12d34a8",
+    "carr_library/extract/ocr_languages.py": "32f10563a4f9c98e641b67546f5565f65f02153f",
+    "carr_library/extract/ocr_model_catalog.py": "9a86a7f3b54b3702a1a8f6b5d615250513757587",
+    "carr_library/extract/ocr_process.py": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+    "carr_library/extract/ocr_runtime.py": "27b61f816447d0cdd100512cbd51d6a8fba7a4bc",
+    "carr_library/extract/page_ocr.py": "095e4bede723a5714201b9a52d24ef3a28961eda",
+    "carr_library/extract/pinned_tessdata.py": "b129bac6e85557e718e9ed694c57462f19c30b28",
+    "carr_library/ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+    "carr_library/ingest/publication_settlement.py": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+    "carr_library/ingest/retained_assets.py": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+    "carr_library/ingest/source_profiles.py": "d5331a2949bd16c8317a71af9b4e7d5dcc31f7fc",
+    "carr_library/ingest/streamed_text.py": "9da3900d993b042793af46c47315299fb32588fb",
+    "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+    "carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+    "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+    "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+    "carr_library/operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+    "carr_library/operations/_locks.py": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+    "carr_library/operations/_state.py": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+    "carr_library/operations/admission.py": "1522ad7cabb8c182160bb9f06e5f42ee32c93890",
+    "carr_library/operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+    "carr_library/operations/facade.py": "bf1fa3c53965fd19fd96dccdb0bc85d870dcd290",
+    "carr_library/operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+    "carr_library/operations/thermal.py": "f20a2177c17696a3d3ddc916490c15989440e78e",
+    "carr_library/reader/_capture_original.py": "478121d8bc318cabcb4d581e060d615ddba6c6d6",
+    "carr_library/reader/book_source.py": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+    "carr_library/reader/context.py": "d185db9f86eddc98a31034422ce4e362a09e0192",
+    "carr_library/reader/ebook.py": "917b78f869ea4b1b59be95b461f437c20fd8a9fe",
+    "carr_library/reader/ebook_contents.py": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+    "carr_library/reader/legacy_reading.py": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+    "carr_library/reader/narration_text.py": "4904083f09c6032157f327b8d513c0f3d19ead90",
+    "carr_library/reader/reading_desk.py": "446d27c52deccc72700cba1d836ec9ac5c9f69ff",
+    "carr_library/reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+    "carr_library/research/anchored_export.py": "3e2850dd4cd3a40ec7c5a56a28ca3c5237601aa3",
+    "carr_library/research/evidence_export.py": "025bde66e4a25cd49c4f30f773bfaedc65a1827b",
+    "carr_library/research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+    "carr_library/research/saved_evidence.py": "9c3e0e950c429c7e8714687c7e4137103e6aa806",
+    "carr_library/research/saved_topic_query.py": "313646b3e1174938c5c8918932084d4b0d487021",
+    "carr_library/research/span_snapshot.py": "7ecf067d8e3380cd58f92c334b4ca57a187ae587",
+    "carr_library/research/topic_search.py": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+    "carr_library/research/topic_tree.py": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+    "carr_library/search/literal.py": "348351f41b5fb5f157486234ef6592f87a427a5e",
+    "carr_library/search/ranking.py": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+    "carr_library/search/thematic.py": "49ea522ad94b878875e525577acb4b09a2a4da38",
+    "carr_library/storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+    "carr_library/storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+    "carr_library/storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+  },
+  "environment": "Actual local CPython 3.13.5 Linux / pytest 9.0.2 / real /usr/bin/ffmpeg / existing synthetic deterministic ToneEngine; actual LibraryApp, SQLite, BookAudioService.prepare/save/run, real retained WAV and outputs; faults only at publisher and cleanup seams. Not Windows/physical or complete installed qualification.",
+  "old_input": {
+    "file_count": 41,
+    "inventory_sha256": "b800285deb37115e568daa4b295adbd727aaabdb4fc05705b33373463d841312",
+    "archive_sha256": "6ab46e7f6f3d815d1413faccf905ada46fd504282120a5c364ab6b776cd3d7d2",
+    "origin": "Exact retained-old synthetic APSTEP 10/11 input. Archive bytes are local /tmp/resonance-apstep11/old-input.zip, not committed to GitHub. All four experimental arms used independent copies of the same original; tests assert original inventory remains unchanged.",
+    "previous_export_files": 9,
+    "previous_render_files": 8
+  },
+  "test": {
+    "path": "carr-library/docs/release-control/evidence/res03-save-export-composition-apstep12-20261214/test_book_save_export_composition.py",
+    "git_blob": "07cc5880c94c78e0ef787b859ca00ab515670a92",
+    "sha256": "8c5a04cf1eff9cc86e6fd7697d0601bcc235dc901b9e85424005bbeeb2f89adb",
+    "test_ids": [
+      "test_old_library_prepare_save_then_export_retry[presence]",
+      "test_old_library_prepare_save_then_export_retry[identity]"
+    ],
+    "fixture_note": "Local fixtures_book.py copied from APSTEP10; its ToneEngine class is identical to tests/audio/test_production.py. For reproduction place a fixtures_book.py containing `from tests.audio.test_production import ToneEngine` beside the test and include carr-library and selected src in PYTHONPATH. Put retained-old directory beside the test (or regenerate an equivalent old writer fixture; newly generated UUIDs/timestamps are not the original byte identity).",
+    "command": "cd <evidence test directory>; PYTHONPATH=<selected source root>:<carr-library> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 CARR_FFMPEG=/usr/bin/ffmpeg python -m pytest -q test_book_save_export_composition.py --junitxml=result.xml"
+  },
+  "outcomes": [
+    {
+      "arm": "receiver",
+      "pass": 0,
+      "fail": 2,
+      "error": "Primary Stop masked by secondary PermissionError in BookStore cleanup",
+      "junit_sha256": "ec10eb7994925495b90c548554ccfd77078350d4be5baaa8abe6b362bf9b6bd9",
+      "log_sha256": "05423fce8f744bfde114177739775b76c1847711a54da542348cc66feb24ba4e"
+    },
+    {
+      "arm": "store-only",
+      "pass": 0,
+      "fail": 2,
+      "error": "Prepare retry succeeds; primary export Stop masked by secondary presence OSError or identity ValueError",
+      "junit_sha256": "cdcee323cf939381ae092c3c6749e8a4bf7d640a0e3eceacaa4e476077353545",
+      "log_sha256": "501a8f64fb0ee474c6b391448740a31b301a6065e12e193e3f147c9173165fed"
+    },
+    {
+      "arm": "export-only",
+      "pass": 0,
+      "fail": 2,
+      "error": "Primary Stop masked by secondary PermissionError in BookStore cleanup",
+      "junit_sha256": "f730c2307c0940cf8f56440ada6e2b49c8905e28ad4d6d9335e6c0c0aab8ce60",
+      "log_sha256": "a35f809d6fbae7611e4ef68972422eff3be2a20a03e5428bd60438d00e8e75cd"
+    },
+    {
+      "arm": "both",
+      "pass": 2,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "9d960fbe12df3614757591181a50648b90f6fffb140780cd9b847d2d598c5129",
+      "log_sha256": "0d11d5748d4480bbca7a01965b163d9ed69c7960f99f51dff2fd86362e9c4db7",
+      "junit_git_blob": "b5a87a3678e88500a8ae892ea212d041c4daa2d4"
+    }
+  ],
+  "assertions": "Old accepted export reused without rendering; Prepare failure preserves original Stop, no acknowledged new plan, foreign/uncertain stage retained; new service can save/prepare; Export failure preserves original Stop, no false output/receipt; retry uses already rendered PCM with no further synthesis, repeated run reuses output; both prior outputs, old plan and original input remain byte-identical.",
+  "selector_audit": {
+    "permanent_source_selector_live": "39831e34883fd2489c4836ffd0703e56e332c7fa",
+    "permanent_source_selector_4150": "17da0d64d3cf702c46c6712ed993cd2ad7e58455",
+    "installed_gate_reviewed": "6e67b39d89a68a4f380259be5c9206afd053fabf",
+    "source": "Existing RES03 permanent book-render-stop selection includes test_res03_book_error_receipts.py; #4150 adds book_store_cancel/cleanup and keeps original #4096 42-case gate. No conflict in this shared selector at reviewed receiver.",
+    "installed": "Current PRODUCT_REQUIRED_SUITES omits book_error_receipts, book_store_cleanup, book_store_cancel and repeat_arming. Do not equate source-only evidence with installed-wheel acceptance. Existing #4113 owns the shared product selector; coordinate additive union after source gates and use natural integrated run, not duplicate dispatch."
+  },
+  "other_integrated": {
+    "pr": 4100,
+    "head": "4bed1d122f4357e218b68d0fd74982d8ecf22674",
+    "merge": "408048413313c338b7da9fcce2bb1bfda6c5af36",
+    "by": "parallel owner",
+    "run": 49195070825,
+    "windows": {
+      "artifact": 16713126913,
+      "sha256": "8875cf773099afeea56aaabbcf80ee064042b1d4ade690ced866e407ed6f6d93",
+      "strict_suites": 99,
+      "strict_pass_executions": 8567,
+      "repeat_pass": 59
+    },
+    "linux": {
+      "artifact": 16712860474,
+      "sha256": "66ef9f36a00963d8337f3d09b97ee14b8cd0c445779e80042cc7ce36d6024468",
+      "strict_suites": 58,
+      "strict_pass_executions": 5670,
+      "repeat_pass": 59
+    },
+    "repeat_same_unique_ids_sha256": "185c0cbd0477c210e617f12eb12488c21b9274bdddf31ea9f79055c07c1957f8",
+    "readback": "Both exact postimages independently matched on receiver cac243a3. Native wx/focus and FFmpeg ran; physical playback/keyboard/NVDA NOT_RUN."
+  },
+  "next_action": "Consume latest exact #4133 successor run49201819785 and #4150 run49202205268; keep historical old results separate. Do not re-trigger. If qualified remove only temporary diagnostic workflows, recheck current receiver and direct imported blob identities, preserve permanent additive selector and receive via expected-head merges into #2204. Re-run combined test on materially different loaded dependencies only; natural integrated installed evidence separate. No canonical merge or CEU promotion."
+}
