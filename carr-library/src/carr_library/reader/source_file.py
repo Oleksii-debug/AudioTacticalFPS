@@ -202,12 +202,15 @@ def _held_verified_file(path, digest, size, cancelled):
         while remaining:
             _check_cancelled(cancelled)
             block = stream.read(min(1024 * 1024, remaining))
+            _check_cancelled(cancelled)
             if not block:
                 raise ValueError('The source file was truncated before native launch.')
             hashed.update(block)
             remaining -= len(block)
         _check_cancelled(cancelled)
-        if stream.read(1) or hashed.hexdigest() != digest:
+        extra = stream.read(1)
+        _check_cancelled(cancelled)
+        if extra or hashed.hexdigest() != digest:
             raise ValueError('The source file changed before native launch.')
 
         def check():
@@ -246,14 +249,16 @@ def _prepare_streamed_view(directory, path, original, cancelled):
                 while remaining:
                     _check_cancelled(cancelled)
                     block = incoming.read(min(1024 * 1024, remaining))
+                    _check_cancelled(cancelled)
                     if not block:
                         raise ValueError('The original source was truncated during viewing preparation.')
-                    _check_cancelled(cancelled)
                     hashed.update(block)
                     output.write(block)
                     remaining -= len(block)
                 _check_cancelled(cancelled)
-                if incoming.read(1) or hashed.hexdigest() != original.digest:
+                extra = incoming.read(1)
+                _check_cancelled(cancelled)
+                if extra or hashed.hexdigest() != original.digest:
                     raise ValueError('The original source changed during viewing preparation.')
             _check_cancelled(cancelled)
             output.flush()

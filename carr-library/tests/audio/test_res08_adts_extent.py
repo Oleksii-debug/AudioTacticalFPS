@@ -110,3 +110,49 @@ def test_cancellation_restores_position(tmp_path, stop_at):
             worker.check_adts_extent(stream, cancelled=cancelled)
         assert stream.tell() == 3
         assert calls == stop_at
+
+
+
+@pytest.mark.parametrize('tail,invalid', [
+    (b'unknown', False), (b'\xff', True), (b'\xff\x00', False),
+    (adts(frequency=13), False), (adts(16)[:6], True),
+    (adts(16)[:-1], True), (adts(6), True), (b'ID3', True),
+    (id3(version=5), False), (id3(300)[:10], True),
+    (adts(), False), (id3(footer=True), False),
+])
+def test_stop_arriving_inside_final_adts_header_read(tmp_path, tail, invalid):
+    prefix = adts()
+    original = prefix + tail
+    path = tmp_path / 'Україна Ω.aac'
+    path.write_bytes(original)
+
+    class StopOnRead:
+        def __init__(self, stream):
+            self.stream = stream
+            self.stopped = False
+            self.extra_reads = 0
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+        def read(self, size):
+            if self.stopped:
+                self.extra_reads += 1
+            offset = self.stream.tell()
+            data = self.stream.read(size)
+            if offset == len(prefix) and size == 10:
+                self.stopped = True
+            return data
+
+    with path.open('rb') as raw:
+        raw.seek(3)
+        wrapped = StopOnRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_adts_extent(wrapped, cancelled=lambda: wrapped.stopped)
+        assert wrapped.stopped and wrapped.extra_reads == 0
+        assert raw.tell() == 3
+        if invalid:
+            with pytest.raises(AudioError, match='declared ADTS frame'):
+                worker.check_adts_extent(raw, cancelled=lambda: False)
+        else:
+            worker.check_adts_extent(raw, cancelled=lambda: False)
+        assert raw.tell() == 3
+    assert path.read_bytes() == original

@@ -305,3 +305,72 @@ def test_uk_ris_save_notification_preserves_job_identity(frame, module):
     assert frame.messages[-1].startswith('Вибрані поля RIS збережено.')
     assert frame.library.edition_metadata(frame.active[0], 'e1').title == 'Українська історія'
     assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('changed', ['record', 'target'])
+def test_undispatched_ris_selection_requires_fresh_field_confirmation(frame, module, language, changed):
+    frame.ui_language = language
+    workspace = frame.active[0]
+    frame.library.add_text(workspace, 'Second retained title', 'Second distinct source text.',
+                           authors=('Second original author',), language='en', edition_id='e2')
+    # Reopen an existing library, not a catalog double. Retain the original bytes.
+    frame.library = LibraryApp(frame.library.root)
+    before = {eid: frame.library.edition_metadata(workspace, eid) for eid in ('e1', 'e2')}
+    def originals():
+        root = frame.library.assets_dir
+        return {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob('*') if p.is_file()}
+    source_bytes = originals()
+    assert source_bytes
+    ris_path = Path(module.wx.file_path)
+    ris = RIS + 'TY  - BOOK\nTI  - Second RIS title\nAU  - Інший автор\nER  -\n'.encode('utf-8')
+    ris_path.write_bytes(ris)
+
+    def stale(form):
+        assert form.fields['authors'].GetValue() == 'Олена\nŽan'
+        assert 'Original title' in form.details.GetValue()
+        form.checks['authors'].SetValue(True)
+        # Native selection already changed; its EVT_CHOICE has not run yet.
+        getattr(form, changed).SetSelection(1)
+        form.on_apply()
+
+    module.wx.review_action = stale
+    module.open_bibliography_import(frame)
+    frame.complete_next()
+    form = module.wx.forms[-1]
+    # Observe the real writer if the stale review incorrectly admitted a job.
+    if frame.queue:
+        frame.complete_next()
+    reopened = LibraryApp(frame.library.root)
+    assert {eid: reopened.edition_metadata(workspace, eid) for eid in before} == before
+    assert form.result is None and form.modal_result is None and form.status.focused
+    assert not any(check.GetValue() for check in form.checks.values())
+    assert form.status.GetValue() == module.dialog_translator(frame, module._UK)(
+        'The RIS selection changed. Review the current values and select the fields again.')
+    assert originals() == source_bytes and ris_path.read_bytes() == ris
+    assert frame.refreshed == frame.invalidated == 0
+
+    def retry(form):
+        getattr(form, changed).SetSelection(1)
+        form.on_selection()
+        assert not any(check.GetValue() for check in form.checks.values())
+        form.checks['authors'].SetValue(True)
+        form.on_apply()
+
+    module.wx.review_action = retry
+    module.open_bibliography_import(frame)
+    frame.complete_next()
+    assert len(frame.queue) == 1
+    frame.complete_next()
+    reopened = LibraryApp(frame.library.root)
+    selected, untouched = ('e1', 'e2') if changed == 'record' else ('e2', 'e1')
+    after = reopened.edition_metadata(workspace, selected)
+    assert after.authors == (('Інший автор',) if changed == 'record' else ('Олена', 'Žan'))
+    assert (after.title, after.asset, after.language, after.edition, after.volume) == (
+        before[selected].title, before[selected].asset, before[selected].language,
+        before[selected].edition, before[selected].volume)
+    assert reopened.edition_metadata(workspace, untouched) == before[untouched]
+    assert originals() == source_bytes and ris_path.read_bytes() == ris
+    assert frame.refreshed == frame.invalidated == 1
+    assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
