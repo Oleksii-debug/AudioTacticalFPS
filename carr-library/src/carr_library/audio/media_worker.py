@@ -971,12 +971,14 @@ def check_mov_extent(stream, *, cancelled):
             check(cancelled)
             stream.seek(offset)
             head = stream.read(8)
+            check(cancelled)
             if len(head) != 8:
                 raise AudioError(error)
             size = int.from_bytes(head[:4], 'big')
             header_size = 8
             if size == 1:
                 extended = stream.read(8)
+                check(cancelled)
                 if len(extended) != 8:
                     raise AudioError(error)
                 size = int.from_bytes(extended, 'big')
