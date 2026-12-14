@@ -154,12 +154,23 @@ def _verify_job_limits(api, job, expected):
             or actual.JobMemoryLimit != expected.JobMemoryLimit
             or actual.BasicLimitInformation.Affinity != expected.BasicLimitInformation.Affinity):
         raise RuntimeError('Windows did not retain the exact requested private job limits.')
-    return {'metric': 'JOB_COMMITTED_MEMORY',
-            'job_memory_limit_bytes': int(actual.JobMemoryLimit),
-            'affinity_mask': int(actual.BasicLimitInformation.Affinity),
-            'cpu_count': int(actual.BasicLimitInformation.Affinity).bit_count(),
-            'limit_flags': int(actual.BasicLimitInformation.LimitFlags),
-            'set_before_process_creation': True}
+    memory_limit = int(actual.JobMemoryLimit)
+    affinity_mask = int(actual.BasicLimitInformation.Affinity)
+    applied_limits = []
+    if memory_limit:
+        applied_limits.append('JOB_COMMITTED_MEMORY')
+    if affinity_mask:
+        applied_limits.append('CPU_AFFINITY')
+    return {
+        'metric': ('JOB_COMMITTED_MEMORY' if memory_limit else
+                   'CPU_AFFINITY' if affinity_mask else 'JOB_PROCESS_FAMILY'),
+        'applied_limits': applied_limits,
+        'job_memory_limit_bytes': memory_limit or None,
+        'affinity_mask': affinity_mask or None,
+        'cpu_count': affinity_mask.bit_count() if affinity_mask else None,
+        'limit_flags': int(actual.BasicLimitInformation.LimitFlags),
+        'set_before_process_creation': True,
+    }
 
 
 class JobProcess:

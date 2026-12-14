@@ -48,6 +48,14 @@ class JobLimitControls(unittest.TestCase):
         self.assertEqual(limits.BasicLimitInformation.LimitFlags, 0x2210)
         self.assertEqual(limits.JobMemoryLimit, 8 * 1024**3)
         self.assertEqual(limits.BasicLimitInformation.Affinity, 0b000101)
+        actual = jobs._ExtendedLimits()
+        ctypes.memmove(ctypes.byref(actual), ctypes.byref(limits), ctypes.sizeof(actual))
+        receipt = jobs._verify_job_limits(QueryAPI(actual), 1, limits)
+        self.assertEqual(receipt['metric'], 'JOB_COMMITTED_MEMORY')
+        self.assertEqual(receipt['applied_limits'], ['JOB_COMMITTED_MEMORY', 'CPU_AFFINITY'])
+        self.assertEqual(receipt['job_memory_limit_bytes'], 8 * 1024**3)
+        self.assertEqual(receipt['affinity_mask'], 0b000101)
+        self.assertEqual(receipt['cpu_count'], 2)
         self.assertEqual(api.calls, 1)
 
     def test_memory_only_limit_does_not_restrict_existing_affinity(self):
@@ -55,7 +63,29 @@ class JobLimitControls(unittest.TestCase):
         limits = jobs._job_limits(api, 512 * 1024**2, None)
         self.assertEqual(limits.BasicLimitInformation.LimitFlags, 0x2200)
         self.assertEqual(limits.BasicLimitInformation.Affinity, 0)
+        actual = jobs._ExtendedLimits()
+        ctypes.memmove(ctypes.byref(actual), ctypes.byref(limits), ctypes.sizeof(actual))
+        receipt = jobs._verify_job_limits(QueryAPI(actual), 1, limits)
+        self.assertEqual(receipt['metric'], 'JOB_COMMITTED_MEMORY')
+        self.assertEqual(receipt['applied_limits'], ['JOB_COMMITTED_MEMORY'])
+        self.assertEqual(receipt['job_memory_limit_bytes'], 512 * 1024**2)
+        self.assertIsNone(receipt['affinity_mask'])
+        self.assertIsNone(receipt['cpu_count'])
         self.assertEqual(api.calls, 0)
+
+    def test_cpu_only_limit_reports_affinity_without_memory_metric(self):
+        api = AffinityAPI()
+        limits = jobs._job_limits(api, None, 2)
+        actual = jobs._ExtendedLimits()
+        ctypes.memmove(ctypes.byref(actual), ctypes.byref(limits), ctypes.sizeof(actual))
+        receipt = jobs._verify_job_limits(QueryAPI(actual), 1, limits)
+        self.assertEqual(receipt['metric'], 'CPU_AFFINITY')
+        self.assertEqual(receipt['applied_limits'], ['CPU_AFFINITY'])
+        self.assertIsNone(receipt['job_memory_limit_bytes'])
+        self.assertEqual(receipt['affinity_mask'], 0b00101)
+        self.assertEqual(receipt['cpu_count'], 2)
+        self.assertEqual(receipt['limit_flags'], 0x2010)
+        self.assertEqual(api.calls, 1)
 
     def test_insufficient_effective_cpu_affinity_fails_before_child_creation(self):
         with self.assertRaises(ValueError):
