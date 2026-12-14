@@ -16,6 +16,7 @@ import stat
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
+from .audio.jobs import _close_stage_resource
 from .ingest.writer_guard import _private_root, _regular_if_present, exclusive_writer
 from .native_file_metadata import identity_timestamp_ns, stream_change_time
 from .research.anchored_export import SavedEvidence
@@ -177,10 +178,13 @@ def _read_pinned(path, before):
         if not _ordinary(opened) or _file_identity(opened) != identity:
             raise ValueError('Recovery-draft file changed while opening.')
         stream = os.fdopen(descriptor, 'rb')
-    except BaseException:
-        os.close(descriptor)
+    except BaseException as primary:
+        try:
+            os.close(descriptor)
+        except OSError as cleanup:
+            primary.add_note(f'Recovery draft descriptor close also failed (errno={cleanup.errno}).')
         raise
-    with stream:
+    with _close_stage_resource(stream, label='Recovery draft stream'):
         native_before = stream_change_time(stream)
         raw = stream.read(before.st_size + 1)
         if (stream_change_time(stream) != native_before

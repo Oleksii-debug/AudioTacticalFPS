@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "scope": "Isolated Linux CPython 3.13.5 replay of the exact _ordinary/_file_identity/_read_pinned source fragment and POSIX native metadata branches with real file/descriptors and injected I/O errors; no installed/native Windows/NVDA or full LibraryApp claim.",
+  "base_sha": "7361acc10edcb8a03caed49d6f8adb09d7293625",
+  "base_blob": "37cd55b5839baff7835e2925263d3a95922480be",
+  "source_fragment_sha256_before": "41b53143aa160b4ae562defbe3bde5552d44faa2a0babf45877294de1bcffb1c",
+  "source_fragment_sha256_after": "f6fc4345cb4d77e35dd246017c9a85e0da4f89a0e683b7f3f6e32d5ca62b9eea",
+  "shared_close_helper_blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+  "retained_v1_fixture_sha256": "08e647542988757c81a8ff43b5dcb02f96f2e8b8f7be56c266eeb7907104a3f1",
+  "baseline": {
+    "fdopen": "FAIL: errno28 masked errno5",
+    "read": "FAIL: errno28 masked errno5",
+    "close_only": "PASS",
+    "healthy": "PASS"
+  },
+  "corrected": {
+    "fdopen": "PASS: errno5 retained, errno28 note",
+    "read": "PASS: errno5 retained, errno28 note",
+    "close_only": "PASS: errno28 surfaced",
+    "healthy": "PASS"
+  },
+  "all_variants": {
+    "real_close_once": true,
+    "descriptor_EBADF_after_close": true,
+    "retained_bytes_unchanged": true,
+    "retry_read_exact": true
+  },
+  "full_source_gate": {
+    "state": "PENDING",
+    "command": "cd carr-library && python scripts/ci_check.py --jobs 2 tests/ui/test_res12_evidence_draft_read_close.py tests/ui/test_evidence_draft_recovery.py tests/storage/test_evidence_drafts.py",
+    "workflow": ".github/workflows/res15-apstep27-evidence-draft-read-close.yml"
+  },
+  "apstep": "scenario-work:scenario-mxmk9shj-s8ff2ap:chat:generation-2:27",
+  "release_state": "No new CEU or whole release acceptance. Do not merge before exact required CI."
+}
