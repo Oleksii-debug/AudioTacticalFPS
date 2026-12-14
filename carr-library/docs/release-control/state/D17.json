@@ -12060,9 +12060,26 @@
         "status": "queued"
       }
     ],
-    "verified_scope": "Exact #4400 product branch adds only the Windows-native CPU-only child test; workflow contains tests/audio/test_windows_job_limits_native.py once under PRODUCT_WINDOWS_REQUIRED_SUITES. Exact compare is one commit ahead/zero behind #4393. No Windows native test result yet; both exact #4400 runs remain queued. #4400 inherits the stale/divergent #4393 candidate and is not a live-receiver acceptance.",
+    "verified_scope": "Exact #4400 product branch adds only the Windows-native CPU-only child test; workflow contains tests/audio/test_windows_job_limits_native.py once under PRODUCT_WINDOWS_REQUIRED_SUITES. Exact compare is one commit ahead/zero behind #4393. No Windows native test result yet; both exact #4400 runs remain queued. #4400 inherits the stale/divergent #4393 candidate and is not a live-receiver acceptance. Local isolated helper replay against the exact _job_limits/_verify_job_limits behavior: 6 focused unittest checks PASS/0 FAIL, covering both memory bits, CPU-only receipt and mismatch fail-closed. This does not replace the pending exact-head Windows native child test.",
     "blocker": "No terminal Source+Installed or RES-08 jobs; #4393/#4400 remain divergent from #2204. P8/native authorization, rights, signed package, installation/offline/NVDA/update/rollback and final delivery gates remain separate.",
-    "next_action": "Consume exact #4400 runs and parent #4393/#4380 gates without duplicate dispatch; inspect Windows/Ubuntu primary logs, JUnit, exact checkout SHA, installed-wheel origin and actual Windows CPU-only child receipt. After parent gates terminal, re-read #2204 and selector/source preimages, receive the test once into the live successor and require fresh exact-head Windows/Ubuntu Source+Installed plus Windows-native receipt. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
+    "next_action": "Consume exact #4400 runs and parent #4393/#4380 gates without duplicate dispatch; inspect Windows/Ubuntu primary logs, JUnit, exact checkout SHA, installed-wheel origin and actual Windows CPU-only child receipt. After parent gates terminal, re-read #2204 and selector/source preimages, receive the test once into the live successor and require fresh exact-head Windows/Ubuntu Source+Installed plus Windows-native receipt. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "isolated_helper_replay": {
+      "source_blob": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 0.011,
+      "scenarios": [
+        "CPU-only sets affinity and neither memory flag",
+        "process-memory flag 0x100 detected",
+        "job-memory flag 0x200 detected",
+        "both memory flags detected",
+        "CPU-only receipt truthfulness",
+        "mismatched queried process-memory flag fails closed"
+      ],
+      "scope": "Isolated helper replay with controlled API doubles; not full repository pytest and not native Windows child execution."
+    }
   },
   "res15_apstep35_d17b_provisional_product_successor_pr4400_20261214": {
     "status": "PROVISIONAL_PRODUCT_SUCCESSOR_CI_QUEUED_NOT_RECEIVER_INTEGRATED",
