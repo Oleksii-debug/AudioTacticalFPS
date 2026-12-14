@@ -1,0 +1,176 @@
+{
+  "schema": "resonance-apstep-final-handoff/1",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-egadb74%3Achat%3Ageneration-1:13]",
+  "accepted_new_ceu": 0,
+  "registry_snapshot": {
+    "total": 54,
+    "DONE": 34,
+    "IN_PROGRESS": 8,
+    "BLOCKED": 11,
+    "OPEN": 1,
+    "fully_done_directions": [
+      3,
+      11,
+      13,
+      14,
+      15
+    ],
+    "release_registry_accepted_directions": [
+      11,
+      3,
+      14,
+      15
+    ],
+    "note": "Counts of state/DNN and explicitly accepted directions in RELEASE.json are separate, do not equate them."
+  },
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "product_pr": {
+    "pr": 2204,
+    "base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "head": "fe4bca2e27f390447b495207c187fdbc81bac978",
+    "state": "open",
+    "merged": false,
+    "merge": "1f01752aaf46592bad2b113c448e912cb51fa25c"
+  },
+  "receiver_tree": "2cf9c3d3fb08d7f29f7e6b5d0b1ea8451625eeac",
+  "current_product_runs": [
+    {
+      "id": 49204094511,
+      "status": "pending",
+      "conclusion": null
+    }
+  ],
+  "elected_common": {
+    "holder": "res14/receive-product-privacy-https-20261208",
+    "sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9"
+  },
+  "windows_package": {
+    "application": "18f265c072902911fa447387c6d0ae35bea57207",
+    "bootstrap": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+    "handoff_sha256": "ebeabdb11fcea4fda6133c21b5fa08a57bc393ee91f2065c500e6e4d48d4aac9",
+    "status": "D17-A historical qualified owner handoff; not latest product head or signed release.",
+    "latest_observed_successful_product_installed_gate": {
+      "run": 49194582904,
+      "head": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+      "scope": "source/installed wheel, no final distribution/physical acceptance"
+    },
+    "release_status": "IN_PROGRESS"
+  },
+  "book_export": {
+    "pr": 4133,
+    "base": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "head": "40569f15b0110da4e9f381df5e8ef1eb9792a9f1",
+    "state": "open",
+    "merged": false,
+    "merge": "d288bc1f901211b964d526ccfb1c375cdc4f80fa",
+    "product_blob": "0e84183628dbf6aa3ac39dc3c5bd194c108f0035",
+    "test_blob": "e11926f8909073d2ec25c483518d9fe1c7357c45",
+    "historical_local": "14/14 PASS on a32e25909 (12 consumer + 2 old data); six additional cases on successor independently reported PASS",
+    "exact_successor_gate": {
+      "run": 49201819785,
+      "status": "PENDING/NOT_RUN at audit; original run49200212834 is not successor proof"
+    }
+  },
+  "book_store": {
+    "pr": 4150,
+    "base": "4a92c454596b3cb0b9237d54782dfe59bb4ef742",
+    "head": "d0e451ad25c8bfc83baea77dbc8da950c11b4406",
+    "state": "open",
+    "merged": false,
+    "merge": "99c2b6e1aea17d69f5599afa2ca0d93267a13edc",
+    "product_blob": "06ffa3f859405d2debe618b43db4047937fb5552",
+    "test_blob": "94730927cdb918f039d1a9dcdaaf9dc48e1faa89",
+    "local": "10/10 PASS (8 consumer + 2 old data)",
+    "gate": {
+      "run": 49202205268,
+      "jobs": [
+        151362176580,
+        151362176879
+      ],
+      "status": "QUEUED/NOT_RUN at audit"
+    }
+  },
+  "integrated_repeat": {
+    "pr": 4100,
+    "base": "72e0f182ff976b78c5bafe68c2f01df0e271236c",
+    "head": "4bed1d122f4357e218b68d0fd74982d8ecf22674",
+    "state": "closed",
+    "merged": true,
+    "merge": "408048413313c338b7da9fcce2bb1bfda6c5af36",
+    "source_run": 49195070825,
+    "status": "PASS scoped, exact two postimages still present",
+    "player_blob": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b",
+    "test_blob": "8edcb6fd74722d04c79e1161e9604124559698b8",
+    "manual_physical": "NOT_RUN; D08-C BLOCKED"
+  },
+  "composition": {
+    "previous_evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/cd2ad34c803ef5497c8bd8d765d6568781fbf409",
+    "exact_local_manifest_sha256": "8651291fe4e661b4365e91ae94a9a453ae010406d4abad5769383aa88c01e713",
+    "loaded_count": 94,
+    "current_receiver_mismatch": [
+      {
+        "path": "carr_library/audio/book_export.py",
+        "composed": "0e84183628dbf6aa3ac39dc3c5bd194c108f0035",
+        "receiver": "525c09fd36402ea9c8b842b74716d039e15ffa35"
+      },
+      {
+        "path": "carr_library/audio/book_store.py",
+        "composed": "06ffa3f859405d2debe618b43db4047937fb5552",
+        "receiver": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7"
+      }
+    ],
+    "verification": "Regenerated equivalent 41-file synthetic old-library fixture using original wheel 9a237c43 from run49192216388 artifact16709536867. Original artifact ZIP and wheel checksums and CRC verified. Both composition cases PASS 2/2 on same 94 exact loaded-module manifest as previous composition, all other paths match newest receiver. No migration needed for this fixture; no schema change and old plan/output/master unchanged during both retries. Actual synthetic tone, local Linux CPython3.13.5/pytest9.0.2/FFmpeg; not independent real voice or Windows/NVDA acceptance.",
+    "generator": {
+      "path": "carr-library/docs/release-control/evidence/res03-save-export-composition-apstep12-20261214/generate_retained_old.py",
+      "git_blob": "e488b804fce9d4c8dcdefb146cb37e304606f18a",
+      "sha256": "12f6710714b5075b87eec18c82f540eadd8081e238f9e5e930247b74f04f0d95"
+    },
+    "fixture_module": {
+      "path": "carr-library/docs/release-control/evidence/res03-save-export-composition-apstep12-20261214/fixtures_book.py",
+      "git_blob": "9b02909cd2efda70f9a38a486bde723e1f2136e3",
+      "sha256": "df68f282280b2de7a53a5406dda55a2cdea1822fd7a5085801527760029d2612"
+    },
+    "generated_input": {
+      "count": 41,
+      "inventory_sha256": "69810db616541e6919cc0f312a24a1160ca484b42875fc302e0e72f9d3d1b766",
+      "master_sha256": "0b683e6bc8fc91721ef617c2489cb110a6479a97c25386421a236693b2ed2b36",
+      "plan": "1b984bb957074f3f81d4dabfc288487a",
+      "note": "Equivalent regenerated input, not byte-identical old archive. UUIDs/timestamps differ."
+    },
+    "result": {
+      "pass": 2,
+      "fail": 0,
+      "skip": 0,
+      "junit_blob": "724091b3e8e701f67bf7b0b8a07c0a37c88431c9",
+      "junit_sha256": "da85312a3d5b65d3dc3b5ce6e7e01e254d856786f8d4838eb29e642c58844523",
+      "log_sha256": "8e63efd698e30c279d797dd818741628d61c297bd93016199f355eaac78cb6f8"
+    },
+    "reproduce": "In a new scratch directory copy generator, fixtures_book.py and test_book_save_export_composition.py. With declared dependencies and /usr/bin/ffmpeg, run PYTHONPATH=<old wheel extracted root> CARR_FFMPEG=/usr/bin/ffmpeg python -B generate_retained_old.py. Prepare a detached copy of receiver fe4bca2e27f390447b495207c187fdbc81bac978 and replace only carr-library/src/carr_library/audio/book_export.py and book_store.py with the exact two candidate postimages using git show <candidate SHA>:<path>. Then run PYTHONPATH=<composed source root> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 CARR_FFMPEG=/usr/bin/ffmpeg python -B -m pytest -q test_book_save_export_composition.py --junitxml=regenerated.xml. Expect 2 PASS, 0 FAIL/SKIP and unchanged old library bytes; no need to recreate the original UUIDs. The generator refuses an already existing fixture directory."
+  },
+  "gaps": {
+    "source_selector": "Existing permanent RES03 selector contains test_res03_book_error_receipts.py; #4150 adds book_store_cancel/cleanup and keeps #4096 exact 42 tests.",
+    "installed": "Current product gate omits four required book/repeat modules; shared owner #4113 must preserve all prior and concurrent selectors. Do not select test_res03_book_store_cleanup.py before #4150 test path arrives.",
+    "manual": "D08-C real physical output and manual Windows11/NVDA remain NOT_RUN; D17-C signed/rollback and D18 independent quality remain open."
+  },
+  "next_actions": [
+    {
+      "priority": 1,
+      "scope": "#4133 latest exact CI",
+      "file": "carr-library/tests/audio/test_res03_book_error_receipts.py",
+      "existing_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49201819785",
+      "command_if_debug_required": "cd carr-library; python scripts/ci_check.py --jobs 2 tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_batch.py tests/audio/test_res03_book_export_unicode.py tests/audio/test_res03_book_admission.py",
+      "expected": "On successor40569f15, all 18 added case IDs (12 single-book + 6 second-book) and retained strict suites PASS, zero failures/skips. Do not dispatch while pending. Retire only branch-only workflow after success, recheck parent, receive via expected-head merge into #2204."
+    },
+    {
+      "priority": 2,
+      "scope": "#4150 independent save CI",
+      "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49202205268",
+      "expected": "8 new exact cleanup cases + retained cancellation/book plans PASS on both OS; retire temporary workflow, verify selector union and parent, merge into #2204."
+    },
+    {
+      "priority": 3,
+      "scope": "Existing #4113 shared source+installed selector and natural current product qualification",
+      "expected": "Coordinate additive suite union only once paths exist, retain PCM and schedule additions, no duplicate product dispatch. D08-C physical test remains a separate required operator run."
+    }
+  ]
+}
