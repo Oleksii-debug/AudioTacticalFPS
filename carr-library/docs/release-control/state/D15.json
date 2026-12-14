@@ -12040,5 +12040,34 @@
       "d03_b": "IN_PROGRESS"
     },
     "next_action": "Wait for exact-head product Source+Installed and RES-08 native/source gates. Keep #4380 DRAFT. Do not merge on queued status. After donor runs terminate, receive only qualified postimages, add the six missing selectors once, refresh the D03 test blob, then run a fresh exact-head gate. Diagnose D18 Windows job 151614428578 after completion; its Linux artifact shows 18/20 suites passing, 2 inherited fixture failures, and D18 test_catalog.py NOT_RUN."
+  },
+  "res12_4199_modal_reception_20261214": {
+    "status": "INTEGRATED_SCOPED_EVIDENCE",
+    "candidate_sha": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+    "donor_sha": "20b5389227cf6f589fb4c7d7996b2ec3ecbd486a",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4199",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295196546/job/151672591030",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295196550/job/151672591085",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49295196550/job/151672591734",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4199#pullrequestreview-6337828697"
+    ],
+    "verified_scope": "Exact donor checkout: 183 source + 2 native wx EN/UK; 60 source each Windows/Linux backup-merge matrix, strict receipts zero fail/skip/nonzero exit. Source review of backup_dialog_lifetime, primary error preservation, no dispatch after failed dialog settlement and no automatic open after failed restored-library confirmation. Six preimages and eight direct dependencies identical; intervening receiver changes unrelated. Normal expected-head merge into existing #2204 branch; merged readback and six exact donor postimages verified. No new CEU or whole-candidate acceptance. Archives not independently rehashed.",
+    "pending_pr": [
+      4233,
+      4224,
+      4278
+    ],
+    "pending_run": [
+      49345794760,
+      49345794848,
+      49359557576,
+      49359557561,
+      49359557578
+    ],
+    "blocker": "Dependent #4233 needs exact scope/qualification after #4199 reception; other source CI queued. Physical NVDA, independent quality and final package not established.",
+    "next_action": "Check #4233 dependency and exact scope, retarget to current product receiver if safe and consume its own natural CI; accept existing #4224/#4278 runs when terminal. No duplicate dispatch.",
+    "updated_utc": "2026-12-14T19:17:41.584Z",
+    "new_done_ceu_ids": []
   }
 }
