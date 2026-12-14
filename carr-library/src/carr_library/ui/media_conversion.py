@@ -934,14 +934,18 @@ class MediaConversionDialog:
 
     def export(self, event=None):
         identity, definition, summary = self.current_job, self.definition, self.summary
+        service = self.service
         generation = self.session.generation
 
-        def current():
+        def owner(expected_generation):
             return (self.session.current() and not self.session.close_requested
-                    and not self.session.busy and not getattr(self.frame, 'working', False)
-                    and self.session.generation == generation
+                    and self.session.generation == expected_generation
                     and self.current_job == identity and self.definition is definition
-                    and self.summary is summary)
+                    and self.summary is summary and self.service is service)
+
+        def current():
+            return (owner(generation) and not self.session.busy
+                    and not getattr(self.frame, 'working', False))
 
         if (getattr(self, '_export_modal', False) or getattr(self, '_input_modal', False)
                 or identity is None or summary is None
@@ -984,26 +988,36 @@ class MediaConversionDialog:
             if not current():
                 return
             expected_generation = generation + 1
+
+            def admitted():
+                return owner(expected_generation)
+
+            def stopped():
+                return not admitted() or self.session.stopped()
+
             self.session.submit(self._t('Exporting independent verified audio files'),
-                lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
-                                            content_cancelled=self.session.stopped,
-                                            parent_identity=parent_identity),
-                lambda path: self._exported(identity, expected_generation),
-                kind='export', total=summary['total'])
+                lambda: service.export(identity, destination, cancelled=stopped,
+                                       content_cancelled=stopped, parent_identity=parent_identity),
+                lambda path: self._exported(identity, expected_generation, owner=admitted),
+                kind='export', total=summary['total'], still_current=admitted,
+                delivery_current=admitted)
         except Exception as error:
             if current():
                 self.report(self._t(_error_text(error, self._t)))
         finally:
             self._export_modal = False
 
-    def _exported(self, identity, generation):
-        if (not self.session.current() or self.session.busy
-                or self.session.generation != generation or self.current_job != identity):
+    def _exported(self, identity, generation, *, owner=lambda: True):
+        def current():
+            return (self.session.current() and not self.session.close_requested
+                    and not self.session.busy and self.session.generation == generation
+                    and self.current_job == identity and owner())
+
+        if not current():
             return
         self.report(self._t('Verified audio and provenance exported to the selected new folder.'))
-        if (self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
-                and self.status.HasFocus()
-                and self.buttons['export'].IsEnabled()):
+        if (current() and self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
+                and self.status.HasFocus() and self.buttons['export'].IsEnabled() and current()):
             self.buttons['export'].SetFocus()
 
     def close(self, event=None):
