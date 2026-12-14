@@ -2,7 +2,7 @@ name: RES-11 actual UIA and MSAA source controls
 
 on:
   push:
-    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203', 'resonance/res11-plan6-completion-20261209', 'finish/research-ceed-20261210']
+    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203', 'resonance/res11-plan6-completion-20261209', 'finish/research-ceed-20261210', 'resonance/res15-notebook-presented-hit-20261214-apstep12']
     paths:
       - 'carr-library/src/carr_library/ui/**'
       - 'carr-library/src/carr_library/search/**'
@@ -93,14 +93,14 @@ jobs:
           "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require source label construction and receiver failure integrity
         id: source-contracts
-        if: ${{ github.ref != 'refs/heads/finish/research-ceed-20261210' }}
+        if: ${{ (github.ref != 'refs/heads/finish/research-ceed-20261210' && github.ref != 'refs/heads/resonance/res15-notebook-presented-hit-20261214-apstep12') }}
         timeout-minutes: 12
         run: |
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/search/test_res11_ranking_choice.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete saved-source search, persistence and clipboard contracts
         id: notebook-contracts
-        if: ${{ github.ref == 'refs/heads/finish/research-ceed-20261210' }}
+        if: ${{ (github.ref == 'refs/heads/finish/research-ceed-20261210' || github.ref == 'refs/heads/resonance/res15-notebook-presented-hit-20261214-apstep12') }}
         timeout-minutes: 12
         run: |
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 `
@@ -121,7 +121,7 @@ jobs:
             2>&1 | Tee-Object res11-provider-results/notebook-source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual cross-process UIA and MSAA for search and bibliographic controls
-        if: ${{ always() && steps.dependencies.outcome == 'success' && github.ref != 'refs/heads/finish/research-ceed-20261210' }}
+        if: ${{ always() && steps.dependencies.outcome == 'success' && (github.ref != 'refs/heads/finish/research-ceed-20261210' && github.ref != 'refs/heads/resonance/res15-notebook-presented-hit-20261214-apstep12') }}
         timeout-minutes: 8
         run: |
           $ErrorActionPreference = 'Stop'
@@ -147,7 +147,7 @@ jobs:
             throw 'At least one required native provider flow did not complete successfully; all independent outcomes are preserved.'
           }
       - name: Require actual native ranking choice and exact source search in both locales
-        if: ${{ always() && steps.dependencies.outcome == 'success' && github.ref != 'refs/heads/finish/research-ceed-20261210' }}
+        if: ${{ always() && steps.dependencies.outcome == 'success' && (github.ref != 'refs/heads/finish/research-ceed-20261210' && github.ref != 'refs/heads/resonance/res15-notebook-presented-hit-20261214-apstep12') }}
         timeout-minutes: 7
         run: |
           $ErrorActionPreference = 'Stop'
@@ -171,7 +171,7 @@ jobs:
             throw 'At least one required native ranking flow did not complete successfully; both independent outcomes are preserved.'
           }
       - name: Require actual referenced-source notebook controls and clipboard in both locales
-        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.notebook-contracts.outcome == 'success' && github.ref == 'refs/heads/finish/research-ceed-20261210' }}
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.notebook-contracts.outcome == 'success' && (github.ref == 'refs/heads/finish/research-ceed-20261210' || github.ref == 'refs/heads/resonance/res15-notebook-presented-hit-20261214-apstep12') }}
         timeout-minutes: 5
         run: |
           $ErrorActionPreference = 'Stop'
