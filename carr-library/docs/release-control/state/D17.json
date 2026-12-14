@@ -6652,5 +6652,70 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46670006876",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502580456"
     ]
+  },
+  "apstep23_20261214_p8_queue_jobs_materialized": {
+    "date": "2026-12-14",
+    "status": "EXACT_JOBS_MATERIALIZED_STILL_QUEUED_NO_LOGS_NO_CEU_PROMOTION",
+    "direction": "D17-B",
+    "runs": [
+      {
+        "run_id": 49289548082,
+        "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+        "status": "queued",
+        "jobs": [
+          {
+            "job_id": 151653077404,
+            "name": "ubuntu-24.04 / native delivery policy",
+            "status": "queued"
+          },
+          {
+            "job_id": 151653077604,
+            "name": "windows-2022 / native delivery policy",
+            "status": "queued"
+          }
+        ]
+      },
+      {
+        "run_id": 49263650054,
+        "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+        "status": "queued",
+        "jobs": [
+          {
+            "job_id": 151563709846,
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
+          },
+          {
+            "job_id": 151563710633,
+            "name": "source (windows-2022)",
+            "status": "queued"
+          }
+        ]
+      }
+    ],
+    "parent_admission": {
+      "run_id": 49307257225,
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "status": "queued",
+      "job": {
+        "job_id": 151714952098,
+        "name": "Source admission only / final build and install NOT_RUN",
+        "status": "queued"
+      }
+    },
+    "product_completion": {
+      "run_id": 49307245062,
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "status": "pending",
+      "jobs": []
+    },
+    "diagnosis": "Both P8 runs now have exact Windows/Ubuntu jobs materialized, but every job remains queued. Parent admission has one queued job. Product completion remains pending with zero jobs. No job has started, so there is no primary log, causal FAIL or code-level failure to diagnose. Do not rerun or duplicate these identities.",
+    "ceu": {
+      "D17-A": "DONE unchanged",
+      "D17-B": "IN_PROGRESS unchanged",
+      "D17-C": "BLOCKED unchanged",
+      "promoted": []
+    },
+    "next_action": "Wait on the existing exact jobs only. Once started, inspect each exact job's primary log and JUnit; require both P8 runs terminal PASS before re-reading all 12 pinned inputs, 14 staged paths and current #2204 preimages. Then apply only the narrow two-file reseal and run the composed authorized source/native gate. Do not promote D17-B or D17-C from queue state."
   }
 }
