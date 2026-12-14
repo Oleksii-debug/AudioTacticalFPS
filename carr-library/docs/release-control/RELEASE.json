@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T14:05:00Z",
+  "updated_utc": "2026-12-14T14:08:13.082Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "2026-12-14 APSTEP18 final audit — exact live GitHub state:\n- Canonical `carr-library` HEAD: `34f3299ec880fcd076fa4d595ccf82587cf466c2`.\n- Product receiver #2204 HEAD: `1043895efd83b8c880a00e5285942c4e4692e077`; current receiver PR remains OPEN. Compare canonical→receiver: receiver ahead 2,099 / canonical ahead 4; the compare file listing is capped at 300. The four canonical-only commits affect five packaging/installer paths; all five current canonical and receiver blob SHAs were independently read back identical. No transplant needed.\n- Elected common candidate remains `ab1f6ea1874a17607c65e241ffc0e7f7f510cce9` on `res14/receive-product-privacy-https-20261208`; it is not the receiver HEAD. Accepted directions remain 11, 3, 14, 15. Release remains IN_PROGRESS.\n- PR #4343 notification suppression: exact base/receiver SHA `1043895efd83b8c880a00e5285942c4e4692e077`, head `13eea1c3640eebfd08720271599f36cce5b14314`, draft OPEN, effective diff exactly two paths: `progress_audio.py` and `test_shared_progress.py`. The receiver-owned RES-04 workflow now runs the complete shared-progress module and strictly requires 16 suppression cases + five prior settlement cases.\n- Exact source run [49304126017](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304126017) on the exact PR head is QUEUED: Windows job 151703908021, Ubuntu job 151703908502. No source PASS/FAIL yet. Earlier standalone workflow runs failed before job creation (zero jobs) and are not test results; temporary PR #4347 was closed without merge.\n- Product run [49296993642](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642) is still PENDING with zero jobs on superseded receiver SHA 379e38d; it does not qualify current HEAD 1043895.\n- D16-A/C preserve historical DONE; D16-B remains BLOCKED. D17-B remains IN_PROGRESS and D17-C BLOCKED. This step accepts **0 new CEUs**; no native/physical audio, NVDA, installed package, signed release or final acceptance is claimed.\n\nNext actions, in order:\n1. Consume exact run 49304126017 on head 13eea1c. Inspect both primary logs/JUnit artifacts; require full module PASS, 16 distinct suppression cases, five settlement cases, and zero failures/errors/skips.\n2. Only after both jobs PASS, re-read current #2204 head and both changed-file preimages. Merge #4343 only against the exact current receiver with no new overlap; then verify the exact merged postimages.\n3. Consume the resulting full product Source+Installed run on its exact post-merge receiver SHA. Keep D16-B physical Windows keyboard/audio/NVDA and D17-C signed install/update/rollback acceptance separate.\n\nPrevious detailed receiver-owner queues and D17-B restrictions follow; refresh live refs before any dispatch or reception.\n\nD17-B coupled reception: corrected #3933 head 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2 exact dual-OS run49289548082 QUEUED; #4324 embedded-NUL publication head da4069177a307a67f5e945e047b25af37e491a89 run49263650054 QUEUED. Only after both exact source gates PASS: recheck current #2204 preimages and dependent selectors, then perform coupled P8/publication reception atomically. Do not download, acquire, or publish model resources. P8 remains DEVELOPMENT_ONLY_NOT_QUALITY; original P8 parity FAIL and V3-08 quality FAIL remain.\n\nCurrent exact owner gates to consume without duplicate dispatch:\n- #4341 receiver-anchored RES-11 catalog Stop composition, base 379e, head af6d8fdcf8f30fd3167b5ad67af6ce47d918d656: product Source+Installed run49297390830, RES-11 source run49297399692, RES-12 durable-import run49297399731 (all queued/pending).\n- #4340 RES-04 process-control cleanup, head 0c50f54fc07565db6f6771ca89a909ed9fe88b6a: Windows/Linux source run49295522865 queued.\n- #4339 Ogg/Matroska/MOV cursor restore head 01a733ddba77a9f9958b1f9465419a356eaab1cf: run49293438801 Windows/Linux queued.\n- #4333 declared extent restore head 900a589f9bf891100a092db7e4af58552699669c: run49293614441 Windows/Linux queued.\n- #4284 ADTS/ASF restore head 5bbd505939617e1db10aeff2bcee2dcf0796446d: run49293843354 Windows/Linux queued.\n- #4331 MP3 restore head a8e895134a0879b657e208dbb394ff3d7c805650: run49293935183 Windows/Linux queued; compose with #4306 MP3 header/extent scope, never overwrite shared media_worker.py wholesale.\n- #4318 retained merge history Stop head bb57271da0ebe4329e5f82c7fdca091e09ffce16: runs49286328086/49286328120 queued; current 379e receiver preimages still match. #4308 SQLite preview head 5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf: five exact runs49287003062/49287003160/49287003055/49287003051/49287003236 queued; close-only expected-owner test defect is recorded in D15 and must be fixed only after those jobs terminate.\n- #4334 local translation first-checkpoint Stop head 0de990e9318582e224c6bc6ac6bd773da8d3c700: wire49285748719 and framing49285748655 Windows/Linux queued.\n- #4337 keymap picker cleanup head fd63fb72a0b417e207a8e1f71a7aed2e07651185: Windows source/native run49293246294 queued.\n- #4335 keyboard dialog reentry tests head63fb0f49ddd4cac3413417082878be1212bdc141: Windows source/native run49289660771 queued.\n- #4330 bookmark discovery Stop head42d777487172e597f7697b95e31bb1fcfa95099f: dual-OS run49273995497 queued.\nConsume exact terminal jobs and primary logs, then re-read live receiver preimages before expected-head reception. Preserve historical CEU DONE statuses, independent rights/quality/physical/manual gates and original candidate ab1f6ea; no premature merge, no CEU promotion, no final package.\n\nSelector debt: the live 55-selector workflow still lacks 13 distinct modules owned by active source/test PRs. Add only already-existing qualified test paths after source/test PRs are received and only after the current product run is terminal. Whole release remains IN_PROGRESS; D17-B IN_PROGRESS and D17-C BLOCKED.",
+  "next_action": "2026-12-14 APSTEP17 current receiver and notification candidate: #2204 HEAD 1043895efd83b8c880a00e5285942c4e4692e077; #4346 merged CI-only and extended the established RES-04 Windows/Linux pull_request gate to run the complete shared progress module. PR #4343 current exact head4af9913d333d51d3376d95a09e77b77c6e9db954 is based on current receiver, compare 9 ahead/0 behind and exactly two productive paths. It now covers 16 terminal/pause cases plus four retained-Resume cases; the original bounded replay only proves the first 16 (0/16→16/16), while the four new Resume cases await CI. Exact run49304740128 is queued (Ubuntu151706068454, Windows151706068966); no result yet. Product run49296993642 remains pending with zero jobs on superseded SHA379e38d and is not acceptance. D16-A/C remain DONE; D16-B remains BLOCKED. Next: consume exact run, inspect JUnit and normal consumer, then expected-head merge and current product Source+Installed qualification.\n\nPrevious detailed receiver-owner queues and D17-B restrictions follow; refresh live refs before any dispatch or reception.\n\nD17-B coupled reception: corrected #3933 head 4134a16f28a0dd3713a2f4907d8abdd61a4a86b2 exact dual-OS run49289548082 QUEUED; #4324 embedded-NUL publication head da4069177a307a67f5e945e047b25af37e491a89 run49263650054 QUEUED. Only after both exact source gates PASS: recheck current #2204 preimages and dependent selectors, then perform coupled P8/publication reception atomically. Do not download, acquire, or publish model resources. P8 remains DEVELOPMENT_ONLY_NOT_QUALITY; original P8 parity FAIL and V3-08 quality FAIL remain.\n\nCurrent exact owner gates to consume without duplicate dispatch:\n- #4341 receiver-anchored RES-11 catalog Stop composition, base 379e, head af6d8fdcf8f30fd3167b5ad67af6ce47d918d656: product Source+Installed run49297390830, RES-11 source run49297399692, RES-12 durable-import run49297399731 (all queued/pending).\n- #4340 RES-04 process-control cleanup, head 0c50f54fc07565db6f6771ca89a909ed9fe88b6a: Windows/Linux source run49295522865 queued.\n- #4339 Ogg/Matroska/MOV cursor restore head 01a733ddba77a9f9958b1f9465419a356eaab1cf: run49293438801 Windows/Linux queued.\n- #4333 declared extent restore head 900a589f9bf891100a092db7e4af58552699669c: run49293614441 Windows/Linux queued.\n- #4284 ADTS/ASF restore head 5bbd505939617e1db10aeff2bcee2dcf0796446d: run49293843354 Windows/Linux queued.\n- #4331 MP3 restore head a8e895134a0879b657e208dbb394ff3d7c805650: run49293935183 Windows/Linux queued; compose with #4306 MP3 header/extent scope, never overwrite shared media_worker.py wholesale.\n- #4318 retained merge history Stop head bb57271da0ebe4329e5f82c7fdca091e09ffce16: runs49286328086/49286328120 queued; current 379e receiver preimages still match. #4308 SQLite preview head 5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf: five exact runs49287003062/49287003160/49287003055/49287003051/49287003236 queued; close-only expected-owner test defect is recorded in D15 and must be fixed only after those jobs terminate.\n- #4334 local translation first-checkpoint Stop head 0de990e9318582e224c6bc6ac6bd773da8d3c700: wire49285748719 and framing49285748655 Windows/Linux queued.\n- #4337 keymap picker cleanup head fd63fb72a0b417e207a8e1f71a7aed2e07651185: Windows source/native run49293246294 queued.\n- #4335 keyboard dialog reentry tests head63fb0f49ddd4cac3413417082878be1212bdc141: Windows source/native run49289660771 queued.\n- #4330 bookmark discovery Stop head42d777487172e597f7697b95e31bb1fcfa95099f: dual-OS run49273995497 queued.\nConsume exact terminal jobs and primary logs, then re-read live receiver preimages before expected-head reception. Preserve historical CEU DONE statuses, independent rights/quality/physical/manual gates and original candidate ab1f6ea; no premature merge, no CEU promotion, no final package.\n\nSelector debt: the live 55-selector workflow still lacks 13 distinct modules owned by active source/test PRs. Add only already-existing qualified test paths after source/test PRs are received and only after the current product run is terminal. Whole release remains IN_PROGRESS; D17-B IN_PROGRESS and D17-C BLOCKED.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8530,23 +8530,23 @@
     }
   },
   "latest_apstep17_notification_integration": {
-    "recorded_utc": "2026-12-14T14:06:35.353Z",
+    "recorded_utc": "2026-12-14T14:08:13.082Z",
     "receiver_pr": 2204,
     "receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
     "workflow_pr": 4346,
     "workflow_merge": "1043895efd83b8c880a00e5285942c4e4692e077",
     "workflow_blob": "f238c07b1a64f6660ad5bc8f22601b58104e9f3c",
     "notification_pr": 4343,
-    "notification_head": "13eea1c3640eebfd08720271599f36cce5b14314",
-    "notification_source_blob": "c41882db2fd594f3e60e361549b193aaf49d12e4",
-    "notification_test_blob": "1aa19d801b39a302f463455bc551cc72c5ad1492",
+    "notification_head": "4af9913d333d51d3376d95a09e77b77c6e9db954",
+    "notification_source_blob": "4ea4a157fd0bb3bc955a3f6dfb58e30fda4f529c",
+    "notification_test_blob": "4289f356414e105f4615cb4b9081727dcdf57ca0",
     "exact_source_run": {
-      "id": 49304126017,
+      "id": 49304740128,
       "status": "QUEUED",
-      "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
+      "head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
       "jobs": {
-        "windows": 151703908021,
-        "ubuntu": 151703908502
+        "ubuntu": 151706068454,
+        "windows": 151706068966
       }
     },
     "bounded_replay": {
@@ -8561,7 +8561,7 @@
       "scope": "actual extracted NotificationSchedule/NotificationWorker, real threads, controlled preferences and output; not full suite or native audio"
     },
     "current_pr_compare": {
-      "ahead_by": 8,
+      "ahead_by": 9,
       "behind_by": 0,
       "changed_paths": [
         "carr-library/src/carr_library/progress_audio.py",
@@ -8572,11 +8572,11 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4343",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4346",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1043895efd83b8c880a00e5285942c4e4692e077",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/13eea1c3640eebfd08720271599f36cce5b14314",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304126017",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/0bfd2edf1741ec12d01c9ddfd8ebdca6ad79be59/carr-library/docs/release-control/state/D16.json"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4af9913d333d51d3376d95a09e77b77c6e9db954",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304740128",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/120892a0efe10fd49501ab4f1032b9d88129c90b/carr-library/docs/release-control/state/D16.json"
     ],
-    "next_action": "Consume exact RES-04 run49304126017 on head13eea1c; require Windows151703908021 and Ubuntu151703908502 PASS, inspect full logs/JUnit for 16 suppression cases, five settlement cases and normal consumer test_operation_progress. If both pass, re-read #2204 receiver head and the two exact preimages, then merge PR4343 by expected head. After merge, run/inspect current product Source+Installed qualification; run49296993642 is stale on SHA379e38d. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence."
+    "next_action": "Consume exact RES-04 run49304740128 on head4af9913; require Ubuntu151706068454 and Windows151706068966 PASS. Inspect JUnit for 16 original suppression cases, four retained-Resume cases, five settlement cases, plus normal consumer test_operation_progress. If both pass, re-read #2204 receiver head and exact two preimages, then merge PR4343 by expected head. After merge, run/inspect current product Source+Installed qualification; run49296993642 is stale on SHA379e38d. Keep D16-B BLOCKED pending physical keyboard/audio/NVDA evidence."
   },
   "latest_apstep18_notification_integration": {
     "recorded_utc": "2026-12-14T14:05:00Z",
