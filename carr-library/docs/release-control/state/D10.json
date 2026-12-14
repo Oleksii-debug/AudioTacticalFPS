@@ -3260,5 +3260,79 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d0d093e924de6f14d62e5adb0ae435163da7c48b"
     ],
     "new_done_ceu_ids": []
+  },
+  "res07_adjacent_terminal_receipts_20261214": {
+    "status": "STREAMED_SUCCESSOR_RECEIVED_OCR_DONOR_QUALIFIED_OFFICE_NATIVE_SETUP_FAILED",
+    "updated_utc": "2026-12-14T22:18:30Z",
+    "receiver_sha": "7206fa674707b6ee8228a931b1cb57621315f78d",
+    "verified_scope": {
+      "streamed": {
+        "pr": 4097,
+        "sha": "5b51afb53655f27e3c704de1c14bc1f816d17893",
+        "run": 49332676805,
+        "linux": {
+          "job": 151805847935,
+          "strict_receipts": 78,
+          "passed": 1988,
+          "artifact": 16811776627
+        },
+        "windows": {
+          "job": 151805848544,
+          "strict_receipts": 83,
+          "passed": 1973,
+          "artifact": 16810923024
+        },
+        "failures": 0,
+        "skips": 0,
+        "each_os": "26 journal-owner and 29 streamed cases",
+        "receiver_compare": "ahead 46, behind 0; three exact postimage blobs present in live receiver; both modules remain selected by res12-recovery-source.yml",
+        "postimages": [
+          "c7ce07a556826e0342e5722fee573d6fee52891f",
+          "5680db1b33b1f8e80b42437a217e9ce5acf7c0d2",
+          "63dcf15e58384cc8b3446c96fa61cb34d8721af0"
+        ],
+        "disposition": "Do not merge again or rerun unchanged scope."
+      },
+      "detector": {
+        "pr": 4314,
+        "sha": "62e0f19ed6c2e2ee3df9205d889a7d178639f1cf",
+        "run": 49334450685,
+        "job": 151812266770,
+        "source_and_installed_strict_receipts": 30,
+        "test_executions": 2059,
+        "detector_each": 56,
+        "native_source": 28,
+        "native_installed": 26,
+        "failures": 0,
+        "skips": 0,
+        "artifact": 16811849847,
+        "current_pr_head": "d0d093e924de6f14d62e5adb0ae435163da7c48b",
+        "source_test_postimages_unchanged": true,
+        "live_still_preimages": true,
+        "disposition": "Historical exact source and installed donor proof, not current successor or OCR accuracy/NVDA."
+      },
+      "office": {
+        "pr": 4360,
+        "sha": "562687aca3599209541f73dba8bca150b83b1b3d",
+        "run": 49331539020,
+        "source_job": 151801773145,
+        "source_strict_receipts": 57,
+        "source_passed": 1778,
+        "windows_job": 151801772023,
+        "windows_status": "FAIL before dependency preparation",
+        "first_error": "The version '3.11.18' with architecture 'x64' was not found for Windows 2022.",
+        "native": "NOT_RUN",
+        "disposition": "Do not simply change to 3.11.9: actual Windows donor #4314 uses 3.11.9, office_profile.py requires >=3.11.10 for private mkdir ACL on 3.11; Windows workflow is bound to windows-cp311.lock and asserts 3.11. Need approved compatible x64 CPython 3.11 build with verified provenance and private ACL support; preserve all hash/ACL/native gates and exact LibreOffice identity. No blind retry or merge."
+      }
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49332676805",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49334450685/job/151812266770",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49331539020/job/151801772023",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/5b51afb53655f27e3c704de1c14bc1f816d17893...7206fa674707b6ee8228a931b1cb57621315f78d"
+    ],
+    "blocker": "Office Windows runtime unavailable; detector current successor not qualified here; independent OCR corpus/rights/CER/typography and manual NVDA unchanged.",
+    "next_action": "RES-10/12/15: consume streamed scoped proof already in receiver, no duplicate merge. Keep #4314 current successor distinct; resolve #4360 Windows interpreter provenance/ACL without weakening locks or assertions, then exact native qualification. Primary logs and artifact metadata checked; ZIP bytes not independently rehashed.",
+    "new_done_ceu_ids": []
   }
 }
