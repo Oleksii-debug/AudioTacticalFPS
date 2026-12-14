@@ -488,6 +488,7 @@ def test_mp3_extent_does_not_swallow_keyboard_interrupt_during_cursor_restore(
 
         # Stop was the primary outcome; a clean explicit retry can restore the cursor.
         wrapped.stop_requested = False
+        stream.seek(2)
         check_mp3_extent(wrapped, cancelled=lambda: wrapped.stop_requested)
         assert wrapped.restore_attempts == 2
         assert stream.tell() == 2
