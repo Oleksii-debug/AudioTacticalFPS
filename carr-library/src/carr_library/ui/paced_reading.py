@@ -105,6 +105,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self.alive, self.invalid, self._destroy_requested = True, False, False
             self.model = self.timer = self.appearance = None
             self._timed_display_depth = 0
+            self._closing = False
             try:
                 self._build()
             except BaseException as error:
@@ -389,11 +390,21 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 event.Skip()
 
         def on_close(self, event=None):
-            if self.alive:
-                self.on_stop()
-            self.dispose()
-            if self and self.IsModal():
-                self.EndModal(wx.ID_CANCEL)
+            if self._closing:
+                return
+            self._closing = True
+            try:
+                def end_modal():
+                    if self and self.IsModal():
+                        self.EndModal(wx.ID_CANCEL)
+
+                actions = []
+                if self.alive:
+                    actions.append(('stop', self.on_stop))
+                actions.extend((('disposal', self.dispose), ('modal exit', end_modal)))
+                _cleanup_paced_actions(actions)
+            finally:
+                self._closing = False
 
         def Destroy(self):
             if self._destroy_requested or not self:

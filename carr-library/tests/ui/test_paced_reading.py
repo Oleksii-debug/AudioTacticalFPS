@@ -545,3 +545,65 @@ def test_paced_cleanup_same_exception_is_bounded():
     assert caught.value is failure
     assert failure.__notes__ == [
         'original note', 'Paced reading second also failed (RuntimeError).']
+
+
+@pytest.mark.parametrize('faults,reenter', [
+    ((), False), (('stop',), False), (('dispose',), False),
+    (('end',), False), (('stop', 'dispose', 'end'), False), ((), True),
+])
+def test_close_settles_all_owners_preserves_first_failure_and_allows_retry(
+        paced, monkeypatch, faults, reenter):
+    dialog = paced.dialog
+    dialog.on_start()
+    calls = []
+    errors = {name: OSError(name) for name in faults}
+    modal = [True]
+    nested = [reenter]
+    original_stop, original_dispose = dialog.on_stop, dialog.dispose
+
+    def stop():
+        calls.append('stop')
+        if nested[0]:
+            nested[0] = False
+            dialog.on_close()
+        if 'stop' in errors:
+            raise errors['stop']
+        original_stop()
+
+    def dispose():
+        if not dialog.alive:
+            return original_dispose()
+        calls.append('dispose')
+        original_dispose()
+        if 'dispose' in errors:
+            raise errors['dispose']
+
+    def end_modal(value):
+        assert value == dialog.wx.ID_CANCEL
+        calls.append('end')
+        if 'end' in errors:
+            raise errors['end']
+        modal[0] = False
+
+    monkeypatch.setattr(dialog, 'on_stop', stop)
+    monkeypatch.setattr(dialog, 'dispose', dispose)
+    monkeypatch.setattr(dialog, 'IsModal', lambda: modal[0])
+    monkeypatch.setattr(dialog, 'EndModal', end_modal)
+    if faults:
+        with pytest.raises(OSError) as caught:
+            dialog.on_close()
+        assert caught.value is errors[faults[0]]
+        if len(faults) > 1:
+            assert len(caught.value.__notes__) == len(faults) - 1
+    else:
+        dialog.on_close()
+    assert calls == ['stop', 'dispose', 'end']
+    assert not dialog.alive and not dialog.timer.running
+    assert modal[0] == ('end' in faults)
+    assert paced.current == [paced.source]
+    if 'stop' not in faults:
+        assert paced.restored == [True]
+    errors.clear()
+    dialog.on_close()
+    assert not modal[0]
+    assert calls == ['stop', 'dispose', 'end'] + (['end'] if 'end' in faults else [])
