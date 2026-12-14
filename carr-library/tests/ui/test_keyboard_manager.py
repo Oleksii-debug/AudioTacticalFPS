@@ -892,15 +892,19 @@ def test_keymap_error_localization(raw, english, ukrainian):
     assert dialog_text("uk", diagnostic_argument(error.value)) == ukrainian
 
 
-def test_keymap_picker_preserves_primary_failure_when_destroy_also_fails(manager):
-    dialog = dialog_double(manager)
-    primary = RuntimeError('Synthetic picker failure')
-    cleanup = OSError('Synthetic picker cleanup failure')
+def _install_broken_keymap_picker(dialog, *, primary, cleanup, stage='ShowModal'):
     destroyed = []
 
     class BrokenChooser:
         def ShowModal(self):
-            raise primary
+            if stage == 'ShowModal':
+                raise primary
+            return dialog.wx.ID_OK
+
+        def GetPath(self):
+            if stage == 'GetPath':
+                raise primary
+            return '/unused-keymap.json'
 
         def Destroy(self):
             destroyed.append(True)
@@ -908,15 +912,103 @@ def test_keymap_picker_preserves_primary_failure_when_destroy_also_fails(manager
 
     dialog.wx = SimpleNamespace(
         FileDialog=lambda *args, **kwargs: BrokenChooser(),
-        FD_OPEN=2, FD_FILE_MUST_EXIST=4, ID_OK=1,
+        ID_OK=1, ID_CANCEL=0, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_SAVE=8,
     )
-    with pytest.raises(RuntimeError) as caught:
-        dialog._choose_keymap_path(importing=True)
+    return destroyed
+
+
+@pytest.mark.parametrize('operation', ['import_map', 'export_map'])
+@pytest.mark.parametrize('stage', ['ShowModal', 'GetPath'])
+def test_keymap_picker_failure_keeps_primary_user_diagnostic_when_destroy_fails(
+        manager, operation, stage):
+    dialog = dialog_double(manager)
+    primary = RuntimeError('Synthetic picker failure')
+    cleanup = OSError('Synthetic picker cleanup failure')
+    destroyed = _install_broken_keymap_picker(
+        dialog, primary=primary, cleanup=cleanup, stage=stage)
+
+    getattr(dialog, operation)()
+
+    assert destroyed == [True]
+    assert dialog.messages and 'Synthetic picker failure' in dialog.messages[-1]
+    assert 'Synthetic picker cleanup failure' not in dialog.messages[-1]
+    assert dialog._nested is False
+
+
+@pytest.mark.parametrize('operation', ['import_map', 'export_map'])
+def test_keymap_picker_keyboard_interrupt_survives_cleanup_failure(manager, operation):
+    dialog = dialog_double(manager)
+    primary = KeyboardInterrupt('Synthetic picker interrupt')
+    cleanup = OSError('Synthetic picker cleanup failure')
+    destroyed = _install_broken_keymap_picker(dialog, primary=primary, cleanup=cleanup)
+
+    with pytest.raises(KeyboardInterrupt) as caught:
+        getattr(dialog, operation)()
 
     assert caught.value is primary
     assert destroyed == [True]
     assert any('Keyboard dialog cleanup also failed: OSError' in note
                for note in caught.value.__notes__)
+    assert dialog._nested is False
+
+
+@pytest.mark.parametrize('operation', ['import_map', 'export_map'])
+def test_keymap_picker_cleanup_only_failure_is_visible_and_normal_retry_works(
+        manager, tmp_path, monkeypatch, operation):
+    dialog = dialog_double(manager)
+    cleanup = OSError('Synthetic cleanup-only failure')
+    destroyed = []
+
+    class CancelChooser:
+        def ShowModal(self):
+            return dialog.wx.ID_CANCEL
+
+        def Destroy(self):
+            destroyed.append('failed')
+            raise cleanup
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=lambda *args, **kwargs: CancelChooser(),
+        ID_OK=1, ID_CANCEL=0, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_SAVE=8,
+    )
+    if operation == 'import_map':
+        path = tmp_path / 'valid-keymap.json'
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+    else:
+        path = tmp_path / 'exported-keymap.json'
+        writes = []
+        monkeypatch.setattr(
+            'carr_library.ui.keyboard_settings.approve_export_destination',
+            lambda *args, **kwargs: object())
+        monkeypatch.setattr(
+            'carr_library.ui.keyboard_settings.write_export',
+            lambda *args, **kwargs: writes.append((args, kwargs)))
+
+    getattr(dialog, operation)()
+    assert any('Synthetic cleanup-only failure' in message for message in dialog.messages)
+    assert dialog._nested is False
+
+    class WorkingChooser:
+        def ShowModal(self):
+            return dialog.wx.ID_OK
+
+        def GetPath(self):
+            return str(path)
+
+        def Destroy(self):
+            destroyed.append('retry')
+
+    dialog.wx.FileDialog = lambda *args, **kwargs: WorkingChooser()
+    getattr(dialog, operation)()
+
+    assert destroyed == ['failed', 'retry']
+    assert dialog._nested is False
+    if operation == 'import_map':
+        assert dialog.draft == {'library.import': 'Ctrl+J'}
+        assert 'Keymap imported into the draft.' in dialog.messages[-1]
+    else:
+        assert len(writes) == 1
+        assert 'The draft keymap was exported.' in dialog.messages[-1]
 
 
 def test_keymap_picker_does_not_suppress_process_control_from_destroy(manager):
