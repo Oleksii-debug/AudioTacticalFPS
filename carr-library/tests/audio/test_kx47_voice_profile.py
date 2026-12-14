@@ -1331,3 +1331,31 @@ def test_openvoice_ordinary_nested_replacement_survives_parent_cleanup(tmp_path)
     assert cleanup.retry_retained_private_cleanup() == 0
     assert not Path(outer).exists()
     assert (replacement / 'replacement.bin').read_bytes() == b'independent bytes'
+
+
+def test_openvoice_parent_owner_waits_for_active_unowned_nested_stage(tmp_path):
+    from carr_library.audio import cleanup
+
+    outer = cleanup.PrivateScratchDirectory(prefix='.kx47-outer-', dir=tmp_path)
+    owner = cleanup.CleanupOwner(lambda: True)
+    owner.retain_private_stage(outer, settle_on_quiescence=False)
+    inner = cleanup.PrivateScratchDirectory(prefix='.kx47-inner-', dir=outer.name)
+    marker = Path(inner.name) / 'private.bin'
+    marker.write_bytes(b'active nested private scratch')
+    assert owner.close()
+
+    # The inner stage is live but has not failed or transferred to an owner.
+    # A parent retry must not recursively remove bytes still owned by that
+    # active nested operation.
+    assert cleanup.retry_retained_private_cleanup() == 1
+    assert marker.read_bytes() == b'active nested private scratch'
+    assert Path(outer.name).is_dir()
+    assert owner.private_cleanup_pending
+
+    inner.cleanup()
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not Path(outer.name).exists()
+    assert not owner.private_cleanup_pending
+    assert owner not in cleanup._PRIVATE_RETAINED
+    assert outer not in cleanup._PRIVATE_STAGES
+    assert inner not in cleanup._PRIVATE_STAGES

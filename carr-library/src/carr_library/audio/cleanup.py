@@ -18,6 +18,7 @@ from .capture_types import AudioCleanupPending
 _RETAINED = set()
 _PRIVATE_RETAINED = set()
 _PRIVATE_STAGE_OWNERS = {}
+_PRIVATE_STAGES = set()
 _RETAINED_LOCK = threading.Lock()
 
 
@@ -25,11 +26,15 @@ class PrivateScratchDirectory:
     """Explicitly owned scratch; never delete a replaced directory on retry."""
 
     def __init__(self, *, prefix, dir):
-        parent = os.path.abspath(dir)
-        self._parent_identity = self._identity(parent)
-        self.name = mkdtemp(prefix=prefix, dir=parent)
-        self._stage_identity = self._identity(self.name)
-        self._cleaned = False
+        # Serialize creation with parent cleanup: a nested stage must either
+        # register before the parent checks descendants or fail after removal.
+        with _RETAINED_LOCK:
+            parent = os.path.abspath(dir)
+            self._parent_identity = self._identity(parent)
+            self.name = mkdtemp(prefix=prefix, dir=parent)
+            self._stage_identity = self._identity(self.name)
+            self._cleaned = False
+            _PRIVATE_STAGES.add(self)
 
     @staticmethod
     def _identity(path):
@@ -41,20 +46,21 @@ class PrivateScratchDirectory:
         return info.st_dev, info.st_ino
 
     def cleanup(self):
-        if self._cleaned:
-            return
-        if (self._identity(os.path.dirname(self.name)) != self._parent_identity
-                or self._identity(self.name) != self._stage_identity):
-            raise OSError('Private scratch directory identity changed.')
-        # Another owner may retain a failed nested stage. Never remove that
-        # stage (or a substituted directory at its path) through this parent.
-        prefix = os.path.normcase(self.name) + os.sep
+        # Keep the descendant check and recursive removal atomic with respect
+        # to creation/registration of every live private stage.
         with _RETAINED_LOCK:
+            if self._cleaned:
+                return
+            if (self._identity(os.path.dirname(self.name)) != self._parent_identity
+                    or self._identity(self.name) != self._stage_identity):
+                raise OSError('Private scratch directory identity changed.')
+            prefix = os.path.normcase(self.name) + os.sep
             if any(other is not self and os.path.normcase(other.name).startswith(prefix)
-                   for other in _PRIVATE_STAGE_OWNERS):
-                raise OSError('A nested private scratch directory is still retained.')
-        rmtree(self.name)
-        self._cleaned = True
+                   for other in _PRIVATE_STAGES):
+                raise OSError('A nested private scratch directory is still active.')
+            rmtree(self.name)
+            self._cleaned = True
+            _PRIVATE_STAGES.discard(self)
 
 
 class CleanupOwner:
