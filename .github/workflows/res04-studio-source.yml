@@ -206,7 +206,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 10
         run: |
-          python scripts/ci_check.py --jobs 2 tests/ui/test_res03_recovery_ownership.py tests/ui/test_audio_studio.py tests/audio/test_res03_literal_silent_publication.py tests/audio/test_res03_publication_verify_boundary.py tests/audio/test_res05_studio_render_summary.py tests/ui/test_res13_studio_output_locale.py 2>&1 | Tee-Object studio-source-results/strict-recovery-publication-warning.txt
+          python scripts/ci_check.py --jobs 2 tests/ui/test_res03_recovery_ownership.py tests/ui/test_audio_studio.py tests/audio/test_res03_literal_silent_publication.py tests/audio/test_res03_publication_verify_boundary.py tests/audio/test_res05_studio_render_summary.py tests/audio/test_res05_pcm_warning.py tests/ui/test_res13_studio_output_locale.py 2>&1 | Tee-Object studio-source-results/strict-recovery-publication-warning.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the exact public Piper runtime and three-speaker model
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
