@@ -105,8 +105,9 @@ def anchor_locations(anchor):
         for row in anchor.positions)
 
 
-def validate_anchor(value, text):
+def validate_anchor(value, text, *, cancelled=lambda: False):
     """Validate every exact slice, preserving historical verification as data."""
+    _cancel(cancelled)
     if (type(value) is not dict or set(value) != _ANCHOR_FIELDS
             or value['quotation_authority'] is not False
             or type(value['positions']) not in (list, tuple)
@@ -114,6 +115,7 @@ def validate_anchor(value, text):
         raise ValueError('Invalid reading-copy source anchor.')
     previous, positions = None, []
     for item in value['positions']:
+        _cancel(cancelled)
         if (type(item) is not dict or set(item) != _POSITION_FIELDS
                 or type(item['ordinal']) is not int or not 1 <= item['ordinal'] <= MAX_SOURCE_ORDINAL
                 or type(item['start']) is not int or type(item['end']) is not int
@@ -123,6 +125,7 @@ def validate_anchor(value, text):
         row = SourcePosition(**item)
         ReadingLocation(value['workspace'], value['edition'], value['revision'],
                         row.kind, row.index, row.text_sha256, value['asset_sha256'])
+        _cancel(cancelled)
         if previous is None:
             if row.start != 0:
                 raise ValueError('The first source position must begin the reading snapshot.')
@@ -130,17 +133,21 @@ def validate_anchor(value, text):
               or row.index <= previous.index or row.start != previous.end + 2
               or text[previous.end:row.start] != '\n\n'):
             raise ValueError('Invalid source position order or narration separator.')
-        if sha256(text[row.start:row.end].encode('utf-8')).hexdigest() != row.text_sha256:
+        digest = sha256(text[row.start:row.end].encode('utf-8')).hexdigest()
+        _cancel(cancelled)
+        if digest != row.text_sha256:
             raise ValueError('Reading-copy source position checksum mismatch.')
         positions.append(row)
         previous = row
+    _cancel(cancelled)
     if previous.end != len(text):
         raise ValueError('Unmapped text follows the last source position.')
     return SourceAnchor(value['workspace'], value['edition'], value['revision'],
                         value['asset_sha256'], tuple(positions))
 
 
-def _old_anchor(value, text, *, flag):
+def _old_anchor(value, text, *, flag, cancelled=lambda: False):
+    _cancel(cancelled)
     fields = {'schema', 'workspace', 'edition', 'revision', 'asset_sha256',
               'positions', 'derived_separators', 'quotation_authority'}
     if (type(value) is not dict or set(value) != fields
@@ -150,6 +157,7 @@ def _old_anchor(value, text, *, flag):
         raise ValueError('Unsupported legacy reading-copy source format.')
     positions = []
     for row in value['positions']:
+        _cancel(cancelled)
         if type(row) is not dict or set(row) != (_POSITION_FIELDS - {'text_verified_at_capture'}) | {flag}:
             raise ValueError('Invalid or mixed legacy reading-copy source position.')
         positions.append({**{key: part for key, part in row.items() if key != flag},
@@ -157,7 +165,8 @@ def _old_anchor(value, text, *, flag):
     anchor = validate_anchor({
         **{key: value[key] for key in ('workspace', 'edition', 'revision',
                                      'asset_sha256', 'quotation_authority')},
-        'positions': positions}, text)
+        'positions': positions}, text, cancelled=cancelled)
+    _cancel(cancelled)
     separators = value['derived_separators']
     expected = [{'start': first.end, 'end': second.start}
                 for first, second in zip(anchor.positions, anchor.positions[1:])]
@@ -343,11 +352,13 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
         anchor = None
         if version2:
             if 'source_origin' in value:
-                anchor = _old_anchor(value['source_origin'], source, flag='text_verified')
+                anchor = _old_anchor(value['source_origin'], source, flag='text_verified',
+                                     cancelled=cancelled)
             elif type(value['source_anchor']) is dict and 'schema' in value['source_anchor']:
-                anchor = _old_anchor(value['source_anchor'], source, flag='text_verified_at_read')
+                anchor = _old_anchor(value['source_anchor'], source, flag='text_verified_at_read',
+                                     cancelled=cancelled)
             else:
-                anchor = validate_anchor(value['source_anchor'], source)
+                anchor = validate_anchor(value['source_anchor'], source, cancelled=cancelled)
         if type(value['edits']) is not list or len(value['edits']) > MAX_EDITS:
             raise ValueError('Invalid legacy reading history length.')
         edits = []
