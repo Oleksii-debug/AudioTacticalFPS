@@ -4834,7 +4834,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T20:15:14.648Z",
+  "updated_utc": "2026-12-14T20:17:49Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -6843,7 +6843,7 @@
     "superseded_reason": "Follow-up commit corrected the escaped newline in the May positive-name regression; use APSTEP69 head."
   },
   "res15_apstep68_d03_postquote_coverage_and_fixture_repair_20261214": {
-    "recorded_utc": "2026-12-14T20:13:23Z",
+    "recorded_utc": "2026-12-14T20:17:49Z",
     "status": "TEST_COVERAGE_SUCCESSOR_OPEN_NO_EXACT_ACTIONS_RUN",
     "direction": "D03",
     "selected_ceu": "D03-B",
@@ -6853,15 +6853,16 @@
     "prepared_guard_sha": "81b889d9de6f3219ff915731b6bae6732f070797",
     "successor_pr": 4403,
     "successor_branch": "resonance/product-completion-d03-article-guard-coverage-20261214",
-    "successor_head_sha": "2085b52b7af8453c0e2b80846a137b14ccd7e333",
+    "successor_head_sha": "98aa93ad64eeadec631cbedbf4c69f7d885453a1",
     "successor_parent_sha": "81b889d9de6f3219ff915731b6bae6732f070797",
     "latest_commit": "test(res03): preserve single-word names after dialogue",
-    "latest_test_blob": "598360af06be700d9b10d3f329865340f1147dc9",
+    "latest_test_blob": "e2fbfa8ae622384a3b76dfb05d43209da9a36eb0",
     "verified_changes": [
       "Post-quote subject attribution through suggest(): In June, On January, Early Monday, Late Friday, During May, including multi-token forms.",
       "Direct Turn and explicit-label negative coverage for In early June, Early Monday morning and Late Friday evening.",
       "Positive controls May, Dawn and Spring retained in before/after and post-quote subject forms.",
-      "Corrected the prior May fixture from two backslashes before n to a single Python newline escape; readback blob matches."
+      "Corrected the prior May fixture from two backslashes before n to a single Python newline escape; readback blob matches.",
+      "Added post-quote subject positive control for article-bearing The King."
     ],
     "closed_superseded_prs": [
       {
@@ -6876,14 +6877,45 @@
       }
     ],
     "actions": {
-      "push_runs": [],
-      "pull_request_trigger": "not configured on the product workflow",
-      "exact_head_status": "NOT_RUN"
+      "push_runs": [
+        {
+          "id": 49383023868,
+          "workflow": "Resonance product completion qualification",
+          "status": "queued",
+          "attempt": 1,
+          "head_sha": "98aa93ad64eeadec631cbedbf4c69f7d885453a1"
+        },
+        {
+          "id": 49383023685,
+          "workflow": "RES-08 integrated player and converter source qualification",
+          "status": "queued",
+          "attempt": 1,
+          "head_sha": "98aa93ad64eeadec631cbedbf4c69f7d885453a1"
+        }
+      ],
+      "pull_request_trigger": false,
+      "exact_head_status": "QUEUED"
     },
     "repository_pytest": "NOT_RUN",
     "installed_wheel": "NOT_RUN",
     "whole_criterion_promoted": false,
-    "next_action": "After #4391's frozen exact runs terminate, review #4403 and re-anchor the prepared source/test changes to the then-live #2204 receiver with expected-head protection. Run the full test_res03_dialogue_reporting_context.py module, exact dual-OS Source+Installed and RES-08 qualification on the same received head; inspect JUnit, installed origins and the saved-project reopen. D03-B remains IN_PROGRESS; independent real-episode/listening/quality and native/manual checks remain open."
+    "next_action": "Consume exact-head product run 49383023868 and RES-08 run 49383023685. Wait for both to become terminal; inspect Windows/Ubuntu Source+Installed logs, JUnit, checkout SHA and installed origins. Then review the full D03 test module and saved-project reopen on the exact received head. Keep #4391 frozen until its original runs 49371512488 and 49371512714 are terminal; re-read live #2204 before re-anchoring. D03-B remains IN_PROGRESS; human listening/quality and native/manual evidence remain open.",
+    "exact_runs": [
+      {
+        "id": 49383023868,
+        "workflow": "Resonance product completion qualification",
+        "status": "queued",
+        "attempt": 1,
+        "head_sha": "98aa93ad64eeadec631cbedbf4c69f7d885453a1"
+      },
+      {
+        "id": 49383023685,
+        "workflow": "RES-08 integrated player and converter source qualification",
+        "status": "queued",
+        "attempt": 1,
+        "head_sha": "98aa93ad64eeadec631cbedbf4c69f7d885453a1"
+      }
+    ]
   },
   "res15_apstep69_d03_may_test_literal_repair_20261214": {
     "status": "PREPARED_SUCCESSOR_TEST_LITERAL_REPAIRED_NO_FULL_TEST_OR_ACTIONS_CLAIM",
