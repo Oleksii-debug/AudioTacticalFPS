@@ -5,7 +5,7 @@ They are never concatenated into a claimed source transcription. A coherent
 whole-page second pass may replace the displayed OCR candidate; all baseline
 bytes and the unverified review state remain explicit.
 """
-from contextlib import closing
+from contextlib import contextmanager
 from hashlib import sha256
 import csv
 import json
@@ -25,6 +25,22 @@ MAX_BASELINE_BYTES = 1024 * 1024
 MAX_SECOND_PASS_BYTES = 512 * 1024
 MAX_REGIONAL_PIXELS = 20_000_000
 MAX_EXTRA_SECONDS = 12.0
+
+
+@contextmanager
+def _owned_crop(crop):
+    """Release the derived raster without hiding the recognition outcome."""
+    try:
+        yield crop
+    except BaseException:
+        try:
+            crop.close()
+        except BaseException:
+            # Preserve the initiating exception, especially InterruptedError.
+            pass
+        raise
+    else:
+        crop.close()
 
 
 def _bytes(value):
@@ -208,7 +224,7 @@ def language_candidates(image, raw, tsv, config, remaining, recognize, *,
                     return result, None
                 continue
             total_pixels += pixels
-            with closing(image.crop((left, top, right, bottom))) as crop:
+            with _owned_crop(image.crop((left, top, right, bottom))) as crop:
                 observation.update(crop_bbox=[left, top, right - left, bottom - top],
                     crop_rgb_sha256=sha256(crop.tobytes()).hexdigest(),
                     crop_coordinate_frame=('crop_pixels_top_left; add crop_bbox left/top for source pixels'
@@ -223,6 +239,8 @@ def language_candidates(image, raw, tsv, config, remaining, recognize, *,
                 if not candidate_blocks:
                     # No recognized words cannot establish a complete regional inventory.
                     deferred = True
+            # Closing the owned crop is part of the operation, not publication.
+            extra_remaining()
             if not append_observation(observation):
                 return result, None
         result['regional_pixels'] = total_pixels
