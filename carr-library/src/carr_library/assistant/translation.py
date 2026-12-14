@@ -291,9 +291,14 @@ class TranslationService:
             job['structure'] = structure
         # Validation proves exact profile/request hashes, call count and budget.
         # It precedes publication and every possible provider call.
-        if cancelled():
-            raise InterruptedError('Translation preparation cancelled before a job was committed.')
-        self.jobs.save(job, new=True)
+        def admit():
+            if cancelled():
+                raise InterruptedError('Translation preparation cancelled before a job was committed.')
+
+        admit()
+        # The store may wait for writers and scan/validate the retained state.
+        # A Stop during that work must still prevent first publication.
+        self.jobs.save(job, new=True, before_publish=admit)
         return job['id']
 
     def _verify_structure_sources(self, structure, *, cancelled=lambda: False):

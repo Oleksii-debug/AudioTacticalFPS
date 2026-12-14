@@ -177,19 +177,25 @@ def retained_receipts(root, *, cancelled=lambda: False):
 
 
 def _source(root, clip, rate, cancelled):
+    check_cancelled(cancelled)
     path = checked_directory(root / 'assets') / clip.asset
+    check_cancelled(cancelled)
     source_info = regular_file(path)
     if source_info.st_nlink != 1:
         raise ValueError('Retained consolidation audio cannot have hard-link aliases.')
     stamp = file_identity(source_info)
     with verified_reader(path, expected_identity=stamp):
+        check_cancelled(cancelled)
         info = audio.wav_info(path)
+        check_cancelled(cancelled)
         if not 0 < regular_file(path).st_size <= MAX_SOURCE_BYTES:
             raise ValueError('Consolidation needs bounded retained PCM sources.')
         row = {'asset': clip.asset, 'bytes': regular_file(path).st_size,
                'sha256': sha256_file(path, cancelled=cancelled, expected_identity=stamp),
                'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames}
+        check_cancelled(cancelled)
         window = clip_window(clip, info, rate)
+    check_cancelled(cancelled)
     return path, stamp, row, window
 
 
@@ -231,6 +237,7 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
 
     root_stamp = checked_directory(root).stat()
     root_identity = root_stamp.st_dev, root_stamp.st_ino
+    check_cancelled(cancelled)
     ordered = sorted(((first, _source(root, first, sample_rate, cancelled)),
                       (second, _source(root, second, sample_rate, cancelled))),
                      key=lambda pair: pair[1][3].start_frame)
@@ -240,10 +247,15 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
     frames = a[3].frames + b[3].frames
     if frames > MAX_CLIP_SECONDS * sample_rate or frames * 4 + 65536 > MAX_SOURCE_BYTES:
         raise ValueError('The resulting independent PCM asset exceeds its bounded source profile.')
+    check_cancelled(cancelled)
     binary = Path(audio.trusted_ffmpeg(ffmpeg))
+    check_cancelled(cancelled)
     binary_stamp = file_identity(regular_file(binary))
     with verified_reader(binary, expected_identity=binary_stamp):
+        check_cancelled(cancelled)
         processor = audio.ffmpeg_identity(binary, cancelled=cancelled)
+        check_cancelled(cancelled)
+    check_cancelled(cancelled)
     recipe = {'schema': SCHEMA, 'clip_revision': CLIP_MIX_REVISION,
               'sample_rate': sample_rate, 'processor': processor,
               'inputs': [{'clip': asdict(clip), 'audio': item[2]} for clip, item in ordered]}
@@ -281,6 +293,7 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
                 count += 1
                 if count >= MAX_RECEIPTS:
                     raise ValueError('The project already has its maximum consolidation receipts.')
+    check_cancelled(cancelled)
     # Two processed clips, their exact concatenation, an independent retained
     # copy and the existing copy publisher's stage can coexist.
     estimate = frames * 4 * 4 + 5 * 65536 + MAX_RECEIPT_BYTES

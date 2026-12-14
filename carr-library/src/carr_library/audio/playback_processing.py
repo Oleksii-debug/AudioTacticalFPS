@@ -118,14 +118,19 @@ class PreparedPlayback:
                 if cancelled():
                     raise InterruptedError('Playback preparation cancelled.')
                 block = stream.read(min(1024**2, remaining))
+                if cancelled():
+                    raise InterruptedError('Playback preparation cancelled.')
                 if not block:
                     raise ValueError('Prepared playback PCM was truncated.')
                 hashed.update(block)
                 remaining -= len(block)
-            if stream.read(1) or hashed.hexdigest() != self.audio_sha256:
-                raise ValueError('Prepared playback PCM changed; prepare it again.')
             if cancelled():
                 raise InterruptedError('Playback preparation cancelled.')
+            tail = stream.read(1)
+            if cancelled():
+                raise InterruptedError('Playback preparation cancelled.')
+            if tail or hashed.hexdigest() != self.audio_sha256:
+                raise ValueError('Prepared playback PCM changed; prepare it again.')
             if (stream_change_time(stream) != native
                     or file_identity(os.fstat(stream.fileno())) != self.audio_identity
                     or file_identity(regular_file(self.audio)) != self.audio_identity):
