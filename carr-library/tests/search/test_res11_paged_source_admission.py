@@ -136,3 +136,73 @@ def test_paged_fixture_ids_fit_native_environment(request):
              if item.path == request.node.path]
     assert items
     assert all(len(item.nodeid.encode('utf-16-le')) // 2 < 1024 for item in items)
+
+
+@pytest.mark.parametrize('case', ['ordinary', 'fetch-primary', 'close-primary',
+                                  'invalid-primary', 'stop-fetch', 'stop-close'])
+def test_paged_source_read_settlement(db, case):
+    raw = 'Їжак🙂'
+    digest = sha256(raw.encode('utf-8')).hexdigest()
+    insert(db, '' if case in ('invalid-primary', 'stop-fetch') else raw, digest)
+    row = (1, 'W', 'ed', 'rev', ASSET, 1, 1, None, 0, len(raw), digest, 'work')
+    stopped = False
+    primary = RuntimeError('primary read')
+    cleanup = OSError('cleanup')
+    stop = InterruptedError('Stop')
+    cursor = None
+    closes = 0
+
+    class ReadCursor:
+        def fetchone(self):
+            nonlocal stopped
+            if case == 'fetch-primary':
+                raise primary
+            value = cursor.fetchone()
+            if case == 'stop-fetch':
+                stopped = True
+            return value
+
+        def close(self):
+            nonlocal closes, stopped
+            closes += 1
+            cursor.close()
+            if case == 'stop-close':
+                stopped = True
+            if case in ('fetch-primary', 'close-primary', 'invalid-primary'):
+                raise cleanup
+
+    def execute(*args):
+        nonlocal cursor
+        cursor = db.execute(*args)
+        return ReadCursor()
+
+    def check():
+        if stopped:
+            raise stop
+
+    def run():
+        return pag._read_source(SimpleNamespace(execute=execute), row, 'W', check)
+
+    before = tuple(db.iterdump())
+    if case == 'ordinary':
+        assert run()[0] == raw
+    elif case == 'invalid-primary':
+        with pytest.raises(ValueError, match='Invalid source text') as caught:
+            run()
+        assert 'cleanup failure' in ' '.join(getattr(caught.value, '__notes__', []))
+    else:
+        expected = {'fetch-primary': primary, 'close-primary': cleanup,
+                    'stop-fetch': stop, 'stop-close': stop}[case]
+        with pytest.raises(type(expected)) as caught:
+            run()
+        assert caught.value is expected
+        if case == 'fetch-primary':
+            assert 'cleanup failure' in ' '.join(getattr(primary, '__notes__', []))
+    assert closes == 1
+    with pytest.raises(sqlite3.ProgrammingError):
+        cursor.fetchone()
+    assert tuple(db.iterdump()) == before
+    # Ordinary retry, using the same database connection and exact text.
+    if case in ('invalid-primary', 'stop-fetch'):
+        db.execute('UPDATE page SET raw=? WHERE id=1', (raw,))
+    assert pag._read_source(db, row, 'W', lambda: None)[0] == raw

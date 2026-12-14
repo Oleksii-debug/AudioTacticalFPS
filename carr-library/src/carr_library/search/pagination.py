@@ -203,16 +203,25 @@ def _read_source(db, row, workspace, check):
     # SQLite length(text) stops at the first NUL. Independently bound the
     # actual byte payload and recheck its complete text identity in SQL,
     # before a damaged or changed value is materialized in Python.
-    raw = db.execute(
+    rows = db.execute(
         "SELECT CASE WHEN typeof(raw)='text' "
         "AND length(CAST(raw AS BLOB)) <= ? AND instr(raw,char(0))=0 "
         "AND length(raw)=? THEN raw END FROM page WHERE id=? AND revision=?",
-        (4 * length, length, page, revision)).fetchone()
-    if raw is None or not isinstance(raw[0], str) or len(raw[0]) != length or '\x00' in raw[0]:
-        raise ValueError('Invalid source text in search page.')
-    raw = raw[0]
-    if sha256(raw.encode('utf-8')).hexdigest() != digest:
-        raise ValueError('The stored source text has been damaged.')
+        (4 * length, length, page, revision))
+    primary = None
+    try:
+        raw = rows.fetchone()
+        check()
+        if raw is None or not isinstance(raw[0], str) or len(raw[0]) != length or '\x00' in raw[0]:
+            raise ValueError('Invalid source text in search page.')
+        raw = raw[0]
+        if sha256(raw.encode('utf-8')).hexdigest() != digest:
+            raise ValueError('The stored source text has been damaged.')
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_rows(rows, primary)
     check()
     hit = dict(workspace_id=workspace, edition_id=edition, revision_id=revision,
         asset_sha256=asset, page_id=page, segment_index=ordinal if physical is None else None,
