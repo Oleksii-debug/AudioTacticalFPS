@@ -99,7 +99,8 @@ def preset_harness(tmp_path):
 
     ns = dict(wx=SimpleNamespace(FileDialog=picker, SingleChoiceDialog=picker, ID_OK=1, FD_SAVE=2,
                                  FD_OPEN=4, FD_FILE_MUST_EXIST=8),
-              dialog=None, Path=Path, current_role=lambda: 'Narrator', editor=editor,
+              dialog=SimpleNamespace(IsModal=lambda: True), Path=Path,
+              _owned_effect_dialog=audio_effects._owned_effect_dialog, current_role=lambda: 'Narrator', editor=editor,
               refresh=lambda: None, report=messages.append, target_name=str,
               preset_name=name, preview=preview, buttons={'apply_preset': button},
               load_preset=load, builtin_effect_presets=builtin_effect_presets,

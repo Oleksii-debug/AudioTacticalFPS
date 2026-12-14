@@ -527,33 +527,49 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                 if candidate is not None:
                     preview_preset(candidate)
                 return
+            if not dialog.IsModal():
+                return
             preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None
+            if not dialog.IsModal():
+                return
             picker = wx.FileDialog(dialog,
                 tr('Save a reusable effect preset' if preset else 'Load an effect preset'),
                 wildcard=tr('Effect presets (*.json)|*.json'),
                 style=wx.FD_SAVE if preset else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-            try:
-                if picker.ShowModal() != wx.ID_OK:
+            with _owned_effect_dialog(picker, language):
+                if picker.ShowModal() != wx.ID_OK or not dialog.IsModal():
                     return
                 path = Path(picker.GetPath())
-            finally:
-                picker.Destroy()
+            # The selected path is not a settled action until native cleanup
+            # succeeds and the parent still owns the draft.
+            if not dialog.IsModal():
+                return
             if preset is not None:
                 protect_destination(path)
+                if not dialog.IsModal():
+                    return
                 approval = approve_export_destination(dialog, path, private_root=private_root)
-                if approval is None:
+                if approval is None or not dialog.IsModal():
                     return
                 save_preset(path, preset, private_root=private_root, approval=approval)
-                report(tr('Preset "{name}" saved separately. The project draft is not yet changed.', name=preset.name))
+                if dialog.IsModal():
+                    report(tr('Preset "{name}" saved separately. The project draft is not yet changed.', name=preset.name))
             else:
                 # Reuse the replacement-admission rule from #391: cancellation of
                 # the picker preserves the preview, but a failed selected load does not.
                 loaded = None
                 buttons['apply_preset'].Enable(False)
+                if not dialog.IsModal():
+                    return
                 preview.ChangeValue(tr('No preset loaded.'))
-                preview_preset(load_preset(path))
+                if not dialog.IsModal():
+                    return
+                candidate = load_preset(path)
+                if dialog.IsModal():
+                    preview_preset(candidate)
         except (ValueError, TypeError, OSError, RuntimeError) as exc:
-            report(exc)
+            if dialog.IsModal():
+                report(exc)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
     for action, label in (('load_preset', 'Load preset...'), ('apply_preset', 'Apply loaded preset'),

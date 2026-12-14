@@ -238,7 +238,7 @@ def outer_harness(candidate, *, loaded=None, source='[effect Narrator gain gain_
         inputs.append(existing)
         return candidate
 
-    namespace = dict(dialog=None, current_role=lambda: 'Narrator', editor=editor,
+    namespace = dict(dialog=SimpleNamespace(IsModal=lambda: True), current_role=lambda: 'Narrator', editor=editor,
         refresh=lambda: None, target_name=str, preset_name=name, preview=preview,
         buttons={'apply_preset': button}, report=messages.append,
         language='en', tr=lambda message, **values: studio_text('en', message, **values),
@@ -747,3 +747,156 @@ def test_effect_dialog_preserves_primary_error_and_rejects_late_native_apply(
               else 'Також не вдалося закрити діалог ефектів:')
     assert any(note.startswith(prefix) for note in caught.value.__notes__)
     assert preset.to_text() == original and editor.script() == source
+
+
+@pytest.fixture
+def preset_file_peer(outer_wx_peer):
+    wx, dialogs = outer_wx_peer
+    selection = SimpleNamespace(path=None, mode='ok', destroys=[])
+
+    def picker(parent, *args, **kwargs):
+        def destroy():
+            selection.destroys.append(selection.mode)
+            if selection.mode == 'parent-cancel':
+                parent.EndModal(wx.ID_CANCEL)
+            return selection.mode != 'refuse'
+        return SimpleNamespace(ShowModal=lambda: wx.ID_OK,
+                               GetPath=lambda: str(selection.path), Destroy=destroy)
+
+    wx.FileDialog = picker
+    wx.FD_SAVE, wx.FD_OPEN, wx.FD_FILE_MUST_EXIST = 1, 2, 4
+    return wx, dialogs, selection
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['refuse', 'parent-cancel', 'protect-cancel', 'approval-cancel'])
+def test_preset_save_requires_live_parent_and_settled_picker(
+        preset_file_peer, tmp_path, monkeypatch, language, boundary):
+    from carr_library.audio.effect_editing import load_preset, save_preset
+    from carr_library.research.export_file import capture_export_destination
+    from carr_library.ui import export_destination
+
+    wx, _, selection = preset_file_peer
+    root = tmp_path / 'library'
+    root.mkdir()
+    target = tmp_path / 'saved.json'
+    old = graphic_equalizer_preset((2,) + (0,) * 9, name='Original')
+    save_preset(target, old, private_root=root,
+                approval=capture_export_destination(target, private_root=root))
+    before = target.read_bytes()
+    selection.path = target
+    source = '[effect Narrator gain gain_db=-3]\nExact words.'
+    editor = RoleEffectEditor(source)
+    observed = []
+    parent = {}
+    failing = True
+    original_approval = export_destination.approve_export_destination
+
+    def protect(path):
+        assert path == target
+        observed.append('protect')
+        if failing and boundary == 'protect-cancel':
+            parent['dialog'].EndModal(wx.ID_CANCEL)
+
+    def approve(dialog, path, *, private_root):
+        observed.append('approval')
+        def confirm(owner, destination):
+            assert owner is dialog and destination == target
+            observed.append('confirm')
+            if failing and boundary == 'approval-cancel':
+                dialog.EndModal(wx.ID_CANCEL)
+            return True
+        return original_approval(dialog, path, private_root=private_root, confirm=confirm)
+
+    monkeypatch.setattr(export_destination, 'approve_export_destination', approve)
+
+    def ready(dialog, controls, buttons, status):
+        parent['dialog'] = dialog
+        controls['preset_name'].ChangeValue('Replacement')
+        _click_outer(wx, buttons, 'save_preset')
+        if failing and boundary == 'refuse':
+            assert dialog.IsModal()
+            assert status.GetValue() == studio_text(language, 'The effect dialog did not confirm closure.')
+        if dialog.IsModal():
+            dialog.EndModal(wx.ID_CANCEL)
+
+    selection.mode = boundary if boundary in ('refuse', 'parent-cancel') else 'ok'
+    assert audio_effects.show_effect_editor(None, editor, private_root=root,
+                                            protect_destination=protect, on_ready=ready,
+                                            language=language) is None
+    assert target.read_bytes() == before and load_preset(target) == old
+    expected = {'refuse': [], 'parent-cancel': [], 'protect-cancel': ['protect'],
+                'approval-cancel': ['protect', 'approval', 'confirm']}[boundary]
+    assert observed == expected and len(selection.destroys) == 1
+    assert editor.script() == source
+
+    # A new explicit action may replace the same approved file normally.
+    failing = False
+    selection.mode = 'ok'
+    observed.clear()
+    assert audio_effects.show_effect_editor(None, editor, private_root=root,
+                                            protect_destination=protect, on_ready=ready,
+                                            language=language) is None
+    assert observed == ['protect', 'approval', 'confirm']
+    restored = load_preset(target)
+    assert restored.name == 'Replacement' and restored.effects == editor.effects('Narrator')
+    assert editor.script() == source
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['refuse', 'parent-cancel'])
+def test_preset_load_requires_settled_picker_without_revoking_prior_review(
+        preset_file_peer, tmp_path, monkeypatch, language, boundary):
+    from carr_library.audio import effect_editing
+    from carr_library.research.export_file import capture_export_destination
+
+    wx, _, selection = preset_file_peer
+    root = tmp_path / 'library'
+    root.mkdir()
+    old_path, new_path = tmp_path / 'old.json', tmp_path / 'new.json'
+    old = graphic_equalizer_preset((2,) + (0,) * 9, name='Prior')
+    new = graphic_equalizer_preset((4,) + (0,) * 9, name='Replacement')
+    for path, preset in ((old_path, old), (new_path, new)):
+        effect_editing.save_preset(path, preset, private_root=root,
+                                   approval=capture_export_destination(path, private_root=root))
+    originals = [path.read_bytes() for path in (old_path, new_path)]
+    read = effect_editing.load_preset
+    seen = []
+    def load(path):
+        seen.append(path)
+        return read(path)
+    monkeypatch.setattr(effect_editing, 'load_preset', load)
+    source = 'Exact words.'
+    editor = RoleEffectEditor(source)
+
+    def ready(dialog, controls, buttons, status):
+        selection.mode, selection.path = 'ok', old_path
+        _click_outer(wx, buttons, 'load_preset')
+        assert buttons['apply_preset'].enabled and old.name in controls['preset_preview'].GetValue()
+        selection.mode, selection.path = boundary, new_path
+        _click_outer(wx, buttons, 'load_preset')
+        assert seen == [old_path]
+        if boundary == 'refuse':
+            assert dialog.IsModal() and buttons['apply_preset'].enabled
+            assert old.name in controls['preset_preview'].GetValue()
+            _click_outer(wx, buttons, 'apply_preset')
+            _click_outer(wx, buttons, 'accept')
+
+    result = audio_effects.show_effect_editor(None, editor, private_root=root,
+                                              on_ready=ready, language=language)
+    if boundary == 'refuse':
+        assert RoleEffectEditor(result).effects('Narrator') == old.effects
+    else:
+        assert result is None and editor.script() == source
+    assert [path.read_bytes() for path in (old_path, new_path)] == originals
+
+    def retry(dialog, controls, buttons, status):
+        selection.mode, selection.path = 'ok', new_path
+        _click_outer(wx, buttons, 'load_preset')
+        _click_outer(wx, buttons, 'apply_preset')
+        _click_outer(wx, buttons, 'accept')
+    result = audio_effects.show_effect_editor(None, RoleEffectEditor(source), private_root=root,
+                                              on_ready=retry, language=language)
+    assert RoleEffectEditor(result).effects('Narrator') == new.effects
+    assert seen == [old_path, new_path]
+    assert [path.read_bytes() for path in (old_path, new_path)] == originals
