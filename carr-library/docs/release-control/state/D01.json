@@ -986,7 +986,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T17:01:33.073Z",
+  "updated_utc": "2026-12-14T17:07:02.083Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1293,8 +1293,8 @@
     "next_action": "Consume the exact source-admission run 49330908288; its scope is source admission only. Independently wait for the full product run 49330896983 to materialize jobs and reach terminal state. Inspect every job and first causal FAIL, then obtain full Windows/Linux Source+Installed qualification on the exact resulting receiver head. Do not treat source admission, historical 4cdafe runs, or stale 45d5/9161 snapshots as current acceptance. No CEU promotion until exact current-head product gates pass."
   },
   "res15_a01_current_receiver_recheck_apstep38_20261214": {
-    "recorded_utc": "2026-12-14T17:01:33.073Z",
-    "status": "CURRENT_RECEIVER_7D68011_FULL_PRODUCT_RUN_PENDING_SOURCE_INSTALLED_PR_RUN_QUEUED",
+    "recorded_utc": "2026-12-14T17:07:02.083Z",
+    "status": "CURRENT_RECEIVER_7D68011_PRODUCT_RUN_PENDING_SOURCE_ADMISSION_AND_TWO_SELECTOR_RUNS_QUEUED",
     "receiver_pr": 2204,
     "receiver_base": {
       "branch": "carr-library",
@@ -1360,44 +1360,49 @@
         "jobs": 0,
         "acceptance": "NOT_OBSERVED"
       },
-      "prior_source_admission": {
-        "id": 49339970227,
-        "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+      "prior_source_admissions": [
+        {
+          "id": 49339970227,
+          "head_sha": "0aa3118405d39112d898a778f0b16005a65ed6ef",
+          "status": "queued",
+          "job_id": 151832195830,
+          "scope": "Source admission only / final build and install NOT_RUN"
+        }
+      ],
+      "current_source_admission": {
+        "id": 49340338471,
+        "head_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
         "status": "queued",
-        "job_id": 151832195830,
+        "job_id": 151833533244,
         "scope": "Source admission only / final build and install NOT_RUN"
       },
-      "current_selector_pr": {
-        "number": 4369,
-        "base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
-        "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
-        "changed_path": ".github/workflows/resonance-product-completion.yml",
-        "added_selector": "tests/extract/test_ocr_languages.py",
-        "selector_count": 56,
-        "unique": true
-      },
-      "current_selector_product_run": {
-        "id": 49340790383,
-        "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
-        "status": "queued",
-        "jobs": [
-          {
-            "id": 151835176360,
-            "os": "windows-2022",
-            "name": "source and installed wheel",
-            "status": "queued"
-          },
-          {
-            "id": 151835176803,
-            "os": "ubuntu-24.04",
-            "name": "source and installed wheel",
-            "status": "queued"
-          }
-        ]
-      }
+      "selector_product_runs": [
+        {
+          "pr": 4369,
+          "head_sha": "c61777367d8d7f85347674034a07da242639bd0c",
+          "run_id": 49340790383,
+          "status": "queued",
+          "jobs": [
+            151835176360,
+            151835176803
+          ],
+          "added": "tests/extract/test_ocr_languages.py"
+        },
+        {
+          "pr": 4370,
+          "head_sha": "2f589deb9788e1aff5a63f3062bc8c2c767fa309",
+          "run_id": 49342567763,
+          "status": "queued",
+          "jobs": [
+            151841591162,
+            151841591964
+          ],
+          "added": "tests/audio/test_res04_consolidation_settlement.py"
+        }
+      ]
     },
-    "verified_scope": "Re-read live #2204 and current product branch. Current receiver is 7d68011 / tree 67a90bc. Its push product qualification run 49340321269 is pending with zero jobs materialized; do not call it cancelled or PASS. The older 0aa311 source-admission run remains queued but is not the current head. New PR #4369 is based on exact current receiver 7d68011 and adds existing tests/extract/test_ocr_languages.py exactly once to PRODUCT_REQUIRED_SUITES (56 unique selectors); its exact-head Windows and Ubuntu Source+Installed run 49340790383 is queued. The elected candidate SHA remains ab1f6ea1874a17607c65e241ffc0e7f7f510cce9; no new CEUs or plans are promoted.",
-    "next_action": "Consume current product run 49340321269 if jobs materialize and exact PR #4369 run 49340790383. Inspect both OS source and installed-wheel logs, JUnit counts, installed import origins and unchanged-source receipts. Do not duplicate dispatch while these exact runs are pending/queued. Keep the current elected candidate and DONE counts unchanged until evidence passes and the required receiver/candidate integration is verified.",
+    "verified_scope": "Live current receiver remains 7d68011 / tree 67a90bc. Product push qualification 49340321269 is pending with no jobs materialized; current source-only parent admission 49340338471 is queued with job 151833533244 and final build/install NOT_RUN. Two one-line product selector candidates are separately queued: #4369 adds OCR language suite once, #4370 adds D04 consolidation settlement suite once. Exact Windows and Ubuntu Source+Installed jobs are queued for each candidate. Previous product runs 49330896983, 49337382119 and 49339945387 were cancelled before jobs; no test FAIL was observed. Candidate ab1f6ea remains unchanged, 33/54 CEUs DONE, no new promotion.",
+    "next_action": "Consume exact product run 49340321269 and source-only admission 49340338471; inspect jobs once materialized. Separately consume #4369 run 49340790383 and #4370 run 49342567763, checking Windows and Ubuntu source and installed-wheel receipts, JUnit counts, import origins and source immutability. Do not duplicate dispatch while these runs are pending/queued. Keep candidate SHA, accepted scopes and CEU count unchanged until exact integration and acceptance are proven.",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "release_status_unchanged": "IN_PROGRESS",
@@ -1405,13 +1410,11 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7d68011d4c11080529fc5c132d359afb2b7db7bf",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340321269",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340338471",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4369",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c61777367d8d7f85347674034a07da242639bd0c",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49340790383",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339970227",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4370",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49342567763"
     ]
   }
 }
