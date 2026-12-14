@@ -505,7 +505,7 @@ def test_export_process_control_after_publish_before_result_marks_destination_co
 
 @pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
 def test_export_process_control_between_publish_return_and_flag_uses_stage_identity(
-        prepared_environment, real_protocol_child, tmp_path):
+        prepared_environment, real_protocol_child, tmp_path, signal):
     """Exercise the exact post-rename/pre-published-flag bytecode boundary."""
     import inspect
     import sys
