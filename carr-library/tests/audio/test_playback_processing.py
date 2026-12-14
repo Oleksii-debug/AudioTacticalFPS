@@ -427,3 +427,46 @@ def test_stop_during_final_prepared_pcm_identity_check(tmp_path, monkeypatch, al
         value.release()
         value.close()
     assert not path.exists()
+
+
+def test_stop_during_final_preparation_readiness_releases_and_can_retry(tmp_path, ffmpeg, monkeypatch):
+    source = tone(tmp_path / 'source.wav')
+    original = source.read_bytes()
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir(); scratch.mkdir()
+    broker = ResourceBroker(tmp_path / 'coordinator')
+    stopped, observed = Event(), []
+    ready = module.PreparedPlayback.ready
+
+    def stop_after_ready(value):
+        result = ready(value)
+        observed.append(value)
+        stopped.set()
+        return result
+
+    monkeypatch.setattr(module.PreparedPlayback, 'ready', stop_after_ready)
+    options = dict(library_root=root, ffmpeg=ffmpeg, broker=broker,
+        temporary_parent=scratch, budget=AudioBudget(threads=1, reserve_disk_bytes=0),
+        cancelled=stopped.is_set)
+    try:
+        with pytest.raises(InterruptedError, match='Playback preparation cancelled'):
+            module.prepare_playback(source, module.PlaybackControls(), **options)
+        assert len(observed) == 1 and stopped.is_set()
+        assert observed[0]._reader is None and observed[0]._temporary is None
+        assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []
+        assert source.read_bytes() == original
+    finally:
+        for value in observed:
+            value.release()
+            value.close()
+    stopped.clear()
+    monkeypatch.setattr(module.PreparedPlayback, 'ready', ready)
+    value = module.prepare_playback(source, module.PlaybackControls(), **options)
+    try:
+        assert value.ready().is_file()
+        assert value.audio_frames == value.source_frames
+        assert source.read_bytes() == original
+    finally:
+        value.release()
+        value.close()
+    assert not list(scratch.iterdir()) and broker.snapshot()['leases'] == []

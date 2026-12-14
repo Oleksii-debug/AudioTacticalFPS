@@ -331,6 +331,7 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
                 leases.clear()
         check()
         result.ready()
+        check()
         return result
     except BaseException:
         if result is not None:
