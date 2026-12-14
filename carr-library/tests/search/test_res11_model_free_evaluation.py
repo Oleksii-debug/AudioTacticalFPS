@@ -269,8 +269,8 @@ def test_model_free_adapter_accepts_and_retains_optional_edition_metadata(app_ad
     module, _ = app_adapter
     app = module.LibraryApp(tmp_path, semantic_ranker=None)
     title = "Clean water"
-    work_id = sha256(("res11-gold-work\\0" + title).encode("utf-8")).hexdigest()[:32]
-    edition_id = sha256(("res11-gold-edition\\0" + title).encode("utf-8")).hexdigest()[:32]
+    work_id = sha256(("res11-gold-work\0" + title).encode("utf-8")).hexdigest()[:32]
+    edition_id = sha256(("res11-gold-edition\0" + title).encode("utf-8")).hexdigest()[:32]
 
     app.add_text("selected", title, "clean water", work_id=work_id,
                  edition_id=edition_id, edition="second edition")
