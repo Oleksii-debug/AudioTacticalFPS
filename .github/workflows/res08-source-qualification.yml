@@ -265,7 +265,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_res08_configuration_validation.py tests/audio/test_player.py tests/audio/test_playback_processing.py tests/ui/test_res08_selected_command.py 2>&1 | tee res08-linux-results/strict-frame-matrix.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_res08_configuration_validation.py tests/audio/test_player.py tests/audio/test_playback.py tests/audio/test_playback_processing.py tests/ui/test_res08_selected_command.py 2>&1 | tee res08-linux-results/strict-frame-matrix.txt
       - name: Require actual AIFF metadata and PCM reopening on Linux
         if: ${{ !cancelled() }}
         run: |

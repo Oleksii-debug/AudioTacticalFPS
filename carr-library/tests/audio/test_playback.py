@@ -795,3 +795,99 @@ def test_native_backend_cooperative_stop_prevents_next_native_query(
     assert api.calls == expected
     assert api.interface_calls == []
     assert retained == []
+
+
+
+def test_native_backend_preserves_stop_when_reset_cleanup_fails(tmp_path, monkeypatch):
+    from dataclasses import replace
+    import carr_library.audio.playback as playback
+
+    selected = PlaybackDevice(0, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    resolved = replace(selected, index=3)
+    api, retained = SyntheticWinMM(), []
+    api.device_count = 4
+    api.actual_device_id = 3
+    api.interfaces = {3: "opaque-headphones"}
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "resolve_output",
+                        lambda device, *, cancelled=lambda: False: resolved)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    info = playback.wav_info(source(tmp_path / "stop-cleanup-failure.wav"))
+
+    state = {"opened": False}
+    real_open = api.waveOutOpen
+
+    def open_then_fail_reset(handle, device, fmt, callback, instance, flags):
+        result = real_open(handle, device, fmt, callback, instance, flags)
+        api.reset_error = 6
+        state["opened"] = True
+        return result
+
+    monkeypatch.setattr(api, "waveOutOpen", open_then_fail_reset)
+    init_code = playback._WinMMBackend.__init__.__code__
+
+    def interrupt_after_open(frame, event, arg):
+        if frame.f_code is init_code and event == "line" and state["opened"]:
+            state["opened"] = False
+            raise KeyboardInterrupt("Stop after waveOutOpen before identity verification")
+        return interrupt_after_open
+
+    previous_trace = sys.gettrace()
+    try:
+        sys.settrace(interrupt_after_open)
+        with pytest.raises(KeyboardInterrupt, match="Stop after waveOutOpen") as caught:
+            playback._WinMMBackend(info, selected)
+    finally:
+        sys.settrace(previous_trace)
+
+    assert any(
+        "Audio output cleanup also failed: PlaybackError" in note
+        for note in getattr(caught.value, "__notes__", ())
+    )
+    assert len(retained) == 1 and retained[0].handle.value == 123
+    assert api.calls == ["open", "reset"]
+    with pytest.raises(PlaybackUnavailable, match="did not release"):
+        playback._WinMMBackend(info)
+
+    api.reset_error = 0
+    retained[0].close()
+    assert retained == []
+    assert api.calls[-2:] == ["reset", "close"]
+
+
+def test_native_backend_cleanup_process_control_preserves_signal_and_retains_handle(
+    tmp_path, monkeypatch
+):
+    import carr_library.audio.playback as playback
+
+    api, retained = SyntheticWinMM(), []
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    info = playback.wav_info(source(tmp_path / "cleanup-process-control.wav"))
+    real_reset = api.waveOutReset
+
+    def fail_pause(handle):
+        api.calls.append("pause")
+        return 6
+
+    def interrupt_reset(handle):
+        api.calls.append("reset")
+        raise KeyboardInterrupt("Stop during native cleanup")
+
+    monkeypatch.setattr(api, "waveOutPause", fail_pause)
+    monkeypatch.setattr(api, "waveOutReset", interrupt_reset)
+
+    with pytest.raises(KeyboardInterrupt, match="Stop during native cleanup") as caught:
+        playback._WinMMBackend(info)
+
+    assert any(
+        "Audio output initialization also failed: PlaybackError" in note
+        for note in getattr(caught.value, "__notes__", ())
+    )
+    assert len(retained) == 1 and retained[0].handle.value == 123
+    assert api.calls == ["open", "pause", "reset"]
+
+    monkeypatch.setattr(api, "waveOutReset", real_reset)
+    retained[0].close()
+    assert retained == []
+    assert api.calls[-2:] == ["reset", "close"]
