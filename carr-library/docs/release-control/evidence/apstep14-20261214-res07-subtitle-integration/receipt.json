@@ -1,0 +1,149 @@
+{
+  "schema": "resonance-scoped-integration-receipt/1",
+  "scope": "D07-A subtitle Open/read/edited export, no whole CEU promotion",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-1:14",
+  "receiver": {
+    "pr": 2204,
+    "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+    "tree": "4e099f04e2d1f354f41c3dfe71da90de37281bf5",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+  },
+  "composition": {
+    "commit": "c6df5d59071ee2d1a08f89a0cb28d97bc1a9098c",
+    "tree": "9d68757c38beb09d333677852ffaa2e12f540647",
+    "status": "PREPARED_NOT_MERGED",
+    "all_seven_postimages_verified": true,
+    "no_ref_advanced": true,
+    "paths": {
+      "carr-library/src/carr_library/transcription_subtitles.py": {
+        "pre": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11",
+        "post": "53edebcbb06ba289f0058d0a1be445ce528ae3b0"
+      },
+      "carr-library/tests/test_transcription_subtitles.py": {
+        "pre": "773c7c1c7efdbfb61deac4713800507599fb2233",
+        "post": "423951862936414469abec64c79ed71485cf4b6c"
+      },
+      "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": {
+        "pre": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+        "post": "89775bfac699d46a0629787af8ad8fc19791eea1"
+      },
+      "carr-library/tests/ui/test_transcription_subtitle_editor.py": {
+        "pre": "7222a20f225dd8ae951d8d33ed2014f741604022",
+        "post": "2e7f7ddb1bd2d7588931859ef5da5381c69be3da"
+      },
+      ".github/workflows/res07-source-qualification.yml": {
+        "pre": "4e30f3d323dde5ac1cb456d02f7a5dd0b7e8c516",
+        "post": "7eb13e395169eae0ce42a0c6b88aeaaddd2a5c13"
+      },
+      ".github/workflows/res07-receiver-reviewed-completion.yml": {
+        "pre": "2c0da83d935ba5be514772ffded8d3c0cfc867b3",
+        "post": "2a9cbf0530dbdca960ec0e1f17bdd6e8bde9310a"
+      },
+      ".github/workflows/res07-receiver-interrupted-review.yml": {
+        "pre": "bc95700502f8c79c26cbe562323fdddf08aed973",
+        "post": "59ea38fba8c8912a74755616200308a73152d12f"
+      }
+    }
+  },
+  "donors": [
+    {
+      "pr": 4181,
+      "head": "93db01910d40ddd27f29cd45df7c7d0952cd9269",
+      "run": 49210085415,
+      "jobs": [
+        151387514923,
+        151387515239,
+        151387515244,
+        151387515327,
+        151387515480
+      ]
+    },
+    {
+      "pr": 4183,
+      "head": "baf6ca6d1d70ebd768bce8756950a910f4d1ac16",
+      "run": 49209900927,
+      "jobs": [
+        151386913926,
+        151386914390
+      ]
+    },
+    {
+      "pr": 4190,
+      "head": "fadf10fa62fa978c69b634f4898deb6853bab947",
+      "run": 49212020199,
+      "jobs": [
+        151393695442,
+        151393695856
+      ]
+    }
+  ],
+  "donor_ci_observation": "All nine jobs QUEUED; no duplicate dispatch or merge.",
+  "execution": {
+    "historical_wheel_commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "artifact": 16712115607,
+    "archive_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "old_project_sha256": "2f7cb840707518b4d230e0911c406ee6b4859d3c841792adea3c44b604097093",
+    "platform": "Linux CPython 3.13.5 pytest 9.0.2",
+    "joint_four_cases": {
+      "baseline": {
+        "pass": 0,
+        "fail": 4
+      },
+      "service_only": {
+        "pass": 2,
+        "fail": 2
+      },
+      "ui_only": {
+        "pass": 0,
+        "fail": 4
+      },
+      "union": {
+        "pass": 4,
+        "fail": 0
+      }
+    },
+    "full_bounded_union": {
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "warnings": 231
+    },
+    "loaded_module_count": 33,
+    "live_unchanged_dependencies_exact": 31,
+    "remaining_two_are_exact_composed_product_postimages": true,
+    "canonical_exact_matches": 13,
+    "canonical_not_qualified": true,
+    "scope": "Ordinary actual editor/controller/session/read/save/export methods using a historical wheel plus exact two module overlays; controlled native choice/scheduling/fault observation; no actual wx/NVDA, inference, full checkout suite, fresh installed wheel or whole-product qualification."
+  },
+  "proof": {
+    "zip_blob": "6735976294b40e2c9892e20ab8a6b5a5fd609fa7",
+    "bytes": 7495,
+    "sha256": "431adf4d6ad2022fe2ab2781078ff59e22e8d86cad409438e6c32d29ad677164",
+    "crc": "PASS",
+    "entry_sha256": {
+      "test_joint_editor_service.py": "e1bd028ee00fb2c388a39ddc11f886dbf1937b95a8ed75a3ea547df4147b0a5d",
+      "baseline-joint.log": "a950f0d96e81bdaef76bbefa179f309b6d792d98e31d1a323f6b6f06a6b55c63",
+      "service-joint.log": "d9c014e47c2ecdd2f90773ded6092660ff39b0864d59526701452b4f765d95c3",
+      "ui-joint.log": "899dd7118726830f5d4e7a76b93c34751eac7952b1fa4b1da40fd69005a42152",
+      "combined-joint.log": "9388488c9dbc722856236e778a390bf82c265baa8a233a9588bb6e7c8aa959d2",
+      "all-composed.log": "6eafcd7c0c8c824d21ae1ff03d1272d94b07c2252dc3c5e00190318486f4f20b",
+      "all-loaded-modules.json": "c2485962f5f0675b8498793bd5271a396ccbbed044cfb718aac69f8a4f16e7d2"
+    },
+    "previous_inputs": {
+      "test_open_regressions_sha256": "33e810d44a2817cc69035cbad923cc59e8aa0561601875e9b8bb713e95171767",
+      "test_combined_subtitles_sha256": "535313e05cc3dc66167f47c4e30279b532baf343a3fa51095c86cdc835af1611",
+      "conftest_sha256": "e05c75b2e58e511ac8c2e45b40c81fbd774feaf2682618eb280258654dae02c0"
+    }
+  },
+  "installed_selector_gap": {
+    "workflow_blob": "22b8a5057ecbe86283776e48c4170ce7b36a43e2",
+    "missing": [
+      "tests/test_transcription_subtitles.py",
+      "tests/test_transcription_subtitle_safety.py",
+      "tests/ui/test_transcription_subtitle_editor.py"
+    ],
+    "existing_scoped_source_selectors": "RES07 source qualification selects all three; reviewed completion and interrupted review select two ordinary modules",
+    "action": "Coordinate with existing #4167 owner, qualify full source and installed suites before additive permanent selector reception; do not overwrite concurrent selectors or claim installed PASS."
+  },
+  "next_action": "Consume exact donor runs on terminal; recheck current #2204 source/test/workflow preimages and actual dependency hashes; preserve #4184 shared selector once; receive both service functions and test appends plus Open change through existing PRs, qualify exact material composition; independently confirm permanent source/installed selector carry. No direct canonical merge, new CI before needed, or final build."
+}
