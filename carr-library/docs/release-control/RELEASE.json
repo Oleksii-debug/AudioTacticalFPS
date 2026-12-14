@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T16:40:46.777Z",
+  "updated_utc": "2026-12-14T16:40:55.020Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10999,5 +10999,101 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/carr-library...resonance/cloud-handoff"
     ],
     "next_action": "Consume only existing exact runs. Inspect source admission 49330908288, but do not count it as final build/install. Wait for full product run 49330896983 to materialize jobs; inspect all Windows/Linux source and installed-wheel jobs and primary receipts on exact head. No CEU promotion until full product acceptance."
+  },
+  "res15_a01_apstep37_current_receiver_recheck_20261214": {
+    "observed_utc": "2026-12-14T16:40:55.020Z",
+    "status": "STRUCTURAL_RECONCILIATION_COMPLETE_EXACT_CURRENT_PRODUCT_GATE_PENDING",
+    "receiver": {
+      "pr": 2204,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "base_branch": "carr-library",
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "head_branch": "resonance/product-completion-current-20261204",
+      "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "mergeable": true
+    },
+    "canonical_branch_head": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "elected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "donor_reconciliation": {
+      "pr3006": {
+        "state": "CLOSED_UNMERGED",
+        "donor_paths": 18,
+        "exact_blobs": 10,
+        "evolved_blobs": 8,
+        "missing_paths": 0,
+        "decision": "KEEP_RECEIVER_NO_TRANSPLANT"
+      },
+      "pr3045": {
+        "state": "MERGED",
+        "merge_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "changed_paths": 5,
+        "exact_receiver_postimages": 5,
+        "decision": "ALREADY_IN_CANONICAL_AND_RECEIVER"
+      },
+      "c12": {
+        "pr": 2227,
+        "accepted_merge_sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+        "decision": "PRESERVED_ANCESTOR"
+      }
+    },
+    "exact_current_head_runs": {
+      "product_source_installed": {
+        "run_id": 49330896983,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+        "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "status": "pending",
+        "jobs": 0,
+        "acceptance": "NOT_OBSERVED"
+      },
+      "source_admission": {
+        "run_id": 49330908288,
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+        "head_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151799479021,
+            "status": "queued",
+            "name": "Source admission only / final build and install NOT_RUN"
+          }
+        ],
+        "final_build_install": "NOT_RUN"
+      }
+    },
+    "related_d17b_candidate": {
+      "pr": 4364,
+      "head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+      "run_id": 49335737022,
+      "run_status": "pending",
+      "jobs": [
+        {
+          "id": 151816939914,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151816940498,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ],
+      "decision": "DO_NOT_PROMOTE_BEFORE_EXACT_DONOR_AND_RECEIVER_QUALIFICATION"
+    },
+    "verified_scope": "Live PR metadata, branch-qualified RELEASE/GATES/state registry, exact current product and source-admission run objects/jobs, and three-tree #3006/#3045/C12 reconciliation were rechecked. Current receiver is structurally reconciled; product Source+Installed qualification has not started (pending run has zero jobs) and parent source admission remains queued. No current-head causal FAIL is exposed. No receiver mutation, no new CEU, no candidate election, no D17-B/D17-C promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330896983",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49330908288",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ],
+    "next_action": "Consume existing exact runs only: 49330908288 source admission and 49330896983 product Source+Installed. When jobs materialize, inspect every job, first causal failure, primary logs/JUnit and installed-wheel receipts on exact head 852a53a. In parallel consume #4364 run49335737022 and its exact donor gates already recorded in D17.json. Do not dispatch duplicates, transplant #3006, re-transfer #3045, change candidate_sha, or claim final build/install. Keep D17-B IN_PROGRESS and D17-C BLOCKED.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "release_status_unchanged": "IN_PROGRESS"
   }
 }
