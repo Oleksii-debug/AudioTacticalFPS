@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:57:00.000Z",
+  "updated_utc": "2026-12-14T16:05:00.000Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -10785,5 +10785,115 @@
     "prepared_fix_published": false,
     "no_product_source_missing": true,
     "next_action": "Wait for current Windows job; then advance the same res14 branch using expected-head protection and run the exact two-platform source gate on the prepared fixture fix. Preserve the old Ubuntu FAIL as the baseline; do not mark the prerequisite PASS until the retry passes."
+  },
+  "latest_apstep30_execution": {
+    "observed_at": "2026-12-14T17:05:00+01:00",
+    "status": "LIVE_CANDIDATE_RECONCILED_MULTIPLE_SUCCESSORS_PREPARED_NO_PROMOTION",
+    "control_branch_head_before_write": "f4274839ecf82fc18efcf275d9792b7a953b2590",
+    "governance_backport": {
+      "source_branch": "resonance/cloud-handoff",
+      "source_head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "relation_to_canonical": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 445
+      },
+      "relation_to_live_receiver": {
+        "status": "diverged",
+        "ahead_by": 2094,
+        "behind_by": 2557
+      },
+      "paths_backported": [
+        "AGENTS.md",
+        "carr-library/docs/RELEASE_PLAN_UK.md"
+      ],
+      "control_blobs": {
+        "agents": "38f6b58df848c5c7c3cf394a42a10c02ad65115c",
+        "release_plan": "52c669a16888b2e08eab1f5206a7d440eb4e6323"
+      },
+      "cloud_handoff_blobs": {
+        "agents": "38f6b58df848c5c7c3cf394a42a10c02ad65115c",
+        "release_plan": "52c669a16888b2e08eab1f5206a7d440eb4e6323"
+      },
+      "result": "Applied only the live-record authority paragraph and historical-snapshot clarification; no product source, workflow, model or bulk branch files transferred."
+    },
+    "d11_catalog": {
+      "pr": 4350,
+      "head": "3cf10729357d108c0d71ea54de8135512ff1d559",
+      "receiver": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "relation": {
+        "status": "ahead",
+        "ahead_by": 21,
+        "behind_by": 0,
+        "changed_paths": 9
+      },
+      "runs": {
+        "source_pr": 49328041174,
+        "source_push_duplicate": 49328025315,
+        "product_candidate": 49328025253,
+        "res12": 49328041275
+      },
+      "status": "all current-head runs queued/pending; old c9fa/f3ea runs cancelled after head movement and not counted"
+    },
+    "d14_bundle_fixture": {
+      "run": 49263650054,
+      "head": "da4069177a307a67f5e945e047b25af37e491a89",
+      "ubuntu_job": 151563709846,
+      "status": "in_progress_at_Setup_Python",
+      "failing_cases": 47,
+      "first_cause": "Synthetic fixture omits nine research-model setup sources; first FileNotFoundError is SetupLocalResearchModel.cmd",
+      "windows_job": 151563710633,
+      "prepared_successor": "bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "published": false
+    },
+    "d16_voice_identity": {
+      "pr": 4349,
+      "head": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "exact_run": 49315603495,
+      "status": "queued",
+      "prepared_successor": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+      "published": false
+    },
+    "d17_candidate": {
+      "receiver": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "source_admission": 49321095437,
+      "full_product_run": 49321064000,
+      "p8_prerequisites": [
+        49289548082,
+        49263650054
+      ],
+      "status": "source admission queued; full product run stale-parent pending; P8 prerequisites not all passed"
+    },
+    "res08": {
+      "pr3006": "closed_without_merge_superseded",
+      "files": 18,
+      "identical": 10,
+      "evolved": 8,
+      "absent": 0,
+      "pr3045_identical_files": 5
+    },
+    "state_blob_shas": {
+      "D11": "8d38eea24bd8a4dc785eced9addb968f2fbf39c9",
+      "D16": "da5afa934b1da6f7ec699806ddbe7aebf5f9f815",
+      "D17": "4d9166adab4f993f7be0fdb97be23c128b9797a0"
+    },
+    "ceu_counts": {
+      "DONE": 33,
+      "IN_PROGRESS": 9,
+      "BLOCKED": 11,
+      "OPEN": 1,
+      "total": 54
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328041174",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328025253",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bdf89f81bfa92ee6ed689147bf3612aada68bccf",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7704753420",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ecf9e09a386bf32601d3f98fd90bd55458664c76",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006#issuecomment-7704640400"
+    ],
+    "next_action": "Keep the three prepared successors detached while their exact prior runs remain queued/in progress. Consume the current #4350 3cf1072 source and product runs; after all gates pass, verify receiver head and merge with expected-head protection, then consume post-merge full product qualification. Let #49263650054 Windows job terminate; then move the existing res14 branch to bdf89f and run the exact two-platform retry. After #4349 run 49315603495 terminal, move that PR ref to ecf9e09 and obtain new exact dual-OS qualification. D17 remains not accepted; do not promote any CEU or release."
   }
 }
