@@ -369,3 +369,73 @@ def test_export_stage_cleanup_keeps_primary_failure_and_allows_retry(
     reviewed = s.books.review(plan, destination)
     repeated, = s.books.run(plan.id, destination, approval=reviewed.fingerprint)
     assert repeated['reused'] and len(s.engine.calls) == before_calls
+
+
+@pytest.mark.parametrize('point', ['presence', 'identity'])
+@pytest.mark.parametrize('kind', [OSError, InterruptedError, KeyboardInterrupt])
+def test_second_book_cleanup_failure_preserves_first_receipt_and_retries_without_synthesis(
+        library, tmp_path, monkeypatch, point, kind):
+    s = prepare(library, tmp_path, books=2)
+    first, second = s.plans
+    first_target = s.output / book_export.output_name(first, 1)
+    second_target = s.output / book_export.output_name(second, 1)
+    failure = kind('Primary second-book export failure')
+    original_copy = book_export.publish_new
+    original_present = book_export.optional_present
+    original_identity = book_export._directory_identity
+    stage, observed, preserved = [], [], []
+
+    def fail_copy(source, output, **kwargs):
+        original_copy(source, output, **kwargs)
+        # The first export is already durably accepted when the second copies.
+        if first_target.exists() and not stage:
+            preserved.append({p.name: p.read_bytes() for p in first_target.iterdir()})
+            stage.append(Path(output).parent)
+            raise failure
+
+    def presence(path):
+        if stage and Path(path) == stage[0] and point == 'presence':
+            observed.append(point)
+            raise OSError('Second export stage unavailable')
+        return original_present(path)
+
+    def identity(path):
+        if stage and Path(path) == stage[0] and point == 'identity':
+            observed.append(point)
+            raise ValueError('Second export stage identity unavailable')
+        return original_identity(path)
+
+    with monkeypatch.context() as faults:
+        faults.setattr(book_export, 'publish_new', fail_copy)
+        faults.setattr(book_export, 'optional_present', presence)
+        faults.setattr(book_export, '_directory_identity', identity)
+        with pytest.raises(kind) as caught:
+            s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
+        assert caught.value is failure
+    assert len(stage) == 1 and observed == [point]
+    assert stage[0].exists() and not second_target.exists()
+    partial = accepted_book_exports(failure)
+    assert partial['accepted_parts'] == 1
+    assert partial['accepted_destinations'] == [str(first_target)]
+    assert partial['accepted_books'][0]['plan'] == first.id
+    assert {p.name: p.read_bytes() for p in first_target.iterdir()} == preserved[0]
+    original_calls = tuple(s.engine.calls)
+    assert len(original_calls) == 2
+
+    # Reopen the ordinary persisted service; no in-memory engine result is used.
+    books, batches, engine = services(library)
+    reviewed = batches.review(s.batch, s.outputs)
+    result = batches.run(s.batch.id, s.outputs, approval=reviewed.fingerprint)
+    assert result['status'] == 'complete' and engine.calls == []
+    first_result, second_result = (row['items'][0] for row in result['books'])
+    assert first_result['reused'] and first_result['retained_completion']
+    assert not second_result['reused'] and second_result['retained_completion']
+    assert Path(second_result['destination']) == second_target
+    assert (second_target / 'master.wav').stat().st_size > 44
+    assert (second_target / 'complete.json').is_file()
+    assert {p.name: p.read_bytes() for p in first_target.iterdir()} == preserved[0]
+    assert stage[0].exists()  # uncertain abandoned stage is not adopted
+    reviewed = batches.review(s.batch, s.outputs)
+    again = batches.run(s.batch.id, s.outputs, approval=reviewed.fingerprint)
+    assert all(item['reused'] for row in again['books'] for item in row['items'])
+    assert engine.calls == []
