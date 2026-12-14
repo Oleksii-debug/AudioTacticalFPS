@@ -1367,3 +1367,79 @@ def test_res08_run_preserves_primary_and_reopens_partial_batch(environment, tmp_
     assert (source.read_bytes(), second.read_bytes()) == originals
     assert failed_stages[0].exists() is (cleanup_phase != 'none')
     assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('primary', ['stop', 'checksum'])
+@pytest.mark.parametrize('cleanup_phase', ['none', 'lookup', 'remove'])
+def test_res08_export_preserves_primary_and_reopens_completed_batch(environment, tmp_path, monkeypatch, primary, cleanup_phase):
+    """Export cannot hide Stop or a real byte-verification failure behind cleanup."""
+    app, service, source, broker = environment
+    second = wav(tmp_path / 'Другий Ω.wav', value=3000)
+    originals = (source.read_bytes(), second.read_bytes())
+    job = prepared(environment, sources=[source, second])
+    assert service.run(job)['completed'] == 2
+    before = service.verify(job)
+    root = service.root / job
+    retained = {path: path.read_bytes() for path in root.rglob('*') if path.is_file()}
+    destination = tmp_path / 'Готовий Ω експорт'
+    stop = threading.Event()
+    error = PermissionError(errno.EACCES, 'Controlled export cleanup failure')
+    real_publish = store.publish_new
+    real_optional = store.optional_present
+    real_rmtree = store.shutil.rmtree
+    stages, copied = [], []
+
+    def copy_then_fail(source_path, target, **kwargs):
+        receipt = real_publish(source_path, target, **kwargs)
+        copied.append(target)
+        if len(copied) == 2:
+            stages.append(target.parent)
+            if primary == 'stop':
+                stop.set()
+            else:
+                with target.open('r+b') as out:
+                    out.seek(-1, 2)
+                    old = out.read(1)
+                    out.seek(-1, 2)
+                    out.write(bytes([old[0] ^ 1]))
+        return receipt
+
+    def fail_lookup(path):
+        if Path(path) in stages and cleanup_phase == 'lookup':
+            raise error
+        return real_optional(path)
+
+    def fail_remove(path, *args, **kwargs):
+        if Path(path) in stages and cleanup_phase == 'remove':
+            raise error
+        return real_rmtree(path, *args, **kwargs)
+
+    monkeypatch.setattr(store, 'publish_new', copy_then_fail)
+    monkeypatch.setattr(store, 'optional_present', fail_lookup)
+    monkeypatch.setattr(store.shutil, 'rmtree', fail_remove)
+    expected = InterruptedError if primary == 'stop' else ValueError
+    message = 'Media conversion stopped' if primary == 'stop' else 'verified checksum'
+    with pytest.raises(expected, match=message) as raised:
+        service.export(job, destination, cancelled=stop.is_set)
+    assert any('Media export cleanup also failed (errno=' + str(errno.EACCES) + ')' in n
+               for n in getattr(raised.value, '__notes__', ())) is (cleanup_phase != 'none')
+    assert len(copied) == 2 and len(stages) == 1
+    assert stages[0].exists() is (cleanup_phase != 'none') and not destination.exists()
+    monkeypatch.setattr(store, 'publish_new', real_publish)
+    monkeypatch.setattr(store, 'optional_present', real_optional)
+    monkeypatch.setattr(store.shutil, 'rmtree', real_rmtree)
+    # The completed batch is still reusable, including after opening it again.
+    reopened_app = LibraryApp(app.root)
+    reopened = MediaConversionService(reopened_app.root, ffmpeg=resolve_ffmpeg(), broker=broker)
+    assert reopened.jobs()[0]['status'] == 'complete'
+    assert reopened.verify(job) == before
+    assert reopened.export(job, destination) == destination
+    for result in before['outputs']:
+        assert hashlib.sha256((destination / result['path']).read_bytes()).hexdigest() == result['sha256']
+    manifest = json.loads((destination / 'media-export.json').read_text(encoding='utf-8'))
+    assert manifest['job'] == job and len(manifest['outputs']) == 2
+    assert str(source) not in json.dumps(manifest) and str(second) not in json.dumps(manifest)
+    assert all(path.read_bytes() == data for path, data in retained.items())
+    assert (source.read_bytes(), second.read_bytes()) == originals
+    assert stages[0].exists() is (cleanup_phase != 'none')
+    assert broker.snapshot()['leases'] == []

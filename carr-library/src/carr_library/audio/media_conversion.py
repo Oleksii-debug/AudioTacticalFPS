@@ -725,6 +725,7 @@ class MediaConversionService:
             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
             stage_info = regular(stage, directory=True)
             stage_owner = (stage_info.st_dev, stage_info.st_ino)
+            primary = None
             try:
                 observed, names = [], {'media-export.json'}
                 for row, receipt in zip(definition['inputs'], results):
@@ -754,9 +755,17 @@ class MediaConversionService:
                                  content_cancelled=content_cancelled)
                 publish_noreplace(stage, destination, cancelled=content_cancelled,
                                   expected_parent_identity=(before.st_dev, before.st_ino))
+            except BaseException as error:
+                primary = error
+                raise
             finally:
-                if optional_present(stage):
-                    info = stage.lstat()
-                    if (info.st_dev, info.st_ino) == stage_owner:
-                        shutil.rmtree(stage)
+                try:
+                    if optional_present(stage):
+                        info = stage.lstat()
+                        if (info.st_dev, info.st_ino) == stage_owner:
+                            shutil.rmtree(stage)
+                except OSError as cleanup:
+                    if primary is None:
+                        raise
+                    primary.add_note(f'Media export cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
         return destination
