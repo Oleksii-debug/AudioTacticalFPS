@@ -262,3 +262,55 @@ def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monke
     reopened = LibraryApp(frame.library.root)
     assert QueryManager(reopened, *scope).get(query.id) == query
     assert reopened.evidence(*scope) == retained
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_saved_search_definition_edited_during_format_requires_fresh_run(setup, monkeypatch, language):
+    from carr_library.ui.saved_search_labels import saved_search_translator
+    actions, manager, frame, dialogs = setup
+    query = manager.create('Previously saved search', 'Railway')
+    scope = frame.active
+    retained = frame.library.evidence(*scope)
+    frame.library = LibraryApp(frame.library.root)
+    manager = QueryManager(frame.library, *scope)
+    assert manager.get(query.id) == query
+    frame.ui_language = language
+    _native_formatter(monkeypatch)
+    native = sys.modules['carr_library.ui.desktop_app']
+    formatter = native.format_topic_results
+    dialogs.choose.side_effect = [1, 0]
+    actions.manage()
+    _, operation, complete = frame.run_job.call_args.args
+    rows = operation()
+    assert len(rows) == 1 and rows[0].evidence == retained[0]
+    edits = []
+
+    def format_then_edit(*args, **kwargs):
+        presentation = formatter(*args, **kwargs)
+        # A separate editor commits to the actual reopened SQLite library.
+        editor = QueryManager(LibraryApp(frame.library.root), *scope)
+        edits.append(editor.update(query, 'Edited search', 'unmatched-new-criterion'))
+        return presentation
+
+    with monkeypatch.context() as patch:
+        patch.setattr(native, 'format_topic_results', format_then_edit)
+        complete(rows)
+    edited, = edits
+    assert manager.get(query.id) == edited
+    dialogs.show.assert_not_called()
+    frame.status.SetFocus.assert_not_called()
+    tr = saved_search_translator(frame)
+    assert frame.report.call_args.args[0] == tr('The saved search changed. Run its current definition again.')
+    complete(rows)
+    dialogs.show.assert_not_called()
+    dialogs.choose.side_effect = [1, 0]
+    actions.manage()
+    _, retry, accepted = frame.run_job.call_args.args
+    result = retry()
+    assert result == ()
+    accepted(result)
+    dialogs.show.assert_called_once_with(frame, edited.name, formatter(result, tr=tr))
+    frame.status.SetFocus.assert_called_once_with()
+    reopened = LibraryApp(frame.library.root)
+    assert QueryManager(reopened, *scope).get(query.id) == edited
+    assert reopened.evidence(*scope) == retained

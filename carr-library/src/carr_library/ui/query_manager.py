@@ -192,17 +192,17 @@ class QueryActions:
             settled = True
             if not deliverable():
                 return
+            from .desktop_app import format_topic_results
+            presentation = format_topic_results(rows, tr=tr)
+            if not deliverable():
+                return
             definition = manager.get(expected.id)
-            # The last SQLite read/cleanup may settle after Stop or a scope
-            # change. Its result cannot authorize presentation in a stale host.
+            # Formatting and the last SQLite read/cleanup may settle after
+            # Stop, a scope change or an edit of this saved definition.
             if not deliverable():
                 return
             if definition != expected:
                 frame.report(tr('The saved search changed. Run its current definition again.'))
-                return
-            from .desktop_app import format_topic_results
-            presentation = format_topic_results(rows, tr=tr)
-            if not deliverable():
                 return
             self.dialogs.show(frame, expected.name, presentation)
             if current():
