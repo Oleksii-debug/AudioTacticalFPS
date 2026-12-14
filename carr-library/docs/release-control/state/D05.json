@@ -3180,5 +3180,51 @@
         ]
       }
     }
-  ]
+  ],
+  "res15_d05_music_binary_installed_selector_review_20261214": {
+    "observed_utc": "2026-12-14T16:10:00Z",
+    "status": "INSTALLED_SELECTOR_GAP_REVIEWED_CI_PENDING",
+    "pr": 4350,
+    "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+    "changed_runtime_path": "carr-library/src/carr_library/audio/music_binary.py",
+    "runtime_blob": "972e796d96ea7203a4213cb9c4924cee2c1f608a",
+    "regression_path": "carr-library/tests/audio/test_res05_music_binary_guard.py",
+    "regression_blob": "68a949f01e16fe11d383933fe859102d3a5e3f04",
+    "source_selector": {
+      "path": ".github/workflows/res05-receiver-music-source.yml",
+      "blob": "e0ce6b64d95fa63438ca8773808a2a2c36d7324c",
+      "includes_regression": true
+    },
+    "installed_selector": {
+      "path": ".github/workflows/resonance-product-completion.yml",
+      "blob": "043239aba464fd13efffa264527ca9292aa82321",
+      "includes_regression": false,
+      "note": "PRODUCT_REQUIRED_SUITES runs in source and installed-wheel phases; this new guard module is absent."
+    },
+    "review": {
+      "review_id": 6334454764,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#pullrequestreview-6334454764",
+      "type": "COMMENT",
+      "finding": "Add tests/audio/test_res05_music_binary_guard.py exactly once to PRODUCT_REQUIRED_SUITES so the new music_binary guard is exercised against the installed wheel."
+    },
+    "exact_runs": [
+      {
+        "id": 49328041174,
+        "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "scope": "RES-11 source",
+        "status": "queued"
+      },
+      {
+        "id": 49328041275,
+        "head_sha": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "scope": "RES-12 source",
+        "status": "queued"
+      }
+    ],
+    "next_action": "After exact #4350 source/product candidate gates terminate, compose the missing test path into PRODUCT_REQUIRED_SUITES on a fresh receiver branch without dropping existing selectors; verify it appears exactly once and run exact full Windows/Ubuntu Source+Installed qualification. Keep D05 CEU statuses unchanged; physical audio listening and D05-C manual evidence remain separate.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
+  },
+  "updated_utc": "2026-12-14T16:10:00Z"
 }
