@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP18",
+  "direction": "D08-A",
+  "status": "LOCAL_COMPOSITION_PASS_NOT_INTEGRATED",
+  "observed_product_base": "0b0b8e9898b7703673bdf8c525be41763f19518f",
+  "latest_checked_product": "c5ddb0299b7e255e5a1e06880ed6c7683283a8ef",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "product_pr": 2204,
+  "source": {
+    "path": "carr-library/src/carr_library/audio/media_worker.py",
+    "baseline_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+    "composed_blob": "fd2582941bdf37e1a10c39bfb7311465e09fb805",
+    "composed_sha256": "e42f9c185672c4e8e144fb1c10eb42637e1b662c8c35d9b55a6aa7ee84960629",
+    "composed_fnv1a_utf16": "d267420b",
+    "composed_chars": 59627,
+    "method": "Replace only the complete exact named top-level function spans (through the next top-level def) from the respective immutable donor commits in the identical baseline worker. All other functions and file content retained. Reconstructed independently locally and through GitHub connector, identical Git blob. Stored blob only, not a branch or commit in the product."
+  },
+  "donors": [
+    {
+      "pr": 4130,
+      "head": "6246500384c1d1a42f6be6eaf9ddcca4c782cb42",
+      "functions": [
+        "check_mp3_extent"
+      ],
+      "post_fingerprints": [
+        "4b453407"
+      ],
+      "test": "test_res08_mp3_extent.py",
+      "preimage": "38b7a638c82755ef09aa9e9ec616ed52e03c840f",
+      "postimage": "e2d77c8e697672bf91b51482a5f7dae7b46219a4",
+      "ci_run": 49199885287
+    },
+    {
+      "pr": 4157,
+      "head": "3d57cd8ae4c57f35b223ed30c31c931aa988ae28",
+      "functions": [
+        "_check_riff_wave_data_extent",
+        "_check_rf64_wave_data_extent",
+        "_check_aiff_sound_extent"
+      ],
+      "post_fingerprints": [
+        "d8e282d9",
+        "9206a4f6",
+        "e8d5fcfc"
+      ],
+      "test": "test_res08_declared_extent.py",
+      "preimage": "5e90d3bafc204c37bb0bd45d565b5dff1476b74c",
+      "postimage": "13fff2b12f885c2709a8e63d375a5358b3568803",
+      "ci_run": 49204699944
+    },
+    {
+      "pr": 4163,
+      "head": "7c6f70b77c7d00cf475f44ccd533ce11d563c64d",
+      "functions": [
+        "check_asf_extent"
+      ],
+      "post_fingerprints": [
+        "14041b51"
+      ],
+      "test": "test_res08_asf_extent.py",
+      "preimage": "3cf19ff82ac125fae063d58e296e72be8f448ef9",
+      "postimage": "9ad40fe6789c36fedfad8e1d5329cb87f18c15bd",
+      "ci_run": 49205944964
+    }
+  ],
+  "environment": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "extracted_application_wheel": {
+      "source_commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+      "artifact_id": 16712461973,
+      "artifact_sha256": "a55d627c5246ce479c8cb02000c7fff6dc23d125a319f56d8809ed9731a73ac2",
+      "wheel_sha256": "7735b22597de9340e51821b6f4f389f7b1f8abddadb9cf3068a55e362a2b362f"
+    },
+    "baseline_dependency_blobs_matching_latest": {
+      "audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+      "audio/media_worker.py": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+      "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+      "audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+      "operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+      "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8"
+    }
+  },
+  "full_suite": {
+    "scope": "Three exact donor test modules (original tests retained, SHA-checked) plus APSTEP17 two consumer tests reproduced from PR comment",
+    "baseline": {
+      "pass": 957,
+      "fail": 35,
+      "skip": 0,
+      "error": 0,
+      "seconds": 17.43,
+      "log_sha256": "48d6d364f5b63b242a770b4d6ca006668281cb3a02a6e47227d4a197023338ac",
+      "junit_sha256": "6941427c02baf48c7c19a6d3a9b59d2693513bd1f3984e2e8b8248087af177bb"
+    },
+    "composed": {
+      "pass": 992,
+      "fail": 0,
+      "skip": 0,
+      "error": 0,
+      "seconds": 16.46,
+      "log_sha256": "9b2bf74c5cce8c1038e3c6178bf8f1330f362c534f56952d325bc04402d751d8",
+      "junit_sha256": "6ae402cc73c55ce8054162f69756555221eeac9683a8b7a739eeb2364324367e"
+    },
+    "by_module": {
+      "asf": {
+        "baseline_pass": 818,
+        "baseline_fail": 7,
+        "composed_pass": 825
+      },
+      "declared": {
+        "baseline_pass": 85,
+        "baseline_fail": 18,
+        "composed_pass": 103
+      },
+      "mp3": {
+        "baseline_pass": 54,
+        "baseline_fail": 8,
+        "composed_pass": 62
+      },
+      "consumer": {
+        "baseline_pass": 0,
+        "baseline_fail": 2,
+        "composed_pass": 2
+      }
+    },
+    "consumer_test_sha256": "f6a916c3d63f89bdf37d5a8619eee5c5e875275a7d7a89d1d55ec05c5cb76848",
+    "consumer_source": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4163#issuecomment-7686746691"
+  },
+  "mixed_batch": {
+    "test_path": "carr-library/docs/release-control/evidence/apstep18-20261214-res08-composition/test_mixed_resume.py",
+    "test_commit": "77fb390a3f1e4f8845a6309c9b8a823ff862fae6",
+    "test_blob": "1cd46288fb18869ebc0fcdacedfb8538791eb24e",
+    "test_sha256": "92cd103825d583e7acd52590b437f4149c791bf62cfe6c9e7bd2012c429e65da",
+    "formats": [
+      "wav",
+      "wma",
+      "aiff",
+      "mp3"
+    ],
+    "baseline": {
+      "pass": 0,
+      "fail": 1,
+      "seconds": 3.71,
+      "stop_receipts": [
+        [
+          2,
+          "AudioError",
+          "failed",
+          []
+        ],
+        [
+          3,
+          "InterruptedError",
+          "cancelled",
+          [
+            8
+          ]
+        ]
+      ],
+      "log_sha256": "8e7337fcf26fa4c25f495ac2100d3188c05f092be8883857caa8074e03ff792c",
+      "junit_sha256": "7a2f9734496b106f4e9cf6a82e2a68865a09ee1c7f45717e5482f4f220bff2cd"
+    },
+    "composed": {
+      "pass": 1,
+      "fail": 0,
+      "seconds": 3.6,
+      "stop_receipts": [
+        [
+          2,
+          "InterruptedError",
+          "cancelled",
+          []
+        ],
+        [
+          3,
+          "InterruptedError",
+          "cancelled",
+          []
+        ]
+      ],
+      "log_sha256": "39abe3bf7061b8c89f38cfe57bae5fec42afb91f9f94460a1d6e090b5b7528aa",
+      "junit_sha256": "f55307ec8e1ea8f4caf6cbc647fa14d58a6ef6e219d63580e9412b2b86bca860"
+    },
+    "both_complete": 4,
+    "decoded_pcm_and_sha256_verified": 4,
+    "original_retained_definition_and_prior_result_inode_sha256_preserved": true
+  },
+  "reproduce": [
+    "Extract exact wheel into baseline/ and composed/ on Linux. Only replace composed/carr_library/audio/media_worker.py with exact composed blob or reconstruct from donor functions.",
+    "Copy exact three donor test modules and APSTEP17 test_consumer.py from linked comment into tests/; then PYTHONPATH=$PWD/baseline PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q --junitxml=baseline.xml tests/test_res08_asf_extent.py tests/test_res08_declared_extent.py tests/test_res08_mp3_extent.py tests/test_consumer.py; repeat with composed and composed.xml.",
+    "Copy this evidence's test_mixed_resume.py into tests/; then PYTHONPATH=$PWD/baseline PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q -s --junitxml=mixed-baseline.xml tests/test_mixed_resume.py; repeat with composed and mixed-composed.xml."
+  ],
+  "limits": [
+    "Local actual pure-Python service from extracted prior qualified wheel, no full current checkout or Windows install.",
+    "Raw logs and JUnit hashes retained here; local primary files not uploaded in this receipt.",
+    "No new branch/PR, CI dispatch, merge or CEU promotion; local composition not a substitute for pending individual CI, independent review or final native/physical/manual gates."
+  ],
+  "next_action": "Consume exact existing donor CI once terminal; preserve all three disjoint function changes and exact test module postimages when receiving into current #2204. Recheck current preimages/dependencies. Do not start a duplicate qualification or promote D08-C/D17-B/C."
+}
