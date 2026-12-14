@@ -466,3 +466,32 @@ def test_mp3_extent_does_not_swallow_keyboard_interrupt_during_cursor_restore(
         assert stream.tell() == 2
 
     assert path.read_bytes() == data
+
+\n\ndef test_mp3_extent_stop_during_cursor_restore_failure_preserves_stop_and_retries(tmp_path):
+    path = tmp_path / 'mp3-stop-restore-failure.mp3'
+    data = _minimal_mp3_with_id3()
+    path.write_bytes(data)
+
+    with path.open('rb') as stream:
+        stream.seek(2)
+        wrapped = _MP3RestoreProbe(stream, 2, fail_restore=True, stop_on_restore=True)
+        with pytest.raises(InterruptedError) as caught:
+            check_mp3_extent(wrapped, cancelled=lambda: wrapped.stop_requested)
+
+        assert caught.value.args == ('Reading the MP3 extent was cancelled.',) or isinstance(
+            caught.value, InterruptedError
+        )
+        assert wrapped.stop_requested and wrapped.restore_attempts == 1
+        assert any(
+            'MP3 reader position restoration also failed: OSError' in note
+            for note in getattr(caught.value, '__notes__', ())
+        )
+        assert stream.tell() != 2
+
+        # Stop was the primary outcome; a clean explicit retry can restore the cursor.
+        wrapped.stop_requested = False
+        check_mp3_extent(wrapped, cancelled=lambda: wrapped.stop_requested)
+        assert wrapped.restore_attempts == 2
+        assert stream.tell() == 2
+
+    assert path.read_bytes() == data
