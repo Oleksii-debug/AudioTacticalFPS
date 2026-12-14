@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:08:25Z",
+  "updated_utc": "2026-12-14T17:17:43.082Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -11965,5 +11965,52 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false
+  },
+  "latest_apstep47_execution": {
+    "recorded_utc": "2026-12-14T17:17:43.082Z",
+    "status": "RES08_AUDIO_STUDIO_STARTUP_ENUMERATION_DEFECT_REVIEWED_SCRATCH_FIX_PREPARED",
+    "direction": "D08-B startup/accessibility",
+    "pr": 4359,
+    "exact_parent_head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "finding": "AudioStudioDialog.__init__ synchronously calls reload_playback_devices. On Windows this currently performs playback_capabilities() full WinMM inventory without a deadline, then the stable identity inventory performs two more passes. This is three native inventory passes on the wx GUI thread before the window is ready, risking delayed keyboard/screen-reader focus.",
+    "prepared_successor": {
+      "branch": "scratch/res08-single-inventory-ui-20261214",
+      "commit": "f1be6c04df0c57fdea3399958125692b4e748fd3",
+      "parent": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "changed_paths": [
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/tests/ui/test_playback_controls.py"
+      ],
+      "fix": "Use one stable-identity inventory on Windows; retain playback_capabilities on non-Windows; distinguish no devices from devices without stable identity.",
+      "focused_fragment_replay": "4/4 PASS; not repository pytest or native WinMM."
+    },
+    "pending_exact_runs": [
+      {
+        "pr": 4359,
+        "run": 49333691539,
+        "head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "status": "queued"
+      },
+      {
+        "pr": 4368,
+        "run": 49337162277,
+        "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "status": "queued"
+      }
+    ],
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "receiver_product_run": {
+      "id": 49340321269,
+      "head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "status": "pending",
+      "jobs_materialized": false
+    },
+    "no_ceu_promoted": true,
+    "limitations": [
+      "No full repository pytest on scratch successor",
+      "No native WinMM/physical device acceptance",
+      "No listening/manual NVDA acceptance"
+    ],
+    "next_action": "Consume exact parent/child RES-08 runs. Then apply the prepared single-inventory UI successor on the existing #4359 lane with expected-head protection and require fresh Windows/Linux source qualification. Recompose all receiver workflow hunks and missing installed selectors only after exact donor PASS."
   }
 }
