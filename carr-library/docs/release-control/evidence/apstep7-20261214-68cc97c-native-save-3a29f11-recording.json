@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "scope": "APSTEP7 independent terminal intake; no whole criterion promotion",
+  "canonical_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "product_observed": {
+    "sha": "1163048d859d840b08c60ea86642fce1e5324805",
+    "tree": "ddc4783ddcb160158df162550aba8e3205d01380",
+    "source_tree": "afbf0d9ecc5430147e6adffeb6791edbb1689665",
+    "pr": 2204,
+    "product_qualification": {
+      "run": 49202603548,
+      "status": "pending at observation"
+    },
+    "previous_observed_sha": "739403c5c1aa37eb378b0fe4a9900665b5577e18",
+    "previous_to_observed": {
+      "ahead": 2,
+      "behind": 0,
+      "only_added_paths": [
+        "carr-library/scripts/qualification/res10/ocr_eval_metric_receipt.py",
+        "carr-library/scripts/qualification/res10/test_ocr_eval_metric_receipt.py"
+      ],
+      "same_source_tree": true
+    }
+  },
+  "installed_boundary": {
+    "previously_consumed_run": 49194582904,
+    "tested_sha": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "tested_root_tree": "5baa5d3120d6a93272c045ff2bcc6ab23072f15f",
+    "tested_src_tree": "882ac8242cb554578c88038725d6384df698879b",
+    "old_source_blobs": 594,
+    "current_source_blobs": 594,
+    "unchanged_source_blobs": 582,
+    "changed_source_paths": [
+      "carr-library/src/carr_library/assistant/local_tools.py",
+      "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "carr-library/src/carr_library/transcription_diarization.py",
+      "carr-library/src/carr_library/ui/assistant_schedule.py",
+      "carr-library/src/carr_library/ui/catalog_metadata_dialog.py",
+      "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "carr-library/src/carr_library/ui/ebook_dialog.py",
+      "carr-library/src/carr_library/ui/ebook_locale.py",
+      "carr-library/src/carr_library/ui/ebook_model.py",
+      "carr-library/src/carr_library/ui/operations_dialog.py",
+      "carr-library/src/carr_library/ui/page_context_dialog.py",
+      "carr-library/src/carr_library/ui/transcription_diarization.py"
+    ],
+    "packaging_exact": 157,
+    "bootstrap_exact": 22,
+    "whole_installed_pass_carry": false
+  },
+  "native_save_all": {
+    "run": 49196152051,
+    "tested_sha": "68cc97c80b30cd291d4ea5421e48df640d395d3a",
+    "tested_root_tree": "acd4871b3603c4d7549097b719bcbbb10e25c56e",
+    "tested_src_tree": "f2fc509e5c3f50c2986f3aa2ae0f1baec735d75a",
+    "jobs": [
+      {
+        "os": "Windows",
+        "id": 151342487428,
+        "strict_receipts": 67,
+        "junit_passed": 1701,
+        "failed": 0,
+        "skipped": 0,
+        "nonzero_exit": 0,
+        "artifact": {
+          "id": 16712763073,
+          "bytes": 141430,
+          "sha256": "5cf4a3ed1a272a73313dbabe7a7e5697041612f8aa984d56e675151edd78d331"
+        }
+      },
+      {
+        "os": "Ubuntu",
+        "id": 151342487094,
+        "strict_receipts": 68,
+        "junit_passed": 1727,
+        "failed": 0,
+        "skipped": 0,
+        "nonzero_exit": 0,
+        "artifact": {
+          "id": 16712463175,
+          "bytes": 37141,
+          "sha256": "86f4291dd520f443e873f8defdefccafa594e4db59d392aa65ca2cb8a9c8d08b"
+        }
+      }
+    ],
+    "native": {
+      "locales": [
+        "en",
+        "uk"
+      ],
+      "checks_per_locale": 98,
+      "distinct_check_descriptions_per_locale": 41,
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+      "status": "PASS",
+      "ctrl_s": "PASS",
+      "deferred_close": "PASS",
+      "durable_stores": "PASS",
+      "python_modules_matched_per_locale": 308,
+      "namespace_directories_matched_per_locale": 11,
+      "root_tree_matches": true,
+      "installed_package": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN"
+    },
+    "changed_loaded_modules_on_observed_head": [
+      {
+        "path": "carr-library/src/carr_library/ui/catalog_metadata_dialog.py",
+        "tested_blob": "04a5edbfcfd6db351f4deee0baf72c4332b4e721",
+        "current_blob": "04f367971403464f3ac457baf129f7e725757dc9"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_dialog.py",
+        "tested_blob": "85ede49f3da884a1dacd1ef9f91276482b5fc234",
+        "current_blob": "c5408aeb999adce6c027b27845c9391fc8d8c53d"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_locale.py",
+        "tested_blob": "74048392a759f02b65374385ec82d5e5d2a",
+        "current_blob": "833461b5b1a4095c7b1acd3fc12aa275d77f14f0"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_model.py",
+        "tested_blob": "fb48ea013eb47505334af6e87bc220c87c65b8a8",
+        "current_blob": "f18216ee6559d9c3dfc6efdc5ac391818abc7ad6"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/operations_dialog.py",
+        "tested_blob": "cdd262d1d540e801ac30ec3481f98da21f8e99b1",
+        "current_blob": "e2dfa3969deadfb1ef63779084815eeadbb5d215"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/page_context_dialog.py",
+        "tested_blob": "b1fc55fe49f5bcda65dd108810572ca0dff83714",
+        "current_blob": "9aba21205ec5e2a293f412c8f06eba328b610c0b"
+      }
+    ],
+    "source_current_exact": 584,
+    "source_current_changed": 10,
+    "whole_native_pass_carry": false
+  },
+  "recording_preview": {
+    "run": 49196591915,
+    "tested_sha": "3a29f113e850380b71ad178f776a261770ed7615",
+    "jobs": [
+      {
+        "os": "Ubuntu",
+        "id": 151343921648,
+        "artifact": {
+          "id": 16712762443,
+          "bytes": 6490,
+          "sha256": "6113e30e2271f1584530e5343f3b1bd9a5512d9b80eb37782945819acb27866a"
+        }
+      },
+      {
+        "os": "Windows",
+        "id": 151343921864,
+        "artifact": {
+          "id": 16712333612,
+          "bytes": 6680,
+          "sha256": "44d5653b6ce930f0b604f23c2953dd269878f7369eb3d8d64660787b336406d2"
+        }
+      }
+    ],
+    "strict_per_os": {
+      "tests/ui/test_recording_preview_lifecycle.py": 2,
+      "tests/ui/test_operation_progress.py": 50,
+      "tests/ui/test_recording_dialog.py": 308
+    },
+    "passed_per_os": 360,
+    "additional_subtests_per_os": 10,
+    "failed_per_os": 0,
+    "skipped_per_os": 0,
+    "nonzero_exits": 0,
+    "comparison_to_observed_head": {
+      "ahead": 22,
+      "behind": 0,
+      "no_direct_changes_to_three_test_modules": true,
+      "no_direct_recording_module_changes": true,
+      "other_transcription_diarization_and_ui_changes": true
+    },
+    "physical_input": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "whole_gate_promoted": false
+  },
+  "artifact_custody": "Primary job log upload digests match artifact API; ZIP bytes not downloaded or independently rehashed in this intake.",
+  "open_candidates": [
+    {
+      "pr": 4132,
+      "head": "00ff5c1e0232d3441b5b4b8da1b359470f0e1a22",
+      "run": 49200061411,
+      "run_status": "queued",
+      "direct_changed_path_overlap_with_parent": false,
+      "merge_not_attempted": true
+    },
+    {
+      "pr": 4135,
+      "head": "603c07680877dc46905f86a4b1b5b10eb308a3ba",
+      "run": 49200447249,
+      "run_status": "queued",
+      "direct_changed_path_overlap_with_parent": false,
+      "merge_not_attempted": true
+    },
+    {
+      "pr": 4140,
+      "head": "904c178cc48f8b36805a76d3267aec3d640a6d10",
+      "run": 49201363811,
+      "run_status": "queued",
+      "direct_changed_path_overlap_with_parent": false,
+      "merge_not_attempted": true
+    },
+    {
+      "pr": 4147,
+      "head": "184845c9b9572da5232040fb34f63f516fd55e5b",
+      "run": 49202031118,
+      "run_status": "queued",
+      "direct_changed_path_overlap_with_parent": false,
+      "merge_not_attempted": true
+    }
+  ],
+  "p8": {
+    "pr": 3942,
+    "head": "108a0ed20a1a5f24833eb082ae88b49744f41603",
+    "draft": true,
+    "actual_trace": "NOT_RUN",
+    "original_parity": "FAIL",
+    "mismatches": 23,
+    "total": 384,
+    "remaining": "Authorized isolated runner and sealed local resources; independent untouched V3-08 quality, no unchanged rerun."
+  },
+  "new_done_ceu_ids": [],
+  "elected_candidate_unchanged": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+  "whole_release_status": "IN_PROGRESS"
+}
