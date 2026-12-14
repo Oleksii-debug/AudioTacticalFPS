@@ -1,6 +1,13 @@
 name: RES-13 progress notification suppression (source only)
 
 on:
+  push:
+    branches: [res13/notification-suppression-apstep16-20261214]
+    paths:
+      - '.github/workflows/res13-progress-notification-settlement.yml'
+      - 'carr-library/src/carr_library/progress_audio.py'
+      - 'carr-library/src/carr_library/progress.py'
+      - 'carr-library/tests/ui/test_shared_progress.py'
   pull_request:
     branches: [resonance/product-completion-current-20261204]
     paths:
@@ -18,7 +25,7 @@ concurrency:
 
 jobs:
   source:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -30,7 +37,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -42,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -97,7 +104,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res13-progress-notification-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          name: res13-progress-notification-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/progress-notification-results/
           if-no-files-found: warn
           retention-days: 7
