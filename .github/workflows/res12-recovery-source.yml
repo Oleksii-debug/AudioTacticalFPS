@@ -84,6 +84,7 @@ on:
       - 'carr-library/tests/audio/test_res12_cache_native_stamps.py'
       - 'carr-library/tests/audio/test_res12_cache_final_digest.py'
       - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_restore_scan_cleanup.py'
       - 'carr-library/tests/audio/test_res12_studio_metadata_final_stop_20261206.py'
       - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   workflow_dispatch:
@@ -270,6 +271,7 @@ jobs:
             tests/audio/test_res12_cache_final_digest.py::test_colliding_stamp_cache_never_returns_changed_hit \
             tests/audio/test_res12_cache_final_digest.py::test_colliding_stamp_unchanged_hit_still_reuses_cache \
             tests/audio/test_res12_restore_tree_integrity.py \
+            tests/audio/test_res12_restore_scan_cleanup.py \
             tests/audio/test_res12_studio_metadata_final_stop_20261206.py \
             tests/audio/test_res12_snapshot_restore_route.py \
             2>&1 | tee res12-source-results/restoration.txt
