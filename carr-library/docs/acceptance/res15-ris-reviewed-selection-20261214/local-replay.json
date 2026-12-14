@@ -1,0 +1,71 @@
+{
+  "scope": "D13-A/C and D10-A local RIS import: stale edition/record choice confirmation; no new CEU, native or final-release acceptance.",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-81xh8eq%3Achat%3Ageneration-1:11",
+  "receiving_parent": "847ea79de48cc4f8a81158660e8164a8b0a76370",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "archive": {
+    "run": 49194582904,
+    "artifact": 16712115607,
+    "source_sha": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "source_tree": "5baa5d3120d6a93272c045ff2bcc6ab23072f15f",
+    "zip_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e",
+    "crc": "both archives passed"
+  },
+  "exact_live_runtime_preimages": {
+    "ui/bibliography_import.py": "c2b03a034c05b3d4f60faf714b22db6ed8143d7b",
+    "catalog/ris_apply.py": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+    "catalog/ris_preview.py": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+    "catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+    "catalog/membership.py": "72f73d21babfe281240b88768f3b46a8677d1a80",
+    "application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+    "ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+  },
+  "test_preimage": "73c9ec7df4fceb911868b51bd834fca903acce99",
+  "tested_postimages": {
+    "production": "757f2a12de23f3e7d9467246c92f3c14fb93d505",
+    "test": "e35ad848ef91be3aeda7590c96757bf4f8890d0f"
+  },
+  "local": {
+    "environment": "Linux CPython 3.13.5, pytest 9.0.2; verified historical wheel with exact current preimages for seven direct runtime files and exact original test file. Controlled wx/worker scheduler from existing test fixture; actual LibraryApp, SQLite and retained originals. An initial local setup attempt failed because bootstrap was not on PYTHONPATH; rerun with the full verified wheel root.",
+    "baseline": {
+      "tests": 4,
+      "failures": 4,
+      "errors": 0,
+      "skips": 0,
+      "log_sha256": "e28af046dbbb1e9cf3feb0b6d55c4da32d6252187bf59ded896cc5bd4fcb9500",
+      "junit_sha256": "64d5d96ced6eca822dc1da768bd8686a2c46f9425dc79eeef1102df109979316"
+    },
+    "corrected": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "retained": 12,
+      "new": 4,
+      "log_sha256": "1c477ba91963ecac751dc663100aed8e8461cd30812ee928449dbf3f98dc46e1",
+      "junit_sha256": "16710318b0cfd4b13d7f753580f422b9dba4a65c3bdbfcd91b809d4cf324a2fe",
+      "warnings": "160 pathlib.is_reserved deprecation warnings on local CPython 3.13, not skipped cases."
+    }
+  },
+  "observations": [
+    {
+      "case": "record-en / record-uk",
+      "before": "e1 authors Original author",
+      "baseline_actual": "e1 authors Інший автор despite visible Олена / Žan",
+      "corrected": "no queued write, e1 and e2 unchanged; explicit reviewed retry updates only e1 to Інший автор"
+    },
+    {
+      "case": "target-en / target-uk",
+      "before": "e2 authors Second original author",
+      "baseline_actual": "e2 authors Олена / Žan despite prior visible e1",
+      "corrected": "no queued write, e1 and e2 unchanged; explicit reviewed retry updates only e2 to Олена / Žan"
+    }
+  ],
+  "retained_original_sha256": [
+    "3e5996bb6c3e3eb36fc5a1988dda379f5433e0ac6154497793475814c3b2fa44",
+    "f69dd5ecf36d94ee5b23d5fc4a696ead2c5cbb921eaad000a4ff0be1616c76b6"
+  ],
+  "replay": "cd carr-library && PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q tests/ui/test_bibliography_import.py",
+  "limitation": "Only local scoped source behavior established; all actual baseline unauthorized metadata writes used synthetic library data and controlled event order, not a physical wx event. Exact two-OS source gate pending; native Windows/NVDA, common candidate, physical/quality, signing and delivery NOT_RUN. Preserve independent #4155 and #4123 gates; no duplicate model runs."
+}

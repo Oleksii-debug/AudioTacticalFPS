@@ -44,6 +44,7 @@ _UK = {
     "Unverified RIS type: {kind}": "Неперевірений тип RIS: {kind}",
     "Unverified RIS identifiers (not imported): ": "Неперевірені ідентифікатори RIS (не імпортуються): ",
     "Identifiers and reference type are unverified hints and are not imported. Publication year, journal, publisher, abstract, notes, keywords, page ranges, URLs, attachments and all other unsupported fields are not imported. No file is attached or downloaded. Bibliographic metadata does not verify a quotation.": "Ідентифікатори й тип джерела є неперевіреними підказками та не імпортуються. Рік публікації, журнал, видавець, анотація, нотатки, ключові слова, діапазони сторінок, URL, вкладення та інші непідтримувані поля не імпортуються. Файли не додаються й не завантажуються. Бібліографічні метадані не підтверджують цитату.",
+    "The RIS selection changed. Review the current values and select the fields again.": "Вибір RIS змінився. Перегляньте поточні значення та виберіть поля знову.",
     "No fields selected. Choose the values to replace and check their boxes.": "Поля не вибрано. Виберіть значення для заміни та позначте відповідні прапорці.",
     "Choose an imported edition and a RIS record.": "Виберіть імпортоване видання та запис RIS.",
     "Select at least one supported RIS field to apply.": "Виберіть принаймні одне підтримуване поле RIS для застосування.",
@@ -188,6 +189,9 @@ class BibliographyReviewDialog(wx.Dialog):
         return RisReview(self.app.root, self.workspace, self.editions[target], self.records[record])
 
     def on_selection(self, event=None):
+        # Only a completely presented review can authorize field selection.
+        self._rendered_review = None
+        self.result = None
         review = self._review()
         current, hint = review.metadata, review.record
         tr = self.tr
@@ -209,10 +213,17 @@ class BibliographyReviewDialog(wx.Dialog):
                       '', tr(NOT_IMPORTED)))
         self.details.SetValue('\n'.join(lines))
         self.status.SetValue(tr('No fields selected. Choose the values to replace and check their boxes.'))
+        self._rendered_review = review
 
     def on_apply(self, event=None):
+        self.result = None
         try:
             review = self._review()
+            if review != self._rendered_review:
+                # wx can expose a changed choice before its selection event.
+                # Never reuse confirmation from the previous visible record or edition.
+                self.on_selection()
+                raise ValueError('The RIS selection changed. Review the current values and select the fields again.')
             selected = {}
             for key in FIELDS:
                 if self.checks[key].GetValue():
