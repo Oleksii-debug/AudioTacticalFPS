@@ -1230,7 +1230,11 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4214#pullrequestreview-6331366900",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4217#pullrequestreview-6331382174",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/714371db3afb74d0223ac59b5eddbe7d6aa9b853",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f07a5617bf5bcbb6729d32b1a4e659658cb472f2"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f07a5617bf5bcbb6729d32b1a4e659658cb472f2",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310#issuecomment-7705676546",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/401b3666284efac74692b7b6c83642bc004ea364",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49251252983",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3930",
@@ -1255,14 +1259,17 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4129",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4328"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4328",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344"
       ],
       "pending_run": [
-        49307257140
+        49307257140,
+        49251252983,
+        49307005104
       ],
       "blocker": "D02-C: independent audible mixed-language pronunciation and full manual keyboard/NVDA reader route on an elected compatible common candidate remain absent. The #3927/#3930 source fixes are present in current #2204 receiver 9161bd33; elected candidate ab1f6ea still lacks them. Exact current receiver RES-02 source qualification 49307257140 is QUEUED.",
-      "next_action": "Do not repeat the #3307→#2204 carry: it is already integrated. Consume exact current receiver run 49307257140 on 9161bd33 (reader/native/book-integrity/paced/media-integrity jobs) and parent product run 49307245062 only when terminal. Preserve historical failures and do not double-count older runs on different SHAs. Then, only on a newly elected compatible common candidate that includes the #3927/#3930 fixes, obtain independent audible mixed-language pronunciation assessment and full manual Windows keyboard/NVDA reader route. D02-C remains BLOCKED until both human gates pass; no final package/release.",
-      "updated_utc": "2026-12-14T15:20:28Z",
+      "next_action": "Do not repeat the #3307→#2204 carry: it is already integrated. Consume exact current receiver run 49307257140 on 9161bd33 (reader/native/book-integrity/paced/media-integrity jobs) and parent product run 49307245062 only when terminal. Preserve historical failures and do not double-count older runs on different SHAs. Then, only on a newly elected compatible common candidate that includes the #3927/#3930 fixes, obtain independent audible mixed-language pronunciation assessment and full manual Windows keyboard/NVDA reader route. D02-C remains BLOCKED until both human gates pass; no final package/release.\n2026-12-14: #4310 process-control successor 401b3666284efac74692b7b6c83642bc004ea364 prepared detached; After 49251252983 terminal, advance existing #4310 only with expected head and qualify all 34 cases. Compose _publish only into fresh receiver preserving #4214 and #4344 _read/_snapshot; no duplicate CI, no premature merge.",
+      "updated_utc": "2026-12-14T16:12:06Z",
       "apstep11_original_view_read_stop_4171": {
         "verdict": "LOCAL_EXTRACTED_FUNCTION_REPRODUCED_FIXED_SOURCE_CI_PENDING",
         "base_sha": "0b0b8e9898b7703673bdf8c525be41763f19518f",
@@ -1811,6 +1818,31 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257140"
         ],
         "new_done_ceu_ids": []
+      },
+      "write_process_control_successor_20261214": {
+        "observed_utc": "2026-12-14T16:12:06Z",
+        "status": "PREPARED_SUCCESSOR_NOT_PUBLISHED",
+        "receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+        "pr": 4310,
+        "prior_head": "e552ddd56c578483dd0a2ec9482a4b4408bb72cd",
+        "prior_run": 49251252983,
+        "prior_jobs": "5 SUCCESS; 151700606397 queued",
+        "candidate_sha": "401b3666284efac74692b7b6c83642bc004ea364",
+        "tree_sha": "8cdcd157df66168b2ae7f08be465a7a70e1d97bb",
+        "source_blob": "3f12aebfe23623bc353bf884242c9095f110439d",
+        "test_blob": "c8cf3384d569aa6e418f52582e0b4ffe4b6307ad",
+        "verified_scope": "Copied/dedented _publish fragment real temporary files, write failure plus close/unlink process-control injection: before 0/6, after 6/6; exact signal identity, original bytes, single close/removal and no stage. Git compare/readback 2 paths, 2 narrowed cleanup catches, 12 additive ordinary regressions; full suite not run.",
+        "related_pr": 4344,
+        "related_head": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+        "related_run": 49307005104,
+        "blocker": "Frozen prior native gate pending; successor full module/native not run. D02-C independent audible/manual acceptance unchanged.",
+        "next_action": "After 49251252983 terminal, advance existing #4310 only with expected head and qualify all 34 cases. Compose _publish only into fresh receiver preserving #4214 and #4344 _read/_snapshot; no duplicate CI, no premature merge.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310#issuecomment-7705676546",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/401b3666284efac74692b7b6c83642bc004ea364",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49251252983",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344"
+        ]
       }
     }
   ],
