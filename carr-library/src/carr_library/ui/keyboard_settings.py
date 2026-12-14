@@ -366,6 +366,16 @@ def _live_keyboard_modal(dialog):
         return False
 
 
+def _destroy_keyboard_dialog(dialog, primary=None):
+    """Keep the initiating exception if native cleanup also fails."""
+    try:
+        dialog.Destroy()
+    except Exception as cleanup:
+        if primary is None:
+            raise
+        primary.add_note(f'Keyboard dialog cleanup also failed: {type(cleanup).__name__}')
+
+
 class KeyboardSettingsDialog:
     """Edit a local draft; only Save applies and persists the entire valid map."""
     def __init__(self, parent, manager, *, context='main'):
@@ -434,11 +444,9 @@ class KeyboardSettingsDialog:
             if manager.load_notice:
                 self.status.ChangeValue(manager.load_notice)
             self.search.SetFocus()
-        except BaseException:
-            try:
-                self.dialog.Destroy()
-            except RuntimeError:
-                pass  # The native window may already have been destroyed.
+        except BaseException as primary:
+            self._settled = True
+            _destroy_keyboard_dialog(self.dialog, primary)
             raise
 
 
@@ -661,11 +669,15 @@ class KeyboardSettingsDialog:
         # Construction may populate hidden controls. After modal entry, only
         # a still-visible modal can own queued selection and filter events.
         self._modal_started = True
+        primary = None
         try:
             return self.dialog.ShowModal() == self.wx.ID_OK
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
             self._settled = True
-            self.dialog.Destroy()
+            _destroy_keyboard_dialog(self.dialog, primary)
 
 
 def show_keyboard_settings(parent, manager, *, context='main'):
@@ -701,6 +713,7 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     tr = lambda message: dialog_text(language, message)
     dialog = None
     settled = False
+    primary = None
     try:
         dialog = wx.Dialog(parent, title=tr('Find a command'), size=(720, 560))
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -768,11 +781,14 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
         rebuild()
         search.SetFocus()
         accepted = dialog.ShowModal() == wx.ID_OK
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
         settled = True
         try:
             if dialog is not None:
-                dialog.Destroy()
+                _destroy_keyboard_dialog(dialog, primary)
         finally:
             if focus:
                 try:

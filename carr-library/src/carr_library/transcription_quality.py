@@ -194,7 +194,10 @@ def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
 def review_recognized_text(expected, recognized, *, cancelled=lambda: False):
     """Use character units for scripts where spaces do not reliably mark words."""
     _check_cancelled(cancelled)
-    reference_text, transcript_text = _normalized(expected), _normalized(recognized)
+    reference_text = _normalized(expected)
+    _check_cancelled(cancelled)
+    transcript_text = _normalized(recognized)
+    _check_cancelled(cancelled)
     if not any(_UNSEGMENTED_SCRIPT.fullmatch(char) and char.isalpha() for char in reference_text):
         return review_recognized_words(expected, recognized, cancelled=cancelled)
     return _review_character_units(reference_text, transcript_text, cancelled=cancelled)
