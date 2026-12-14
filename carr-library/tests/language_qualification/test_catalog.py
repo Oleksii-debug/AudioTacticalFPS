@@ -201,7 +201,7 @@ def test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voic
     assert unavailable.summary()['entries_with_declared_voice_matches'] == 0
 
 
-@pytest.mark.parametrize('code_unit', ['\\ud800', '\\udfff'])
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
 def test_declared_binding_rejects_non_scalar_unicode_evidence(code_unit):
     catalog = load_catalog()
     english = _entry(catalog, 'Англійська')
@@ -212,7 +212,7 @@ def test_declared_binding_rejects_non_scalar_unicode_evidence(code_unit):
 def test_declared_binding_preserves_valid_unicode_evidence_when_published():
     catalog = load_catalog()
     english = _entry(catalog, 'Англійська')
-    evidence = 'Доказ 𝄞 e\\u0301 👩‍💻'
+    evidence = 'Доказ 𝄞 e\u0301 👩‍💻'
     voice = Voice('fixture-en', 'English fixture', 'Metadata fixture', 'en')
     binding = DeclaredLanguageBinding(english.id, 'en', evidence)
     matrix = build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
