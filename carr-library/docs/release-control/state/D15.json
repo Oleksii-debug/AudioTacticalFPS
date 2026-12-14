@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T13:26:30Z",
+  "updated_utc": "2026-12-14T13:40:32.229Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -11419,5 +11419,42 @@
       },
       "result": "The 10-commit receiver advance is disjoint from both retained-history paths; exact source/test preimages remain unchanged. Compose only these two paths' qualified hunks after exact CI."
     }
+  },
+  "res15_receiver_recheck_apstep16": {
+    "recorded_utc": "2026-12-14T13:40:32.229Z",
+    "receiver_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "pr4318": {
+      "head_sha": "bb57271da0ebe4329e5f82c7fdca091e09ffce16",
+      "preimages_match": true,
+      "paths": {
+        "carr-library/src/carr_library/backup_merge_history.py": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+        "carr-library/tests/storage/test_backup_merge.py": "b34e6f19860ed9282efdc9ccecc50d72441f0b49"
+      },
+      "exact_runs": [
+        49286328086,
+        49286328120
+      ],
+      "status": "QUEUED"
+    },
+    "pr4308": {
+      "head_sha": "5a07ebd2b0e728a64dfea4e27a1902b2de66cdaf",
+      "preimages_match": true,
+      "paths": {
+        "carr-library/src/carr_library/backup_merge_catalog.py": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+        "carr-library/src/carr_library/backup_merge_pending.py": "d97646f68c6e983afd577d56307a07892b6aab84",
+        "carr-library/src/carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "carr-library/tests/storage/test_backup_merge_content_stop.py": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7"
+      },
+      "exact_runs": [
+        49287003062,
+        49287003160,
+        49287003055,
+        49287003051,
+        49287003236
+      ],
+      "known_test_defect": "close-only opens both readers before reverse-order close [1,0]; test expects [0]. Correct only after all exact-head runs terminal; do not mutate a running branch.",
+      "status": "QUEUED"
+    },
+    "next_action": "Current receiver 379e38d retains all six source/test preimages for #4318 and #4308. Consume exact runs only after terminal status. For #4318, require Windows/Linux source and reopened-library/durable-import jobs PASS, then compose only its two paths onto fresh receiver preimages. For #4308, after the five exact-head jobs terminate, fix the test-only close-only expected owner order and rerun the natural exact-head gate; do not merge stale donor head. No CEU promotion."
   }
 }
