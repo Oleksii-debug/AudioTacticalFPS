@@ -1329,7 +1329,7 @@
       "updated_utc": "2026-12-14T19:13:23Z"
     }
   },
-  "updated_utc": "2026-12-14T21:20:26Z",
+  "updated_utc": "2026-12-14T21:25:14Z",
   "res09_candidate_dependency_reconciliation_20261214": {
     "status": "EXACT_SCOPED_MODEL_WIRE_IDENTITY_CARRY_ONLY",
     "candidate_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
@@ -1569,5 +1569,38 @@
     "blocker": "Aggregate job152017792888 queued; exact workflow is Ubuntu assertion of five cohort outcomes, not additional Windows execution. D09-B independent bilingual assessment and D09-C physical Windows/NVDA remain open; six D09 source successor jobs queued.",
     "next_action": "Consume aggregate and reconcile #4281 current receiver ancestry/dependencies with owner before normal reception; no duplicate dispatch. Consume D09 natural successor runs49370453717/49370453968/49370453876 when terminal. Keep D09-A DONE unchanged and no new CEU.",
     "updated_utc": "2026-12-14T21:20:26Z"
+  },
+  "res09_d17_owner_union_translation_selector_gap_20261214": {
+    "status": "ADJACENT_D17B_MERGED_TRANSLATION_POSTIMAGES_AND_INSTALLED_SELECTOR_GAP_CONFIRMED",
+    "candidate_sha": "f5c4923575fd4908012583166f60759b83e12e4a",
+    "composite_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7714473424",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4334",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e1edebef12b9c931dba8916720c5153da7be58b8...f5c4923575fd4908012583166f60759b83e12e4a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49285748719",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49285748655"
+    ],
+    "verified_scope": "Exact live #2204 is 26 commits ahead/0 behind #4334 merge. Three postimages identical: assistant/translation.py 7838835458e7b51a418076218ac1915aa9b3b4ac; assistant/translation_state.py 2cd04670c1404987ea3732b8ce7b5e596537a792; tests/loopback/test_translation_local_adapter.py 56d9132af5591d3506257b72764580f8d5798e82. Frozen #4380 and #4393 both have old preimages. #4393 workflow 2f70ac112c8f587a2c9b282c918602eda026aaed 89 shared selectors contains no loopback translation module; both source and installed strict invocations use list; four #4334 new cases are absent. Existing #4393 owner notified of exact selector and postimage reconciliation, no competing branch or changes to frozen gates. #4189 installed-path AST admission module also absent; evaluate separately, do not claim installed acceptance from source path AST harness. D09-A remains historical scoped DONE.",
+    "pending_pr": [
+      4393,
+      4281
+    ],
+    "pending_run": [
+      49370453717,
+      49370453968,
+      49370453876,
+      49370453867,
+      49370431113,
+      49321012193,
+      49369257300,
+      49369257292,
+      49395768455,
+      49395768718,
+      49395768067
+    ],
+    "blocker": "D09 successor source jobs remain queued; #4281 aggregate queued. D09-B independent balanced bilingual verdict and D09-C physical Windows/NVDA route not available. Composite installed gate lacks exact merged #4334 coverage and requires current receiver reconciliation before qualification.",
+    "next_action": "Existing #4393 owner to retain three exact live postimages, add tests/loopback/test_translation_local_adapter.py exactly once to shared selector, evaluate tests/ui/test_res09_dialog_admission.py for installed-safe coverage, retain all other selectors and obtain fresh exact dual-OS successor gate after pending jobs terminate. Consume D09 material successor runs and #4281 aggregate without redispatch. Next external availability check at previously recorded 2026-12-15T02:13Z or changed signal.",
+    "updated_utc": "2026-12-14T21:25:14Z"
   }
 }
