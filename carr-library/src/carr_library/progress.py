@@ -187,30 +187,39 @@ def load_preferences(root):
 def save_preferences(root, preferences, *, require_absent=False, source_guard=None):
     raw = encode_preferences(preferences)
     path = _checked_path(Path(root) / FILENAME)
-    with exclusive_writer(path.parent), (source_guard if source_guard is not None else nullcontext()):
-        _checked_path(path)
-        temporary = None
-        try:
-            with NamedTemporaryFile(dir=path.parent, prefix='.progress-', suffix='.tmp', delete=False) as stream:
-                temporary = Path(stream.name)
-                stream.write(raw)
-                stream.flush()
-                os.fsync(stream.fileno())  # Writable descriptor, including Windows.
+    published = False
+    try:
+        with exclusive_writer(path.parent), (source_guard if source_guard is not None else nullcontext()):
             _checked_path(path)
-            if require_absent:
-                from .audio.jobs import publish_noreplace
-                publish_noreplace(temporary, path)
-            else:
-                os.replace(temporary, path)
-            if hasattr(os, 'O_DIRECTORY'):
-                descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-                try:
-                    os.fsync(descriptor)
-                finally:
-                    os.close(descriptor)
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
+            temporary = None
+            try:
+                with NamedTemporaryFile(dir=path.parent, prefix='.progress-', suffix='.tmp', delete=False) as stream:
+                    temporary = Path(stream.name)
+                    stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())  # Writable descriptor, including Windows.
+                _checked_path(path)
+                if require_absent:
+                    from .audio.jobs import publish_noreplace
+                    publish_noreplace(temporary, path)
+                else:
+                    os.replace(temporary, path)
+                published = True
+                if hasattr(os, 'O_DIRECTORY'):
+                    descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+                    try:
+                        os.fsync(descriptor)
+                    finally:
+                        os.close(descriptor)
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
+    except BaseException as exc:
+        # Replacement has returned, but directory sync or resource settlement
+        # may still fail. Do not report durable success or undo the replacement.
+        if published:
+            exc.progress_preferences_published = True
+        raise
     return preferences
 
 
