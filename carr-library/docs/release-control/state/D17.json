@@ -9405,4 +9405,133 @@
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
   }
+,
+  "res15_a01_live_receiver_ancestry_and_actions_recheck_20261214": {
+    "date": "2026-12-14",
+    "work_item": "A01 — current canonical candidate acceptance and receiver ancestry reconciliation",
+    "status": "ANCESTRY_AND_SCOPED_RECEIVER_TRANSFER_VERIFIED_EXACT_PRODUCT_SOURCE_INSTALLED_PENDING",
+    "candidate_context": {
+      "control_branch": "resonance/release-control-v1",
+      "canonical_product_head": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "selected_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+      "product_pr": 2204,
+      "product_base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "product_head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "product_tree_sha": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
+      "pr_state": "open",
+      "mergeable": true,
+      "conclusion": "Candidate ancestry is reconciled; this is not release acceptance. The exact current product Source+Installed qualification remains pending."
+    },
+    "receiver_transfers": {
+      "pr3307": {
+        "merge_commit": "2abdcd14a42d121d225e89a04004b5db51e67819",
+        "ancestry_compare": "ahead 899 / behind 0",
+        "changed_paths": 470,
+        "exact_current_postimages": 401,
+        "evolved_current_postimages": 69,
+        "missing_paths": 0,
+        "conclusion": "Merged receiver is in current product history; all 470 changed paths remain present. 69 have later current postimages and must not be replaced by donor versions."
+      },
+      "pr4059": {
+        "merge_commit": "2cfce32866367845a81fe46a7336090c1e37aeb3",
+        "ancestry_compare": "ahead 488 / behind 0",
+        "changed_paths": 2,
+        "exact_current_postimages": 2,
+        "evolved_current_postimages": 0,
+        "missing_paths": 0
+      },
+      "pr4068": {
+        "merge_commit": "95a5f94ec3a366a8c30f24029195cb0fe504bc91",
+        "ancestry_compare": "ahead 474 / behind 0",
+        "changed_paths": 4,
+        "exact_current_postimages": 2,
+        "evolved_current_postimages": 2,
+        "missing_paths": 0,
+        "conclusion": "Both evolved paths have later current blobs; preserve current versions, do not overwrite with donor postimages."
+      },
+      "pr3006": {
+        "state": "closed",
+        "merged": false,
+        "changed_paths": 18,
+        "exact_receiver_preimages": 10,
+        "evolved_receiver_preimages": 8,
+        "action": "No wholesale merge; its source-only qualification candidate is not a current product receiver."
+      },
+      "pr3045": {
+        "state": "closed",
+        "merged": true,
+        "relevant_postimages_read_back": 5,
+        "action": "Retain the five already verified current receiver postimages; no duplicate receive."
+      }
+    },
+    "exact_actions": {
+      "old_queued_product_run": {
+        "id": 49339015948,
+        "head_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+        "status": "queued",
+        "superseded_by_current_head": true
+      },
+      "current_product_run": {
+        "id": 49345141653,
+        "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "status": "pending",
+        "jobs": []
+      },
+      "source_admission_run": {
+        "id": 49345161879,
+        "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151850880070,
+            "status": "queued"
+          }
+        ]
+      },
+      "reader_source_run": {
+        "id": 49345161949,
+        "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+        "status": "queued",
+        "jobs": [
+          151850882037,
+          151850882849,
+          151850882880,
+          151850882944,
+          151850882986
+        ]
+      },
+      "parallel_union83_candidate": {
+        "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+        "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+        "tree_sha": "46b5fddde5ccbe0c57e971eed08d84175f5544eb",
+        "selector_count": 83,
+        "unique_selectors": 83,
+        "missing_d18_selector": "tests/language_qualification/test_catalog.py",
+        "product_run": {
+          "id": 49350451540,
+          "status": "queued"
+        },
+        "res08_run": {
+          "id": 49350451297,
+          "status": "queued"
+        },
+        "disposition": "Separate unmerged candidate branch; do not treat as current PR #2204 acceptance or duplicate its work."
+      }
+    },
+    "verified_scope": "Compared current product tree against the actual merged receiver trees for #3307/#4059/#4068. #3307 has 401 byte-identical postimages and 69 later evolved postimages, none missing; #4059 has 2/2 exact; #4068 has 2 exact plus 2 evolved, none missing. #3006 is closed-unmerged; #3045 is merged and its five relevant postimages remain accepted. #2204 remains open and mergeable.",
+    "result": "No new CEU DONE. The current exact product workflow run is PENDING with zero jobs materialized; related source admission and reader runs are QUEUED. This is scheduling/Actions admission, not a source-test FAIL. The stale queued run is preserved and not counted as acceptance.",
+    "next_action": "Use Actions write access to cancel only superseded run 49339015948 if permitted, then poll exact current run 49345141653 until Windows/Ubuntu jobs materialize. Inspect each exact job's primary logs, JUnit, tested SHA and installed-wheel import origin. Consume source admission 49345161879 and reader run 49345161949 once terminal. Do not dispatch duplicate workflows, merge selector-only candidates, or promote D17-B/D17-C without their separate native/authorization/manual gates.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4059",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4068",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345141653",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161879",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49345161949"
+    ]
+  }
 }
