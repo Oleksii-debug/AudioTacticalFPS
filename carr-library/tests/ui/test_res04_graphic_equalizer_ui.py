@@ -1154,3 +1154,109 @@ def test_preset_writer_revalidates_review_at_publication_checkpoints(
     reopened = load_preset(target)
     assert reopened.name == 'Replacement' and reopened.effects == editor.effects('Narrator')
     assert not list(tmp_path.glob('.research-export-*')) and editor.script() == source
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('retirement', ['approval', 'stage'])
+def test_studio_preset_publication_revalidates_current_review(preset_file_peer, tmp_path, monkeypatch,
+                                                         language, retirement):
+    from carr_library.audio.effect_editing import load_preset, save_preset
+    from carr_library.audio.production import parse_script
+    from carr_library.research import export_file
+    from carr_library.ui import export_destination
+    from carr_library.ui.audio_studio import AudioStudioDialog, StudioController
+
+    wx, _, selection = preset_file_peer
+    root = tmp_path / 'library'
+    root.mkdir()
+    source = '[effect Narrator gain gain_db=-3]\nТочні слова.'
+    controller = StudioController(private_root=root)
+    controller.new(source, input_kind='script')
+    controller.save_in_library()
+    project = controller.project_path
+    project_before = project.read_bytes()
+    target = tmp_path / 'preset.json'
+    previous = graphic_equalizer_preset((2,) + (0,) * 9, name='Prior review')
+    save_preset(target, previous, private_root=root,
+                approval=export_file.capture_export_destination(target, private_root=root))
+    before = target.read_bytes()
+    selection.path = target
+    errors, refreshed, messages, status_text = [], [], [], []
+    native = SimpleNamespace(value=source, SetFocus=lambda: None)
+    window = SimpleNamespace(controller=controller, closed=False, busy=False, close_pending=False,
+                             dialog=object(), parent=SimpleNamespace(ui_language=language),
+                             _script_dirty=False, _save_edit_generation=0, _job_token=object(),
+                             _error=errors.append, _message=lambda message, **kwargs: messages.append(message),
+                             script=native)
+    newer = source + '\nНовий текст.'
+    failing = True
+    events = []
+
+    def retire():
+        events.append(retirement)
+        native.value = newer
+        window._script_dirty = True
+        window._save_edit_generation += 1
+
+    def capture():
+        if window._script_dirty:
+            controller.edit_script(native.value)
+            window._script_dirty = False
+
+    def refresh():
+        refreshed.append(True)
+        native.value = controller.script
+        window._script_dirty = False
+
+    window._capture, window._refresh_text = capture, refresh
+    original_approval = export_destination.approve_export_destination
+
+    def approve(dialog, path, *, private_root):
+        def confirm(owner, destination):
+            assert owner is dialog and destination == target
+            if failing and retirement == 'approval':
+                retire()
+            return True
+        return original_approval(dialog, path, private_root=private_root, confirm=confirm)
+
+    monkeypatch.setattr(export_destination, 'approve_export_destination', approve)
+    original_stage = export_file.NamedTemporaryFile
+
+    def stage(*args, **kwargs):
+        result = original_stage(*args, **kwargs)
+        if failing and retirement == 'stage':
+            retire()
+        return result
+
+    monkeypatch.setattr(export_file, 'NamedTemporaryFile', stage)
+    real_editor = audio_effects.show_effect_editor
+
+    def open_editor(parent, editor, **kwargs):
+        def ready(dialog, controls, buttons, status):
+            controls['preset_name'].ChangeValue('Replacement')
+            _click_outer(wx, buttons, 'save_preset')
+            status_text.append(status.GetValue())
+            dialog.EndModal(wx.ID_CANCEL)
+        return real_editor(parent, editor, on_ready=ready, **kwargs)
+
+    monkeypatch.setattr(audio_effects, 'show_effect_editor', open_editor)
+    AudioStudioDialog.add_effect(window)
+    assert events == [retirement]
+    assert target.read_bytes() == before and load_preset(target) == previous
+    assert project.read_bytes() == project_before and not list(tmp_path.glob('.research-export-*'))
+    assert native.value == newer and window._script_dirty and not refreshed and not messages
+    assert controller.script == source and not controller.draft.edits
+    assert not errors
+    assert 'changed' in status_text[-1] if language == 'en' else 'змінив' in status_text[-1]
+
+    # An explicit fresh review after capturing the new draft may save normally.
+    failing = False
+    AudioStudioDialog.add_effect(window)
+    restored = load_preset(target)
+    assert restored.name == 'Replacement' and restored.effects == (Effect('gain', (('gain_db', -3),)),)
+    assert controller.script == newer and controller.draft.source_text == source
+    assert not window._script_dirty and not errors and events == [retirement]
+    controller.save()
+    reopened = StudioController(private_root=root).open(project)
+    assert reopened.draft.source_text == source
+    assert parse_script(reopened.script).scenes == parse_script(newer).scenes
