@@ -1718,7 +1718,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T14:10:44.572Z",
+  "updated_utc": "2026-12-14T14:10:00Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1843,27 +1843,27 @@
     }
   },
   "res13_notification_suppression_apstep16_20261214": {
-    "status": "SUPERSEDED_BY_RESUME_BOUNDARY_APSTEP17_EXACT_HEAD_SOURCE_CI_PENDING",
-    "updated_utc": "2026-12-14T14:04:00Z",
+    "status": "BOUNDED_REPLAY_PASS_EXACT_DUAL_OS_SOURCE_GATE_QUEUED",
+    "updated_utc": "2026-12-14T14:10:00Z",
     "pr": 4343,
     "receiver_branch": "resonance/product-completion-current-20261204",
     "receiver_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
     "receiver_tree": "5ee9ebb55ad712a0363b9975ceb3df4f35a28ff9",
     "base_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-    "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
-    "tree_sha": "cc27020467975aff0786ffddfb2aad07b9dbfea8",
+    "head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
+    "tree_sha": "4a2f28db12342a457fd097e71ce0310a8db19ff5",
     "compare": {
-      "ahead_by": 8,
+      "ahead_by": 10,
       "behind_by": 0,
       "changed_paths": [
         "carr-library/src/carr_library/progress_audio.py",
         "carr-library/tests/ui/test_shared_progress.py"
       ],
-      "note": "Two-parent integration commit with live receiver as first parent; effective tree diff is exactly these two files. PR base explicitly refreshed to receiver SHA 1043895."
+      "note": "Two-parent integration history; effective tree diff against live receiver is exactly two paths."
     },
     "blobs": {
-      "carr-library/src/carr_library/progress_audio.py": "c41882db2fd594f3e60e361549b193aaf49d12e4",
-      "carr-library/tests/ui/test_shared_progress.py": "1aa19d801b39a302f463455bc551cc72c5ad1492",
+      "carr-library/src/carr_library/progress_audio.py": "5c1e7abdb1da683ad72be5d1bf748675ab354750",
+      "carr-library/tests/ui/test_shared_progress.py": "7b7bd9972d903b578e4ccf9d21bd6e818aed6aa6",
       ".github/workflows/res04-recording-preview-source.yml": "f238c07b1a64f6660ad5bc8f22601b58104e9f3c"
     },
     "source_workflow": {
@@ -1874,28 +1874,36 @@
       "scope": "source-only Windows and Ubuntu; no native device/NVDA acceptance"
     },
     "exact_run": {
-      "id": 49304126017,
+      "id": 49305402902,
       "status": "QUEUED",
-      "head_sha": "13eea1c3640eebfd08720271599f36cce5b14314",
+      "head_sha": "0e2710975f34cadc65d013b5abbae1c2a448c774",
       "jobs": [
         {
-          "id": 151703908021,
+          "id": 151708390578,
           "os": "windows-2022",
           "status": "QUEUED"
         },
         {
-          "id": 151703908502,
+          "id": 151708391419,
           "os": "ubuntu-24.04",
           "status": "QUEUED"
         }
       ],
-      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49304126017"
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305402902"
     },
     "bounded_replay": {
-      "baseline": "0/16 pass, 16/16 fail",
-      "corrected": "16/16 pass, 0/16 fail",
-      "scope": "actual extracted NotificationSchedule and NotificationWorker bodies; GitHub snippet identities checked; real Python threads/Condition and output double; reduced fixtures",
-      "limitation": "not the complete package or Windows/Linux source run"
+      "original_boundary_matrix": {
+        "baseline": "0/16 PASS, 16/16 FAIL",
+        "candidate": "16/16 PASS, 0/16 FAIL"
+      },
+      "delayed_resume_matrix": {
+        "before_one_shot_fix": "current cue first, stale retained Resume replayed at t=100.3",
+        "after_one_shot_fix": "current cue first, no stale second cue",
+        "cases": "4 suppression modes",
+        "pass": "4/4"
+      },
+      "scope": "actual extracted NotificationSchedule decision logic, deterministic clock 100.0/100.0/100.3, real Python state/selection behavior and controlled event/output doubles",
+      "limitation": "not full package or Windows/Linux acceptance"
     },
     "prior_attempts": {
       "zero_job_failures": [
@@ -1906,8 +1914,16 @@
       ],
       "note": "Standalone workflow was invalid YAML because the pip install run command used a plain scalar containing colon-space; no jobs executed. It was removed from receiver by concurrent owner work. PR #4347 YAML repair was closed unmerged because the existing RES-04 workflow now carries the exact selector."
     },
-    "next_action": "Superseded by res13_notification_resume_boundary_apstep17_20261214. Do not consume the old head's queued run as current-head acceptance; consume exact run49304740128 on 4af9913d333d51d3376d95a09e77b77c6e9db954.",
-    "superseded_by_head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954"
+    "next_action": "Consume exact PR run49305402902 on head0e2710975f34cadc65d013b5abbae1c2a448c774. Inspect both complete primary logs/JUnit artifacts; require the complete shared-progress module PASS, 16 original boundary cases, four retained-resume-before-wake cases, four delayed-resume cases, five prior settlement cases, and zero failures/errors/skips. Then re-read current #2204 receiver head and both source/test preimages; merge PR #4343 only after exact dual-OS PASS and a fresh non-overlap comparison. Consume the resulting full product Source+Installed run on the exact post-merge receiver SHA. Preserve D16-B physical keyboard/audio/NVDA and D17-C signed package gates as BLOCKED/NOT_RUN; no CEU promotion.",
+    "superseded_by_head_sha": "4af9913d333d51d3376d95a09e77b77c6e9db954",
+    "regression_matrix": {
+      "original_boundary_cases": 16,
+      "retained_resume_before_worker_wakes": 4,
+      "retained_resume_after_250ms_window": 4,
+      "total_new_cases": 24,
+      "previous_settlement_cases": 5,
+      "full_module": "tests/ui/test_shared_progress.py"
+    }
   },
   "res13_notification_suppression_exact_head_audit_20261214": {
     "status": "SOURCE_GATE_FAILED_BEFORE_JOB_CREATION_NOT_QUALIFYING",
