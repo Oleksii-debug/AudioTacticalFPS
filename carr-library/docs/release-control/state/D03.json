@@ -4823,7 +4823,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T16:58:52Z",
+  "updated_utc": "2026-12-14T17:13:36Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5466,5 +5466,43 @@
       "positive_controls": "PASS 4/4; Lena Brooks, Mara, Орися, Марія Коваль remain valid names",
       "scope_limit": "Helper-level replay only; not repository pytest, Windows native, installed wheel, NVDA or independent corpus-quality acceptance."
     }
+  },
+  "res03_apstep43_false_prefill_successor_20261214": {
+    "status": "RECEIVER_ANCHORED_FALSE_PREFILL_SUCCESSOR_PR_OPEN_DUAL_OS_CI_QUEUED",
+    "recorded_utc": "2026-12-14T17:13:36Z",
+    "pr": 4371,
+    "branch": "resonance/res03-review-prefill-guard-successor-20261214",
+    "base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+    "tree_sha": "e033bc13152b2cc133f7b90c5b6f0d98a217def7",
+    "changed_paths": [
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "carr-library/src/carr_library/ui/audio_studio.py",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+    ],
+    "source_blobs": {
+      "carr-library/src/carr_library/audio/dialogue_suggestions.py": "b02f23d596f4f67f9bfd25a86231d3308df536f3",
+      "carr-library/src/carr_library/ui/audio_studio.py": "df004d89fb04f0758195f2257da1f2b4a1a8cd1b",
+      "carr-library/tests/audio/test_res03_dialogue_reporting_context.py": "f0188f48f49335d816b8db443cb210abb3fe149f"
+    },
+    "reproduced_false_prefills": 16,
+    "new_negative_regressions": 16,
+    "positive_controls_preserved": 4,
+    "helper_replay_status": "PASS_HELPER_ONLY",
+    "pending_run": 49344956936,
+    "pending_jobs": [
+      151850151441,
+      151850151991
+    ],
+    "incidental_runs": [
+      49344956886,
+      49344957059,
+      49344957085
+    ],
+    "blocker": "Exact dual-OS D03 source run 49344956936 and the three incidental source workflows are queued; full repository pytest, installed-wheel, native Windows UI, NVDA, independent corpus and human listening remain NOT_RUN.",
+    "next_action": "Consume exact D03 run 49344956936; require Windows 151850151441 and Ubuntu 151850151991 terminal PASS and inspect primary logs/JUnit. Preserve incidental workflows as separate evidence. After exact source qualification, re-read current #2204 receiver and #4354 shared dialogue_suggestions.py preimages; compose wrapped-turn and review-role changes only on a fresh receiver. Add the module exactly once to the combined Source+Installed selector and run the exact product gate. Do not merge or promote D03-B/Plan 2.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "verified_scope": "Exact #4365 helper replay reproduced all 16 EN/UK discourse/temporal false prefills before the fix; all 16 are rejected by the exclusion-set successor while proper-name controls Lena Brooks, Орися, D’Arcy and Mara remain accepted. Receiver preimages matched exactly before composition; #4365 branch and its pending run 49336551538 remain frozen. PR #4371 is a draft, receiver-anchored successor with one targeted regression parameterization. Helper-level replay is not full pytest or UI/NVDA acceptance."
   }
 }
