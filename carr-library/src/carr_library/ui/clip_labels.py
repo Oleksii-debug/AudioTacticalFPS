@@ -25,6 +25,7 @@ _UK = {
     "No audio starts until Preview is chosen.": "Аудіо не почнеться до вибору прослуховування.",
     "Clip editing status": "Стан редагування кліпів",
     "Choose a chapter.": "Виберіть главу.",
+    "The selected chapter changed. Review its clips and try again.": "Вибрана глава змінилася. Перевірте її кліпи й повторіть спробу.",
     "Choose an existing clip.": "Виберіть наявний кліп.",
     "Choose a track role.": "Виберіть роль доріжки.",
     "Retain a local PCM WAV or RF64 clip": "Зберегти локальний кліп PCM WAV або RF64",
