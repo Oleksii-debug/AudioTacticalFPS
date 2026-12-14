@@ -292,3 +292,105 @@ def test_metadata_status_has_native_preceding_label(ui, language, monkeypatch):
         kind, preceding = created[index - 1]
         assert kind == 'label' and preceding.parent is target.parent
         assert preceding.label == target.name
+
+
+
+@pytest.mark.parametrize('point', [
+    '_initialize_metadata_state', 'BoxSizer', 'StaticText', 'TextCtrl',
+    'Button', 'SetSizer', 'Bind', 'SetFocus',
+])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_failed_metadata_constructor_destroys_owned_window(ui, monkeypatch, point, language):
+    module, wx, _ = ui
+    destroyed = []
+    error = RuntimeError('synthetic initialization error')
+    def fail(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(Control, 'Destroy', lambda self: destroyed.append(self), raising=False)
+    owner = module.MetadataDialog if point == '_initialize_metadata_state' else (
+        Control if point in ('SetSizer', 'Bind', 'SetFocus') else wx)
+    monkeypatch.setattr(owner, point, fail)
+    with pytest.raises(RuntimeError) as caught:
+        dialog(ui, language)
+    assert caught.value is error
+    assert len(destroyed) == 1
+    assert isinstance(destroyed[0], module.MetadataDialog)
+
+
+def test_failed_metadata_cleanup_preserves_primary_diagnostic(ui, monkeypatch):
+    module, wx, _ = ui
+    primary = RuntimeError('initialization')
+    attempts = []
+    def fail(*args, **kwargs):
+        raise primary
+    def cleanup(self):
+        attempts.append(self)
+        raise RuntimeError('cleanup')
+    monkeypatch.setattr(wx, 'BoxSizer', fail)
+    monkeypatch.setattr(Control, 'Destroy', cleanup, raising=False)
+    with pytest.raises(RuntimeError) as caught:
+        dialog(ui)
+    assert caught.value is primary
+    assert len(attempts) == 1
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_metadata_constructor_failure_retry_persists_revision(ui, monkeypatch, tmp_path, language):
+    from concurrent.futures import Future as CompletedFuture
+    from carr_library.application import LibraryApp
+
+    module, wx, queue = ui
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source metadata')
+    topic = app.create_topic(workspace, 'Original evidence')
+    source = tmp_path / 'Джерело.txt'
+    original = 'Ґрунт та citácia. Exact original.\r\n'.encode('utf-8')
+    source.write_bytes(original)
+    imported = app.import_file(workspace, source, title='Old title', authors=('Автор',),
+                               language='uk', edition='2')
+    assert imported['state'] == 'complete'
+    edition = imported['edition']
+    reviewed = app.edition_metadata(workspace, edition)
+    hit, = app.search(workspace, 'Ґрунт та citácia')
+    app.save_hit(workspace, topic, hit.ref, hit.revision, 'Original note')
+    saved, = app.evidence(workspace, topic)
+    destroyed, calls = [], []
+    monkeypatch.setattr(Control, 'Destroy', lambda self: destroyed.append(self), raising=False)
+
+    class ImmediateExecutor:
+        def submit(self, save, **values):
+            calls.append(values)
+            result = CompletedFuture()
+            try:
+                result.set_result(save(**values))
+            except Exception as exc:
+                result.set_exception(exc)
+            return result
+
+    def save(**values):
+        return app.update_metadata(workspace, edition, expected_metadata=reviewed, **values)
+
+    executor = ImmediateExecutor()
+    parent = NS(ui_language=language)
+    def fail(*args, **kwargs):
+        raise RuntimeError('form initialization')
+    with monkeypatch.context() as scoped:
+        scoped.setattr(wx, 'TextCtrl', fail)
+        with pytest.raises(RuntimeError, match='form initialization'):
+            module.MetadataDialog(parent, reviewed, save=save, executor=executor)
+    assert len(destroyed) == 1 and not calls and not queue
+    assert LibraryApp(app.root).edition_metadata(workspace, edition) == reviewed
+    dialog = module.MetadataDialog(parent, reviewed, save=save, executor=executor)
+    dialog.fields['title'].SetValue('Нова назва')
+    dialog.on_save(); dialog.on_save()
+    assert len(calls) == 1 and len(queue) == 1
+    queue.pop(0)()
+    assert dialog.modal == [wx.ID_OK] and not dialog.pending
+    dialog.Destroy()
+    assert destroyed[-1] is dialog and len(destroyed) == 2
+    reopened = LibraryApp(app.root)
+    metadata = reopened.edition_metadata(workspace, edition)
+    assert metadata.title == 'Нова назва' and metadata.edition == '2'
+    assert reopened.evidence(workspace, topic) == (saved,)
+    assert reopened.assets.resolve(imported['asset']).read_bytes() == original
+    assert source.read_bytes() == original
