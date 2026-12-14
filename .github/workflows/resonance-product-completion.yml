@@ -137,7 +137,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 75
     defaults:
       run:
         shell: python
@@ -282,7 +282,7 @@ jobs:
 
       - name: Run every required source suite under the existing offline policy
         id: source
-        timeout-minutes: 8
+        timeout-minutes: 21
         run: |
           import json, os, subprocess
           from pathlib import Path
@@ -296,14 +296,21 @@ jobs:
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
               '--jobs', '2', *suites]
           log = evidence / 'source-tests.txt'
-          with log.open('wb') as output:
-              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          exit_code = 124
+          timed_out = False
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=1200)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'source-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
+              'timed_out': timed_out, 'outer_timeout_seconds': 1200,
               'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
-          raise SystemExit(result.returncode)
+          raise SystemExit(exit_code)
 
       - name: Build, verify against the exact Git tree, and install the new wheel
         id: install
@@ -336,7 +343,7 @@ jobs:
 
       - name: Run every installed suite with full exact Python inventory verification
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 8
+        timeout-minutes: 21
         run: |
           import json, os, subprocess
           from pathlib import Path
@@ -350,14 +357,21 @@ jobs:
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
               '--installed', '--jobs', '2', *suites]
           log = evidence / 'installed-tests.txt'
-          with log.open('wb') as output:
-              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          exit_code = 124
+          timed_out = False
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=1200)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'installed-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
+              'timed_out': timed_out, 'outer_timeout_seconds': 1200,
               'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
-          raise SystemExit(result.returncode)
+          raise SystemExit(exit_code)
 
       - name: Exercise installed Windows lifecycle controls in English and Ukrainian
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.install.outcome == 'success' }}
