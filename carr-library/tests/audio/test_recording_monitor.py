@@ -480,10 +480,10 @@ def test_monitor_open_propagates_process_control_from_cleanup(native, monkeypatc
 
     monkeypatch.setattr(monitor, 'resolve_output', resolve)
     with monkeypatch.context() as patch:
-        def interrupted_close(backend):
+        def interrupted_reset(handle):
             raise control('injected process-control during native cleanup')
 
-        patch.setattr(playback._WinMMBackend, 'close', interrupted_close)
+        patch.setattr(native, 'waveOutReset', interrupted_reset)
         with pytest.raises(control, match='injected process-control'):
             owner.open(24000, 1, DEVICE)
 
