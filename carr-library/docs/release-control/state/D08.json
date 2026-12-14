@@ -8421,8 +8421,7 @@
     },
     "verified_scope": "Windows playback inventory is moved from the wx/audio executor to a dedicated daemon single worker. Generation checks discard stale results; close invalidates callbacks and does not wait for an in-flight WinMM call. Isolated exact-helper replay passed four scenarios. Full product Source+Installed, RES-08, native Windows/WinMM and physical/manual playback remain NOT_RUN.",
     "next_action": "Keep #4397 exact head frozen until runs 49371979226 and 49371979244 are terminal; inspect Windows/Linux primary logs, JUnit, checkout SHA and installed-wheel origin. Then re-read current #2204 and parent #4393, recompose only qualified D08 source/test deltas onto the live receiver with expected-head protection, and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Keep D08-C BLOCKED pending actual supported Windows output device, play/stop/retry, physical listening and manual NVDA/keyboard."
-  }
-,
+  },
   "res15_apstep30_res08_daemon_inventory_successor_review_20261214": {
     "status": "DAEMON_INVENTORY_SUCCESSOR_SELECTED_LOCAL_REPLAY_PASS_ACTIONS_QUEUED",
     "observed_on": "2026-12-14",
@@ -8455,5 +8454,53 @@
       "local_replay": "PASS for daemon worker, non-blocking shutdown, running-task settlement, queued-task cancellation, idempotent shutdown and rejection of submit after shutdown. This was an isolated Python harness using the executor algorithm; not full repository pytest, wx, WinMM or native Windows execution.",
       "limitations": "The running native call is not cancellable and may keep the daemon worker occupied until the OS returns. It no longer holds interpreter exit. Exact Actions and installed-wheel origin remain NOT_RUN pending queued jobs."
     }
+  },
+  "res15_apstep29_d08_async_inventory_concurrency_audit_20261214": {
+    "status": "ASYNC_INVENTORY_CROSS_DIALOG_CONCURRENCY_AND_LIFETIME_GAP_REPRODUCED_EXACT_CI_FROZEN",
+    "pr": 4397,
+    "base": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400",
+    "source_blob": "d54445cd7701a6144140e5ce42ffdd6738c39fc4",
+    "test_blob": "5be1202d83193f6a84604c55bb0d4a8a9be0ffba",
+    "observed_findings": [
+      "AudioStudioDialog creates a separate _DaemonSingleWorkerExecutor per dialog; no process-wide lock exists in audio_studio.py or playback_devices.py.",
+      "reload_playback_devices submits identified_output_devices directly, allowing two dialogs to enter concurrent WinMM enumeration.",
+      "completed/apply callbacks close over self; an in-flight Future retains the closed dialog until the native call returns.",
+      "Existing tests cover one executor and per-dialog generation/closed guards, not cross-dialog exclusion or weak-reference lifetime."
+    ],
+    "reproduction": {
+      "method": "isolated replay of the exact extracted _DaemonSingleWorkerExecutor implementation with two executor instances and two blocked operations",
+      "result": "both operations entered concurrently",
+      "peak_concurrent_inventory_calls": 2,
+      "scope": "executor behavior reproduction; not native Windows/WinMM or full product pytest"
+    },
+    "exact_runs": [
+      {
+        "id": 49371979226,
+        "purpose": "Product Source+Installed",
+        "status": "QUEUED",
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+      },
+      {
+        "id": 49371979244,
+        "purpose": "RES-08 integrated player/converter",
+        "status": "QUEUED",
+        "head": "aaa891166ae164e81d3897ec4e0b7a35f7850400"
+      },
+      {
+        "id": 49369257300,
+        "purpose": "parent #4393 Product Source+Installed",
+        "status": "QUEUED",
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d"
+      },
+      {
+        "id": 49369257292,
+        "purpose": "parent #4393 RES-08",
+        "status": "QUEUED",
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d"
+      }
+    ],
+    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397#issuecomment-7711528028",
+    "next_action": "Keep #4397 head frozen until its exact runs and parent #4393 runs are terminal. Then repair this same D08 lane with process-wide nonblocking inventory admission and weakref-only completion callbacks; add deterministic two-dialog concurrency and closed-dialog lifetime regressions. Reconcile onto the live #2204 receiver and require fresh exact-head Windows/Ubuntu Source+Installed plus RES-08. Do not claim D08-C: supported Windows hardware, physical playback/stop/retry, listening and manual NVDA remain unaccepted."
   }
 }
