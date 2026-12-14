@@ -1,0 +1,85 @@
+{
+  "schema": "resonance-fragment-replay/1",
+  "recorded_utc": "2026-12-14T13:24:00Z",
+  "purpose": "Confirm the late Stop + ordinary PCM read failure gap in the exact composed RES-04 monitor source, without mutating the queued owner PR.",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "pr": 4169,
+    "head": "a3a618f0ff6db25f8c93ea827fb8269e0f694e04",
+    "path": "carr-library/src/carr_library/audio/recording_monitor.py",
+    "git_blob_sha": "00316eeb9a3e4123012a6426806d1c377a4ed2ed",
+    "extracted_class_sha256": "7f840d0ef38c3f400c94c65e1a2e92eb0f19e6195c3d85a9adb0330a49fde144",
+    "in_memory_patched_class_sha256": "3ecee0b6c91bf02da9b6c614d5356b82dedd163e846cb008ecc822a0db98b807"
+  },
+  "harness": {
+    "path": "carr-library/docs/release-control/evidence/apstep15-recording-monitor-read-error-stop-20261214/replay.py",
+    "git_blob_sha": "17b491f6785a22d929f9fbe5c32839548afc82dc",
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "input": "Real temporary RIFF/WAV files, 16-bit PCM, 100 frames, mono and stereo; read fault injected only at the PCM read, after the real header parse."
+  },
+  "observed": {
+    "stop-oserror": {
+      "channels": [
+        1,
+        2
+      ],
+      "baseline": "OSError propagated as the exact injected exception even though Stop became true during read.",
+      "patched_policy": "AudioCancelled raised with the exact OSError as __cause__.",
+      "before_retry": "0 submitted blocks; position/submitted_frames/dropped_frames all 0; source bytes unchanged.",
+      "retry": "Fresh tap/reader submits the exact saved PCM payload once; counters [100,100,0]; source SHA256 unchanged."
+    },
+    "no-stop-oserror": {
+      "channels": [
+        1,
+        2
+      ],
+      "baseline_and_patched": "The exact original OSError object is propagated; no translation.",
+      "retry": "Exact payload once; source bytes unchanged."
+    },
+    "stop-keyboardinterrupt": {
+      "channels": [
+        1,
+        2
+      ],
+      "baseline_and_patched": "The exact KeyboardInterrupt propagates; not translated to AudioCancelled.",
+      "retry": "Exact payload once; source bytes unchanged."
+    },
+    "stop-systemexit": {
+      "channels": [
+        1,
+        2
+      ],
+      "baseline_and_patched": "The exact SystemExit propagates; not translated to AudioCancelled.",
+      "retry": "Exact payload once; source bytes unchanged."
+    }
+  },
+  "proposed_minimal_patch": "try:\n    data = self.stream.read(count * width)\nexcept Exception as read_error:\n    if cancelled():\n        raise AudioCancelled('Monitoring cancelled.') from read_error\n    raise",
+  "disposition": {
+    "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
+    "reason": "The exact #4169 source and retained-recording gates are still queued. Existing PR instruction forbids mutating this composed owner head until both exact-head runs settle.",
+    "owner_lane": "Extend PR #4169 only after its frozen source and backup runs are terminal; do not open a competing PR.",
+    "queued_runs": [
+      {
+        "id": 49289638718,
+        "head": "a3a618f0ff6db25f8c93ea827fb8269e0f694e04",
+        "status": "queued"
+      },
+      {
+        "id": 49289638887,
+        "head": "a3a618f0ff6db25f8c93ea827fb8269e0f694e04",
+        "status": "queued"
+      }
+    ]
+  },
+  "limits": [
+    "Fragment replay executes the exact AST-extracted _capture_header and RecordingMonitorTap definitions with local regular-file/open adapters.",
+    "It is not a full application import or full pytest module run.",
+    "No Windows WinMM/DirectShow device, installed package, physical microphone, NVDA, or independent listening acceptance is claimed.",
+    "No CEU promotion or release acceptance."
+  ],
+  "reproduction_command": [
+    "git show a3a618f0ff6db25f8c93ea827fb8269e0f694e04:carr-library/src/carr_library/audio/recording_monitor.py > /tmp/recording_monitor.py",
+    "python -B carr-library/docs/release-control/evidence/apstep15-recording-monitor-read-error-stop-20261214/replay.py --source /tmp/recording_monitor.py"
+  ]
+}
