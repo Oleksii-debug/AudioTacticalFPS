@@ -5668,7 +5668,7 @@
           "review_role remains Dialogue for date adverbs",
           "original raw source and SHA-256 are unchanged"
         ],
-        "positive_control": "Lena said: “Open the gate.” -> review_role Lena",
+        "positive_control": "Lena said: “Open the gate.” -> review_role Lena; _named no longer accepts the reporting verb as part of the role label.",
         "saved_project": "Existing save/open/approval round-trip test remains in the selected module and asserts source preservation.",
         "normal_consumer_cases": 10,
         "bounded_fragment_replay_cases": 13
@@ -5748,6 +5748,7 @@
     "receiver_mutated": false,
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
-    "next_action": "Consume exact #4381 RES-03 run 49351192780 on head b21d4f0006b8e5a639987392030c36fc69c893ea. Require the exact Ubuntu and Windows source jobs to finish SUCCESS and inspect full primary logs/JUnit. Re-read current #2204 head and the three receiver path preimages; receive only the three qualified paths with expected-head protection, then run exact receiver Source+Installed qualification. Keep existing D03 gate statuses unchanged; no D03-B/D03-C physical or manual NVDA promotion."
+    "next_action": "Consume exact #4381 RES-03 run 49351192780 on head b21d4f0006b8e5a639987392030c36fc69c893ea. Require the exact Ubuntu and Windows source jobs to finish SUCCESS and inspect full primary logs/JUnit. Re-read current #2204 head and the three receiver path preimages; receive only the three qualified paths with expected-head protection, then run exact receiver Source+Installed qualification. Keep existing D03 gate statuses unchanged; no D03-B/D03-C physical or manual NVDA promotion.",
+    "verification_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4381#issuecomment-7708430576"
   }
 }
