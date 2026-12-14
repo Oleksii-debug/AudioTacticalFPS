@@ -6864,5 +6864,34 @@
     },
     "verified_scope": "GitHub commit ancestry only. ab1f remains an ancestor/baseline of the current product receiver, not its exact HEAD. Current receiver 9161bd33 has 1377 commits after ab1f and needs exact-head release qualification; do not re-elect or discard the historical selected candidate from ancestry alone.",
     "next_action": "Preserve ab1f as the recorded selected candidate and accepted historical evidence. Qualify the exact current receiver head after the pending product run materializes; do not infer current release acceptance from ancestor status."
+  },
+  "res15_apstep25_corrected_res08_workflow_partition_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T15:06:31Z",
+    "status": "DONOR_WORKFLOW_DELTA_CLASSIFIED_NO_NEW_TEST_COVERAGE_GAP",
+    "donor_pr": 3006,
+    "receiver_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_workflow_blob_sha": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942",
+    "donor_workflow_blob_sha": "27c4ed7829c51b19f53921481186952038adbf4a",
+    "verified_findings": {
+      "receiver_windows_strict_studio_group_contains": "tests/audio/test_res03_master_playback_preflight.py",
+      "receiver_linux_strict_studio_group_contains": "tests/audio/test_res03_master_playback_preflight.py",
+      "donor_windows_strict_player_queue_contains": "tests/audio/test_res03_master_playback_preflight.py",
+      "donor_linux_strict_frame_matrix_contains": "tests/audio/test_res03_master_playback_preflight.py",
+      "donor_removes_from_strict_studio_group": true,
+      "donor_removes_from_res08_workflow": [
+        "tests/audio/test_job_integrity.py",
+        "tests/audio/test_res12_reader_close.py",
+        "tests/audio/test_res12_media_graph.py",
+        "tests/audio/test_res12_media_recovery.py"
+      ],
+      "current_workflow_test_paths": 102,
+      "donor_workflow_test_paths": 98,
+      "donor_adds_unique_test_paths": 0
+    },
+    "corrected_conclusion": "The test module is not missing from current RES08 workflow coverage. #3006 relocates it from strict-studio-and-shared-recovery to strict-player-queue on Windows and strict-frame-matrix on Linux; this is a grouping/rebalancing change, not new test coverage. Donor also removes four job-integrity/RES12 modules from the RES08 workflow and splits long/MP3 tests into separate steps. Do not call the selector missing or redundant without this distinction; do not copy the workflow wholesale.",
+    "narrow_receive": "If the grouping optimization is desired after current run completion, make only the two platform-specific test relocations, keep the four job-integrity/RES12 modules in a separate shared-recovery step unless their independent workflow coverage is verified, and omit the donor-only branch trigger. No source/test file transfer is required.",
+    "collision_control": "PR #4348 already owns .github/workflows/res08-source-qualification.yml on the exact current receiver base and its run 49312700623 is queued. Do not create a parallel PR or mutate that workflow while the exact run is pending. If the relocation is accepted, append it to existing #4348 after its current run reaches terminal status and requalify the new head.",
+    "verified_scope": "Exact workflow file occurrence comparison between receiver and donor; unique test path set comparison; no workflow execution.",
+    "next_action": "Keep current RES08 test coverage unchanged until run 49312700623 is terminal. Then decide whether the donor's grouping optimization is useful; if applied, use the two-line move only and preserve all four shared-recovery tests."
   }
 }
