@@ -532,6 +532,79 @@
         "next_action": "Consume exact original #4284 and successor #4163 terminal receipts; reconcile current five paths and retained #4187, preserve any unrelated owner deltas, compose into existing PR with normal non-force ref handling and qualify materially changed combined scope (20 new +14 settlement + existing ADTS/ASF cases on both OS), then normal expected-head reception. No unchanged duplicate CI or new CEU; D08-A/B prior DONE unchanged.",
         "updated_utc": "2026-12-14T08:21:18Z",
         "whole_criterion_promoted": false
+      },
+      "res08_mov_terminal_linux_replay_20261214": {
+        "status": "ORIGINAL_MOV_SCOPE_QUALIFIED_LINUX_EXTENT_LOCAL_PASS_SUCCESSOR_PENDING",
+        "candidate_sha": "3bfdaa103b012d272500eac03686c5ef6fac9087",
+        "original_tested_sha": "5fb346d390b47d6c9fc2826d3dc2f20e10ddbc35",
+        "observed_product_sha": "ed0ba388875a03f7068021250e90a6b1a975e1ac",
+        "verified_scope": "RES-08 independent terminal evidence, 2026-12-14. Original #4228 run49218805351 exact 5fb346d390b47d6c9fc2826d3dc2f20e10ddbc35: job151415387448 Windows 99 strict receipts/8604 passed, job151415387478 Linux 59/5797, 0 failed/skipped/nonzero pytest exits. Windows MOV extent180, conversion24, video18, AAC/MOV timescale200; Linux gate did not select MOV. Both original ZIPs independently downloaded, exact SHA256/CRC and tested-commit verified (16732762728 b7b40e9548270181a4bb4d13f747214ba311a1c35f17f11b3eb6fc483a58919c, 33 entries; 16731256354 fd92246c141c87950b384bc3c575343277bb5c40bdff399184c38e9baf3e3e2a, 11 entries). Archive strict receipts agree with job logs.\nIndependent local Linux missing extent-suite replay on exact function text of current #4228 head 3bfdaa103b012d272500eac03686c5ef6fac9087: test blob fbc2a5c5df4cdcefeb79ea723a081462d05170c5 exactly verified via git hash-object; check and check_mov_extent text FNV1a bfb4a779/8e61ad41, lengths136/1534, both matched remote. CPython3.13.5 FFmpeg7.1.5, isolated extracted function and minimal AudioError adapter (not entire product). All 180 PASS/0 FAIL/0 SKIP, including 56 actual FFmpeg AAC/ALAC combinations with truncated packets, large geometry and all12 Stop-on-read cases. Test/log/JUnit SHA256 4a6be8840dc282b75523d4922ca141f731055dccad15fff8fa6357ae010349cd / b9f176981a2340606fa8fefb4d3955140b80113433d9ff24e6b1cf4682825f7b / 3d99e6e730e78473702558b968d27cb019ea3a5d97dd2da3f388a876ebcb2aa2.\nOriginal donor→new head 121 ahead, 114 changed paths; only function and test are carried exactly. Observed #2204 ed0ba388875a03f7068021250e90a6b1a975e1ac still has pre-fix MOV function and test. Compare parent→donor 2 ahead/14 behind, exactly two proposed paths; mergeable but natural successor49252426327 queued on both OS. No duplicate CI/merge. Retain the prior disjoint #4260 restoration work, add Linux MOV coverage in the existing parser selector union, and consume current gate before expected-head reception. No physical/manual NVDA, whole CEU or final build.",
+        "primary_jobs": [
+          {
+            "id": 151415387448,
+            "os": "Windows",
+            "strict_receipts": 99,
+            "passed": 8604,
+            "mov_extent": 180,
+            "mov_conversion": 24,
+            "mov_video": 18
+          },
+          {
+            "id": 151415387478,
+            "os": "Linux",
+            "strict_receipts": 59,
+            "passed": 5797,
+            "mov_extent": "NOT_RUN"
+          }
+        ],
+        "archives": [
+          {
+            "id": 16732762728,
+            "sha256": "b7b40e9548270181a4bb4d13f747214ba311a1c35f17f11b3eb6fc483a58919c",
+            "members": 33
+          },
+          {
+            "id": 16731256354,
+            "sha256": "fd92246c141c87950b384bc3c575343277bb5c40bdff399184c38e9baf3e3e2a",
+            "members": 11
+          }
+        ],
+        "local_linux": {
+          "passed": 180,
+          "failed": 0,
+          "skipped": 0,
+          "real_ffmpeg_combinations": 56,
+          "test_blob": "fbc2a5c5df4cdcefeb79ea723a081462d05170c5",
+          "function_fnv1a": "8e61ad41",
+          "check_fnv1a": "bfb4a779",
+          "log_sha256": "b9f176981a2340606fa8fefb4d3955140b80113433d9ff24e6b1cf4682825f7b",
+          "junit_sha256": "3d99e6e730e78473702558b968d27cb019ea3a5d97dd2da3f388a876ebcb2aa2"
+        },
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4228#issuecomment-7693751786",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49218805351",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49218805351/artifacts/16732762728",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49218805351/artifacts/16731256354",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49252426327",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/5fb346d390b47d6c9fc2826d3dc2f20e10ddbc35...3bfdaa103b012d272500eac03686c5ef6fac9087",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/ed0ba388875a03f7068021250e90a6b1a975e1ac...3bfdaa103b012d272500eac03686c5ef6fac9087"
+        ],
+        "pending_pr": [
+          4228,
+          4260,
+          4284,
+          4163
+        ],
+        "pending_run": [
+          49252426327,
+          49228522095,
+          49235225253,
+          49225083763
+        ],
+        "blocker": "Current exact successor CI pending. Linux actual full converter and video suites still not selected by old workflow; extracted parser replay only. D08-C physical hearing/manual NVDA and common candidate remain unaccepted.",
+        "next_action": "Consume current #4228 exact gate49252426327; do not repeat original run or local 180. Reconcile current parent and #4260 disjoint restoration, existing additive Linux selector union and pending ADTS/ASF gates before normal expected-head reception. Nine adjacent directions D02/D04/D07/D09/D10/D15/D16/D17/D18 reviewed, outstanding physical/quality/rights/runtime/active owner scopes remain; no new whole CEU.",
+        "whole_criterion_promoted": false,
+        "updated_utc": "2026-12-14T09:26:00Z"
       }
     },
     {
