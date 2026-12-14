@@ -1755,26 +1755,34 @@ class DesktopFrame(WorkspaceFrame):
             self.report(tr('Saved search command not completed: {error}', error=exc))
 
     def _backup_directory(self, message):
+        from .backup_capacity import backup_dialog_lifetime
         from .backup_dialog_labels import backup_translator
-        title = backup_translator(self)(message)
+        tr = backup_translator(self)
+        title = tr(message)
         dialog = wx.DirDialog(self, title)
-        try:
+        with backup_dialog_lifetime(dialog, tr):
             dialog.SetName(title)
             return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
-        finally:
-            dialog.Destroy()
 
     def backup(self, event):
-        from .backup_capacity import choose_backup_capacity
+        from .backup_capacity import choose_backup_capacity, backup_dialog_error
         from .backup_dialog_labels import backup_translator
         tr = backup_translator(self)
         library = self.library
-        accepted, capacity_profile = choose_backup_capacity(self)
+        try:
+            accepted, capacity_profile = choose_backup_capacity(self)
+        except Exception as error:
+            self.report(tr('Backup selection not completed: {error}', error=backup_dialog_error(error)))
+            return
         if not accepted:
             return
         if self.library is not library:
             raise ValueError(tr('The library folder changed. Choose the backup again.'))
-        parent = self._backup_directory('Choose a parent folder for a backup of libraries and retained import jobs')
+        try:
+            parent = self._backup_directory('Choose a parent folder for a backup of libraries and retained import jobs')
+        except Exception as error:
+            self.report(tr('Backup selection not completed: {error}', error=backup_dialog_error(error)))
+            return
         if parent is None:
             return
         if self.library is not library:
@@ -1797,39 +1805,45 @@ class DesktopFrame(WorkspaceFrame):
         self.run_job('Backing up all libraries', operation, done)
 
     def restore_backup(self, event):
+        from .backup_capacity import backup_dialog_lifetime, backup_dialog_error
         from .backup_dialog_labels import backup_translator
         from .research_actions import localize_dialog_buttons
         tr = backup_translator(self)
-        source = self._backup_directory('Select the backup folder')
-        if source is None:
-            return
-        title = tr('Verify backup')
-        dialog = wx.TextEntryDialog(self, tr('Paste the manifest checksum saved when this backup was created.'), title)
         try:
-            dialog.SetName(title)
-            localize_dialog_buttons(dialog, self, wx)
-            if dialog.ShowModal() != wx.ID_OK:
+            source = self._backup_directory('Select the backup folder')
+            if source is None:
                 return
-            checksum = dialog.GetValue()
-        finally:
-            dialog.Destroy()
-        parent = self._backup_directory('Choose a parent folder for the restored libraries')
-        if parent is None:
+            title = tr('Verify backup')
+            dialog = wx.TextEntryDialog(self, tr('Paste the manifest checksum saved when this backup was created.'), title)
+            with backup_dialog_lifetime(dialog, tr):
+                dialog.SetName(title)
+                localize_dialog_buttons(dialog, self, wx)
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                checksum = dialog.GetValue()
+            parent = self._backup_directory('Choose a parent folder for the restored libraries')
+            if parent is None:
+                return
+        except Exception as error:
+            self.report(tr('Restore selection not completed: {error}', error=backup_dialog_error(error)))
             return
         from datetime import datetime
         from ..library_backup import restore_backup
         destination = parent / ('ResearchLibrary-restored-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
         def done(path):
             current = backup_translator(self)
-            confirmation = wx.MessageDialog(self,
-                current('Backup restored successfully. Open the restored libraries now?'),
-                current('Restore complete'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
-                confirmation.SetName(current('Restore complete'))
-                confirmation.SetYesNoLabels(current('Open restored libraries'), current('Open later'))
-                open_now = confirmation.ShowModal() == wx.ID_YES
-            finally:
-                confirmation.Destroy()
+                confirmation = wx.MessageDialog(self,
+                    current('Backup restored successfully. Open the restored libraries now?'),
+                    current('Restore complete'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                with backup_dialog_lifetime(confirmation, current):
+                    confirmation.SetName(current('Restore complete'))
+                    confirmation.SetYesNoLabels(current('Open restored libraries'), current('Open later'))
+                    open_now = confirmation.ShowModal() == wx.ID_YES
+            except Exception as error:
+                self.report(current('Backup restored to {path}; opening confirmation did not complete: {error}',
+                                    path=path, error=backup_dialog_error(error)))
+                return
             if open_now:
                 self._open_data_root(path)
             else:

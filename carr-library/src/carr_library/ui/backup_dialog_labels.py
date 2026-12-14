@@ -83,6 +83,11 @@ _UK = {
     'Choose an explicit complete-backup capacity profile.': 'Виберіть конкретний профіль місткості повної резервної копії.',
     'The backup capacity dialog did not confirm closure.': 'Закриття діалогу місткості резервної копії не підтверджено.',
     'Backup capacity dialog cleanup also failed: {error}': 'Також не вдалося закрити діалог місткості резервної копії: {error}',
+    'The backup dialog did not confirm closure.': 'Закриття діалогу резервного копіювання не підтверджено.',
+    'Backup dialog cleanup also failed: {error}': 'Також не вдалося закрити діалог резервного копіювання: {error}',
+    'Backup selection not completed: {error}': 'Вибір параметрів резервної копії не завершено: {error}',
+    'Restore selection not completed: {error}': 'Вибір параметрів відновлення не завершено: {error}',
+    'Backup restored to {path}; opening confirmation did not complete: {error}': 'Резервну копію відновлено до {path}; підтвердження відкриття не завершено: {error}',
 }
 
 

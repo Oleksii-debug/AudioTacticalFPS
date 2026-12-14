@@ -157,9 +157,12 @@ def test_desktop_backup_never_dispatches_before_capacity_dialog_cleanup(classes,
     retry.Destroy.return_value = True
     wx.SingleChoiceDialog = Mock(side_effect=[refused, retry])
     f._backup_directory = Mock(return_value=tmp_path)
-    with pytest.raises(RuntimeError):
-        f.backup(None)
+    f.backup(None)
     refused.Destroy.assert_called_once()
+    expected = ('Вибір параметрів резервної копії не завершено: Закриття діалогу місткості резервної копії не підтверджено.'
+                if language == 'uk' else
+                'Backup selection not completed: The backup capacity dialog did not confirm closure.')
+    f.report.assert_called_once_with(expected)
     f._backup_directory.assert_not_called()
     f.run_job.assert_not_called()
     f.library.backup.assert_not_called()
@@ -174,3 +177,82 @@ def test_desktop_backup_never_dispatches_before_capacity_dialog_cleanup(classes,
     assert destination.parent == tmp_path
     f.library.backup.assert_called_once_with(destination, capacity_profile='large-source-v1',
                                              cancelled=f.cancel_event.is_set)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_backup_parent_refused_dismissal_prevents_worker(prepared, language):
+    f, env, dirs, *_ = prepared
+    f.ui_language = language
+    dirs[0].Destroy.return_value = False
+    f.backup(None)
+    dirs[0].Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    f.library.backup.assert_not_called()
+    expected = ('Вибір параметрів резервної копії не завершено: Закриття діалогу резервного копіювання не підтверджено.'
+                if language == 'uk' else
+                'Backup selection not completed: The backup dialog did not confirm closure.')
+    f.report.assert_called_once_with(expected)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('stage', ['source', 'checksum', 'destination'])
+def test_restore_refused_dismissal_prevents_worker(prepared, language, stage):
+    f, env, dirs, checksum, confirmation, restore, _ = prepared
+    f.ui_language = language
+    rejected = {'source': dirs[0], 'checksum': checksum, 'destination': dirs[1]}[stage]
+    rejected.Destroy.return_value = False
+    f.restore_backup(None)
+    rejected.Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    restore.assert_not_called()
+    confirmation.ShowModal.assert_not_called()
+    if stage == 'source':
+        env['wx'].TextEntryDialog.assert_not_called()
+    if stage in ('source', 'checksum'):
+        assert env['wx'].DirDialog.call_count == 1
+    expected = ('Вибір параметрів відновлення не завершено: Закриття діалогу резервного копіювання не підтверджено.'
+                if language == 'uk' else
+                'Restore selection not completed: The backup dialog did not confirm closure.')
+    f.report.assert_called_once_with(expected)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('cleanup_mode', ['refusal', 'exception'])
+def test_committed_restore_keeps_path_without_auto_open_when_confirmation_fails(prepared, language, cleanup_mode):
+    f, env, _, _, confirmation, restore, restored = prepared
+    f.ui_language = language
+    confirmation.ShowModal.return_value = env['wx'].ID_YES
+    if cleanup_mode == 'refusal':
+        confirmation.Destroy.return_value = False
+    else:
+        confirmation.Destroy.side_effect = RuntimeError('Native cleanup failed')
+    f.restore_backup(None)
+    f.run_job.assert_called_once()
+    _, operation, done = f.run_job.call_args.args
+    done(operation())
+    confirmation.Destroy.assert_called_once()
+    restore.assert_called_once()
+    f._open_data_root.assert_not_called()
+    env['show_text'].assert_not_called()
+    prefix = (f'Резервну копію відновлено до {restored}; підтвердження відкриття не завершено: '
+              if language == 'uk' else
+              f'Backup restored to {restored}; opening confirmation did not complete: ')
+    assert f.report.call_args.args[0].startswith(prefix)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('stage', ['source', 'checksum'])
+def test_restore_reports_primary_and_secondary_modal_failures(prepared, language, stage):
+    f, env, dirs, checksum, _, restore, _ = prepared
+    f.ui_language = language
+    rejected = dirs[0] if stage == 'source' else checksum
+    (rejected.GetPath if stage == 'source' else rejected.GetValue).side_effect = ValueError('Primary modal failure')
+    rejected.Destroy.side_effect = RuntimeError('Secondary modal failure')
+    f.restore_backup(None)
+    rejected.Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    restore.assert_not_called()
+    report = f.report.call_args.args[0]
+    assert 'Primary modal failure' in report and 'Secondary modal failure' in report
+    assert ('Також не вдалося закрити діалог резервного копіювання' if language == 'uk'
+            else 'Backup dialog cleanup also failed') in report
