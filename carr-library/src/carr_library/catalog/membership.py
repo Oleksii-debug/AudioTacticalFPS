@@ -66,13 +66,13 @@ class Catalog:
             self.db.execute('INSERT INTO catalog_work VALUES(?,?,?)', (self.workspace, work, title))
             self.db.executemany('INSERT INTO catalog_author VALUES(?,?,?,?)',
                                 ((self.workspace, work, i, a) for i, a in enumerate(authors)))
+            self.db.execute('RELEASE catalog_register_work')
         except BaseException:
             # SQLite RAISE(ROLLBACK) may already have ended the outer transaction.
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK TO catalog_register_work')
                 self.db.execute('RELEASE catalog_register_work')
             raise
-        self.db.execute('RELEASE catalog_register_work')
 
     def add_edition(self, edition_id, work, manifest, *, language=None, edition=None, volume=None):
         self._write()
@@ -93,12 +93,12 @@ class Catalog:
                 raise ValueError('inconsistent asset manifest')
             self.db.execute('INSERT INTO catalog_edition VALUES(?,?,?,?,?,?,?)',
                             (self.workspace, edition_id, work, digest, language, edition, volume))
+            self.db.execute('RELEASE catalog_register_edition')
         except BaseException:
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK TO catalog_register_edition')
                 self.db.execute('RELEASE catalog_register_edition')
             raise
-        self.db.execute('RELEASE catalog_register_edition')
 
     def create_collection(self, collection, name):
         self._write()

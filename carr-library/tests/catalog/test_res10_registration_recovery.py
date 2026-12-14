@@ -160,3 +160,63 @@ def test_invalid_retry_cannot_add_membership(db):
     with pytest.raises(ValueError):
         register_batch(c, (bad,))
     assert len(c.editions('one')) == 1 and c.editions('two') == ()
+
+
+@pytest.mark.parametrize('route,savepoint', [
+    ('work', 'catalog_register_work'),
+    ('edition', 'catalog_register_edition'),
+    ('batch', 'catalog_register_batch'),
+    ('batch', 'catalog_register_work'),
+    ('batch', 'catalog_register_edition'),
+])
+def test_refused_savepoint_release_rolls_back_only_owned_rows(tmp_path, route, savepoint):
+    path = tmp_path / 'Бібліотека release.sqlite'
+    db = init(path)
+    r = Registration('w', 'e', manifest(), title='Назва', authors=('Автор',),
+                     collections=('one',))
+    try:
+        db.execute('BEGIN IMMEDIATE')
+        c = Catalog(db, 'a')
+        c.add_work('retained', 'Existing outer transaction')
+        if route == 'edition':
+            c.add_work(r.work, r.title, r.authors)
+        before = counts(db)
+        call = {'work': lambda: c.add_work(r.work, r.title, r.authors),
+                'edition': lambda: c.add_edition(r.edition_id, r.work, r.manifest),
+                'batch': lambda: register_batch(c, (r,))}[route]
+        refused = []
+
+        def authorize(action, operation, name, database, trigger):
+            if (action == sqlite3.SQLITE_SAVEPOINT and operation == 'RELEASE'
+                    and name == savepoint and not refused):
+                refused.append(name)
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        db.set_authorizer(authorize)
+        try:
+            with pytest.raises(sqlite3.DatabaseError, match='not authorized'):
+                call()
+        finally:
+            db.set_authorizer(None)
+        assert refused == [savepoint]
+        assert db.in_transaction
+        assert counts(db) == before
+        # A caught service error must not silently commit any rejected records.
+        db.commit()
+        db.close()
+        db = connect(path)
+        assert counts(db) == before
+        assert db.execute('SELECT title FROM catalog_work WHERE id=?',
+                          ('retained',)).fetchone() == ('Existing outer transaction',)
+        db.execute('BEGIN IMMEDIATE')
+        c = Catalog(db, 'a')
+        register_batch(c, (r,))
+        register_batch(c, (r,))
+        db.commit()
+        assert counts(db) == (2, 1, 1, 1, 1)
+        assert c.editions('one')[0][0:2] == ('e', 'w')
+        assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+    finally:
+        db.close()
