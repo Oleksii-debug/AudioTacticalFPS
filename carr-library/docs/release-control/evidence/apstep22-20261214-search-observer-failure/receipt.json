@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP22",
+  "status": "FIXED_LOCAL_SOURCE_AND_DERIVATIVE_INSTALLED_PASS",
+  "directions": [
+    "D12-A",
+    "D17-B"
+  ],
+  "whole_criterion_promoted": false,
+  "whole_release_promoted": false,
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "head_sha": "8e95f9e6b2a0212c78e3b379074e1b9caf9bbf90",
+  "head_tree": "8537c7b99592d23d6a8ece3c389b31f241edfb53",
+  "pr": 4250,
+  "claim_scope": "application.py::_SearchBudget.__init__/stopped only; new ordinary real SQLite e2e test; existing source workflow one additive selector. Separate from #4235 post-close _search_read and #4204/#4195 delivery. No new schema or retrieval policy.",
+  "cause": "A one-shot exception in the cancellation observer during native SQLite progress was turned into SQLITE_INTERRUPT; re-invoking the failed callback while classifying the exception returned False and incorrectly produced TimeoutError. Preserve first callback error and object identity and do not call failed observer again.",
+  "changed_files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "after": "5dc786cc8bd365f321eef56ed007a2d44a6badc5"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res11_search_observer_failure.py",
+      "after": "973a5c6f16dd2c48264544a954c0129916a30387",
+      "sha256": "ec4eb36c26cf6a570c21871c0423be9394eb7242fb4184594281cd17e96f9b46"
+    },
+    {
+      "path": ".github/workflows/res11-convergence-source.yml",
+      "before": "d02f0fc7f2fc263b3b60842c145105e1be72768a",
+      "after": "0eea063712367602e0bde95698a574cd4bec2d79"
+    }
+  ],
+  "local": {
+    "environment": "Linux Python3.13.5, real LibraryApp, SQLite and FTS; historical artifact16712115607 at 2ba8e5ed extraction and exact source overlays, socket guard, no model or external egress tests.",
+    "baseline": {
+      "pass": 0,
+      "fail": 9,
+      "skip": 0,
+      "time_seconds": 1.355,
+      "log_sha256": "6d26abdd911f672a6185756fa6942450f0a6e62bee5fba1af758810104282526",
+      "junit_sha256": "53f770eaeabcb8e9ccfeb0eb7af7491ca8460ea6c613b669ca697747a231a91a",
+      "manifest": {
+        "count": 64,
+        "bytes": 5007,
+        "fnv64": "cd283c39a61d79f3",
+        "sha256": "11ef8c96b55095e74713654520b050db72a9c8fda08a34a65fbadc07209d0f65"
+      }
+    },
+    "narrow": {
+      "pass": 9,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 1.089,
+      "log_sha256": "0522687a3fe3d09b2d0bf3ec4dfe0890872af8128243f97e0ee3d9db08c696af",
+      "junit_sha256": "c575317be0b525ce5559979a941bae35bdad682b6c646e04554e03783064aee9",
+      "manifest": {
+        "count": 64,
+        "bytes": 5007,
+        "fnv64": "057361aef68ee252",
+        "sha256": "6c97e5e522edbc0e072603300ee80edc3afd01ebd9cf519ac97fb05617de266d"
+      }
+    },
+    "combined": {
+      "pass": 96,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 9.412,
+      "log_sha256": "e3b4c9b0ac375d0e6cd576c5c65fcad05d4c1c91ddded87fd47706bcbd328e7e",
+      "junit_sha256": "3883ecadb71bcdfd34250415b8e184db3fd59fe7ddeef42fe40b68a128b69660",
+      "manifest": {
+        "count": 72,
+        "bytes": 5613,
+        "fnv64": "9e55d82709e5a0ed",
+        "sha256": "0955c9f0ebbf776e296b01f1e2b70492114a485e1b261fa9b4c3acfd722b2be0"
+      }
+    },
+    "installed": {
+      "pass": 96,
+      "fail": 0,
+      "skip": 0,
+      "time_seconds": 9.471,
+      "wheel_sha256": "dc071e24fe4ad5971d014439be5ed8204d1f188b8f819c336e81f4b8f9596090",
+      "wheel_bytes": 3308532,
+      "wheel_record_rows": 628,
+      "verified_installed_python_files": 539,
+      "loaded": 71,
+      "opened": 72,
+      "manifest_sha256": "0955c9f0ebbf776e296b01f1e2b70492114a485e1b261fa9b4c3acfd722b2be0",
+      "junit_sha256": "f6c42461615336671dbfba4998c9e6928d418a12042d5602ca47ae5aa992aaf7",
+      "log_sha256": "c3feb46a52bcf9c4d9dc1bfec36078207a94def8dfdf077533ab742e2f11d0fb",
+      "pip_log_sha256": "8f0f49ad3c28e5841798b49081763b15625e937b95dc5d4ce5808b744f8c2e2a",
+      "runner_sha256": "2190eee9e5accf0e4274f2ce2d854920908e61b843fd617a7203d51a77253838",
+      "method": "New venv, pip --no-index --no-deps, derivative from previously validated wheel with only combined application.py and RECORD replaced. CRC and RECORD verified. Initial run also 96 PASS but audit opened 69 extra derived pyc files; all common source files matched. Removed only first-party __pycache__ in private test venv, reran -I -B; exact 72-path manifest matched extracted-package run. This is not a full freshly built current product wheel or official Windows installed/native gate."
+    },
+    "retained_checks": "96 distinct tests (9 new +87 retained), counts across extraction/installation not added. Eight new real SQLite cases across four routes and two journal modes, one direct observer case. Real connection close, exact primary exception, previous result preserved, retry, saved evidence and source bytes, re-open, integrity_check. Actual nontruncated Git tree manifests independently matched for 64 and 72 accessed paths; all539 shipped Python files matched derivative wheel only.",
+    "runner_sha256": "aed9957e9b9e64c19d40e64d7df6364fef01e01ac9b1987ee4b496dd34a2667f"
+  },
+  "old_data": {
+    "script": "carr-library/docs/release-control/evidence/apstep22-20261214-search-observer-failure/old_library_roundtrip.py",
+    "script_git_blob": "6c5732b301c32945a8253f70d2e24726651a580d",
+    "script_sha256": "f2922facafea975bccd92b59d865526d86f4e8520249246be1589d6c9bb73db9",
+    "historical_source": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "historical_artifact": 16712115607,
+    "phases": [
+      "create original",
+      "corrected reopen / inject transient error / retry / reopen",
+      "original package reopen"
+    ],
+    "state_sha256": "bddd8ebb4840a5ad935581c488099570ca7f486b920398836ed29c33d08bf8ed",
+    "log_sha256": "9e5271c19ff32055121e2b269641b885a1c2bacd9a02586122168fe06dffc602",
+    "schema": 6,
+    "integrity": "ok",
+    "evidence": 1,
+    "asset": 1,
+    "query_unchanged": true,
+    "exact_original_quote": "history",
+    "scope": "Actual old data created by original historical package in separate process, then same persisted files opened by corrected composition, then original package. Exact logical saved query rows, original asset digests, evidence identity/quote/note and schema unchanged; not a claim that every database page is byte-identical. No private data; synthetic fixture.",
+    "reproduce": "In an empty temp directory: python -I -B old_library_roundtrip.py <fixture_dir> create <verified_original_extracted_wheel>; then corrected <combined_extracted_wheel>; then reopen_old <original_extracted_wheel>. Preserve generated old_state.json between phases; output hash varies with UUIDs. Exact ordinary source CI: cd carr-library && python scripts/ci_check.py --jobs 2 tests/e2e/test_res11_search_observer_failure.py."
+  },
+  "prepared": {
+    "sha": "dd3b5e3faa201d1b2d586986c2f8d326a03115ef",
+    "tree": "69097e3e328df5173d7abdfc9398be278b5cf5a9",
+    "parents": [
+      "6859a53acdb356b0954e452f8768c2cb241636e6",
+      "98cf885ee1935bf604078c7f64bbb98b6c520668",
+      "8e95f9e6b2a0212c78e3b379074e1b9caf9bbf90"
+    ],
+    "paths": 10,
+    "application_blob": "a1a1ab787ffdc931d6b1d87e1d4f2c98f73c3ec7",
+    "source_workflow_blob": "09deafb8c67c88a140f818c7d91c0996af309e14",
+    "product_workflow_blob": "5bae400244a3f1999ef40c7a49f4e617e1bd32a5",
+    "branch_updated": false,
+    "scope": "Exact prepared Git object preserving #4235, #4204, #4195 and #4250 postimages and additive source selectors; #4167 permanent union remains separate. Do not move active branches or skip original gates."
+  },
+  "pending": {
+    "new_run": 49225806376,
+    "jobs": [
+      {
+        "id": 151437807933,
+        "name": "source (ubuntu-24.04)",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 151437808294,
+        "name": "source (windows-2022)",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "prior_4235": 49220206266,
+    "prior_4204": 49217419319,
+    "prior_4167": 49206443771,
+    "official_source_installed_windows_native_nvda": "NOT_RUN",
+    "new_ceu_done": 0
+  },
+  "decision": "D17-B IN_PROGRESS / D17-C BLOCKED; prior independent P8 and V3-08 quality fail/open. No new CEU, no final release. Consume original dual-OS source receipts, reconcile exact current parent and selector union, then qualify actual composed successor."
+}
