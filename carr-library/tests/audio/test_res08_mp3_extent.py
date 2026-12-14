@@ -306,11 +306,14 @@ def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, 
     assert path.read_bytes() == data
 
 
+
+@pytest.mark.parametrize('mode', ['damaged', 'valid'])
 def test_saved_batch_resume_rejects_historical_truncated_xing_mp3_without_losing_first_result(
-    tmp_path
+    tmp_path, mode
 ):
     """Replay the preserved APSTEP19-20 old-batch input through the real consumer."""
     from threading import Event
+    from hashlib import sha256
     from carr_library.audio.media_conversion import MediaConversionService
     from carr_library.audio.media_types import (
         ConversionAllowance, ConversionPreset, MediaChoice,
@@ -338,8 +341,8 @@ def test_saved_batch_resume_rejects_historical_truncated_xing_mp3_without_losing
         '-write_xing', '1', '-y', str(second),
     ], check=True, capture_output=True)
 
-    # Reproduce the saved old-data fixture: remove Xing's frame-count flags,
-    # truncate the final byte, and retain an independent decoder-accepted input.
+    # Reproduce the saved old-data fixture: remove Xing's frame-count flags;
+    # one case truncates the final byte, the control retains the complete file.
     damaged = bytearray(second.read_bytes())
     assert damaged[:3] == b'ID3'
     tag_size = 0
@@ -349,7 +352,7 @@ def test_saved_batch_resume_rejects_historical_truncated_xing_mp3_without_losing
     marker = 10 + tag_size + (10 if damaged[3] == 4 and damaged[5] & 16 else 0) + 36
     assert damaged[marker:marker + 4] in (b'Info', b'Xing')
     damaged[marker + 4:marker + 8] = bytes(4)
-    second.write_bytes(damaged[:-1])
+    second.write_bytes(damaged[:-1] if mode == 'damaged' else damaged)
     subprocess.run([
         ffmpeg, '-v', 'error', '-xerror', '-i', str(second), '-f', 'null', '-',
     ], check=True, capture_output=True)
@@ -389,18 +392,40 @@ def test_saved_batch_resume_rejects_historical_truncated_xing_mp3_without_losing
     first_result_before = snapshot(job / 'results' / '000001')
     definition_before = (job / 'definition.json').read_bytes()
     assert first_result_before
+    second_result_after_first_resume = None
 
-    # Two explicit resumes must both refuse the same damaged MP3. The
-    # completed WAV and every retained input/definition remain byte-identical.
-    for _ in range(2):
+    # The damaged legacy input must fail on two explicit resumes. Its valid
+    # no-count Xing control must complete on the first resume and stay complete.
+    for attempt in range(2):
         service = MediaConversionService(library, ffmpeg=ffmpeg)
-        with pytest.raises(AudioError, match='declared MP3 frame extent is truncated'):
+        if mode == 'damaged':
+            with pytest.raises(AudioError, match='declared MP3 frame extent is truncated'):
+                service.run(job_id)
+        else:
             service.run(job_id)
+
         state = service.verify(job_id)
-        assert state['status'] == 'failed' and state['completed'] == 1
+        if mode == 'damaged':
+            assert state['status'] == 'failed' and state['completed'] == 1
+            assert not (job / 'results' / '000002').exists()
+        else:
+            assert state['status'] == 'complete' and state['completed'] == 2
+            second_result = snapshot(job / 'results' / '000002')
+            if attempt == 0:
+                second_result_after_first_resume = second_result
+            else:
+                assert second_result == second_result_after_first_resume
+
         assert snapshot(job / 'inputs') == inputs_before
         assert snapshot(source) == sources_before
         assert snapshot(job / 'results' / '000001') == first_result_before
         assert (job / 'definition.json').read_bytes() == definition_before
-        assert not (job / 'results' / '000002').exists()
         assert not list(job.glob('.work-*'))
+        for row in state['outputs']:
+            output = job / 'results' / f"{row['index']:06d}" / row['path']
+            assert sha256(output.read_bytes()).hexdigest() == row['sha256']
+            pcm = subprocess.check_output([
+                ffmpeg, '-v', 'error', '-i', str(output),
+                '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1',
+            ])
+            assert len(pcm) // (2 * row['channels']) == row['decoded_frames'] > 0
