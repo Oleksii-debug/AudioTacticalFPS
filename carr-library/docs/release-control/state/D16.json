@@ -1726,7 +1726,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T15:01:43Z",
+  "updated_utc": "2026-12-14T15:04:54Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -2509,5 +2509,55 @@
     "static_review": "Spot-checked suppression of immediate/delayed Pause/Resume replay, worker restart after process-control unwind, retained player/directory cleanup and quiescence. No immediate source-level blocker found. This is not full test execution, physical Windows interaction or native NVDA evidence.",
     "verified_scope": "Exact two-file current receiver composition on base 9161bd33; source and test blob identities and exact queued dual-OS run. No CEU promotion.",
     "next_action": "Consume exact run 49313636859 on head 35f56ee6007cda100c505946a95fca2a5b84e4ee; require Ubuntu and Windows terminal PASS and inspect complete logs/JUnit. Re-read live receiver preimages before expected-head integration. Then perform the explicitly prepared physical Windows keyboard/audio/NVDA route. D16-B remains BLOCKED until that manual evidence exists."
+  },
+  "res15_d16_native_close_exception_precedence_current_head_apstep22_20261214": {
+    "recorded_utc": "2026-12-14T15:04:54Z",
+    "status": "NEW_EXACT_HEAD_EXCEPTION_PRECEDENCE_FIX_DUAL_OS_CI_QUEUED",
+    "pr": 4349,
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "supersedes_head_sha": "35f56ee6007cda100c505946a95fca2a5b84e4ee",
+    "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "changed_paths": [
+      "carr-library/src/carr_library/progress_audio.py",
+      "carr-library/tests/ui/test_shared_progress.py"
+    ],
+    "verified_blobs": {
+      "carr-library/src/carr_library/progress_audio.py": "5c6b9d0d630b96f35cc3ea3c8ba4f6001b91a826",
+      "carr-library/tests/ui/test_shared_progress.py": "6955fefb8a69b1d91e9d95fdfb9abff3c36f58f1"
+    },
+    "additional_fix": "LocalNotificationOutput._play now retains the player and preserves the primary playback exception if close also fails. Ordinary cleanup failure is attached to the primary. A process-control cleanup signal supersedes an ordinary playback failure; when both are process-control signals, the original playback signal remains primary with cleanup recorded as a note.",
+    "additional_regression": "Four deterministic cases cover ordinary/ordinary, process-control/ordinary, ordinary/process-control, and process-control/process-control close/play failures; assertions cover exception identity, notes, retained player and temporary directory, and non-quiescent state.",
+    "exact_run": {
+      "id": 49315603495,
+      "status": "queued",
+      "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "jobs": [
+        {
+          "id": 151744670455,
+          "name": "source (ubuntu-24.04)",
+          "status": "queued"
+        },
+        {
+          "id": 151744671580,
+          "name": "source (windows-2022)",
+          "status": "queued"
+        }
+      ]
+    },
+    "superseded_runs": [
+      {
+        "id": 49313636859,
+        "head_sha": "35f56ee6007cda100c505946a95fca2a5b84e4ee",
+        "status": "queued"
+      },
+      {
+        "id": 49313797406,
+        "head_sha": "35f56ee6007cda100c505946a95fca2a5b84e4ee",
+        "status": "queued"
+      }
+    ],
+    "static_review": "Spot-checked new _play exception-precedence branch and the four-case regression matrix. Logic preserves the original primary when cleanup is ordinary or both failures are process-control, and lets process-control cleanup supersede ordinary playback failure. The current exact-head test has not run; no PASS is claimed.",
+    "verified_scope": "Exact current PR head, two changed paths, source/test blob SHA, updated PR body and exact dual-OS queued run. No CEU promotion.",
+    "next_action": "Consume only run 49315603495 on exact head 01a69f7bb293d941391c2145eb56ccf1a3537573; inspect both job logs and JUnit after terminal. Do not count runs 49313636859/49313797406 from superseded head. Installed application, physical Windows keyboard/audio and audible NVDA remain NOT_RUN; keep D16-B BLOCKED."
   }
 }
