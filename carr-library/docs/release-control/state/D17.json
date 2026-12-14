@@ -1533,9 +1533,9 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
       ],
-      "blocker": "Exact #4393 owner-union runs 49369257300/49369257292 and repaired D03 #4391 runs 49371512488/49371512714 are queued. #4390 run 49364486665 is pending on a head 15 commits behind its base and cannot qualify a current composition. #4392 CPU-only native test has no native execution evidence. D12-B primary quality evidence remains failed; P8 sealed-input/trace evidence and D13 donor qualification remain incomplete. D17-C signed package, clean install, NVDA, update/rollback and manual acceptance remain NOT_RUN.",
-      "next_action": "D17-B remains IN_PROGRESS. #4393 owner-union head e132fcb063536272b631565e39a6ce0c99b0630d has exact product/RES-08 runs 49369257300/49369257292 QUEUED. D03 donor #4391 is now repaired at f2cc6f79da2a3a36895324aa4fc7033cf3b97429 with exact runs 49371512488/49371512714 QUEUED; consume those exact runs before receiving its source/test. #4390 scanner adapter donor head b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb is 15 commits behind base 7a333087261960798ac609b13f12fa86efab888b; run 49364486665 is stale-base and pending. Its diff is test adapter + selector only; it does not implement asynchronous playback discovery. After terminal, re-anchor only that RES-12 postimage on the current successor. #4392 CPU-only native test head 4bf6d38d79a795f8b9b3faa5f6def76084fe9790 has no native run; compose once, Windows-only, only after current owner-union exact runs settle. Preserve 89 shared + 1 Windows-only selector set and do not duplicate CI. D17-B stays IN_PROGRESS until all original D17 gates pass; D17-C stays BLOCKED.",
-      "updated_utc": "2026-12-14T18:25:06.378Z",
+      "blocker": "D17-B remains IN_PROGRESS. Live #2204 receiver is 26df3ea86ea86811ff74daa61021c1972ec66347; its exact product Source+Installed run 49371285069 is PENDING with zero jobs. Draft #4393 head e132fcb063536272b631565e39a6ce0c99b0630d has 89 unique shared selectors (no duplicates; every selected file exists) but omits four already-merged D02 reader regression modules; two additional reader modules from open #4328/#4129 remain unqualified and must stay excluded. #4393 is now DIVERGED from live #2204 (13 candidate-only / 9 receiver-only commits, merge base 07ea1ff60795825f0aac30e6f75e126644024926; 11 paths differ). Exact #4393 product/RES-08 runs 49369257300/49369257292 remain QUEUED. #4391 D03 repair exact-head runs 49371512488/49371512714 QUEUED. Native Windows CPU-only test in #4392 has no exact native run; #4390 scanner fixture run 49364486665 is on a stale base.",
+      "next_action": "Do not mutate frozen #4393 while its exact runs are queued. After those runs become terminal, re-read #2204 and every donor preimage, compose a single successor on the then-live receiver with expected-head protection (preserve #4337 keyboard and #4334 translation changes), add the four already-merged D02 reader test modules exactly once to PRODUCT_REQUIRED_SUITES, keep unqualified #4328/#4129 suites out, and re-run exact-head Windows/Ubuntu Source+Installed plus RES-08. Receive #4391 D03 postimages only after its exact-head runs pass; receive #4390 Scan.close test-adapter postimage only after rebase and fresh dual-OS source qualification; receive #4392 CPU-only native assertion only after an actual native Windows run. Inspect JUnit, installed-wheel origins, Windows native receipt and exact artifacts. D17-B remains IN_PROGRESS; D17-C remains BLOCKED.",
+      "updated_utc": "2026-12-14T19:35:02.688Z",
       "component_completions": [
         {
           "id": "pr3850-source-archive-native-inputs-20261210",
@@ -5029,7 +5029,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T19:32:45.732Z",
+  "updated_utc": "2026-12-14T19:35:02.688Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -11092,6 +11092,137 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512488",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512714",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49364486665"
+    ]
+  },
+  "res15_apstep29_live_receiver_ancestry_and_89_selector_gap_20261214": {
+    "status": "LIVE_RECEIVER_DIVERGENCE_AND_FOUR_MERGED_READER_SELECTOR_GAPS_VERIFIED_EXACT_CI_PENDING",
+    "observed_at_utc": "2026-12-14T19:35:02.688Z",
+    "a01": {
+      "receiver_pr": 2204,
+      "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "receiver_sha": "26df3ea86ea86811ff74daa61021c1972ec66347",
+      "prior_receiver_sha": "4a9ca6a37016bd34002f3cfed6810b8d90babd09",
+      "prior_to_current": {
+        "ahead_by": 4,
+        "behind_by": 0,
+        "changed_paths": [
+          "carr-library/src/carr_library/ui/keyboard_settings.py",
+          "carr-library/tests/ui/test_keyboard_manager.py"
+        ]
+      },
+      "product_run": {
+        "id": 49371285069,
+        "status": "PENDING",
+        "jobs_materialized": 0
+      },
+      "superseded_run": {
+        "id": 49370680671,
+        "status": "CANCELLED"
+      },
+      "donor_3006": {
+        "donor_head": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+        "paths": 18,
+        "identical": 10,
+        "evolved": 8,
+        "missing": 0
+      },
+      "donor_3045": {
+        "canonical_base": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+        "paths": 5,
+        "identical": 5,
+        "evolved": 0,
+        "missing": 0
+      },
+      "cloud_handoff": {
+        "head": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+        "ahead_by": 2582,
+        "behind_by": 2094
+      },
+      "comment_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7711121596",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7711237238"
+      ],
+      "disposition": "Ancestry and exact donor-path audit complete; no promotion and no duplicate transplant."
+    },
+    "d17b": {
+      "candidate_pr": 4393,
+      "candidate_head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "candidate_workflow_blob": "2f70ac112c8f587a2c9b282c918602eda026aaed",
+      "shared_selector_count": 89,
+      "unique_selector_count": 89,
+      "duplicate_count": 0,
+      "missing_selected_files": 0,
+      "windows_only_selector": "tests/audio/test_windows_job_limits_native.py",
+      "missing_merged_selectors": [
+        "tests/reader/test_appearance.py",
+        "tests/reader/test_res02_epub_admission.py",
+        "tests/reader/test_res02_spelling_protocol.py",
+        "tests/reader/test_res02_legacy_anchor_stop.py"
+      ],
+      "unqualified_open_donor_selectors": [
+        "tests/reader/test_res02_epub_contents_admission.py",
+        "tests/ui/test_paced_reading.py"
+      ],
+      "merge_base": "07ea1ff60795825f0aac30e6f75e126644024926",
+      "candidate_unique_commits": 9,
+      "receiver_unique_commits": 13,
+      "divergent_paths": 11,
+      "exact_runs": [
+        {
+          "id": 49369257300,
+          "status": "QUEUED"
+        },
+        {
+          "id": 49369257292,
+          "status": "QUEUED"
+        }
+      ],
+      "next": "After exact runs terminal, recompose onto current #2204 receiver; include four merged suites once; exclude two unqualified open donor suites."
+    },
+    "d03b": {
+      "pr": 4391,
+      "head": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+      "source_blob": "7fe9678040ee9e98c7f8088f5bc9c5da0f108b46",
+      "test_blob": "1943fe8d8f7384f2bd3488a5d6d45b6c722c32e3",
+      "review_id": 6338031507,
+      "exact_runs": [
+        {
+          "id": 49371512488,
+          "status": "QUEUED"
+        },
+        {
+          "id": 49371512714,
+          "status": "QUEUED"
+        }
+      ],
+      "disposition": "Static source review only; no pytest/native/manual acceptance."
+    },
+    "res12": {
+      "pr": 4390,
+      "head": "b21f7eaa1d4edc2d23d00dcedd76354d680d1ecb",
+      "test_blob": "b4de76616df2987795063fd6980caea82195f29b",
+      "run": {
+        "id": 49364486665,
+        "status": "PENDING",
+        "base": "7a333087261960798ac609b13f12fa86efab888b"
+      },
+      "disposition": "Scanner test-adapter donor only; stale base, no D08 asynchronous production change."
+    },
+    "d17_native": {
+      "pr": 4392,
+      "head": "4bf6d38d79a795f8b9b3faa5f6def76084fe9790",
+      "test_blob": "1276cad088122bfc2be2bf1b5812178edd090046",
+      "native_run": "NOT_RUN",
+      "disposition": "CPU-only native test candidate; do not receive until exact Windows host execution."
+    },
+    "new_done_ceu_ids": [],
+    "whole_direction_done": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7711237238",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7711096396",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#pullrequestreview-6338031507",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4390#issuecomment-7711280837",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4392#issuecomment-7711082801"
     ]
   }
 }
