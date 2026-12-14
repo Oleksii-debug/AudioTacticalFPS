@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:25:33.156Z",
+  "updated_utc": "2026-12-14T17:26:12Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -12320,14 +12320,15 @@
     "scratch_single_inventory_fix": {
       "commit": "f1be6c04df0c57fdea3399958125692b4e748fd3",
       "parent": "e8e059da10129d1adecd5def42b81f63439dcb3e",
-      "parent_audio_studio_blob": "e48ac3f7d6e3aaf7b3e5d1b6db50d08e44c67b6b",
-      "scratch_audio_studio_blob": "ee31b1d4b3d2d54d6b72f4a9e25a4c3d4a3f1c4e",
+      "parent_audio_studio_blob": "e48ac195369b2978385950a5dad60b014b6ae55e",
+      "scratch_audio_studio_blob": "ee31e06dd074bdc312bcf042232683fbf7a688a5",
       "current_receiver_audio_studio_blob": "ab4721814ed35f308d94e3c7b19d646f4f058553",
-      "parent_test_blob": "5f0274f85a9cbb1b9d6a3f4d5e0b6e0f0a8c3b2d",
-      "scratch_test_blob": "0c730f2d5b8c7e6a5d4c3b2a1908171615141312",
-      "current_receiver_test_blob": "06c45d3e9a4b8c2d7e1f5a6b9c0d3e4f5a6b7c8d",
+      "parent_test_blob": "5f0274b16818421599eedd3691bdad59df2e1588",
+      "scratch_test_blob": "0c730f22545ef2aafeb359e36b6e7ba524c49a49",
+      "current_receiver_test_blob": "06c45d3d9f2ccfa1e49d3c11f0d640dc3c5f70b3",
       "direct_cherry_pick_safe": false,
-      "reason": "Both audio_studio.py and test_playback_controls.py scratch preimages differ from current receiver d51f87. Recompose only after #4359/#4368/#4372 exact runs terminal."
+      "reason": "Both audio_studio.py and test_playback_controls.py scratch preimages differ from current receiver d51f87. Recompose only after #4359/#4368/#4372 exact runs terminal.",
+      "blob_verification": "PASS: fetched exact Git blob SHA for all six base/scratch/current file revisions."
     },
     "next_action": "Preserve cancelled run 49345908137 as history; it is not PASS or FAIL. Consume exact RES08 native run 49345908177 and current receiver product run 49345141653 when jobs materialize. Do not rerun the cancelled selector run while current receiver gate and donor runs remain pending. Keep #4359/#4368/#4372 frozen until their exact runs terminal; then re-read live receiver preimages and recompose the single-inventory fix with the Stop/MOV restore work. D08-C still requires supported Windows device, actual playback/stop/retry, physical listening and manual NVDA.",
     "new_done_ceu_ids": [],
