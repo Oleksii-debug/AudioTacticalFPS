@@ -9581,5 +9581,28 @@
       "direct_update_allowed": false
     },
     "next_action": "Do not move PR #4284 to prepared commit 186ac7 while the incomplete-head run 49380158766 is queued, and do not reuse that commit because it is based on stale receiver 26df3. After run 49380158766 and current product run 49383207228 reach terminal, re-read current media_worker.py and RES-08 workflow at bb3a133; recompose the two function postimages and two test files/selectors onto the current receiver using exact preimages and expected-head protection. Then require fresh exact-head RES-08 Windows/Ubuntu qualification. Preserve the independent #4397/#4398 frozen queue and D08-C physical block."
+  },
+  "res08_cross_dialog_deferred_callback_race_20261214": {
+    "status": "TEST_HARNESS_RACE_REPRODUCED_CORRECTION_PREPARED",
+    "candidate_sha": "9bd71cf0e8eb87283d6c4866694a0f5871aa717c",
+    "verified_scope": "Exact source future assignment, add_done_callback and GUI apply clearing ordering from audio_studio.py blob 8e3e60441c685ecc5942ff7ee8a1f12e72e4b391, cross-dialog test blob 81dcf157750fb13d96f7f27f606c4ea39e581bb8. Controlled CPython replay: immediate CallAfter double 0 PASS / 4 FAIL, deferred callback queue 4 PASS / 0 FAIL (success/TimeoutError; completion before/after callback registration). Test-harness race only; no full repository pytest, wx or real WinMM.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4397#issuecomment-7714132105",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9bd71cf0e8eb87283d6c4866694a0f5871aa717c/carr-library/tests/ui/test_playback_controls.py#L1406-L1553"
+    ],
+    "pending_pr": [
+      4397,
+      4393
+    ],
+    "pending_run": [
+      49371979226,
+      49371979244,
+      49369257300,
+      49369257292
+    ],
+    "blocker": "Eight parent jobs remain queued; physical Windows output/playback/listening/keyboard/NVDA unavailable. Receiver #2204 current head a6ae166fe3b4902670cf187862e0c242b3488c58, current product run 49384226147 has no jobs yet. No promotion.",
+    "next_action": "After exact frozen parent gates terminate, carry queue-based CallAfter test correction together with the previously documented monotonic/5s and delayed-focus guard on the designated successor; run fresh exact-head Windows/Ubuntu RES-08 and Source+Installed only then. Do not reopen #4399, duplicate CI or treat controlled replay as native acceptance.",
+    "updated_utc": "2026-12-14T21:13:44Z",
+    "new_done_ceu_ids": []
   }
 }
