@@ -118,6 +118,7 @@ jobs:
             tests/ui/test_recording_dialog.py \
             tests/ui/test_recording_preview_lifecycle.py \
             tests/ui/test_operation_progress.py \
+            tests/storage/test_recording_backup.py \
             2>&1 | tee recording-preview-results/source-tests.txt
           python - <<'PY'
           import re

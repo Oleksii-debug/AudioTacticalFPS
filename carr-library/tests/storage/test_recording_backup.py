@@ -218,3 +218,63 @@ def test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime(tmp_path, mo
     restore_backup(tmp_path / 'backup', tmp_path / 'restored', expected_manifest_sha256=digest)
     records = unverified_recording_files(tmp_path / 'restored')
     assert len(records) == 1 and records[0].read_bytes() == b''
+
+
+@pytest.mark.parametrize('boundary', ['receipt', 'pcm'])
+@pytest.mark.parametrize('stopped', [False, True])
+def test_restore_recording_stop_precedes_stale_observation_and_retry(
+        tmp_path, monkeypatch, boundary, stopped):
+    app = LibraryApp(tmp_path / 'відновлення')
+    _, item = retained(app)
+    wav = Path(item['path'])
+    receipt = wav.with_suffix('.json')
+    before = {path: sha256(path.read_bytes()).hexdigest() for path in (wav, receipt)}
+    state = {'stop': False, 'validate': 0, 'pcm': 0, 'segments': 0}
+    original_read = recording_backup.read_json
+    original_validate = recording_backup.validate_recording_receipt
+    original_audio = RecordingService._audio
+
+    def read(path, *, limit):
+        result = original_read(path, limit=limit)
+        if boundary == 'receipt':
+            state['stop'] = stopped
+            result['id'] = 'b' * 32
+        return result
+
+    def validate(value, *, recording_id):
+        state['validate'] += 1
+        return original_validate(value, recording_id=recording_id)
+
+    def verify_pcm(path, options, cancelled):
+        state['pcm'] += 1
+        result = original_audio(path, options, cancelled)
+        if boundary == 'pcm':
+            state['stop'] = stopped
+            result['frames'] += 1
+        return result
+
+    def segments(*args, **kwargs):
+        state['segments'] += 1
+        pytest.fail('A stopped or mismatched observation reached segment validation.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(recording_backup, 'read_json', read)
+        patch.setattr(recording_backup, 'validate_recording_receipt', validate)
+        patch.setattr(RecordingService, '_audio', staticmethod(verify_pcm))
+        patch.setattr(recording_backup, 'verify_recording_segments', segments)
+        expected = InterruptedError if stopped else ValueError
+        with pytest.raises(expected):
+            recording_backup.validate_state_tree(None, app.root,
+                cancelled=lambda: state['stop'])
+        assert state['segments'] == 0
+        assert state['pcm'] == (1 if boundary == 'pcm' else 0)
+        if boundary == 'receipt' and stopped:
+            assert state['validate'] == 0
+        assert {path: sha256(path.read_bytes()).hexdigest() for path in before} == before
+
+    # Actual typed producer and backup route must still accept the unchanged
+    # bytes after the fault/Stop injection is removed.
+    recording_backup.validate_state_tree(None, app.root)
+    backup = tmp_path / 'backup-after-retry'
+    verify_backup(backup, app.backup(backup))
+    assert {path: sha256(path.read_bytes()).hexdigest() for path in before} == before

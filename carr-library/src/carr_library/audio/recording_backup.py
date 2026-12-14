@@ -127,12 +127,16 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         _cancel(cancelled)
         if path.suffix != '.json':
             continue
-        value = validate_recording_receipt(read_json(path, limit=MAX_RECEIPT_BYTES),
-                                           recording_id=path.stem)
+        raw = read_json(path, limit=MAX_RECEIPT_BYTES)
+        _cancel(cancelled)
+        value = validate_recording_receipt(raw, recording_id=path.stem)
+        _cancel(cancelled)
         audio = path.with_suffix('.wav')
         if audio.relative_to(root).as_posix() not in inventory:
             raise ValueError('A recording receipt is missing its retained original.')
-        if RecordingService._audio(audio, RecordingOptions(**value['limits']), cancelled) != value['audio']:
+        actual = RecordingService._audio(audio, RecordingOptions(**value['limits']), cancelled)
+        _cancel(cancelled)
+        if actual != value['audio']:
             raise ValueError('A recording original differs from its verified receipt.')
         verify_recording_segments(audio, value, cancelled=cancelled)
     _cancel(cancelled)
