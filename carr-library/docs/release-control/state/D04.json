@@ -4578,7 +4578,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T19:21:26.666Z",
+  "updated_utc": "2026-12-14T20:15:11Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5666,5 +5666,94 @@
     "next_action": "Consume natural source/recovery runs for exact new head; require 48 monitor, 98 lifecycle, 25 backup and six cleanup regressions; preserve strict shared-progress guard. Reconcile current receiver/selector union. D12-B quality FAIL, D03-B active owner/quality, D08-C/D16-B physical, D17-B active selector chain and D17-C prerequisites; no newly eligible adjacent CEU.",
     "updated_utc": "2026-12-14T19:21:26.666Z",
     "whole_criterion_promoted": false
+  },
+  "res04_apstep31_shared_progress_dependency_20261214": {
+    "status": "MONITOR_CLEANUP_SOURCE_PASS_SHARED_PROGRESS_DEPENDENCY_PREPARED_NATIVE_NOT_RUN",
+    "candidate_sha": "c432bbd0d6a62d476e1f68a20b4dbc6d1102fb8e",
+    "tree_sha": "02e4c7573534c68df137c4959ca2d3dfc426ac35",
+    "owner_head": "73fa70eb90834d47dc490f9fc12dcab929447d39",
+    "live_receiver": "26df3ea86ea86811ff74daa61021c1972ec66347",
+    "dependency_pr": 4349,
+    "dependency_head": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+    "dependency_base": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "verified_scope": "Read seven terminal primary job logs. #4340 head e8c0f7d8c32d75f8c6598f953e4567d4ca9c96b1 run49303368649: both OS 46 monitor+14 acquisition+22 native-input source+38 progress labels+38 boundaries=158 PASS per OS, including all six process-control regressions, no failures or skips. This is scoped source evidence, not actual device. Run49303381984 at same head FAIL after 24 shared progress tests and 15 subtests PASS: required 16 named suppression races absent (assertion 0). #4316 run49297453957 both FAIL after 43 inventory PASS, missing tests/storage/test_res12_recording_inventory_settlement.py; exact module now exists on #4169 and live receiver, so do not rerun old donor. Native prestarted probe run49297321339 FAIL before actual capture: 15 source contracts, three errors, two missing _diagnostic_exit_receipt imports and one NoneType diagnostic receipt; actual_windows_capture NOT_RUN. Cleanup also failed; no physical/native capture acceptance. Current #4169 and live receiver and #4393 still lack the required suppression test names. Both #4349 preimages identical at owner, live receiver, donor base and #4393. Prepared one child commit of frozen #4169 with ONLY the two exact #4349 source/test blobs; compare ahead1/behind0, two modified paths, both read back exact. No branch or PR head mutation, no new CI, no qualification of composed commit. Existing donor and owner gates remain frozen.",
+    "postimages": {
+      "carr-library/src/carr_library/progress_audio.py": "5c6b9d0d630b96f35cc3ea3c8ba4f6001b91a826",
+      "carr-library/tests/ui/test_shared_progress.py": "6955fefb8a69b1d91e9d95fdfb9abff3c36f58f1"
+    },
+    "preimages": {
+      "carr-library/src/carr_library/progress_audio.py": "a6a686b9b7f362bf216083c051447266467f79a9",
+      "carr-library/tests/ui/test_shared_progress.py": "14de4c4f47a868b90ff1201d0bfe0b511c6663c8"
+    },
+    "terminal_runs": [
+      {
+        "id": 49303368649,
+        "status": "PASS_SCOPED_SOURCE",
+        "jobs": [
+          151701296807,
+          151701297377
+        ],
+        "per_os": 158,
+        "cleanup_per_os": 6
+      },
+      {
+        "id": 49303381984,
+        "status": "FAIL_MISSING_REQUIRED_SUPPRESSION_MATRIX",
+        "jobs": [
+          151701344533,
+          151701345423
+        ]
+      },
+      {
+        "id": 49297453957,
+        "status": "FAIL_MISSING_INVENTORY_MODULE_ON_OLD_DONOR",
+        "jobs": [
+          151680549888,
+          151680552388
+        ]
+      },
+      {
+        "id": 49297321339,
+        "status": "FAIL_SOURCE_CONTRACTS_ACTUAL_CAPTURE_NOT_RUN",
+        "jobs": [
+          151680078210
+        ]
+      }
+    ],
+    "pending_pr": [
+      4169,
+      4349,
+      4179,
+      4362,
+      4380,
+      4393
+    ],
+    "pending_run": [
+      49371376934,
+      49371376997,
+      49315603495,
+      49361069685,
+      49333514236,
+      49361073977,
+      49369257300,
+      49369257292
+    ],
+    "blocker": "Shared-progress strict consumer gate has a proven missing dependency; #4349 exact run49315603495 queued. Current #4169 exact runs queued. No raw artifact byte rehash, no actual native capture/monitoring, physical operator/NVDA or independent listening. Adjacent D03-B active quality/source gate, D05-C/D06-C/D08-C/D16-B physical/quality, D12-B primary quality failure, D17-B source/installed chain, D17-C final prerequisites; no newly eligible adjacent whole criterion.",
+    "next_action": "Consume #4349 exact donor gate and #4169 source/recovery runs; do not lower or remove 16 suppression/five settlement assertions. If #4349 PASS and receiver preimages unchanged, re-anchor prepared c432bbd to latest #2204 (preserve all current receiver changes) in existing owner/union PR; qualify exact composed head, no duplicate donor merge. Native probe cannot be retried unchanged: restore exact compatible diagnostic contracts from existing #3853 diagnostic lane or equivalent reviewed composition; require all source checks and cleanup before native route. Do not claim physical acceptance. Preserve D04-A DONE, D04-B IN_PROGRESS and D04-C BLOCKED.",
+    "updated_utc": "2026-12-14T20:15:11Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c432bbd0d6a62d476e1f68a20b4dbc6d1102fb8e",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303368649",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303381984",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297453957",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297321339",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49315603495",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376934",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376997"
+    ]
   }
 }
