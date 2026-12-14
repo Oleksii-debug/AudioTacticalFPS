@@ -1708,7 +1708,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-14T13:14:00Z",
+  "updated_utc": "2026-12-14T13:14:30Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -1737,5 +1737,24 @@
     ],
     "scope": "One existing test module only. No production source, workflow selector, persisted schema, menu/shortcut semantics or release metadata changes.",
     "next_action": "Consume exact run 49289660771; require the Windows source-native job to pass and inspect the complete logs. This is regression coverage only. D16-B physical keyboard, real wx focus and NVDA acceptance remain BLOCKED; do not promote CEU from this PR."
+  },
+  "res13_keymap_reentry_regression_review_20261214": {
+    "status": "TEST_ONLY_REVIEW_CI_PENDING",
+    "pr": 4335,
+    "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "head_sha": "63fb0f49ddd4cac3413417082878be1212bdc141",
+    "base_test_blob": "a3f0198e1d7cd128e80d0c7198b33bcdd2f13a82",
+    "test_blob": "8c880e99413b13f46882e353adc64314be5134b1",
+    "production_source_unchanged_blob": "f8cf8b6df64b39cbe10719c83d99f67c0b4d1cb4",
+    "workflow_selector_blob": "9873f2519fc0c86864c09fb1403c088d1dda58f9",
+    "verified_scope": "Single test module covers Save one-shot settlement/retry, cancellation before native destruction, late callbacks, command-launcher reentry in EN/UK, nested Import/Export exclusion, stale picker/overwrite results, and lock release. Existing Windows workflow selector already includes this test module; no production or workflow change.",
+    "review": "Static source/consumer review found no correctness blocker. This is test-only regression hardening and not physical/manual acceptance.",
+    "exact_run": {
+      "id": 49289660771,
+      "status": "queued",
+      "job_id": 151653466628,
+      "job_name": "source-native"
+    },
+    "next_action": "Consume exact Windows source/native run 49289660771 on head 63fb0f49ddd4cac3413417082878be1212bdc141. Inspect full logs on terminal PASS, re-read live receiver preimage, then integrate only if unchanged. D16-B remains BLOCKED for physical keyboard, audio and manual NVDA. Keep separate #4337 production cleanup run 49293246294 independently qualified."
   }
 }
