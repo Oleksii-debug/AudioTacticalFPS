@@ -4976,7 +4976,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:09:33.900Z",
+  "updated_utc": "2026-12-14T16:04:13Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -7707,5 +7707,82 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324#issuecomment-7705410016"
     ],
     "next_action": "Wait for run 49330755094 to become terminal; inspect both platform logs/JUnit and artifact integrity. Do not merge, reseal P8 lock, or promote D17-B from queued status. Then require the exact #3933 P8 gate and fresh live receiver preimage checks."
+  },
+  "res15_d17_res14_prerequisite_terminal_reception_20261214": {
+    "observed_utc": "2026-12-14T16:04:13Z",
+    "status": "SOURCE_PREREQUISITE_TERMINAL_LINUX_FIXTURE_FAIL_WINDOWS_PASS_SUCCESSOR_QUEUED",
+    "original_run": {
+      "id": 49263650054,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+      "conclusion": "failure",
+      "ubuntu": {
+        "job_id": 151563709846,
+        "conclusion": "failure",
+        "failed": 73,
+        "passed": 54,
+        "skipped": 0,
+        "first_failed_step": "Synthetic bundle admission and sealed setup source regression",
+        "first_error": "FileNotFoundError: fixture/packaging/SetupLocalResearchModel.cmd"
+      },
+      "windows": {
+        "job_id": 151563710633,
+        "conclusion": "success",
+        "bundle_fixture_step": "skipped",
+        "other_required_steps": "success",
+        "reported_passes": 903,
+        "skipped_native_fixture": "bundle fixture suite not run on Windows"
+      }
+    },
+    "diagnosis": "The Ubuntu failures are one shared synthetic fixture defect, not a demonstrated production NUL-path defect: layout() and _SETUP_FILES omitted both mandatory research-model launcher placeholders. All other Ubuntu suites passed; Windows source job passed its selected suites and skipped the Linux-only synthetic bundle fixture.",
+    "artifact": {
+      "ubuntu": {
+        "id": 16776205850,
+        "sha256": "677b7e0f3f510b68c0a3a0fed02d60c84a0ed0b9c48ac5d07e2ea4f414e1e28",
+        "junit_tests": 127,
+        "junit_failures": 73,
+        "junit_passes": 54,
+        "junit_skips": 0
+      },
+      "windows": {
+        "id": 16777161451,
+        "sha256": "80b8fe5ab75e5d9da196298a91c35be5f1afb6bdd46c0b35fe4e877d52d23cfa"
+      }
+    },
+    "successor": {
+      "pr": 4357,
+      "head_sha": "ae537c419544e6f9032eb6613cf0dd839989ef9a",
+      "changed_paths": [
+        ".github/workflows/resonance-product-completion.yml",
+        "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py"
+      ],
+      "run_id": 49328842140,
+      "run_status": "queued",
+      "jobs": [
+        {
+          "id": 151792116601,
+          "os": "windows-2022",
+          "status": "queued"
+        },
+        {
+          "id": 151792117249,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        }
+      ],
+      "fix": "Add both SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd to synthetic layout and exact-byte _SETUP_FILES inventory; select test_res14_staged_wheel_runtime.py once in PRODUCT_REQUIRED_SUITES."
+    },
+    "next_action": "Consume run 49328842140 only when terminal; inspect Windows and Ubuntu source plus installed-wheel logs/JUnit, requiring both jobs PASS and verifying both launchers are covered by positive exact-byte and negative no-publication cases. Preserve original Ubuntu FAIL and Windows PASS. Separately consume #3933 run 49289548082; no D17-B/D17-C promotion before all exact source/native/live receiver gates pass.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054/job/151563709846",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054/job/151563710633",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054/artifacts/16776205850",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054/artifacts/16777161451",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328842140"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
