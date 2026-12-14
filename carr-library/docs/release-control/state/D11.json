@@ -395,5 +395,63 @@
       "real SQLite regression verifies cursor closes once, a second connection can commit, and retry returns the same scoped catalog result"
     ],
     "next_action": "Consume run 49285674606 on exact head 91fb3363fe7beec2082b1822a556dc9f1de4e5cb. Then re-read current receiver preimages and compose only these two paths onto the latest receiver using expected-head update; do not merge this stale branch directly. No CEU promotion or installed/NVDA acceptance."
-  }
+  },
+  "res15_d11_catalog_read_settlement_join_20261214": {
+    "status": "DUAL_SOURCE_CI_IN_PROGRESS_RECEIVER_COMPATIBILITY_VERIFIED",
+    "receiver_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "pr4303": {
+      "head_sha": "5002c27756c789cde9d1f1f8e0cb235e37514949",
+      "base_sha": "6d2e8590f77ab5e014227b75d5f97627748adc08",
+      "run": {
+        "id": 49246377719,
+        "status": "IN_PROGRESS",
+        "windows_job": 151505241113,
+        "windows_status": "IN_PROGRESS",
+        "ubuntu_job": 151505241511,
+        "ubuntu_status": "SUCCESS"
+      },
+      "source_postimage": "1897100e549d823ca52956eac831e2a534b4c27f",
+      "test_postimage": "868ddf8e34cd8706a07d72d5596f21f4670c0a60",
+      "receiver_test_preimage": "7e8401918ee12671549f46dbe2cf0c3faa172cff",
+      "receiver_application_blob": "d7fdb166ecdcb1639371ecd00f66e225ef46b389",
+      "exact_method_preimage_verified": true,
+      "workflow_postimage": "c69d9188b620e5c650de2ad356acb61a1a03ad54"
+    },
+    "pr4192": {
+      "head_sha": "be742239db46dc5499cc43182e76ff274727b81c",
+      "base_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+      "run": {
+        "id": 49245739545,
+        "status": "IN_PROGRESS",
+        "windows_job": 151503067151,
+        "windows_status": "IN_PROGRESS",
+        "ubuntu_job": 151503066714,
+        "ubuntu_status": "SUCCESS"
+      },
+      "receiver_preimages": {
+        "carr-library/src/carr_library/catalog/quality.py": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+        "carr-library/src/carr_library/catalog/catalog_reports.py": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+        "carr-library/tests/catalog/test_quality.py": "62ec4487bcdd339d81b42a7a04dce37ff2a5d1c5",
+        "carr-library/tests/catalog/test_catalog_reports.py": "405a6fb0c93b44400a8b9b8560603378694de8ec"
+      },
+      "postimages": {
+        "carr-library/src/carr_library/catalog/quality.py": "34856f19c2b444db3b36b1aa9a163d2750650ea9",
+        "carr-library/src/carr_library/catalog/catalog_reports.py": "fbdf35387218d297de1eba6e0b1d692bf7114be6",
+        "carr-library/tests/catalog/test_quality.py": "4a7dcb9f239eba4906f0fbf30cbf182ce3037dde",
+        "carr-library/tests/catalog/test_catalog_reports.py": "830dab7c31e667412dfbd4d23b0749a1e18d5250"
+      },
+      "workflow_postimage": "35dfe293b7d72720f510c4bc7001b5a3778960e9"
+    },
+    "workflow_composition": {
+      "receiver_blob": "c18e5a10ebd6b8a2acff10086e5465bfce6f0059",
+      "required_additive_selectors": [
+        "tests/e2e/test_catalog_tools.py",
+        "tests/catalog/test_quality.py",
+        "tests/catalog/test_catalog_reports.py"
+      ],
+      "rule": "Preserve the live workflow and all existing selectors; compose all three new selectors additively. Do not use either stale full workflow blob."
+    },
+    "next_action": "Consume exact run 49246377719 and 49245739545. Both Ubuntu jobs have passed; Windows jobs remain in progress. Require both exact Windows jobs to pass and inspect strict logs. Then re-read live receiver preimages, apply #4303's narrow catalog_report method hunk plus exact test addition and #4192's four exact production/test postimages, compose all three workflow selectors additively, and qualify the exact receiver-anchored successor. No stale donor branch merge, no CEU promotion."
+  },
+  "updated_utc": "2026-12-14T12:53:04.772Z"
 }
