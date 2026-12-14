@@ -11805,4 +11805,24 @@
     "receiver_mutated": false,
     "updated_utc": "2026-12-14T16:12:03.840Z"
   }
+,
+  "res12_4224_terminal_fae6_and_receiver_preimages_20261214": {
+    "status": "IN_PROGRESS_EXACT_DONOR_CI_ACCEPTED_RECEIVER_COMPOSITION_PENDING",
+    "candidate_sha": "fae6ea2d865622ac08eeeddab833fbcef85c30df",
+    "observed_receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "verified_scope": "Four primary logs confirm exact tested SHA. Run 49263091250: both OS 15 strict modules/449 PASS (14+6 new cases per OS). Run 49263091235 Linux 76 modules/1889 PASS; Windows 81 modules/1874 PASS; all zero fail/skip/nonzero. Native Windows UA/EN log PASS, no physical NVDA verdict or independent archive rehash. Receiver original incremental_backup.py and workflow preimages exact, both new tests absent. Broad stale PR diff is not safe to merge. No mutation of product branch.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4224#issuecomment-7705922423",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263091250",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263091235"
+    ],
+    "pending_pr": [
+      4224
+    ],
+    "pending_run": [],
+    "blocker": "Live dependency contract verification and scoped receiver composition outstanding; tool call limit interrupted dependency check. Current #2204 product/source admission remains pending/queued; no final package or whole-product PASS.",
+    "next_action": "Verify live direct dependency contracts; compose only incremental_backup.py, two test modules and res15-receiver-backup-content-stop.yml onto live receiver in existing #4224 with expected-head nonforce semantics, qualify exact composite; no duplicate donor CI.",
+    "updated_utc": "2026-12-14T16:20:40Z",
+    "new_done_ceu_ids": []
+  }
 }
