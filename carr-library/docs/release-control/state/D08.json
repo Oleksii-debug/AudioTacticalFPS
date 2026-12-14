@@ -6090,5 +6090,36 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T13:02:04.339Z"
+  "updated_utc": "2026-12-14T13:04:29Z",
+  "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
+    "status": "SOURCE_CI_PENDING",
+    "pr": 4339,
+    "base_sha": "ffb36bacaaf106f31879945262a114e3b6523487",
+    "head_sha": "5ff48b84adb5e23520f9667f0cd7552fbd8e50ff",
+    "tree_sha": "c1df49cbda523d29a2b8e0c0a2b32e20238c0813",
+    "changed_files": [
+      "carr-library/src/carr_library/audio/media_worker.py",
+      "carr-library/tests/audio/test_res08_matroska_extent.py"
+    ],
+    "pending_run": [
+      49292768591
+    ],
+    "jobs": {
+      "windows": {
+        "id": 151664216233,
+        "status": "QUEUED"
+      },
+      "linux": {
+        "id": 151664216740,
+        "status": "QUEUED"
+      }
+    },
+    "verified_scope": "Ogg, Matroska and MOV cursor restoration now preserves the primary parser error, exposes cleanup-only errors, observes Stop after successful or failed restoration, and propagates KeyboardInterrupt/SystemExit/GeneratorExit. Regression cases include retry and unchanged source bytes. This is a source candidate only; no CEU or native/manual acceptance promoted.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4339",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49292768591"
+    ],
+    "next_action": "Consume exact run 49292768591. Require both Windows and Linux jobs terminal SUCCESS, inspect complete logs and tested SHA. Then re-read current receiver preimages and compose only the helper plus check_ogg_extent/check_matroska_extent/check_mov_extent hunks with the independent ADTS/ASF (#4284), MP3 (#4306/#4331) and declared-extent (#4333) changes; never transplant whole media_worker.py postimages. Qualify the exact combined receiver SHA. D08-C physical hearing, native audio and manual NVDA remain separate.",
+    "blocker": "Both exact dual-OS jobs are QUEUED. No source PASS yet. D08-C physical hearing/native playback/manual NVDA remains BLOCKED."
+  }
 }
