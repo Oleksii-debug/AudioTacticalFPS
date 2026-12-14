@@ -602,3 +602,62 @@ def test_res05_two_hour_stream_copy_assembly(tmp_path, ffmpeg):
 def test_neural_worker_seed_preserves_existing_mapping(seed, expected):
     from carr_library.audio.music import _neural_worker_seed
     assert _neural_worker_seed(seed) == expected
+
+
+@pytest.mark.parametrize('probe', [1, 2], ids=['before-lock', 'under-lock'])
+@pytest.mark.parametrize('stop,free,expected,match', [
+    (True, 0, InterruptedError, 'generation cancelled'),
+    (True, 1024**3, InterruptedError, 'generation cancelled'),
+    (False, 0, OSError, 'Insufficient free disk'),
+], ids=['stop-low-capacity', 'stop-sufficient-capacity', 'ordinary-low-capacity'])
+def test_res05_sound_cue_disk_observation_settles_before_work(
+        tmp_path, ffmpeg, monkeypatch, probe, stop, free, expected, match):
+    from threading import Event
+    from carr_library.audio import music
+
+    target = tmp_path / 'Звук.wav'
+    stopped = Event()
+    calls = []
+    real_usage = music.shutil.disk_usage
+    real_regular = music.regular_file
+
+    def observe(path):
+        result = real_usage(path)
+        calls.append(path)
+        if len(calls) == probe:
+            if stop:
+                stopped.set()
+            return result._replace(free=free)
+        return result._replace(free=1024**3)
+
+    def regular(*args, **kwargs):
+        if stopped.is_set():
+            pytest.fail('A new file inspection followed Stop during disk observation')
+        return real_regular(*args, **kwargs)
+
+    def render(*args, **kwargs):
+        pytest.fail('An unadmitted cue reached FFmpeg')
+
+    settings = dict(cue='click', duration=.025, seed=19, ffmpeg=ffmpeg)
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage', observe)
+        m.setattr(music, 'regular_file', regular)
+        m.setattr(music, '_run', render)
+        with pytest.raises(expected, match=match):
+            render_sound_cue(target, cancelled=stopped.is_set, **settings)
+    assert len(calls) == probe
+    assert not target.exists()
+    assert not target.with_suffix('.sfx.json').exists()
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
+    lock = target.with_name(target.stem + '.wav.music.lock')
+    assert lock.exists() == (probe == 2)
+    if lock.exists():
+        assert lock.stat().st_size == 0
+
+    stopped.clear()
+    result = render_sound_cue(target, cancelled=stopped.is_set, **settings)
+    assert result['provenance']['sha256'] == digest(target)
+    assert json.loads(result['manifest'].read_text(encoding='utf-8')) == result['provenance']
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels()) == (600, 24000, 1)
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
