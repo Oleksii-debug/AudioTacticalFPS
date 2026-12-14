@@ -1508,7 +1508,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T14:44:40.801Z",
+  "updated_utc": "2026-12-14T15:09:03Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -1659,5 +1659,133 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49309543358",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225"
     ]
+  },
+  "res10_office_profile_process_control_cleanup_apstep20_20261214": {
+    "recorded_utc": "2026-12-14T15:07:54Z",
+    "status": "RECEIVER_ANCHORED_CANDIDATE_EXACT_DUAL_OS_CI_QUEUED",
+    "pr": 4353,
+    "superseded_pr": 4297,
+    "superseded_pr_status": "CLOSED_SUPERSEDED_STALE_BASE_176_PATH_COMPARISON",
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "base_tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+    "head_sha": "5112ad827cda72324e128ec5cf02c952e3484d0f",
+    "tree_sha": "ffacde99c74c341b6728ef178c9eaf4e44979f70",
+    "donor_parent_sha": "7548a8427a09fc8bf82fc8c7bc6a42a3260dfa58",
+    "changed_paths": [
+      ".github/workflows/res10-office-profile-settlement-source.yml",
+      "carr-library/src/carr_library/conversion/office_profile.py",
+      "carr-library/tests/conversion/test_office_profile.py"
+    ],
+    "exact_preimages": {
+      "carr-library/src/carr_library/conversion/office_profile.py": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+      "carr-library/tests/conversion/test_office_profile.py": "dbe4b26edaee79b9e4516ed46e514a2b6b9619da"
+    },
+    "exact_postimages": {
+      "carr-library/src/carr_library/conversion/office_profile.py": "24681fa7d165b547dc2744416bf998b924cae9b5",
+      "carr-library/tests/conversion/test_office_profile.py": "268870e8e7e991f9e7028b3e4951d517b660bff9",
+      ".github/workflows/res10-office-profile-settlement-source.yml": "2bf079ab1a169a42e8afcc54f908bbe5fbedcad0"
+    },
+    "defect": "Cleanup caught Exception only. A cleanup KeyboardInterrupt/SystemExit/GeneratorExit could escape over an ordinary primary; simultaneous process-control failures could replace the original primary.",
+    "correction": "Catch BaseException for cleanup and apply deterministic precedence: ordinary cleanup preserves primary; process-control cleanup supersedes an ordinary primary and records it as a note; an existing process-control primary remains authoritative and records cleanup as a note; standalone cleanup failure propagates.",
+    "boundary": "Cleanup process-control signal during private LibreOffice profile settlement; verify source preservation and independent retry.",
+    "regression_matrix": {
+      "prior_cases": 30,
+      "new_cases": 15,
+      "new_matrix": "five primary exception types × three cleanup process-control signals",
+      "expected_cases_per_os": 45,
+      "assertions": [
+        "authoritative exception identity",
+        "secondary failure note",
+        "owned profile remains after failed cleanup",
+        "original Unicode source bytes unchanged",
+        "independent retry creates and removes a distinct profile"
+      ]
+    },
+    "donor_evidence": {
+      "head_sha": "6a66e30e3f22696b8a8c922cf069cbd65c407bc0",
+      "run_id": 49242374820,
+      "status": "SUCCESS",
+      "jobs": [
+        {
+          "id": 151491768435,
+          "os": "ubuntu-24.04",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "id": 151491768824,
+          "os": "windows-2022",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "qualification": "DONOR_ONLY_NOT_CURRENT_HEAD"
+    },
+    "exact_current_runs": {
+      "scoped_dual_os": {
+        "id": 49317626520,
+        "status": "QUEUED",
+        "head_sha": "5112ad827cda72324e128ec5cf02c952e3484d0f",
+        "jobs": [
+          {
+            "id": 151751858674,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151751859313,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ]
+      },
+      "broader_res10_source": {
+        "id": 49317626462,
+        "status": "QUEUED",
+        "head_sha": "5112ad827cda72324e128ec5cf02c952e3484d0f",
+        "jobs": [
+          {
+            "id": 151751858572,
+            "name": "source",
+            "status": "queued"
+          },
+          {
+            "id": 151751861488,
+            "name": "Windows reading-text publication and actual worker handoff",
+            "status": "skipped"
+          }
+        ],
+        "role": "SUPPLEMENTARY_EXISTING_WORKFLOW"
+      }
+    },
+    "current_product_gate": {
+      "run_id": 49307245062,
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "status": "PENDING",
+      "direct_jobs": 0,
+      "effect": "DO_NOT_MUTATE_RECEIVER_OR_PRODUCT_WORKFLOW"
+    },
+    "acceptance_limits": {
+      "installed_office_libreoffice": "NOT_RUN",
+      "actual_ocr_recognition_quality": "NOT_RUN",
+      "rights_and_reference_quality": "OPEN",
+      "physical_keyboard_audio_nvda": "NOT_RUN",
+      "ceu_promotion": false,
+      "release_promotion": false
+    },
+    "next_action": "Consume exact scoped run 49317626520 on head 5112ad827cda72324e128ec5cf02c952e3484d0f. Require Windows 151751858674 and Ubuntu 151751859313 terminal SUCCESS; inspect complete primary logs and JUnit for all 45 cases per OS, zero failures/errors/skips. Inspect supplementary run 49317626462 if it reaches terminal. After exact source PASS and only when current product gate 49307245062 is terminal, re-read current receiver head, source/test preimages and selector composition; integrate with expected-head protection and require fresh current-head Source+Installed qualification. Do not merge or promote a CEU while the product run remains pending. D10-B independent OCR quality/rights and D10-C installed end-to-end/NVDA remain separate.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49317626520",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49317626462",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49242374820",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4297"
+    ],
+    "scenario_marker": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-1:17]",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
