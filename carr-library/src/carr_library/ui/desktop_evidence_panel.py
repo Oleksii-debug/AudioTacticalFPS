@@ -177,9 +177,10 @@ class DesktopEvidencePanel(EvidencePanel):
             dialog.Destroy()
 
     def recover_draft(self, event=None, *, automatic=False, expected=None):
+        epoch = self._evidence_epoch
         store = getattr(self, '_recovery_store', None)
         if (store is None or getattr(self, '_recovery_disposed', False)
-                or not self._current(self._evidence_epoch)
+                or not self._current(epoch)
                 or (expected is not None and expected != self.displayed)):
             return
         try:
@@ -205,8 +206,9 @@ class DesktopEvidencePanel(EvidencePanel):
                        self._tr('The saved note or source changed after this recovery copy was recorded. Review and copy it without replacing the current saved note.'))
             options = [(self._tr('Recover unsaved draft') if matching else self._tr('Review earlier recovery copy (read only)')),
                        self._tr('Discard this recovery copy'), self._tr('Keep recovery copy for later')]
-            chooser = wx.SingleChoiceDialog(self, message, self._tr('Recover research note'), options)
             before = self.note.GetValue()
+            generation = getattr(self, '_save_edit_generation', 0)
+            chooser = wx.SingleChoiceDialog(self, message, self._tr('Recover research note'), options)
             try:
                 from carr_library.ui.research_actions import localize_dialog_buttons
                 chooser.SetName(self._tr('Recover research note'))
@@ -217,9 +219,12 @@ class DesktopEvidencePanel(EvidencePanel):
                 chooser.Destroy()
             # A modal dialog is not authorization. Recheck scope, source, saved
             # baseline and compare-and-save revision after the user's decision.
+            if not self._current(epoch) or getattr(self, '_recovery_disposed', False):
+                return
             current = self._authorized_recovery_row()
             latest = store.get(self.workspace, self.topic, row.evidence_id)
-            if current != row or latest != draft or self.note.GetValue() != before:
+            if (current != row or latest != draft or self.note.GetValue() != before
+                    or getattr(self, '_save_edit_generation', 0) != generation):
                 raise ValueError(self._tr('The note or recovery copy changed. Nothing was replaced; try again.'))
             self._recovery_seen.add(draft.revision)
             if choice == 0 and matching:
@@ -235,6 +240,8 @@ class DesktopEvidencePanel(EvidencePanel):
                 self.note.SetFocus()
             elif choice == 0:
                 self._review_recovery_copy(draft)
+                if not self._current(epoch) or getattr(self, '_recovery_disposed', False):
+                    return
                 self.status.SetValue(self._tr('Earlier recovery copy retained. The current saved note is unchanged.'))
             elif choice == 1:
                 if not store.discard(draft):
@@ -244,6 +251,8 @@ class DesktopEvidencePanel(EvidencePanel):
             else:
                 self.status.SetValue(self._tr('Recovery copy kept. Use Recover research note draft to return to it.'))
         except Exception as error:
+            if not self._current(epoch) or getattr(self, '_recovery_disposed', False):
+                return
             self.status.SetValue(self._tr('Recovery unavailable; your note and recovery copy were retained. {error}', error=str(error)))
             if not automatic:
                 self.status.SetFocus()

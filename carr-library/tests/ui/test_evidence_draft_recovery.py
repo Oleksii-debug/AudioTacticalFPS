@@ -424,3 +424,81 @@ def test_earlier_recovery_dialog_construction_failure_keeps_draft_and_reopens(
         second.Destroy.assert_called_once_with()
         assert_retained()
     assert 'Earlier recovery copy retained' in panel.status.GetValue()
+
+
+@pytest.mark.parametrize('boundary,choice', [
+    ('edit_aba', 0), ('edit_aba', 1), ('epoch', 0), ('epoch', 1),
+    ('snapshot_read_failure', 0), ('retired_exception', 0), ('review_retired', 0),
+    ('normal', 0), ('normal', 1),
+])
+def test_recovery_choice_is_bound_to_original_view_and_edit_generation(
+        recovery, boundary, choice):
+    panel, app, chooser, wx, _ = recovery
+    draft = panel._recovery_store.checkpoint(panel.displayed, 'Earlier draft — {literal} 🚂')
+    if boundary == 'review_retired':
+        with app.evidence_transaction(panel.workspace) as service:
+            service.edit_note(panel.topic, panel.displayed.evidence_id, 'New saved note')
+    # Reopen the real persisted library and draft store before exercising the UI.
+    app = LibraryApp(app.root)
+    panel.transaction = lambda: app.evidence_transaction(panel.workspace)
+    panel.rows = app.evidence(panel.workspace, panel.topic)
+    panel.displayed = row = panel.rows[0]
+    panel.note.SetValue(row.note)
+    panel._recovery_store = EvidenceDrafts(app.root)
+    store = panel._recovery_store
+    original = store.path.read_bytes()
+    chooser.GetSelection.return_value = choice
+
+    def retire_view():
+        panel._evidence_epoch += 1
+        panel.status.SetValue('New view status')
+
+    if boundary == 'edit_aba':
+        def modal():
+            for value in ('Intervening edit', row.note):
+                panel.note.SetValue(value)
+                panel._recovery_edited(SimpleNamespace(Skip=Mock()))
+            return wx.ID_OK
+        chooser.ShowModal.side_effect = modal
+    elif boundary in ('epoch', 'retired_exception'):
+        def modal():
+            retire_view()
+            if boundary == 'retired_exception':
+                raise RuntimeError('Old modal failed')
+            return wx.ID_OK
+        chooser.ShowModal.side_effect = modal
+    elif boundary == 'review_retired':
+        panel._review_recovery_copy.side_effect = lambda _draft: retire_view()
+    elif boundary == 'snapshot_read_failure':
+        panel.note.GetValue = Mock(side_effect=[row.note, RuntimeError('Snapshot read failed')])
+
+    panel.recover_draft()
+    assert app.evidence(panel.workspace, panel.topic)[0] == row
+    if boundary == 'normal':
+        chooser.Destroy.assert_called_once_with()
+        assert panel.note.GetValue() == (draft.text if choice == 0 else row.note)
+        assert store.get(*draft.key) == (draft if choice == 0 else None)
+        return
+    if boundary == 'snapshot_read_failure':
+        wx.SingleChoiceDialog.assert_not_called()
+        chooser.Destroy.assert_not_called()
+        panel.note.GetValue = lambda: panel.note.value
+    else:
+        chooser.Destroy.assert_called_once_with()
+    assert panel.note.GetValue() == row.note
+    assert store.path.read_bytes() == original and store.get(*draft.key) == draft
+    if boundary in ('epoch', 'retired_exception', 'review_retired'):
+        assert panel.status.GetValue() == 'New view status'
+        assert not panel.status.focused
+    if boundary == 'review_retired':
+        panel._review_recovery_copy.assert_called_once_with(draft)
+        return
+
+    # A new explicit decision must still be able to recover the same old bytes.
+    chooser.ShowModal.side_effect = None
+    chooser.ShowModal.return_value = wx.ID_OK
+    chooser.GetSelection.return_value = 0
+    panel.recover_draft()
+    assert panel.note.GetValue() == draft.text
+    assert store.path.read_bytes() == original
+    assert app.evidence(panel.workspace, panel.topic)[0] == row
