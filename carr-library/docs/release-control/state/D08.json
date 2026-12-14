@@ -9633,5 +9633,57 @@
     ],
     "updated_utc": "2026-12-14T22:15:29Z",
     "new_done_ceu_ids": []
+  },
+  "res08_reader_restore_exact_successor_reception_20261215": {
+    "status": "EXACT_PREDECESSOR_SOURCE_PASS_EXISTING_DRAFT_RECOMPOSED",
+    "candidate_sha": "99710ea3c5a1dbdbce9bc231193272719024b37a",
+    "tree_sha": "73ba7dcd70a84e557620ffaf18ee4c7ab75decf4",
+    "tested_sha": "56b44705447798c1eae2660dd7c06295420c4a67",
+    "receiver_sha": "9f924fda21dc230b85cd351c63ae0ad3a3b5d1d1",
+    "pending_pr": 4348,
+    "pending_run": [
+      49419238850,
+      49419241220
+    ],
+    "verified_scope": "Exact predecessor run 49312700623 terminal SUCCESS, primary checkout and strict JUnit summaries: Windows 100 unique suites/8774 passing case executions, Linux 60/5961; zero FAIL/SKIP/nonzero. Windows Ogg 36, MOV extent 180, Matroska 90, MOV settlement 5; Linux Matroska 90, MOV settlement 5. Artifact metadata 16807546459/16803939298; archive bytes not independently rehashed. Existing draft #4348 advanced non-force expected old head to two-parent composed successor atop exact live receiver. Only five changed paths; shared restore helper and Ogg/Matroska/MOV functions carried from prepared 73a3d730 with all other receiver methods preserved. MOV settlement blob already present and unchanged; original three test modules preserved as line subsequences, Linux four selectors added. All five blobs, branch and raw PR head readback confirmed. No new successor execution or installed/native/manual claim.",
+    "postimages": {
+      "carr-library/src/carr_library/audio/media_worker.py": "ed8141b8f3c6e8eda5a5616fbbaa5382d2ad9270",
+      ".github/workflows/res08-source-qualification.yml": "cfeae02bb34d299cd70cab4dcdef18ef373b1b71",
+      "carr-library/tests/audio/test_res08_matroska_extent.py": "aa2ab8dbf96d6557a518065b331f08beeaa0007a",
+      "carr-library/tests/audio/test_res08_mov_extent.py": "f5e7dbd7fb9c9ab07c651d6a0003167644da0eb3",
+      "carr-library/tests/audio/test_res08_ogg_extent.py": "fb8cb99604cf2686f12c0893dabcb9d0bd1c5772"
+    },
+    "additional_terminal_observations": {
+      "declared_extent": {
+        "run": 49306194898,
+        "windows_fail": 4,
+        "linux_fail": 4,
+        "failed_module": "tests/audio/test_res08_declared_extent.py",
+        "disposition": "FAIL; no reception"
+      },
+      "old_output_identity": {
+        "run": 49333367492,
+        "windows_fail": 294,
+        "linux_fail": 257,
+        "disposition": "FAIL on superseded head; current #4359 successor separate"
+      },
+      "mp3": {
+        "run": 49283785949,
+        "windows_pass": 8722,
+        "linux_pass": 5927,
+        "disposition": "old head scoped source PASS; current #4331 head changed and its newer run 49293935183 FAIL; do not merge on old receipt"
+      }
+    },
+    "blocker": "New exact RES-08 CI queued; other parent gates #4393/#4397 and #4284 incomplete-head still queued. D08-C actual Windows device, play/Stop/retry, hearing, keyboard and manual NVDA absent.",
+    "next_action": "Consume natural exact successor RES-08 run 49419238850 and incidental RES-07 run 49419241220; verify source selector, exact primary logs and current receiver compatibility before reception. Keep original D08-A/B accepted historical records, D08-C BLOCKED. Correct declared-extent fixture conflict and reconcile current output-identity and MP3 successors independently; no duplicate CI or final package.",
+    "updated_utc": "2026-12-14T23:24:00Z",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4348#issuecomment-7717381920",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49312700623",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/99710ea3c5a1dbdbce9bc231193272719024b37a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49419238850",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49419241220"
+    ]
   }
 }
