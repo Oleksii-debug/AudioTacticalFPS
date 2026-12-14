@@ -329,6 +329,14 @@ class LocalNotificationOutput:
                 raise InterruptedError('Progress speech stopped.')
             registry.synthesize(text, path, voice=voice_id, language=language, volume=volume,
                                 cancelled=stopped)
+            if stopped():
+                raise InterruptedError('Progress speech stopped.')
+            # Synthesis may outlive the selected voice/runtime identity. Rebind
+            # after rendering and before the temporary output reaches the player.
+            if voice_fingerprint(registry, voice_id, language, cancelled=stopped) != expected:
+                raise RuntimeError(
+                    'The selected progress voice or runtime changed. Review and select it again.'
+                )
             if path.stat().st_size > 8 * 1024 * 1024:
                 raise RuntimeError('The local voice exceeded the short-notification audio budget.')
         self._temporary('progress.wav', synthesize, stopped)

@@ -996,3 +996,76 @@ def test_native_player_close_preserves_primary_and_process_control(
         for item in output._retained:
             if isinstance(item, TemporaryDirectory):
                 item.cleanup()
+
+
+def test_speak_rejects_runtime_identity_change_after_synthesis_and_allows_valid_retry():
+    from types import SimpleNamespace
+    from carr_library.progress_audio import LocalNotificationOutput, voice_fingerprint
+
+    class Registry:
+        runtime = 'runtime-a'
+        change_after_synthesis = True
+
+        def voices(self, *, cancelled=lambda: False):
+            if cancelled():
+                raise InterruptedError('voice lookup cancelled')
+            return [SimpleNamespace(
+                id='local-voice', available=True, languages=('en',),
+                controls={'volume'}, engine='synthetic', revision='1',
+            )]
+
+        def cache_identity(self, voice_id, *, cancelled=lambda: False):
+            if cancelled():
+                raise InterruptedError('identity lookup cancelled')
+            assert voice_id == 'local-voice'
+            return self.runtime
+
+        def synthesize(self, text, path, *, voice, language, volume, cancelled):
+            assert voice == 'local-voice'
+            assert language == 'en'
+            assert not cancelled()
+            Path(path).write_bytes(b'synthetic notification audio')
+            if self.change_after_synthesis:
+                self.runtime = 'runtime-b'
+
+    registry = Registry()
+    expected = voice_fingerprint(registry, 'local-voice', 'en')
+    calls = []
+
+    class Player:
+        state = 'stopped'
+
+        def play(self, path):
+            calls.append('play')
+
+        def close(self):
+            calls.append('close')
+
+    def player_factory():
+        calls.append('factory')
+        return Player()
+
+    output = LocalNotificationOutput(
+        registry_factory=lambda: registry,
+        player_factory=player_factory,
+    )
+    arguments = dict(
+        volume=0.5,
+        cancelled=lambda: False,
+        selection=('local-voice', 'en', expected),
+    )
+
+    with pytest.raises(RuntimeError, match='selected progress voice or runtime changed'):
+        output.speak('Synthetic notification', **arguments)
+
+    # A→B during synthesis must fail closed before creating or using a player.
+    assert registry.runtime == 'runtime-b'
+    assert calls == []
+    assert output.quiescent
+
+    # Restoring the exact selected identity permits a normal retry.
+    registry.runtime = 'runtime-a'
+    registry.change_after_synthesis = False
+    output.speak('Synthetic notification', **arguments)
+    assert calls == ['factory', 'play', 'close']
+    assert output.quiescent
