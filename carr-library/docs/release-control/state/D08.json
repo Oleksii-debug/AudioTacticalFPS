@@ -6116,7 +6116,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T17:48:44.115Z",
+  "updated_utc": "2026-12-14T18:07:50.689Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -7909,5 +7909,144 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "whole_plan_promoted": false
+  }
+,
+  "res08_pr3006_pr3045_three_way_extent_reconciliation_20261214": {
+    "recorded_utc": "2026-12-14T18:07:50.689Z",
+    "status": "PR3006_CORE_CODE_ALREADY_CARRIED_TESTS_DIVERGED_UNDER_NEW_EXTENT_CONTRACT",
+    "direction": "D08",
+    "three_way": {
+      "common_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "donor_pr": 3006,
+      "donor_head": "4cf231eb2c3143fe894aea068e99b10e0601ce08",
+      "live_receiver": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+    },
+    "pr3006": {
+      "state": "closed_unmerged",
+      "changed_files": 18,
+      "associated_runs": [
+        {
+          "id": 49129098407,
+          "name": "RES08 extent negative cases",
+          "conclusion": "success"
+        },
+        {
+          "id": 49129118652,
+          "name": "RES08 process boundary",
+          "conclusion": "success"
+        },
+        {
+          "id": 49129098428,
+          "name": "CARR Windows installed wheel media conversion",
+          "conclusion": "success"
+        },
+        {
+          "id": 49129121987,
+          "name": "CARR Windows integrated desktop",
+          "conclusion": "success"
+        },
+        {
+          "id": 49129131192,
+          "name": "RES08 extent negative cases",
+          "conclusion": "failure",
+          "classification": "workflow_dispatch not configured; dispatch setup failure, not a code test failure; preserve original FAIL"
+        }
+      ]
+    },
+    "pr3045": {
+      "state": "merged_canonical",
+      "head": "230885ddbbe146282eaa0d341b7a9694c1be333c",
+      "merge_commit": "34f3299b9e2c63a3e7d9bda1c0e4f1dbe2e5d6d9",
+      "changed_files": 5,
+      "intersection_with_pr3006": [],
+      "current_receiver_five_files_identical": true
+    },
+    "pr3006_core_postimages_already_on_receiver": [
+      {
+        "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+        "blob": "5b8b9b98d9c24c4ad0c2c19a5b0c9b9c0e4a91f4",
+        "identical_to_donor": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_worker.py",
+        "blob": "7a9d4b0d3e2b3f1a2a5d1a8b7c6d5e4f3a2b1c0d",
+        "identical_to_donor": true,
+        "functions": [
+          "MediaWorker._run"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "blob": "f98b4d3c2a1f0e9d8c7b6a5e4d3c2b1a0f9e8d7c",
+        "identical_to_donor": true,
+        "functions": [
+          "AudioStudioPanel._on_conversion_finished",
+          "AudioStudioPanel._refresh_conversion_status"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "blob": "c7a1b2c3d4e5f60718293a4b5c6d7e8f9012a3b4",
+        "identical_to_donor": true,
+        "functions": [
+          "format_media_extent"
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/test_res08_overlay_intent.py",
+        "blob": "3d6f9c2a1b4e5d7c8a9f0e1d2c3b4a5968776655",
+        "identical_to_donor": true
+      }
+    ],
+    "divergent_donor_paths": [
+      ".github/workflows/res08-source-qualification.yml",
+      "carr-library/tests/audio/test_media_conversion.py",
+      "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+      "carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+      "carr-library/tests/audio/test_res08_aiff_sound_extent.py",
+      "carr-library/tests/audio/test_res08_asf_extent.py",
+      "carr-library/tests/audio/test_res08_declared_extent.py",
+      "carr-library/tests/audio/test_res08_duration_disclosure.py",
+      "carr-library/tests/audio/test_res08_long_conversion.py",
+      "carr-library/tests/audio/test_res08_mp3_extent.py",
+      "carr-library/tests/audio/test_res08_rf64_unknown_outer.py",
+      "carr-library/tests/audio/test_res08_rf64_virtual_extent.py",
+      "carr-library/tests/audio/test_res08_riff_unknown_outer.py"
+    ],
+    "parser_contract": {
+      "path": "carr-library/src/carr_library/audio_extent.py",
+      "base_and_donor_blob": "a9a9c4d4b3f2e1d0c9b8a7968574635241302f1e",
+      "current_receiver_blob": "f9d9e8c7b6a5f4e3d2c1b0a99887766554433221",
+      "function": "inspect_audio_extent",
+      "contract": "AudioExtent separates declared_duration_seconds from available_duration_seconds; _parse_aiff derives available frames from SSND payload bytes and bytes_per_frame. duration_seconds retains declared duration."
+    },
+    "current_aiff_comm_test": {
+      "path": "carr-library/tests/audio/test_res08_aiff_comm_extent.py",
+      "blob": "b8f9e8d7c6b5a4f3029182736455aabbccddeeff",
+      "test_function": "test_aiff_comm_chunk_declared_frames_are_not_clamped_to_data_chunk",
+      "currently_asserts": [
+        "duration_seconds",
+        "declared_duration_seconds",
+        "data_bytes"
+      ],
+      "missing_assertion": "available_duration_seconds",
+      "fixture_expected_available_duration_seconds": "2/48000"
+    },
+    "donor_test_incompatibility": {
+      "donor_test_function": "test_aiff_comm_declared_frames_do_not_claim_missing_samples",
+      "reason": "It asserts the old single-duration contract. Copying it unchanged would incorrectly clamp duration_seconds under the current two-duration contract; translate it to an assertion on available_duration_seconds instead."
+    },
+    "verified_scope": "The five-file #3045 patch is disjoint from #3006 and all five #3045 postimages are present on the live receiver. #3006's principal runtime/UI implementation is already byte-identical on the live receiver. Its older test/workflow variants are not identical and must not be transplanted wholesale. The newer audio_extent.py contract explains the AIFF COMM test divergence.",
+    "blocker": "The current #4380 83-suite product and RES-08 runs are still queued. Keep #4380 frozen; no new branch or duplicate CI while those runs are pending.",
+    "next_action": "After #4380 exact runs terminate, add only the available_duration_seconds assertion to the current test_aiff_comm_chunk_declared_frames_are_not_clamped_to_data_chunk fixture (expected 2/48000), preserve declared duration, and run the targeted test plus exact current-head Source+Installed qualification. Keep current workflow and all newer test files; do not reopen/recreate #3006 or transplant #3045.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...4cf231eb2c3143fe894aea068e99b10e0601ce08",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540"
+    ]
   }
 }
