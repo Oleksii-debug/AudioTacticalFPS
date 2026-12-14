@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T17:47:52.589Z",
+  "updated_utc": "2026-12-14T17:53:51.871Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -339,7 +339,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP49: current receiver product qualification is blocked behind stale workflow concurrency: older run49339015948 remains QUEUED on superseded head22651034 with Ubuntu151830754501 and Windows151830755366 queued; current exact run49345141653 on d51f87 is PENDING with zero jobs. Workflow cancel-in-progress is false for this receiver; authorized operator must cancel the stale run or wait for its jobs to terminate. Then consume the current run; do not rerun unchanged or treat pending/cancelled as PASS/FAIL. In parallel consume exact donor runs. After donor gates terminal PASS, re-read the then-current receiver and compose the full 69-unique-suite selector union before one exact Windows/Linux Source+Installed gate. Keep #4364 frozen until49335737022 terminal. RES-08 #4359/#4368/#4372 exact runs remain queued; integrate only with expected-head protection after their source receipts pass. No CEU promotion; D08-C physical/manual remains blocked.",
+  "next_action": "Consume exact-head product run 49350451540, RES-08 source push run 49350451297 and all five source workflow runs above; inspect complete primary logs, JUnit, installed-wheel origin and artifacts. Do not rerun duplicate 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS; then re-read current #2204 receiver and changed-path preimages and use expected-head protection. Separately consume #4377 run 49347325603 before deciding whether to add only the public discover_languages consumer regression; do not advance redundant ExitStack source commit 55cb795. No CEU or release promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -12648,5 +12648,161 @@
         "note": "Not included in #4380. Donor PR base is older than current receiver; re-read both preimages on the fresh receiver before composing a successor."
       }
     ]
+  },
+  "scenario_mxmzo6r0_l6v7rq4_apstep25_execution_20261214": {
+    "scenario_marker": "APSTEP:scenario-work%3Ascenario-mxmzo6r0-l6v7rq4%3Achat%3Ageneration-2:25",
+    "recorded_utc": "2026-12-14T17:53:51.871Z",
+    "status": "DIRECT_RECEIVER_83_SELECTOR_CANDIDATE_REVIEWED_WORKFLOW_FAILURE_FIXED_CI_QUEUED_NO_CEU_PROMOTION",
+    "work_units": [
+      "D17-B CPU-only receipt source correction review",
+      "D10-A OCR cleanup false-positive retraction",
+      "RES-08 workflow trigger failure root-cause and successor verification"
+    ],
+    "receiver": {
+      "pr": 2204,
+      "branch": "resonance/product-completion-current-20261204",
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da"
+    },
+    "candidate": {
+      "pr": 4380,
+      "branch": "resonance/product-completion-live-ceu-union-83-20261214",
+      "base_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "head_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+      "changed_files": 19,
+      "selector_count": 83,
+      "unique_selector_count": 83,
+      "additional_selectors": 14,
+      "removed_selectors": 0,
+      "duplicate_selectors": 0
+    },
+    "exact_head_runs": {
+      "product_source_installed": {
+        "id": 49350451540,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151869985549,
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
+          },
+          {
+            "id": 151869985974,
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
+          }
+        ]
+      },
+      "res08_source_push": {
+        "id": 49350451297,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151869983811,
+            "name": "Linux / isolated kernel ENOSPC / product source runner",
+            "status": "queued"
+          },
+          {
+            "id": 151869984450,
+            "name": "Windows / pinned FFmpeg / native player controls",
+            "status": "queued"
+          }
+        ]
+      },
+      "res08_source_pull_request_duplicate": {
+        "id": 49350468376,
+        "status": "pending",
+        "jobs": [],
+        "note": "Same head/workflow as push run; no independent evidence."
+      }
+    },
+    "source_workflows": [
+      {
+        "id": 49350468259,
+        "name": "RES-01 OmniVoice receiver source qualification",
+        "status": "queued",
+        "jobs": [
+          151870047455,
+          151870048285
+        ]
+      },
+      {
+        "id": 49350468864,
+        "name": "RES-12 durable import and Save All source acceptance",
+        "status": "queued",
+        "jobs": [
+          151870053161,
+          151870054518
+        ]
+      },
+      {
+        "id": 49350468285,
+        "name": "RES-03 source-bound dialogue review",
+        "status": "queued",
+        "jobs": [
+          151870049601,
+          151870052246
+        ]
+      },
+      {
+        "id": 49350468255,
+        "name": "RES-01 OpenVoice PCM receiver source qualification",
+        "status": "queued",
+        "jobs": [
+          151870056393,
+          151870056492
+        ]
+      },
+      {
+        "id": 49350468450,
+        "name": "RES-04 recording preview selection",
+        "status": "queued",
+        "jobs": [
+          151870048536,
+          151870049335
+        ]
+      }
+    ],
+    "workflow_failure": {
+      "run": 49348140109,
+      "conclusion": "failure",
+      "jobs": 0,
+      "root_cause": "In .github/workflows/res08-source-qualification.yml, pull_request was indented under concurrency rather than under on; GitHub created a failed workflow run with no jobs.",
+      "correction_commit": "41e47562cedfcdfdc6913e912b82aa5d4698c1e4",
+      "corrected_workflow_blob": "405567929b61e9c75de71849b05d2978be1c2487",
+      "current_candidate_blob": "405567929b61e9c75de71849b05d2978be1c2487",
+      "exact_successor_run": 49350451297,
+      "status": "QUEUED_NOT_YET_VALIDATED"
+    },
+    "d17": {
+      "status": "D17-A DONE; D17-B IN_PROGRESS; D17-C BLOCKED",
+      "cpu_only_receipt_fix_in_candidate": true,
+      "source_blob": "02b767081bd3b58ec7b640a1b67376c34011cd51",
+      "test_blob": "5398601cc0f1b3c95f68a0cda61b1a6267a18f56",
+      "helper_replay": "8/8 PASS",
+      "exact_ci": "QUEUED",
+      "handle_allowlist": "Already present in live receiver base; all three STARTUPINFO standard handles are explicitly included in PROC_THREAD_ATTRIBUTE_HANDLE_LIST.",
+      "p8_native": "NOT_RUN; requires explicit authorization and sealed inputs."
+    },
+    "d10": {
+      "pr": 4377,
+      "head_sha": "58f6f4dfb4d3c7e108a1f4d0ff303ebcce7d176e",
+      "exact_run": {
+        "id": 49347325603,
+        "status": "queued",
+        "jobs": [
+          151858677391,
+          151858677999
+        ]
+      },
+      "finding": "Primary OCR child failure is preserved when file close raises OSError.",
+      "retracted_false_positive": "The claim that second TemporaryFile allocation leaves the first open was false; Python 3.13.5 enters the first context manager before evaluating the second and closes it on second-allocation failure.",
+      "scratch_exitstack_commit": "55cb795599c47374d885c7b577925c1c10ef2c1c",
+      "scratch_source_decision": "Redundant; do not advance as a required fix.",
+      "consumer_test_commit": "ca287b1408c004e0f501217d347e92a10c09925d",
+      "consumer_test_status": "SOURCE_REVIEW_ONLY_NOT_EXECUTED"
+    },
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Consume exact-head product run 49350451540, RES-08 source push run 49350451297 and all five source workflow runs above; inspect complete primary logs, JUnit, installed-wheel origin and artifacts. Do not rerun duplicate 49350468376. Keep #4380 Draft until all required exact-head gates are terminal PASS; then re-read current #2204 receiver and changed-path preimages and use expected-head protection. Separately consume #4377 run 49347325603 before deciding whether to add only the public discover_languages consumer regression; do not advance redundant ExitStack source commit 55cb795. No CEU or release promotion."
   }
 }
