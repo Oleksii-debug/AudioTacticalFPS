@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "step": "APSTEP:scenario-work%3Ascenario-mxmk9shj-ouny3xn%3Achat%3Ageneration-3:37",
+  "direction": [
+    "D13-A",
+    "D16-B"
+  ],
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4268",
+  "prior_head": "43e56357cf8d9471c56b92bdd346c8a6028f4a38",
+  "prior_tree": "31a1d5767948915bb652cc908325787bc41fc924",
+  "receiving_base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "observed_receiver": "9e5ebcf84859df5a059475f40eafe9f9f7abf9c8",
+  "source": {
+    "path": "carr-library/src/carr_library/ui/catalog_tools_dialog.py",
+    "before": "447e73dc7e7f6e50f9bba26a713d25ae45a31392",
+    "after": "47b32cca695f554e04c7c7ea7b2d599a6b54b7e3"
+  },
+  "test": {
+    "path": "carr-library/tests/ui/test_res11_catalog_picker_settlement.py",
+    "before": "582905ccea6eee8b567322582e7b4bdefad7a7aa",
+    "after": "2f0996208c7cb95ae9ae8efa962ab95b096baa90"
+  },
+  "scope": "Actual ordinary LibraryToolsDialog and LibraryApp/SQLite checked disk publisher, historical first-party wheel with exact source overlays; controlled wx and host, not native Windows/NVDA or full current installed package.",
+  "wheel": {
+    "artifact": 16715140965,
+    "source_sha": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "overlays": {
+      "carr-library/src/carr_library/ui/catalog_tools_dialog.py": "9a6a13e7aae2be2abe7d09bd1b7a5e3ac38806d9",
+      "carr-library/src/carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a"
+    }
+  },
+  "environment": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "os": "Linux",
+    "command": "PYTHONPATH=/tmp/res37/site python run_manifest.py baseline|fixed (pytest -q test_res11_catalog_picker_settlement.py --junitxml=<label>.xml)",
+    "baseline_utc": "2026-12-14T07:45:37.057825Z",
+    "fixed_utc": "2026-12-14T07:46:14.016760Z"
+  },
+  "observed_failure": "Idle and deferred close retire the dialog before EndModal completes; EndModal failure escapes, nested or repeated close calls dismissal again. After successful export but failed native close the user loses access to retry; a stale deferred-close request may close a later operation.",
+  "fix": "Reserve native dismissal, block reentrant Close/report/export and parent close during child export selection, retire only after EndModal succeeds, clear deferred close request and retain existing status plus localized failure; ordinary explicit retry remains available.",
+  "results": {
+    "baseline": {
+      "pass": 28,
+      "fail": 12,
+      "error": 0,
+      "skip": 0,
+      "warnings": 968,
+      "log_sha256": "27c05e5f166965c0e9d06e2d417cf86a9dd486da4079a3229dbfafcfa0b5c304",
+      "junit_sha256": "1b836e6ed541dc6f8b2b19d86a6606f5c9644081b953e6dc16c5ca45f6050d2d",
+      "manifest_sha256": "e34c329db430c5c94d602cd1b082fb4a149903f0516eda488d7c4d12da56ac80"
+    },
+    "corrected": {
+      "pass": 40,
+      "fail": 0,
+      "error": 0,
+      "skip": 0,
+      "warnings": 1232,
+      "log_sha256": "9dd555813d273027bcd2518e9ca9deed87b199d29662aeaaa004e683083ed913",
+      "junit_sha256": "3ffda7b2ae01ef5f5046f5cb385c6befe0ad6acb256e8bcced9c22e4f4618701",
+      "manifest_sha256": "d5c4f9cd0e87c203872479510e77ad7d6d6ce0315950c2e5c48c78255b73e76f"
+    },
+    "retained_cases": 28,
+    "new_cases": 12,
+    "cases": [
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-idle-en]",
+        "baseline": "FAIL",
+        "baseline_observation": "RuntimeError('controlled native close failure') escaped callback",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-idle-uk]",
+        "baseline": "FAIL",
+        "baseline_observation": "RuntimeError('controlled native close failure') escaped callback",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-queued-en]",
+        "baseline": "FAIL",
+        "baseline_observation": "RuntimeError('controlled native close failure') escaped callback",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-queued-uk]",
+        "baseline": "FAIL",
+        "baseline_observation": "RuntimeError('controlled native close failure') escaped callback",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-committed-en]",
+        "baseline": "FAIL",
+        "baseline_observation": "RuntimeError('controlled native close failure') escaped callback",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[failed-committed-uk]",
+        "baseline": "FAIL",
+        "baseline_observation": "RuntimeError('controlled native close failure') escaped callback",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-idle-en]",
+        "baseline": "FAIL",
+        "baseline_observation": "EndModal was invoked again by nested and repeated close",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-idle-uk]",
+        "baseline": "FAIL",
+        "baseline_observation": "EndModal was invoked again by nested and repeated close",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-queued-en]",
+        "baseline": "FAIL",
+        "baseline_observation": "EndModal was invoked again by nested and repeated close",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-queued-uk]",
+        "baseline": "FAIL",
+        "baseline_observation": "EndModal was invoked again by nested and repeated close",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-committed-en]",
+        "baseline": "FAIL",
+        "baseline_observation": "EndModal was invoked again by nested and repeated close",
+        "corrected": "PASS"
+      },
+      {
+        "case": "test_catalog_close_settlement_keeps_retry_and_export_ownership[accepted-committed-uk]",
+        "baseline": "FAIL",
+        "baseline_observation": "EndModal was invoked again by nested and repeated close",
+        "corrected": "PASS"
+      }
+    ],
+    "warning": "Existing PureWindowsPath.is_reserved deprecation, not a new test failure."
+  },
+  "assertions": [
+    "Idle, queued cancellation before actual write and actual committed export before native callback; both EN/UK and success/failure.",
+    "No nested Close or nested report/export dispatch; exactly one native dismissal per attempt.",
+    "Failed close retains live dialog and failure text, committed export path still visible; next explicit export does not inherit close request.",
+    "Cancelled queued export preserves prior bytes; committed output remains exact. Same dialog retry and fresh reopened library produce exact expected matrix; asset hashes and SQLite dump unchanged, integrity/foreign-key checks clean, no staging leftovers."
+  ],
+  "identity": {
+    "baseline_count": 61,
+    "corrected_count": 61,
+    "baseline": {
+      "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "carr_library/audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "carr_library/backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "carr_library/catalog/_filetype/archive.py": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+      "carr_library/catalog/_filetype/base.py": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+      "carr_library/catalog/intake.py": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+      "carr_library/catalog/membership.py": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "carr_library/catalog/office_archive.py": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "carr_library/catalog/registration.py": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "carr_library/citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "carr_library/citations/file_pdf_attestation.py": "e5dca9d1c4038c3aad3bf98fc2d0d1b7c3aa7d3a",
+      "carr_library/citations/historical.py": "151990630a7a7e5a383d44d80f2054d37293def8",
+      "carr_library/citations/pdf_review_attestation.py": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+      "carr_library/citations/printed_label_attestation.py": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+      "carr_library/citations/streamed_text_attestation.py": "2f850f0f8005c34259c1ac8f762116bd2c5ffd9d",
+      "carr_library/citations/text_attestation.py": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "carr_library/data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "carr_library/extract/document_formats.py": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "carr_library/extract/language_manager.py": "1b9330c456c14f07cf99b0aa9817df85b12d34a8",
+      "carr_library/extract/ocr_languages.py": "32f10563a4f9c98e641b67546f5565f65f02153f",
+      "carr_library/extract/ocr_model_catalog.py": "9a86a7f3b54b3702a1a8f6b5d615250513757587",
+      "carr_library/extract/ocr_process.py": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "carr_library/extract/ocr_runtime.py": "27b61f816447d0cdd100512cbd51d6a8fba7a4bc",
+      "carr_library/extract/page_ocr.py": "095e4bede723a5714201b9a52d24ef3a28961eda",
+      "carr_library/extract/pinned_tessdata.py": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "carr_library/ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "carr_library/ingest/publication_settlement.py": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "carr_library/ingest/retained_assets.py": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "carr_library/ingest/source_profiles.py": "d5331a2949bd16c8317a71af9b4e7d5dcc31f7fc",
+      "carr_library/ingest/streamed_text.py": "9da3900d993b042793af46c47315299fb32588fb",
+      "carr_library/ingest/worker.py": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "carr_library/reader/context.py": "d185db9f86eddc98a31034422ce4e362a09e0192",
+      "carr_library/research/academic_library.py": "6027cc7e434b95084b1fda5a1fe2799fc27f67f3",
+      "carr_library/research/anchored_export.py": "3e2850dd4cd3a40ec7c5a56a28ca3c5237601aa3",
+      "carr_library/research/evidence_export.py": "025bde66e4a25cd49c4f30f773bfaedc65a1827b",
+      "carr_library/research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "carr_library/research/review_matrix.py": "a0a1c634838ef23785efef64754b1b479dd92384",
+      "carr_library/research/saved_evidence.py": "9c3e0e950c429c7e8714687c7e4137103e6aa806",
+      "carr_library/research/saved_topic_query.py": "313646b3e1174938c5c8918932084d4b0d487021",
+      "carr_library/research/span_snapshot.py": "7ecf067d8e3380cd58f92c334b4ca57a187ae587",
+      "carr_library/research/topic_search.py": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+      "carr_library/research/topic_tree.py": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+      "carr_library/search/literal.py": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "carr_library/search/ranking.py": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+      "carr_library/search/thematic.py": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "carr_library/storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "carr_library/storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "carr_library/storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "carr_library/ui/catalog_tools_dialog.py": "447e73dc7e7f6e50f9bba26a713d25ae45a31392",
+      "carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+      "carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+    },
+    "corrected": {
+      "carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "carr_library/application.py": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "carr_library/audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "carr_library/audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "carr_library/backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "carr_library/catalog/_filetype/archive.py": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+      "carr_library/catalog/_filetype/base.py": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+      "carr_library/catalog/intake.py": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+      "carr_library/catalog/membership.py": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "carr_library/catalog/office_archive.py": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "carr_library/catalog/registration.py": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "carr_library/citations/anchors.py": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "carr_library/citations/file_pdf_attestation.py": "e5dca9d1c4038c3aad3bf98fc2d0d1b7c3aa7d3a",
+      "carr_library/citations/historical.py": "151990630a7a7e5a383d44d80f2054d37293def8",
+      "carr_library/citations/pdf_review_attestation.py": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+      "carr_library/citations/printed_label_attestation.py": "79b1ecb4afa19d753c7195d370cca3ce62d30ed0",
+      "carr_library/citations/streamed_text_attestation.py": "2f850f0f8005c34259c1ac8f762116bd2c5ffd9d",
+      "carr_library/citations/text_attestation.py": "4fa99c4dd6864af70c0631408639877a9473f1a4",
+      "carr_library/data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "carr_library/extract/document_formats.py": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "carr_library/extract/language_manager.py": "1b9330c456c14f07cf99b0aa9817df85b12d34a8",
+      "carr_library/extract/ocr_languages.py": "32f10563a4f9c98e641b67546f5565f65f02153f",
+      "carr_library/extract/ocr_model_catalog.py": "9a86a7f3b54b3702a1a8f6b5d615250513757587",
+      "carr_library/extract/ocr_process.py": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "carr_library/extract/ocr_runtime.py": "27b61f816447d0cdd100512cbd51d6a8fba7a4bc",
+      "carr_library/extract/page_ocr.py": "095e4bede723a5714201b9a52d24ef3a28961eda",
+      "carr_library/extract/pinned_tessdata.py": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "carr_library/ingest/pipeline.py": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "carr_library/ingest/publication_settlement.py": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "carr_library/ingest/retained_assets.py": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "carr_library/ingest/source_profiles.py": "d5331a2949bd16c8317a71af9b4e7d5dcc31f7fc",
+      "carr_library/ingest/streamed_text.py": "9da3900d993b042793af46c47315299fb32588fb",
+      "carr_library/ingest/worker.py": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "carr_library/ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+      "carr_library/offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "carr_library/reader/context.py": "d185db9f86eddc98a31034422ce4e362a09e0192",
+      "carr_library/research/academic_library.py": "6027cc7e434b95084b1fda5a1fe2799fc27f67f3",
+      "carr_library/research/anchored_export.py": "3e2850dd4cd3a40ec7c5a56a28ca3c5237601aa3",
+      "carr_library/research/evidence_export.py": "025bde66e4a25cd49c4f30f773bfaedc65a1827b",
+      "carr_library/research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "carr_library/research/review_matrix.py": "a0a1c634838ef23785efef64754b1b479dd92384",
+      "carr_library/research/saved_evidence.py": "9c3e0e950c429c7e8714687c7e4137103e6aa806",
+      "carr_library/research/saved_topic_query.py": "313646b3e1174938c5c8918932084d4b0d487021",
+      "carr_library/research/span_snapshot.py": "7ecf067d8e3380cd58f92c334b4ca57a187ae587",
+      "carr_library/research/topic_search.py": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+      "carr_library/research/topic_tree.py": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+      "carr_library/search/literal.py": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "carr_library/search/ranking.py": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+      "carr_library/search/thematic.py": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "carr_library/storage/academic_schema.py": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "carr_library/storage/research_schema.py": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "carr_library/storage/revisions.py": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "carr_library/ui/catalog_tools_dialog.py": "47b32cca695f554e04c7c7ea7b2d599a6b54b7e3",
+      "carr_library/ui/export_destination.py": "0a1edfee3dbb17c17fd39a682d01db506bb07c2a",
+      "carr_library/ui/progress_labels.py": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "carr_library/ui/studio_dialog_language.py": "9471ef2375f4fe29f0f92492c98153b1d5830109"
+    },
+    "only_changed_loaded_blob": "carr-library/src/carr_library/ui/catalog_tools_dialog.py",
+    "prior_identity_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4268"
+  },
+  "limits": [
+    "Controlled native peers, not physical keyboard/wx/NVDA acceptance.",
+    "No full source/installed/model/quality/CEU/release promotion. Existing run49237277829 belongs to preceding head and is not transferable; require natural successor both OS and current parent compatibility.",
+    "Same PR and test module; no new workflow or duplicate manual dispatch."
+  ]
+}
