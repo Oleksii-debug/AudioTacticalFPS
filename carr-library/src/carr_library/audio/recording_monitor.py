@@ -198,8 +198,11 @@ class RecordingMonitorTap:
                     raise AudioError('The private recording changed while monitoring opened it.')
                 if cancelled():
                     raise AudioCancelled('Monitoring cancelled.')
-            except BaseException:
-                self.close()
+            except BaseException as opening_error:
+                try:
+                    self.close()
+                except BaseException as cleanup_error:
+                    raise opening_error from cleanup_error
                 raise
             self.identity = (before.st_dev, before.st_ino)
         opened = self._same()

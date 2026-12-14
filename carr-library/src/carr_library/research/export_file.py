@@ -304,6 +304,8 @@ def capture_export_destination(path, *, private_root, cancelled=lambda: False):
     check_cancelled()
     requested, private = _export_paths(path, private_root)
     target, parent_identity, state = _destination(requested, private, check_cancelled)
+    # Stop can arrive during the last path observation or descriptor close.
+    check_cancelled()
     return ExportDestination(requested, private, target, parent_identity, state)
 
 

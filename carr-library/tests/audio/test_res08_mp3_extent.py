@@ -107,8 +107,7 @@ def test_long_mp3_scan_bounded_checkpoints(tmp_path, indexed, mode):
     with path.open('rb') as stream:
         stream.seek(2)
 
-        # Preserve the original scan-phase Stop position: the new fixed
-        # header checks run before the bounded frame walk (3 or 4).
+        # Fixed-header Stop checkpoints run before the bounded frame walk.
         stop_after = 36 + (4 if indexed else 3)
 
         def cancelled():
@@ -202,7 +201,6 @@ def test_real_mp3_with_unusable_xing_count_retains_frame_extent(tmp_path, rate, 
         validate(path)
     assert path.read_bytes() == data
 
-
 class _StopAfterMP3HeaderRead:
     def __init__(self, stream, at, short):
         self.stream = stream
@@ -245,3 +243,26 @@ def test_stop_during_mp3_fixed_header_read(tmp_path, at, short):
         check_mp3_extent(stream, cancelled=lambda: False)
         assert stream.tell() == 2
     assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize('flags', [1, 3])
+@pytest.mark.parametrize('cut', [29, _FRAME_BYTES - 1])
+def test_indexed_first_frame_cannot_be_physically_partial(tmp_path, flags, cut):
+    # The first MPEG-2 frame itself has a known 192-byte extent, even
+    # when the Info count describes only following audio frames.
+    info = bytearray(_FRAME)
+    info[13:29] = (b'Info' + flags.to_bytes(4, 'big')
+                   + (1).to_bytes(4, 'big') + bytes(4))
+    path = tmp_path / 'неповний початковий кадр.mp3'
+    full = bytes(info) + _FRAME
+    path.write_bytes(full)
+    validate(path)
+    damaged = bytes(info[:cut])
+    path.write_bytes(damaged)
+    with pytest.raises(AudioError, match='declared MP3 byte extent is truncated'):
+        validate(path)
+    assert path.read_bytes() == damaged
+    path.write_bytes(full)
+    validate(path)
+    assert path.read_bytes() == full
+

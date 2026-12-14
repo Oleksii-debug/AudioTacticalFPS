@@ -242,6 +242,11 @@ def _same_scope(frame, app, scope):
         raise ValueError('The selected library or topic changed. Open bibliography import again.')
 
 
+def _require_idle(frame):
+    if frame.working or getattr(frame, 'busy', False):
+        raise ValueError('Wait for the current operation before importing bibliography metadata.')
+
+
 def _editions(app, workspace, edition_id, cancelled):
     if cancelled():
         raise TimeoutError('Bibliography import cancelled.')
@@ -272,8 +277,7 @@ def open_bibliography_import(frame, *, edition_id=None):
         return dialog_translator(frame, _UK)(message, **values)
 
     try:
-        if frame.working or getattr(frame, 'busy', False):
-            raise ValueError('Wait for the current operation before importing bibliography metadata.')
+        _require_idle(frame)
         scope, app = frame.active, frame.library
         if scope is None:
             raise ValueError('Open a library first.')
@@ -293,6 +297,7 @@ def open_bibliography_import(frame, *, edition_id=None):
         finally:
             dialog.Destroy()
         _same_scope(frame, app, scope)
+        _require_idle(frame)
 
         def load():
             _same_scope(frame, app, scope)
@@ -304,8 +309,10 @@ def open_bibliography_import(frame, *, edition_id=None):
 
         def loaded(result):
             _same_scope(frame, app, scope)
+            _require_idle(frame)
             if frame.cancel_event.is_set():
-                raise TimeoutError('Bibliography import cancelled.')
+                frame.report(tr('Bibliography import cancelled. No metadata was applied.'))
+                return
             review_dialog = BibliographyReviewDialog(frame, app, scope[0], *result, edition_id=edition_id)
             try:
                 if review_dialog.ShowModal() != wx.ID_OK:
@@ -315,6 +322,10 @@ def open_bibliography_import(frame, *, edition_id=None):
             finally:
                 review_dialog.Destroy()
             _same_scope(frame, app, scope)
+            _require_idle(frame)
+            if frame.cancel_event.is_set():
+                frame.report(tr('Bibliography import cancelled. No metadata was applied.'))
+                return
 
             def apply():
                 _same_scope(frame, app, scope)
