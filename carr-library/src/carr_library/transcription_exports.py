@@ -225,6 +225,9 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                         if (not optional_present(stage) and optional_present(destination)
                                 and _directory_identity(destination) == stage_identity):
                             published = True
+                            if not isinstance(error, Exception):
+                                error.add_note('The transcript export is already published; retain the destination and verify it before retrying.')
+                                raise
                             raise PublishedExportError(destination) from error
                         raise
                     published = True
@@ -248,10 +251,14 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                             warning = 'The export is complete; an owned temporary directory needs cleanup.'
                         else:
                             raise
-    except BaseException:
+    except Exception:
         if result is None:
             raise
         warning = 'The export is complete; resource or temporary-file cleanup needs attention.'
+    except BaseException as error:
+        if result is not None:
+            error.add_note('The transcript export is already published; retain the destination and verify it before retrying.')
+        raise
     if warning:
         result['cleanup_warning'] = warning
     return result

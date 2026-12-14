@@ -412,3 +412,58 @@ def test_primary_export_error_survives_failed_owned_stage_cleanup(
     assert (retained / 'transcription-export.json').read_bytes() == old_receipt
     if cleanup_mode == 'replace':
         assert (stage / 'foreign.txt').read_bytes() == b'Unrelated replacement must survive'
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('phase', ['before', 'move', 'release'])
+def test_export_retains_process_control_and_committed_receipt(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, signal, phase):
+    from carr_library.operations import ResourceLease
+
+    service, _, _, identity, _ = complete(prepared_environment)
+    summary = service.completed(identity)
+    target = tmp_path / 'Транскрипт ü'
+    injected = signal('Synthetic process-control signal')
+    publish, release = jobs.publish_noreplace, ResourceLease.release
+
+    def signal_at_publication(source, destination, **kwargs):
+        if Path(destination) == target and phase == 'before':
+            raise injected
+        result = publish(source, destination, **kwargs)
+        if Path(destination) == target and phase == 'move':
+            raise injected
+        return result
+
+    def signal_at_release(lease):
+        release(lease)
+        if target.exists():
+            raise injected
+
+    with monkeypatch.context() as patch:
+        if phase == 'release':
+            patch.setattr(ResourceLease, 'release', signal_at_release)
+        else:
+            patch.setattr(jobs, 'publish_noreplace', signal_at_publication)
+        with pytest.raises(signal) as caught:
+            export_results(service, identity, target)
+        assert caught.value is injected
+
+    assert service.completed(identity)['completion_sha256'] == summary['completion_sha256']
+    assert not list(tmp_path.glob('.transcription-export-*'))
+    if phase == 'before':
+        assert not target.exists()
+        assert export_results(service, identity, target)['status'] == 'complete'
+    else:
+        assert any('already published' in note for note in injected.__notes__)
+        with pytest.raises(FileExistsError):
+            export_results(service, identity, target)
+    receipt = jobs.read_json(target / 'transcription-export.json')
+    assert receipt['completion_sha256'] == summary['completion_sha256']
+    for row in receipt['outputs']:
+        original = Path(summary['results_root']) / row['path']
+        exported = target / 'files' / row['path']
+        assert exported.read_bytes() == original.read_bytes()
+        assert hashlib.sha256(exported.read_bytes()).hexdigest() == row['sha256']
+    receipt_bytes = (target / 'transcription-export.json').read_bytes()
+    retry = tmp_path / 'explicit-new-export'
+    assert export_results(service, identity, retry)['status'] == 'complete'
+    assert (target / 'transcription-export.json').read_bytes() == receipt_bytes
