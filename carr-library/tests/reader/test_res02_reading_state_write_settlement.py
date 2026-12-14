@@ -138,3 +138,63 @@ def test_primary_write_settlement(tmp_path, monkeypatch, action, write_type,
         assert {(item.label, item.location.index) for item in reopened.bookmarks('w', 'book')} == {
             ('Попередня', 1), ('Нова', 2)}
     assert not list(root.glob('.reading-state-*.tmp'))
+
+
+@pytest.mark.parametrize('action', ['remember', 'bookmark'])
+@pytest.mark.parametrize('boundary', ['close', 'unlink'])
+@pytest.mark.parametrize('signal_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+def test_process_control_during_write_cleanup(tmp_path, monkeypatch, action,
+                                              boundary, signal_type):
+    root = tmp_path / 'Книжка'
+    root.mkdir()
+    state = rs.ReadingState(root)
+    state.remember(location(1))
+    old_bookmark = state.add_bookmark(location(1), 'Попередня')
+    original = state.path.read_bytes()
+    primary = OSError('primary write')
+    signal = signal_type('process control during cleanup')
+    closes, removals = [], []
+    real_factory = rs.NamedTemporaryFile
+    real_unlink = Path.unlink
+
+    def factory(*args, **kwargs):
+        return FailingOutput(real_factory(*args, **kwargs), primary,
+                             signal if boundary == 'close' else None, closes)
+
+    def unlink(path, *args, **kwargs):
+        if path.name.startswith('.reading-state-'):
+            removals.append(path)
+            result = real_unlink(path, *args, **kwargs)
+            if boundary == 'unlink':
+                raise signal
+            return result
+        return real_unlink(path, *args, **kwargs)
+
+    def save():
+        if action == 'remember':
+            state.remember(location(2))
+        else:
+            state.add_bookmark(location(2), 'Нова')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rs, 'NamedTemporaryFile', factory)
+        patch.setattr(Path, 'unlink', unlink)
+        with pytest.raises(signal_type) as caught:
+            save()
+        assert caught.value is signal
+        assert closes == [1]
+        assert len(removals) == 1
+        assert state.path.read_bytes() == original
+        assert not list(root.glob('.reading-state-*.tmp'))
+
+    save()
+    reopened = rs.ReadingState(root)
+    assert old_bookmark in reopened.bookmarks('w', 'book')
+    if action == 'remember':
+        assert reopened.resume('w', 'book') == location(2)
+        assert len(reopened.bookmarks('w', 'book')) == 1
+    else:
+        assert reopened.resume('w', 'book') == location(1)
+        assert {(item.label, item.location.index) for item in reopened.bookmarks('w', 'book')} == {
+            ('Попередня', 1), ('Нова', 2)}
+    assert not list(root.glob('.reading-state-*.tmp'))

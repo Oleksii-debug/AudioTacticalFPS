@@ -321,7 +321,7 @@ class ReadingState:
             except BaseException as primary:
                 try:
                     output.close()
-                except BaseException as cleanup:
+                except Exception as cleanup:
                     primary.add_note(f'Reading-state stage close also failed ({type(cleanup).__name__}).')
                 raise
             else:
@@ -343,7 +343,7 @@ class ReadingState:
             if temporary is not None:
                 try:
                     temporary.unlink(missing_ok=True)
-                except BaseException as cleanup:
+                except Exception as cleanup:
                     primary.add_note(f'Reading-state stage removal also failed ({type(cleanup).__name__}).')
             raise
 
