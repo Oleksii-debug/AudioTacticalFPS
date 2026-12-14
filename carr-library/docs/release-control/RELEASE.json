@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-14T15:29:30Z",
+  "updated_utc": "2026-12-14T15:30:35.127Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -376,7 +376,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c03bda07538abcb40fefd5f7d52c33bffacfab98...8d7bbd15d47afa757987652507fc2573a1b2ceda",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...c9019299a2d94ec27a4755a5f506fd265c662cd2"
   ],
-  "next_action": "APSTEP22 (2026-12-14T15:29:30Z): Live receiver 9161bd33 remains the target. The previous full Source+Installed run 49307245062 is now CANCELLED; the queued product run 49321028423 is on PR head dee3 and is not receiver acceptance. D11 #4350 exact source/product routes are pending/queued and a three-stage cleanup-note preservation defect is recorded; #4351 is closed and #4352 supersedes it. D15 #4308 has a confirmed close-only test assertion defect, and D16 #4349 has a post-synthesis voice-identity gap. No branch mutation while exact runs are pending/queued, no duplicate dispatch, no CEU promotion; consume existing runs, inspect all job logs/JUnit/artifacts, then apply fixes on exact successors and requalify.",
+  "next_action": "APSTEP22 (2026-12-14T15:29:30Z): Live receiver 9161bd33 remains the target. The previous full Source+Installed run 49307245062 is now CANCELLED; the queued product run 49321028423 is on PR head dee3 and is not receiver acceptance. D11 #4350 exact source/product routes are pending/queued and a three-stage cleanup-note preservation defect is recorded; #4351 is closed and #4352 supersedes it. D15 #4308 has a confirmed close-only test assertion defect, and D16 #4349 has a post-synthesis voice-identity gap. No branch mutation while exact runs are pending/queued, no duplicate dispatch, no CEU promotion; consume existing runs, inspect all job logs/JUnit/artifacts, then apply fixes on exact successors and requalify.\n\nAPSTEP26 (2026-12-14T15:30:35.127Z): live #2204 receiver advanced to 45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa / tree 85e029a39a6aaf243b7254ad43ca56f67957cbbf via the RES-07 merge; 11 commits ahead of prior 9161bd3, 4 changed paths. The full product run 49321064000 is PENDING with zero jobs on first parent 277857a and is not current-head evidence; 49307245062 on 9161bd3 is CANCELLED with zero jobs. Current-head source-only parent admission 49321095437 is QUEUED (final build/install NOT_RUN). P8 runs 49289548082 and 49263650054 remain QUEUED. No current-head full product qualification; do not mutate receiver, reseal P8, or promote D17-B/D17-C until exact gates and preimages are rechecked.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -8482,17 +8482,22 @@
     }
   ],
   "latest_live_receiver_observation": {
-    "observed_utc": "2026-12-14T15:20:57Z",
-    "status": "CURRENT_RECEIVER_PRODUCT_GATE_PENDING; CANDIDATE_NOT_ACCEPTED",
+    "observed_utc": "2026-12-14T15:30:35.127Z",
+    "status": "LIVE_RECEIVER_45D5; CURRENT_HEAD_PRODUCT_GATE_NOT_OBSERVED; CANDIDATE_NOT_ACCEPTED",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
       "pr": 2204,
-      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-      "tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
-      "previous_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
-      "previous_to_current_ahead": 6,
+      "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "tree_sha": "85e029a39a6aaf243b7254ad43ca56f67957cbbf",
+      "previous_head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "previous_to_current_ahead": 11,
       "previous_to_current_behind": 0,
-      "previous_to_current_changed_paths": 2
+      "previous_to_current_changed_paths": 4,
+      "parent_shas": [
+        "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
+        "e71955e8ab49587a3f261060de4f5db5e2b88c96"
+      ],
+      "latest_commit_message": "RES-07: receive qualified official Ubuntu APT fixture admission"
     },
     "canonical": {
       "branch": "carr-library",
@@ -8500,18 +8505,14 @@
       "tree_sha": "1f40cc3fa8f0d5655da12950afea0653005c8d87"
     },
     "ancestry": {
-      "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
-      "receiver_ahead": 2105,
-      "canonical_ahead": 4,
-      "canonical_only_commits": [
-        "75305665c366f9429c6c856e90ec1f6fe1dcce79",
-        "b9d4df73b1b04e04ce9c4df8c73d6db5079bbb99",
-        "230885ddbbe146282eaa0d341b7a9694c1be333c",
-        "34f3299ec880fcd076fa4d595ccf82587cf466c2"
-      ],
-      "canonical_changed_paths": 5,
+      "merge_base": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "receiver_ahead": 2112,
+      "canonical_ahead": 0,
+      "canonical_only_commits": [],
+      "canonical_changed_paths": 0,
       "all_five_postimages_identical_in_current_receiver": true,
-      "tree_mutation_required_for_these_files": false
+      "tree_mutation_required_for_these_files": false,
+      "note": "Live compare canonical carr-library HEAD 34f3299... to receiver HEAD 45d5af1... reports ahead_by=2112, behind_by=0; API file list is capped and is not used as a complete inventory."
     },
     "canonical_postimages": [
       {
@@ -8654,11 +8655,12 @@
         "tests/packaging/test_res14_exclusive_publication_process.py"
       ],
       "current_run": {
-        "id": 49307245062,
-        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "id": 49321064000,
+        "head_sha": "277857a37a1cc71432657ab78d9c69a6a3edc6c3",
         "status": "pending",
         "jobs": 0,
-        "event": "push"
+        "event": "push",
+        "current_head": false
       },
       "stale_product_run": {
         "id": 49296993642,
@@ -8672,7 +8674,53 @@
         "head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
         "status": "queued",
         "note": "superseded receiver head; do not use as current acceptance"
-      }
+      },
+      "current_head_product_run": {
+        "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "status": "not_observed",
+        "jobs": 0
+      },
+      "cancelled_old_run": {
+        "id": 49307245062,
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "jobs": 0
+      },
+      "current_head_parent_admission": {
+        "id": 49321095437,
+        "head_sha": "45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151764291356,
+            "name": "Source admission only / final build and install NOT_RUN",
+            "status": "queued"
+          }
+        ]
+      },
+      "p8_prerequisites": [
+        {
+          "pr": 3933,
+          "head_sha": "4134a16f28a0dd3713a2f4907d8abdd61a4a86b2",
+          "run_id": 49289548082,
+          "status": "queued",
+          "jobs": [
+            151653077404,
+            151653077604
+          ]
+        },
+        {
+          "pr": 4324,
+          "head_sha": "da4069177a307a67f5e945e047b25af37e491a89",
+          "run_id": 49263650054,
+          "status": "queued",
+          "jobs": [
+            151563709846,
+            151563710633
+          ]
+        }
+      ]
     },
     "exact_runs": {
       "pr4341": {
@@ -8746,7 +8794,7 @@
         "BLOCKED"
       ]
     },
-    "verified_scope": "Live current receiver/canonical ancestry; all five #3045 postimages; current #3006 three-tree 18-path comparison; full recursive application-vs-receiver blob diff; historical source/native run identity; current product workflow and exact pending run; exact Linux replay with matching Git blob identities. No current-head product acceptance claimed.",
+    "verified_scope": "Live current receiver/canonical ancestry; all five #3045 postimages; current #3006 three-tree 18-path comparison; full recursive application-vs-receiver blob diff; historical source/native run identity; current product workflow and exact pending run; exact Linux replay with matching Git blob identities. No current-head product acceptance claimed.\n\nAPSTEP26: re-read live #2204 after RES-07 receiver merge. Current head 45d5af1 / tree 85e029a; 11 commits ahead of previous receiver 9161bd3, 4 changed paths. Product run 49321064000 is pending with zero jobs on first parent 277857a, not current head. Previous run 49307245062 is cancelled with zero jobs. Current-head parent admission 49321095437 is queued and source-only; final build/install NOT_RUN. P8 runs 49289548082 and 49263650054 remain queued. No current-head full product qualification or CEU promotion.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
@@ -8761,7 +8809,10 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297390830",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297399692",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49305729033",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49301424570",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/45d5af1d9804bacbc4a3dead9b5384a6faf4c8aa",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321064000",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321095437"
     ],
     "next_action": "Do not mutate the live receiver/product workflow while current-head product run 49307245062 is pending (it has not materialized jobs). When terminal, inspect every job and the first causal FAIL. If PASS, add the already-merged #4258 process test and receive exact #4342/#4344 scopes; then reconcile #4341's three selector additions and any remaining owned tests without duplicates, rebase stale-base PRs onto the then-current receiver after their exact runs are terminal, and run the updated full Source+Installed Windows/Linux product gate. Historical 48504721558/48504721609/48505173815 remain evidence only for their own heads. Do not transplant #3045 or #3006. No CEU promotion from this checkpoint.",
     "worker_review_checkpoint": {
@@ -10109,171 +10160,171 @@
     "next_action": "Consume exact current-head Actions runs without dispatching duplicates: D03 49307005104, D07 49305729033, D08 49312700623, D11 49317346186, D16 49315603495, D02 49307257140, D11-A follow-on 49314148518, and P8 prerequisites 49289548082/49263650054. Inspect every job and the first causal FAIL; no failure is currently observable because jobs are queued. Parent product run 49307245062 is PENDING with zero jobs. Do not mutate frozen PR heads #4344/#4348/#4349/#4352 while their exact runs are pending. After D17-B donor gates terminal PASS, re-read receiver preimages and staged P8 paths before narrow reception. D02-C still requires independent audible mixed-language assessment and manual keyboard/NVDA on a compatible candidate; D16-B still requires native/manual Windows acceptance. Candidate remains ab1f6ea; no CEU promoted and no release."
   },
   "latest_apstep22_execution": {
-  "recorded_utc": "2026-12-14T15:29:30Z",
-  "receiver": {
-    "branch": "resonance/product-completion-current-20261204",
-    "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
-  },
-  "control_state_blobs": {
-    "D11": "1dfcefc47822b10f296c82c1c9e929bc407b4b75",
-    "D15": "15d6f7e9d1e30966c212ac8b42655b5d171a681f",
-    "D16": "f78f1ae56e09d65cd3f4728711c7eff04bc5d78d"
-  },
-  "D11": {
-    "current_receiver_pr": {
-      "number": 4350,
-      "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
-      "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-      "status": "OPEN_DRAFT"
+    "recorded_utc": "2026-12-14T15:29:30Z",
+    "receiver": {
+      "branch": "resonance/product-completion-current-20261204",
+      "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
     },
-    "exact_runs": [
-      {
-        "id": 49321041964,
-        "name": "RES-11 exact source convergence",
-        "event": "pull_request",
-        "status": "pending",
-        "jobs": [
-          {
-            "id": 151764106393,
-            "os": "windows-2022",
-            "status": "queued"
-          },
-          {
-            "id": 151764106680,
-            "os": "ubuntu-24.04",
-            "status": "queued"
-          }
-        ],
-        "primary": true
+    "control_state_blobs": {
+      "D11": "1dfcefc47822b10f296c82c1c9e929bc407b4b75",
+      "D15": "15d6f7e9d1e30966c212ac8b42655b5d171a681f",
+      "D16": "f78f1ae56e09d65cd3f4728711c7eff04bc5d78d"
+    },
+    "D11": {
+      "current_receiver_pr": {
+        "number": 4350,
+        "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
+        "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+        "status": "OPEN_DRAFT"
       },
-      {
-        "id": 49321028293,
-        "name": "RES-11 exact source convergence",
-        "event": "push",
-        "status": "queued",
-        "jobs": [
-          {
-            "id": 151764059545,
-            "os": "ubuntu-24.04",
-            "status": "queued"
-          },
-          {
-            "id": 151764060579,
-            "os": "windows-2022",
-            "status": "queued"
-          }
-        ],
-        "duplicate_same_sha": true
+      "exact_runs": [
+        {
+          "id": 49321041964,
+          "name": "RES-11 exact source convergence",
+          "event": "pull_request",
+          "status": "pending",
+          "jobs": [
+            {
+              "id": 151764106393,
+              "os": "windows-2022",
+              "status": "queued"
+            },
+            {
+              "id": 151764106680,
+              "os": "ubuntu-24.04",
+              "status": "queued"
+            }
+          ],
+          "primary": true
+        },
+        {
+          "id": 49321028293,
+          "name": "RES-11 exact source convergence",
+          "event": "push",
+          "status": "queued",
+          "jobs": [
+            {
+              "id": 151764059545,
+              "os": "ubuntu-24.04",
+              "status": "queued"
+            },
+            {
+              "id": 151764060579,
+              "os": "windows-2022",
+              "status": "queued"
+            }
+          ],
+          "duplicate_same_sha": true
+        },
+        {
+          "id": 49321041846,
+          "name": "RES-12 durable import and Save All",
+          "status": "queued",
+          "jobs": [
+            {
+              "id": 151764095649,
+              "os": "windows-2022",
+              "status": "queued"
+            },
+            {
+              "id": 151764096292,
+              "os": "ubuntu-24.04",
+              "status": "queued"
+            }
+          ]
+        },
+        {
+          "id": 49321028423,
+          "name": "Resonance product completion qualification",
+          "status": "queued",
+          "jobs": [
+            {
+              "id": 151764062750,
+              "os": "ubuntu-24.04",
+              "status": "queued"
+            },
+            {
+              "id": 151764064501,
+              "os": "windows-2022",
+              "status": "queued"
+            }
+          ],
+          "scope": "PR candidate only; not live receiver qualification"
+        }
+      ],
+      "findings": [
+        "The current LibraryApp.read cleanup loop can lose an earlier ordinary cleanup note when a later process-control cleanup failure is promoted. Reproduced with progress-handler OSError, rollback OSError, then close KeyboardInterrupt; raised signal retains only the first OSError note and loses rollback evidence.",
+        "The RES-11 exact workflow on dee3 explicitly selects test_catalog_reports.py, test_quality.py and test_catalog_tools.py; the product completion workflow also selects these suites."
+      ],
+      "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#issuecomment-7704057744",
+      "supplemental_prs": {
+        "pr4351": "closed unmerged; superseded by #4352",
+        "pr4352": {
+          "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
+          "base": "carr-library",
+          "status": "open draft",
+          "exact_run": 49317346186,
+          "run_status": "queued"
+        },
+        "pr4342": {
+          "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
+          "exact_run": 49305729033,
+          "run_status": "queued",
+          "scope_received": false
+        },
+        "pr4344": {
+          "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+          "exact_run": 49307005104,
+          "run_status": "queued",
+          "scope_received": false
+        }
+      }
+    },
+    "D15": {
+      "pr": 4308,
+      "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
+      "status": "OPEN_NOT_MERGED; FIVE_NATURAL_RUNS_QUEUED",
+      "primary_run": 49295279561,
+      "exact_workflow": ".github/workflows/res12-merge-review-ownership.yml",
+      "scope_verified": "Workflow explicitly runs tests/storage/test_backup_merge_content_stop.py, test_backup_merge.py, test_res12_merge_decision_snapshot.py and the UI merge-dialog suite on Ubuntu and Windows.",
+      "finding": "close-only owner assertion still expects one opened connection although both connections open and close [1,0]; test-only defect, fix after all natural runs are terminal.",
+      "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7703741861",
+      "receiver_preimages": "All four changed paths remain byte-identical to the PR base on receiver 9161bd33."
+    },
+    "D16": {
+      "pr": 4349,
+      "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
+      "status": "OPEN_DRAFT; EXACT_DUAL_OS_RUN_QUEUED",
+      "exact_run": 49315603495,
+      "exact_workflow": ".github/workflows/res04-recording-preview-source.yml",
+      "scope_verified": "Despite the workflow name, it explicitly runs tests/ui/test_shared_progress.py with assertions for five settlement cases and 16 suppression races, plus tests/ui/test_operation_progress.py for the normal consumer.",
+      "finding": "LocalNotificationOutput.speak verifies voice_fingerprint before synthesis but not after synthesis and before playback; an A→B runtime identity change during synthesis can still reach playback.",
+      "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7703893972",
+      "physical_acceptance": "NOT_RUN; no Windows audio device, keyboard or manual NVDA proof."
+    },
+    "product_receiver": {
+      "prior_full_source_installed_run": {
+        "id": 49307245062,
+        "status": "cancelled",
+        "conclusion": "cancelled",
+        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
       },
-      {
-        "id": 49321041846,
-        "name": "RES-12 durable import and Save All",
-        "status": "queued",
-        "jobs": [
-          {
-            "id": 151764095649,
-            "os": "windows-2022",
-            "status": "queued"
-          },
-          {
-            "id": 151764096292,
-            "os": "ubuntu-24.04",
-            "status": "queued"
-          }
-        ]
-      },
-      {
+      "candidate_product_run": {
         "id": 49321028423,
-        "name": "Resonance product completion qualification",
         "status": "queued",
-        "jobs": [
-          {
-            "id": 151764062750,
-            "os": "ubuntu-24.04",
-            "status": "queued"
-          },
-          {
-            "id": 151764064501,
-            "os": "windows-2022",
-            "status": "queued"
-          }
-        ],
-        "scope": "PR candidate only; not live receiver qualification"
-      }
-    ],
-    "findings": [
-      "The current LibraryApp.read cleanup loop can lose an earlier ordinary cleanup note when a later process-control cleanup failure is promoted. Reproduced with progress-handler OSError, rollback OSError, then close KeyboardInterrupt; raised signal retains only the first OSError note and loses rollback evidence.",
-      "The RES-11 exact workflow on dee3 explicitly selects test_catalog_reports.py, test_quality.py and test_catalog_tools.py; the product completion workflow also selects these suites."
-    ],
-    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#issuecomment-7704057744",
-    "supplemental_prs": {
-      "pr4351": "closed unmerged; superseded by #4352",
-      "pr4352": {
-        "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
-        "base": "carr-library",
-        "status": "open draft",
-        "exact_run": 49317346186,
-        "run_status": "queued"
+        "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
+        "scope": "PR head only; does not qualify receiver"
       },
-      "pr4342": {
-        "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
-        "exact_run": 49305729033,
-        "run_status": "queued",
-        "scope_received": false
-      },
-      "pr4344": {
-        "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
-        "exact_run": 49307005104,
-        "run_status": "queued",
-        "scope_received": false
-      }
-    }
-  },
-  "D15": {
-    "pr": 4308,
-    "head_sha": "af1216505485d86b71bc698344c77cc14f920041",
-    "status": "OPEN_NOT_MERGED; FIVE_NATURAL_RUNS_QUEUED",
-    "primary_run": 49295279561,
-    "exact_workflow": ".github/workflows/res12-merge-review-ownership.yml",
-    "scope_verified": "Workflow explicitly runs tests/storage/test_backup_merge_content_stop.py, test_backup_merge.py, test_res12_merge_decision_snapshot.py and the UI merge-dialog suite on Ubuntu and Windows.",
-    "finding": "close-only owner assertion still expects one opened connection although both connections open and close [1,0]; test-only defect, fix after all natural runs are terminal.",
-    "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7703741861",
-    "receiver_preimages": "All four changed paths remain byte-identical to the PR base on receiver 9161bd33."
-  },
-  "D16": {
-    "pr": 4349,
-    "head_sha": "01a69f7bb293d941391c2145eb56ccf1a3537573",
-    "status": "OPEN_DRAFT; EXACT_DUAL_OS_RUN_QUEUED",
-    "exact_run": 49315603495,
-    "exact_workflow": ".github/workflows/res04-recording-preview-source.yml",
-    "scope_verified": "Despite the workflow name, it explicitly runs tests/ui/test_shared_progress.py with assertions for five settlement cases and 16 suppression races, plus tests/ui/test_operation_progress.py for the normal consumer.",
-    "finding": "LocalNotificationOutput.speak verifies voice_fingerprint before synthesis but not after synthesis and before playback; an A→B runtime identity change during synthesis can still reach playback.",
-    "github_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349#issuecomment-7703893972",
-    "physical_acceptance": "NOT_RUN; no Windows audio device, keyboard or manual NVDA proof."
-  },
-  "product_receiver": {
-    "prior_full_source_installed_run": {
-      "id": 49307245062,
-      "status": "cancelled",
-      "conclusion": "cancelled",
-      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+      "acceptance": "No current full Source+Installed PASS on live receiver 9161bd33."
     },
-    "candidate_product_run": {
-      "id": 49321028423,
-      "status": "queued",
-      "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
-      "scope": "PR head only; does not qualify receiver"
+    "execution_policy": {
+      "duplicate_dispatch": "PROHIBITED; consume existing natural runs only",
+      "branch_mutation": "Do not move frozen PR heads while exact runs are pending or queued.",
+      "ceu_promotion": 0,
+      "release_status": "IN_PROGRESS",
+      "accepted_count": "33/54 DONE"
     },
-    "acceptance": "No current full Source+Installed PASS on live receiver 9161bd33."
-  },
-  "execution_policy": {
-    "duplicate_dispatch": "PROHIBITED; consume existing natural runs only",
-    "branch_mutation": "Do not move frozen PR heads while exact runs are pending or queued.",
-    "ceu_promotion": 0,
-    "release_status": "IN_PROGRESS",
-    "accepted_count": "33/54 DONE"
-  },
-  "next_action": "Poll all exact-head runs and inspect every Windows/Ubuntu job log, JUnit and artifact. For D11, after terminal CI, preserve all earlier cleanup failures when promoting a later process-control exception and add the budget-enabled three-stage regression; then requalify exact successor. Do not merge #4350/#4352 workflow postimages independently; consume #4342/#4344 exact runs and receive their disjoint scopes before composing D11 selectors. For D15, after all five natural workflows terminate, correct the close-only owner expectation and requalify. For D16, after run 49315603495 terminates, add a post-synthesis voice_fingerprint guard and no-play regression on a successor, then rerun dual-OS source qualification. The full product run on live receiver 9161 is cancelled; the queued product run is only for PR head dee3 and cannot substitute. Keep physical Windows/NVDA and authorized P8 model execution as separate NOT_RUN gates.",
-  "new_done_ceu_ids": []
-}
+    "next_action": "Poll all exact-head runs and inspect every Windows/Ubuntu job log, JUnit and artifact. For D11, after terminal CI, preserve all earlier cleanup failures when promoting a later process-control exception and add the budget-enabled three-stage regression; then requalify exact successor. Do not merge #4350/#4352 workflow postimages independently; consume #4342/#4344 exact runs and receive their disjoint scopes before composing D11 selectors. For D15, after all five natural workflows terminate, correct the close-only owner expectation and requalify. For D16, after run 49315603495 terminates, add a post-synthesis voice_fingerprint guard and no-play regression on a successor, then rerun dual-OS source qualification. The full product run on live receiver 9161 is cancelled; the queued product run is only for PR head dee3 and cannot substitute. Keep physical Windows/NVDA and authorized P8 model execution as separate NOT_RUN gates.",
+    "new_done_ceu_ids": []
+  }
 }
