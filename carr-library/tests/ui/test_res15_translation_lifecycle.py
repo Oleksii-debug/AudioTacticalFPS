@@ -30,6 +30,7 @@ def handlers():
     wrapper = ast.parse('''def factory():
     busy, alive = False, True
     export_request = None
+    history_request = None
     policy_admission_failed = False
     current_job, source_codes, target_codes, structured_source = 'old', [], [], None
     def state(**changes):
@@ -53,7 +54,7 @@ def ui(tmp_path):
     chooser = NS(ShowModal=Mock(return_value=1), GetSelection=Mock(return_value=0), Destroy=Mock())
     frame = NS(library=library, working=False, _closing=False, run_job=Mock())
     cancel = Event()
-    controller = NS(reviewed='old approval', task_policy=None)
+    controller = NS(reviewed='old approval', task_policy=None, terminology_selection=None)
     controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate', 'background')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
                dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
@@ -178,6 +179,7 @@ def export_handlers():
     wrapper = ast.parse('''def factory(identity):
     busy, alive, current_job = False, True, identity
     export_request = None
+    history_request = None
     source_codes, target_codes, structured_source = [], [], None
     policy_admission_failed = False
     def state():
@@ -407,4 +409,29 @@ def test_translation_export_preserves_real_original_and_provenance(export_ui, pr
     for name, digest in provenance['files'].items():
         assert sha256((view.destination / name).read_bytes()).hexdigest() == digest
     assert view.reports[-1].endswith(str(view.destination))
+    assert_export_inputs_unchanged(view)
+
+
+@pytest.mark.parametrize('boundary', ['constructor', 'modal', 'selection', 'destroy'])
+def test_saved_history_rejects_new_workspace_during_native_choice(export_ui, boundary):
+    view = export_ui
+
+    def changed(value):
+        view.new(None)
+        return value
+
+    if boundary == 'constructor':
+        view.wx.SingleChoiceDialog.side_effect = lambda *a, **k: changed(view.history)
+    elif boundary == 'modal':
+        view.history.ShowModal.side_effect = lambda: changed(1)
+    elif boundary == 'selection':
+        view.history.GetSelection.side_effect = lambda: changed(0)
+    else:
+        view.history.Destroy.side_effect = lambda: changed(None)
+    view.jobs(None)
+    assert view.state() == (False, True, None)
+    view.selected.ChangeValue.assert_not_called()
+    view.frame.run_job.assert_not_called()
+    view.history.Destroy.assert_called_once()
+    assert view.reports[-1].startswith('New translation:')
     assert_export_inputs_unchanged(view)

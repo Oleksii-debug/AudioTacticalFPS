@@ -27,6 +27,7 @@ def callbacks(frame, service, *, current_job=None):
 def harness(frame, service, current_job):
     alive, busy = True, False
     export_request = None
+    history_request = None
     source_codes, target_codes, structured_source = [], [], None
     # Lifecycle/read-only history checks carry no provider execution authority.
     policy_admission_failed, preference_store, preference_project = False, None, 'library'
@@ -89,7 +90,8 @@ def harness(frame, service, current_job):
         preserve_structure=preserve_structure, change_review=change_review,
         change_structure=change_structure, capture_text=capture_text,
         review_terms=review_terms, controller=controller, editor=edit_terminology,
-        terms_message=wx.MessageBox, active_profile=profiles[0])
+        terms_message=wx.MessageBox, active_profile=profiles[0], background=background,
+        history_factory=wx.SingleChoiceDialog)
 ''').body[0]
     factory.body[-1:-1] = [helpers[name] for name in ('begin', 'jobs', 'load_languages',
                             'charges', 'export', 'scope_current', 'captured',
@@ -236,7 +238,10 @@ def test_failed_saved_derivative_render_preserves_entire_display(scenario, prior
     assert h.languages_state() == ([], [])
     for widget in (h.source, h.target, h.provider, h.job_title, h.glossary,
                    h.selected, h.result_view, h.budget, h.rate):
-        assert not widget.mock_calls
+        # History now reads the editable state; no setter or other mutation
+        # is allowed on failed preparation.
+        assert all(call[0] in ('GetValue', 'GetSelection') for call in widget.mock_calls)
+    h.background.ChangeValue.assert_not_called()
     h.report.assert_called_once_with('synthetic derivative render rejected')
     h.chooser.Destroy.assert_called_once()
 
@@ -448,6 +453,126 @@ def test_late_structure_worker_does_not_replace_changed_source(scenario):
     callbacks_['done'](result)
     h.selected.ChangeValue.assert_not_called()
     assert h.state()[2] == ('old preview',)
+
+
+@pytest.mark.parametrize('boundary', ['list', 'modal', 'selection', 'destroy'])
+@pytest.mark.parametrize('change', ['job', 'review', 'closing', 'working'])
+def test_retired_history_chooser_cannot_replace_current_job(scenario, boundary, change):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+
+    def changed(value):
+        if change == 'job':
+            h.change_job()
+        elif change == 'review':
+            h.change_review()
+        elif change == 'closing':
+            frame._closing = True
+        else:
+            frame.working = True
+        return value
+
+    if boundary == 'list':
+        service.list.side_effect = lambda: changed([dict(id='new-job', title='Saved',
+            status='paused', completed=1, total=2, target='en')])
+    elif boundary == 'modal':
+        h.chooser.ShowModal.side_effect = lambda: changed(1)
+    elif boundary == 'selection':
+        h.chooser.GetSelection.side_effect = lambda: changed(0)
+    else:
+        h.chooser.Destroy.side_effect = lambda: changed(None)
+    h.jobs(None)
+    service.jobs.load.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+    assert h.state()[1] == ('different-job' if change == 'job' else 'previous-job')
+
+
+def test_history_reentry_keeps_one_native_chooser_and_allows_next_attempt(scenario):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+
+    def nested():
+        h.chooser.ShowModal.side_effect = None
+        h.jobs(None)
+        return 1
+
+    h.chooser.ShowModal.side_effect = nested
+    h.jobs(None)
+    service.list.assert_called_once()
+    service.jobs.load.assert_called_once_with('new-job')
+    h.chooser.Destroy.assert_called_once()
+    assert h.state()[1] == 'new-job'
+    h.jobs(None)
+    assert service.jobs.load.call_count == 2
+
+
+@pytest.mark.parametrize('boundary', ['list', 'constructor', 'modal', 'selection', 'destroy', 'load'])
+@pytest.mark.parametrize('field', ['selected', 'job_title', 'glossary', 'background', 'budget',
+                                   'rate', 'source', 'target', 'provider', 'terms'])
+def test_history_preserves_newer_unsaved_inputs(scenario, boundary, field):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job=None)
+    h.controller.reviewed = None
+    editable = (h.selected, h.job_title, h.glossary, h.background, h.budget, h.rate)
+    choices = (h.source, h.target, h.provider)
+    for widget in editable:
+        widget.GetValue.return_value = 'old draft'
+    for widget in choices:
+        widget.GetSelection.return_value = 0
+    sentinel = ('new reviewed terms',)
+    if field == 'terms':
+        getter, newer = None, sentinel
+    else:
+        widget = getattr(h, field)
+        getter = widget.GetSelection if field in ('source', 'target', 'provider') else widget.GetValue
+        newer = 1 if field in ('source', 'target', 'provider') else 'нові дані'
+
+    def changed(value):
+        if getter is None:
+            h.controller.terminology_selection = sentinel
+        else:
+            getter.return_value = newer
+        return value
+
+    mock, value = {
+        'list': (service.list, service.list.return_value),
+        'constructor': (h.history_factory, h.chooser),
+        'modal': (h.chooser.ShowModal, 1),
+        'selection': (h.chooser.GetSelection, 0),
+        'destroy': (h.chooser.Destroy, None),
+        'load': (service.jobs.load, service.jobs.load.return_value),
+    }[boundary]
+    mock.side_effect = lambda *args, **kwargs: changed(value)
+    h.jobs(None)
+    assert h.state()[1:] == (None, None)
+    for widget in editable + (h.result_view,):
+        widget.ChangeValue.assert_not_called()
+    for widget in choices:
+        widget.SetSelection.assert_not_called()
+        widget.SetItems.assert_not_called()
+    if getter is None:
+        assert h.controller.terminology_selection is sentinel
+    else:
+        assert getter.return_value == newer
+    if boundary != 'load':
+        service.jobs.load.assert_not_called()
+    else:
+        service.jobs.load.assert_called_once_with('new-job')
+        h.rendered.assert_not_called()
+
+
+def test_history_snapshot_failure_releases_request(scenario):
+    frame, service, _ = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.side_effect = OSError('native control unavailable')
+    h.jobs(None)
+    service.list.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+    h.report.assert_called_once_with('native control unavailable')
+    h.selected.GetValue.side_effect = None
+    h.jobs(None)
+    service.jobs.load.assert_called_once_with('new-job')
+    assert h.state()[1] == 'new-job'
 
 
 def configure_terminology(h, route):
