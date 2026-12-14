@@ -7254,5 +7254,40 @@
     ],
     "next_action": "Do not move PR #4359 while run 49333691539 is queued. Consume its exact Windows and Linux source jobs and inspect primary logs/JUnit. If terminal PASS, advance the same PR branch to the prepared successor using expected-head protection, reconcile the one-commit live receiver advance to f11e5c9c51bac7b92a19d07dbea22ff27e3a2643, preserve all six existing playback paths, and run a fresh exact dual-OS source qualification. After source acceptance, compose tests/audio/test_playback.py into the current receiver PRODUCT_REQUIRED_SUITES; tests/audio/test_playback_devices.py and tests/audio/test_media_conversion.py are also absent from the current product selector and need justified installed-wheel coverage. Keep D08-C physical listening/manual NVDA BLOCKED.",
     "blocker": "Original exact source CI is queued. Prepared successor has not run full pytest. Receiver product run 49337382119 was cancelled before jobs materialized. Physical playback/listening and manual NVDA remain NOT_RUN."
+  },
+  "res15_d08_cleanup_precedence_overlap_reconciliation_20261214": {
+    "status": "OUR_PREPARED_BRANCH_SUPERSEDED_BY_EXISTING_CHILD_PR_AND_BETTER_SUCCESSOR",
+    "updated_utc": "2026-12-14T16:50:24.314Z",
+    "our_prepared_branch": "resonance/res08-playback-cleanup-primary-20261214",
+    "our_prepared_head": "1abbdf149fa875437efc954a38f3ba330045b4ef",
+    "our_base": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+    "original_pr": 4359,
+    "original_run": {
+      "id": 49333691539,
+      "status": "QUEUED",
+      "head_sha": "e8e059da10129d1adecd5def42b81f63439dcb3e"
+    },
+    "superior_existing_work": {
+      "pr": 4368,
+      "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+      "run": 49337162277,
+      "run_status": "QUEUED",
+      "base": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+      "scratch_branch": "scratch/res08-interrupted-stop-cleanup-precedence-20261214",
+      "scratch_head": "890053067f02d14dd1f7da985db0216a9ff6e8af",
+      "scratch_scope": "Adds the missing cooperative InterruptedError precedence after the first #4368 review, plus regressions for Stop+ordinary cleanup failure and cleanup KeyboardInterrupt superseding cooperative Stop. The other worker recorded a focused 5/5 Linux exception-ordering replay; not full pytest or Windows driver."
+    },
+    "comparison": "Our detached branch has the same initial BaseException precedence concept but lacks the additional InterruptedError branch already identified and corrected by the #4368 scratch successor. Do not create a duplicate PR, merge, or receive our branch. Preserve it as superseded scratch only.",
+    "verified_scope": "Confirmed PR #4368 is an existing child of exact #4359 head e8e059d. Its current draft head 52f3444 adds the same process-control precedence fix and Linux source selector; exact run 49337162277 is queued. The existing scratch successor 8900530 adds the further required InterruptedError handling and two regression cases. Our own prepared branch 1abbdf1 is therefore superseded and must not be used. No mutation to #4359/#4368 or receiver was made by this reconciliation.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333691539",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49337162277",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/890053067f02d14dd1f7da985db0216a9ff6e8af",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1abbdf149fa875437efc954a38f3ba330045b4ef"
+    ],
+    "next_action": "Consume the natural parent run 49333691539 and child run 49337162277 only; do not dispatch duplicates. After both are terminal, re-read #4359/#4368 heads and the scratch successor. Advance the existing #4368 branch only with expected-head protection to the successor that preserves InterruptedError and process-control precedence, then require a fresh exact dual-OS RES-08 source run. After source acceptance, integrate against the latest #2204 receiver (currently 22651034 at last read) and add both tests/audio/test_playback.py and tests/audio/test_playback_devices.py to current Source+Installed product selectors. D08-C physical listening/manual NVDA remains blocked.",
+    "blocker": "Parent and child exact dual-OS source runs are queued; scratch successor has not run full repository pytest. Product Source+Installed and physical/manual acceptance remain NOT_RUN."
   }
 }
