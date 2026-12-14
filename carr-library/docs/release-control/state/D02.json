@@ -1989,5 +1989,90 @@
     ],
     "new_done_ceu_ids": [],
     "next_action": "Consume exact run 49307257140 and parent run 49307245062 at their exact head. Then arrange independent audible mixed-language pronunciation and full manual Windows keyboard/NVDA route on an elected candidate that actually includes the source fixes. Do not re-carry or rerun unchanged donor scope."
-  }
+  },
+  "res02_book_source_selector_omission_20261214": {
+    "recorded_utc": "2026-12-14T17:27:13.505Z",
+    "status": "SOURCE_DONOR_PASS_PRODUCT_SELECTOR_OMISSION_FOUND",
+    "direction": "D02-A",
+    "merged_source_pr": 4216,
+    "merged_receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "source_test_path": "carr-library/tests/reader/test_book_source.py",
+    "source_test_blob": "01beace7f91b194210e96a4663fdf9561ce07e19",
+    "source_test_lines": 292,
+    "donor_source_run": {
+      "id": 49216820970,
+      "status": "success",
+      "head_sha": "f06b14986ce03f149bbf15e4a69cdc8de26f95b7",
+      "jobs": [
+        {
+          "id": 151409070187,
+          "name": "RES-02 source (reader)",
+          "conclusion": "success"
+        },
+        {
+          "id": 151409070424,
+          "name": "RES-02 source (media-integrity)",
+          "conclusion": "success"
+        },
+        {
+          "id": 151409070426,
+          "name": "RES-02 source (book-integrity)",
+          "conclusion": "success"
+        },
+        {
+          "id": 151409070552,
+          "name": "RES-02 source (native)",
+          "conclusion": "success"
+        },
+        {
+          "id": 151409070610,
+          "name": "RES-02 source (paced)",
+          "conclusion": "success"
+        },
+        {
+          "id": 151498085559,
+          "name": "Windows source reader, actual SAPI and native controls",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "current_union_pr": 4376,
+    "union_head": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+    "union_base": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "union_workflow_blob": "e5094bac9412b215d64ec3374906d7718ccbf717",
+    "union_selector_count": 64,
+    "union_selector_unique": true,
+    "omitted_suite": "tests/reader/test_book_source.py",
+    "union_exact_product_run": {
+      "id": 49347099770,
+      "status": "queued",
+      "head_sha": "7231309565fe86bd7681d7c83315f9b7fe5ebf77",
+      "jobs": [
+        {
+          "id": 151857869056,
+          "os": "ubuntu-24.04",
+          "status": "queued"
+        },
+        {
+          "id": 151857869717,
+          "os": "windows-2022",
+          "status": "queued"
+        }
+      ]
+    },
+    "verified_scope": "The merged RES-02 source regression file exists on current receiver and its donor source/native workflow passed 6/6 jobs. The exact 64-suite product selector on PR #4376 contains 64 unique paths but does not include tests/reader/test_book_source.py. The #4376 exact-head product Source+Installed run is already queued. No current product execution for this suite, installed-wheel evidence or D02 CEU promotion is claimed.",
+    "blocker": "The #4376 exact product run 49347099770 is active/queued. Its branch must remain frozen until terminal. The connector cannot cancel queued workflow runs; no full current-receiver product run has passed.",
+    "next_action": "Do not mutate #4376 while run 49347099770 is queued. After it is terminal, add tests/reader/test_book_source.py exactly once as the 65th unique PRODUCT_REQUIRED_SUITES entry, verify count/uniqueness and exact blob, then require a fresh exact-head Ubuntu/Windows Source+Installed run. Inspect JUnit and installed origins. Keep D02-A/B/C statuses unchanged until their own full scope and manual/native criteria are accepted.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347099770",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4376#issuecomment-7707834419"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
+  },
+  "updated_utc": "2026-12-14T17:27:13.505Z"
 }
