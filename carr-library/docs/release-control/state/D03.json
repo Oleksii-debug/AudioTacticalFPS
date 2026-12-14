@@ -4827,7 +4827,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T17:13:36Z",
+  "updated_utc": "2026-12-14T17:19:43.386Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5508,5 +5508,27 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "verified_scope": "Exact #4365 helper replay reproduced all 16 EN/UK discourse/temporal false prefills before the fix; all 16 are rejected by the exclusion-set successor while proper-name controls Lena Brooks, Орися, D’Arcy and Mara remain accepted. Receiver preimages matched exactly before composition; #4365 branch and its pending run 49336551538 remain frozen. PR #4371 is a draft, receiver-anchored successor with one targeted regression parameterization. Helper-level replay is not full pytest or UI/NVDA acceptance."
+  },
+  "res15_d03_receiver_advance_after_successor_20261214": {
+    "status": "RECEIVER_ADVANCED_ONE_UNRELATED_COMMIT_SUCCESSOR_HEAD_FROZEN",
+    "recorded_utc": "2026-12-14T17:19:43.386Z",
+    "current_receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "current_receiver_tree": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
+    "previous_receiver_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "receiver_delta_paths": [
+      "carr-library/src/carr_library/reader/_capture_original.py",
+      "carr-library/tests/reader/test_book_source.py"
+    ],
+    "successor_pr": 4371,
+    "successor_base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "successor_head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+    "successor_run": 49344956936,
+    "successor_run_status": "queued",
+    "successor_mergeable": true,
+    "head_must_remain_frozen": true,
+    "next_action": "Keep #4371 head unchanged while exact D03 run 49344956936 is queued. After terminal, inspect Windows 151850151441 and Ubuntu 151850151991 logs/JUnit. Re-read current receiver d51f87 and #4354 shared dialogue_suggestions.py preimage; compose the disjoint wrapped-turn and review-role hunks on a fresh receiver-anchored branch, then add test_res03_dialogue_reporting_context.py once to the 69-suite composite. No merge, D03-B DONE or Plan 2 promotion until exact dual-OS source and full product qualification pass.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "verified_scope": "Current receiver advanced exactly one commit from 7d680 to d51f87, changing only reader/_capture_original.py and tests/reader/test_book_source.py. PR #4371 remains mergeable but its base is now one commit behind; it is not mutated while its exact dual-OS source run is queued. Recomposition must use current receiver and fresh preimages."
   }
 }
