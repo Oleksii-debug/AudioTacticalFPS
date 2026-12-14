@@ -4985,7 +4985,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T16:59:20.365Z",
+  "updated_utc": "2026-12-14T17:02:40.102Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -8938,5 +8938,44 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "next_action": "Keep #4364 head 54a730 frozen until run49335737022 is terminal. Then re-read current receiver 7d68011 source/test preimages and all donor gates; recompose the D17-B selectors plus CPU-only receipt fix onto 7d68011 without dropping RES04/RES10 receiver changes. Require fresh exact-head Windows+Ubuntu Source+Installed qualification; inspect all primary logs/JUnit and installed origin. D17-B remains IN_PROGRESS; D17-C BLOCKED."
+  },
+  "res15_apstep41_flags_based_cpu_receipt_replay_20261214": {
+    "recorded_utc": "2026-12-14T17:02:40.102Z",
+    "status": "PREFERRED_SUCCESSOR_FLAGS_BASED_HELPER_REPLAY_PASS_CI_NOT_RUN",
+    "direction": "D17-B",
+    "candidate_commit": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+    "parent_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "replay": {
+      "environment": "CPython 3.13.5 Linux x86_64; isolated ctypes harness using the exact flags-based receipt logic from the prepared commit and controlled QueryInformationJobObject double.",
+      "positive_cases": [
+        "combined memory+CPU: JOB_COMMITTED_MEMORY, both applied_limits, 8 GiB memory, affinity 0b00101, cpu_count 2",
+        "memory-only: JOB_COMMITTED_MEMORY, memory present, affinity/cpu_count null",
+        "CPU-only: CPU_AFFINITY, applied_limits=[CPU_AFFINITY], memory null, affinity 5, cpu_count 2, flags 0x2010",
+        "no optional limit: metric null, applied_limits empty, absent values null"
+      ],
+      "negative_cases": [
+        "unexpected/missing affinity flag rejected",
+        "mismatched memory limit rejected",
+        "mismatched affinity mask rejected"
+      ],
+      "assertions": 7,
+      "passed": 7,
+      "failed": 0
+    },
+    "verified_scope": "The flags-based successor 4dde2cc was independently replayed for four positive resource modes and three negative exact-receipt mismatch cases. The receipt is derived from observed JobObject flags, so CPU-only no longer claims memory enforcement; combined and memory-only semantics remain intact. This is a helper-level replay, not the repository pytest module, native Windows Job Object/child-process execution, installed wheel or product qualification.",
+    "active_pr": 4364,
+    "active_head_sha": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+    "active_exact_run": 49335737022,
+    "receiver_head_at_replay": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "preferred_successor": "4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+    "receiver_mutated": false,
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "next_action": "Keep #4364 head frozen until exact run 49335737022 is terminal. Then re-read latest #2204 and donor preimages; recompose the flags-based 4dde2cc receipt fix onto current receiver 7d68011 or newer, together with accepted D17-B selectors, without directly advancing to the old-base scratch commit. Require a fresh exact-head Ubuntu and Windows Source+Installed run, inspect primary logs/JUnit/installed origin, and retain native P8/authorization as separate gates. D17-B remains IN_PROGRESS; D17-C remains BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4dde2cc8be07d3e93297954c29ff2f8773ee1279",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49335737022"
+    ]
   }
 }
