@@ -4827,7 +4827,7 @@
       "carr-library/tests/audio/test_res03_landmark_cancel.py": "a65b0112450a5c22a5302670d01ca24e563107b1"
     }
   },
-  "updated_utc": "2026-12-14T17:19:43.386Z",
+  "updated_utc": "2026-12-14T17:23:43.196Z",
   "apstep15_bookmark_read_error_stop_replay_20261214": {
     "status": "CONFIRMED_FRAGMENT_REPLAY_PATCH_NOT_APPLIED",
     "source_pr": 4330,
@@ -5530,5 +5530,101 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "verified_scope": "Current receiver advanced exactly one commit from 7d680 to d51f87, changing only reader/_capture_original.py and tests/reader/test_book_source.py. PR #4371 remains mergeable but its base is now one commit behind; it is not mutated while its exact dual-OS source run is queued. Recomposition must use current receiver and fresh preimages."
+  },
+  "res03_apstep44_receiver_refresh_after_2204_d51f_20261214": {
+    "recorded_utc": "2026-12-14T17:23:43.196Z",
+    "status": "RECEIVER_PREIMAGES_EXACT_D03_DONOR_CI_QUEUED",
+    "direction": "D03-B",
+    "receiver_head": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "receiver_tree": "39b322dfc4b758a1ab0e2e3167f9a167f2ac1766",
+    "receiver_previous_head": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+    "receiver_delta": {
+      "commits": 1,
+      "paths": [
+        "carr-library/src/carr_library/reader/_capture_original.py",
+        "carr-library/tests/reader/test_book_source.py"
+      ]
+    },
+    "review_role_successor": {
+      "pr": 4371,
+      "base_sha": "7d68011d4c11080529fc5c132d359afb2b7db7bf",
+      "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+      "changed_paths": [
+        "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/tests/audio/test_res03_dialogue_reporting_context.py"
+      ],
+      "receiver_preimages_unchanged": {
+        "carr-library/src/carr_library/audio/dialogue_suggestions.py": "eeea5b1425405b691eb1c006e915c2d5b349e341",
+        "carr-library/src/carr_library/ui/audio_studio.py": "ab4721814ed35f308d94e3c7b19d646f4f058553",
+        "carr-library/tests/audio/test_res03_dialogue_reporting_context.py": "d92f4a35c28bdb728551aae6854e6802c6291255"
+      },
+      "compare_current_receiver": {
+        "status": "diverged",
+        "ahead_by": 1,
+        "behind_by": 1,
+        "receiver_delta_is_disjoint": true
+      },
+      "exact_source_run": {
+        "id": 49344956936,
+        "head_sha": "2b41743cec449b8ff673ac3f2170f153d1e6eb83",
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151850151441,
+            "os": "windows-2022",
+            "status": "queued"
+          },
+          {
+            "id": 151850151991,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          }
+        ]
+      },
+      "scope": "Adds review_role as an editable suggestion only when both literal reporting boundaries agree; keeps legacy suggested_role generic, excludes 16 discourse/temporal false-prefill tokens, exposes the prefill in the native review UI, and adds positive/negative plus save/reopen/approval regression coverage.",
+      "no_merge": true
+    },
+    "wrapped_turns_donor": {
+      "pr": 4354,
+      "head_sha": "36f2c5bbf80be290fe6eb7011c6e3957cafa1190",
+      "exact_source_run": {
+        "id": 49320721252,
+        "status": "queued",
+        "jobs": [
+          {
+            "id": 151762921177,
+            "os": "ubuntu-24.04",
+            "status": "queued"
+          },
+          {
+            "id": 151762922229,
+            "os": "windows-2022",
+            "status": "queued"
+          }
+        ]
+      },
+      "scope": "Preserves multi-turn literary dialogue across soft wraps; shares dialogue_suggestions.py with #4371 but owns disjoint _wrapped_quote_turns/approved_script hunks."
+    },
+    "product_qualification_run": {
+      "id": 49345141653,
+      "head_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "status": "pending",
+      "jobs": 0
+    },
+    "verified_scope": "Current #2204 receiver advanced one unrelated RES-02 commit. All three #4371 changed paths are byte-identical to the #4371 base preimages on current receiver. The PR side and receiver are diverged by one disjoint commit each; no current path conflict is observed. Donor source runs remain queued and the current full product Source+Installed run is pending with zero jobs. No D03-B or CEU acceptance is claimed.",
+    "blocker": "Natural #4371 source run 49344956936 and #4354 source run 49320721252 have not started; full current-receiver Source+Installed, independent episode-quality, native/manual NVDA and physical acceptance are NOT_RUN.",
+    "next_action": "Wait for exact #4371 and #4354 Windows/Ubuntu source runs to become terminal; inspect primary logs/JUnit. After both PASS, re-read the live #2204 head and all shared-file preimages, compose both disjoint D03 changes once on the fresh receiver with expected-head protection, then add test_res03_dialogue_reporting_context.py exactly once to the combined product selector and require fresh exact-head Windows/Ubuntu Source+Installed. Keep D03-B IN_PROGRESS; no merge, no duplicate dispatch, no Plan 2 or CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4371",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49344956936",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4354",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49320721252",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d51f87eebcf2406aea7341f38c6686ce32a051da",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4371#issuecomment-7707722063",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7707569837"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
   }
 }
