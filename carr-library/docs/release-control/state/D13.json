@@ -1651,5 +1651,118 @@
         "decision": "test file not present on receiver; do not add its selector to product gate until normal reception"
       }
     ]
+  },
+  "res15_d13_receiver_226510_selector_union_20261214": {
+    "status": "CURRENT_RECEIVER_RECONCILED_SELECTOR_UNION_PENDING_DONOR_CI",
+    "updated_utc": "2026-12-14T16:51:31.716Z",
+    "current_receiver_pr": 2204,
+    "current_receiver_branch": "resonance/product-completion-current-20261204",
+    "current_receiver_sha": "22651034dddd7c7c7e96d77881b2609b47fe8715",
+    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "product_workflow_blob": "206bd3361933b6c443f8c99660df4039c2d19c86",
+    "current_product_selector_count": 55,
+    "d13_qualification_pr": 4367,
+    "d13_qualification_head": "9635532c050623ded7c7fc8b153b1b119c65d552",
+    "d13_qualification_run": 49336519776,
+    "d13_qualification_run_status": "QUEUED",
+    "d13_qualification_relation_to_receiver": {
+      "status": "DIVERGED",
+      "ahead_by": 3,
+      "behind_by": 1
+    },
+    "other_selector_donors": [
+      {
+        "pr": 4366,
+        "head": "1aa9d2d294f1e6ad125a42af42fb7635213908d9",
+        "run": 49335280548,
+        "run_status": "QUEUED",
+        "selector": "tests/audio/test_res05_music_binary_guard.py"
+      },
+      {
+        "pr": 4364,
+        "head": "54a73024166f59b1471406f9efe6ffb80e26dd5e",
+        "run": 49335737022,
+        "run_status": "PENDING",
+        "selectors": [
+          "tests/audio/test_windows_job_limits.py",
+          "tests/packaging/test_res14_exclusive_publication_process.py",
+          "tests/assistant/test_res09_local_header_budget.py",
+          "tests/e2e/test_res06_local_llm_wait.py"
+        ]
+      },
+      {
+        "pr": 4350,
+        "head": "3cf10729357d108c0d71ea54de8135512ff1d559",
+        "run": 49321784622,
+        "run_status": "QUEUED",
+        "selectors": [
+          "tests/catalog/test_quality.py",
+          "tests/catalog/test_catalog_reports.py",
+          "tests/e2e/test_catalog_tools.py"
+        ]
+      },
+      {
+        "pr": 4359,
+        "head": "e8e059da10129d1adecd5def42b81f63439dcb3e",
+        "run": 49333691539,
+        "run_status": "QUEUED",
+        "selectors": [
+          "tests/audio/test_playback.py",
+          "tests/audio/test_playback_devices.py"
+        ]
+      },
+      {
+        "pr": 4368,
+        "head": "52f344488486884822ef657d5ff3e5fe0de1ca6c",
+        "run": 49337162277,
+        "run_status": "QUEUED",
+        "selectors": [
+          "tests/audio/test_playback.py"
+        ]
+      }
+    ],
+    "known_missing_current_receiver_selectors": [
+      "tests/catalog/test_ris_apply.py",
+      "tests/citations/test_documents.py",
+      "tests/ingest/test_res10_profile_duplicate_identity.py",
+      "tests/ingest/test_res10_streamed_final_boundary.py",
+      "tests/storage/test_res12_pending_restore_route.py",
+      "tests/storage/test_res12_restore_final_stop.py",
+      "tests/research/test_outline_export.py",
+      "tests/research/test_res11_export_preflight.py",
+      "tests/research/test_res11_export_roundtrip.py",
+      "tests/research/test_res11_topic_search_signals.py",
+      "tests/research/test_saved_evidence_read_bounds.py",
+      "tests/search/test_res11_excerpt_control_signals.py",
+      "tests/search/test_res11_evaluation_input_integrity.py",
+      "tests/ui/test_notebook_search_actions.py",
+      "tests/research/test_res11_visible_edition_base.py",
+      "tests/ui/test_bibliography_import.py",
+      "tests/research/test_academic_editions.py",
+      "tests/audio/test_res05_music_binary_guard.py",
+      "tests/audio/test_windows_job_limits.py",
+      "tests/packaging/test_res14_exclusive_publication_process.py",
+      "tests/assistant/test_res09_local_header_budget.py",
+      "tests/e2e/test_res06_local_llm_wait.py",
+      "tests/audio/test_media_conversion.py",
+      "tests/audio/test_playback.py",
+      "tests/audio/test_playback_devices.py",
+      "tests/audio/test_res08_mov_restore_settlement.py",
+      "tests/catalog/test_quality.py",
+      "tests/catalog/test_catalog_reports.py",
+      "tests/e2e/test_catalog_tools.py"
+    ],
+    "verified_scope": "Re-read live #2204 at 22651034. Product workflow remains blob 206bd3361933b6c443f8c99660df4039c2d19c86 with 55 selectors. The 17 D13 additions on #4367 are still absent; #4367 exact run 49336519776 remains queued and its branch diverges from current receiver (3 ahead/1 behind). Independently checked the current workflow for selector paths from #4366, #4364, #4350, #4359/#4368 and the newly received D08 #4246/#4260 scope: these remain absent. Several donor PRs share the same workflow file; do not merge stale workflow snapshots or create overlapping selector branches. No source/installed gate or CEU promotion is inferred from selector audit.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4366",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4364",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4359",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4368"
+    ],
+    "next_action": "Consume natural exact donor runs before any selector composition. Once #4367/#4366/#4364/#4350/#4359/#4368 gates are terminal, re-read current #2204 head and workflow preimage, union only accepted donor modules, deduplicate selector paths, preserve all 55 existing selectors and trigger semantics, and create one fresh receiver-anchored Source+Installed qualification branch. Add the D08 modules from #4246/#4359/#4368 and D13/D17/D05/catalog regressions exactly once. Keep D13 historical CEU DONE statuses unchanged but do not promote current receiver D13 until source+installed/native/manual routes are evidenced.",
+    "blocker": "Exact donor source/product runs are queued or pending; current receiver Source+Installed run 49338476311 is pending with zero jobs at latest report. D13 current receiver compatibility and installed-wheel acceptance remain unverified."
   }
 }
