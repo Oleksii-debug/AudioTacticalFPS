@@ -10184,5 +10184,85 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
     ]
+  },
+  "res15_d17b_83_selector_d13_cross_pr_union_20261214": {
+    "status": "IN_PROGRESS_D13_17_SELECTOR_GAP_EXACT_CROSS_PR_UNION",
+    "candidate_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709265524",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361"
+    ],
+    "verified_scope": {
+      "current_selector_count": 83,
+      "current_workflow_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+      "d13_donor_sha": "9635532c050623ded7c7fc8b153b1b119c65d552",
+      "d13_donor_workflow_blob": "d2e215e0dfa556a42e757e885af2c51f3822efc9",
+      "missing_d13_selectors": [
+        "tests/catalog/test_ris_apply.py",
+        "tests/citations/test_documents.py",
+        "tests/ingest/test_res10_profile_duplicate_identity.py",
+        "tests/ingest/test_res10_streamed_final_boundary.py",
+        "tests/storage/test_res12_pending_restore_route.py",
+        "tests/storage/test_res12_restore_final_stop.py",
+        "tests/research/test_outline_export.py",
+        "tests/research/test_res11_export_preflight.py",
+        "tests/research/test_res11_export_roundtrip.py",
+        "tests/research/test_res11_topic_search_signals.py",
+        "tests/research/test_saved_evidence_read_bounds.py",
+        "tests/search/test_res11_excerpt_control_signals.py",
+        "tests/search/test_res11_evaluation_input_integrity.py",
+        "tests/ui/test_notebook_search_actions.py",
+        "tests/research/test_res11_visible_edition_base.py",
+        "tests/ui/test_bibliography_import.py",
+        "tests/research/test_academic_editions.py"
+      ],
+      "d13_union_count": 100,
+      "known_minimum_after_all_conditional_receptions": 106,
+      "ancestry_old_base_to_composite": "9 ahead / 0 behind, 41 files, none removed/renamed",
+      "pr4167_missing": 0,
+      "conditional_selectors": [
+        {
+          "pr": 4357,
+          "path": "tests/packaging/test_res14_staged_wheel_runtime.py",
+          "candidate_blob": "c156eafde75b588866e9fb4e01c9a3970ef81d30",
+          "donor_blob": "74e7c433de347e70f3594c29342022fa7e8546bd",
+          "condition": "Use complete qualified #4324 fixture, not partial #4357."
+        },
+        {
+          "pr": 4361,
+          "path": "tests/audio/test_res12_windows_directory_identity.py",
+          "candidate_blob": "42336cebe1b2b546a1e6f132d74c60e45ece0ab5",
+          "donor_blob": "2987d654ae9d312613508148b260cdb40cf9f4c7",
+          "condition": "Receive qualified scanner-close fixture."
+        }
+      ],
+      "already_recorded_missing": [
+        "tests/language_qualification/test_catalog.py",
+        "tests/audio/test_res01_named_openvoice_output_authority.py",
+        "tests/audio/test_res01_voice_final_admission.py",
+        "tests/ui/test_res13_job_control_state.py"
+      ]
+    },
+    "pending_pr": [
+      4380,
+      4367,
+      4357,
+      4361,
+      4324
+    ],
+    "pending_run": [
+      49350451540,
+      49350451297,
+      49336519776
+    ],
+    "blocker": "Exact #4380 and #4367 runs queued; current composite omits required D13 selector scope and fixture donor postimages. No new acceptance; no path-by-path readback of all 17 test contents in this run.",
+    "next_action": "Keep existing candidates frozen; after terminal exact-head qualification, re-read live receiver, verify paths/fixture postimages, compose additive selector union in existing receiver successor without stale workflow replacement, run exact dual-OS source+installed. No duplicate CI.",
+    "updated_utc": "2026-12-14T18:16:00Z",
+    "new_done_ceu_ids": []
   }
 }
