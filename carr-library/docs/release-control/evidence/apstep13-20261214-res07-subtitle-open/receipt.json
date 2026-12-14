@@ -1,0 +1,89 @@
+{
+  "schema": "resonance-scoped-regression-receipt/1",
+  "scope": "D07-A subtitle Open reviewed draft, late delivery ownership; no CEU promotion",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-1:13",
+  "historical_wheel": {
+    "source_commit": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "run": 49194582904,
+    "artifact": 16712115607,
+    "archive_sha256": "bd044d8bb67d350b105e6a2fa5e9cb64d7f97c909c2b82ade003595d8be8055a",
+    "wheel_sha256": "6635e7fe33640412ee3da68a877047cf4c16874d809129721a17e27f7e5de05e"
+  },
+  "pr": 4190,
+  "base": "0367578a18e9d7f28ece8bee532b45c076167a33",
+  "base_tree": "790da8f15862e521b5bd084891ca5751fa4e582d",
+  "head": "fadf10fa62fa978c69b634f4898deb6853bab947",
+  "tree": "fda89c1b5f24e27d8b89e984f45354c8c3b4c6e5",
+  "production_preimage": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+  "production_postimage": "89775bfac699d46a0629787af8ad8fc19791eea1",
+  "production_sha256": "c9feda03717b4063d196b019aa9084a182cd8f10a6a02c5511b9b0831fcf28a8",
+  "test_postimage": "2e7f7ddb1bd2d7588931859ef5da5381c69be3da",
+  "append_git_blob": "bd09cb82262939c4f2ebda9ab5b20a961bd8acbc",
+  "append_sha256": "69c20b11c178a92d75141e7c9d06b75d345e22eacc03bf1494cfdc82eb97be0b",
+  "workflow_postimage": "59ea38fba8c8912a74755616200308a73152d12f",
+  "execution": {
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "platform": "Linux",
+    "baseline": {
+      "pass": 3,
+      "fail": 14,
+      "skip": 0
+    },
+    "patched": {
+      "pass": 17,
+      "fail": 0,
+      "skip": 0
+    },
+    "dependency_run": {
+      "pass": 17,
+      "fail": 0,
+      "skip": 0
+    },
+    "fixture_sha256": "2f7cb840707518b4d230e0911c406ee6b4859d3c841792adea3c44b604097093",
+    "harness_sha256": "33e810d44a2817cc69035cbad923cc59e8aa0561601875e9b8bb713e95171767",
+    "scope": "Actual SubtitleController, SubtitleDialog.open, TranscriptionSession, ordinary load/save, real temporary saved Unicode/BOM compact projects. Only controlled native observations and worker delivery. No native wx/NVDA, actual model or full suite."
+  },
+  "dependency_join": {
+    "loaded_modules": 21,
+    "exact_at_pr": 21,
+    "receiver_observed": "106930d7c12f8124fadab915d226b5aa086403dd",
+    "receiver_unchanged_dependencies_exact": 20,
+    "receiver_target_preimage_exact": true,
+    "recursive_tree_truncated": false
+  },
+  "proof_archive": {
+    "path": "proof.zip",
+    "git_blob": "8c7c56bb6265fc4ac22447eb93a2935ab7a29e4d",
+    "bytes": 5845,
+    "sha256": "d2e1679bd52991a199135f42623b99ad84be8fe7a0b84874a86981e5785dce4c",
+    "crc": "PASS",
+    "entries": {
+      "harness-prefix.py.txt": "44c63285e2e5256a0af264dabb8c93cca6cacc6ca39f2138770a9565c8b7ef85",
+      "baseline.log": "abb6fb1b2ee6f22e6ebe21b0011bfef0ef8a70841c8750c95f12df890d0d1f3d",
+      "patched.log": "dd8033e4c8332a13488fecfeed10621584ef1056cbe86b49825f79263c9e3dee",
+      "dependency-run.log": "3128594cc9c35344ac38aff8c079911f35bb86207728a6143b6f571abbd87276",
+      "loaded-dependencies.json": "f9506df4b012cefec1a668f4087199988e1ee68948422a1330878eea9e27615a",
+      "conftest.py": "e05c75b2e58e511ac8c2e45b40c81fbd774feaf2682618eb280258654dae02c0",
+      "old.json": "2f7cb840707518b4d230e0911c406ee6b4859d3c841792adea3c44b604097093"
+    }
+  },
+  "pending_gate": {
+    "run": 49212020199,
+    "jobs": [
+      {
+        "id": 151393695442,
+        "status": "queued",
+        "conclusion": null,
+        "name": "graph (windows-2022)"
+      },
+      {
+        "id": 151393695856,
+        "status": "queued",
+        "conclusion": null,
+        "name": "graph (ubuntu-24.04)"
+      }
+    ]
+  },
+  "next_action": "Consume exact current #4190 dual-OS source gate once terminal. Preserve independent #4181/#4183/#4161/#4184, compare live dependencies and exact preimages, independent review and ordinary compatible expected-head reception only. Actual ASR/acoustic/native/manual/common gates remain."
+}
