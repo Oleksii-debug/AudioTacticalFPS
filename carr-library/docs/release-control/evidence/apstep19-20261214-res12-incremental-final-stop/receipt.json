@@ -1,0 +1,69 @@
+{
+  "schema": "resonance-incremental-final-stop/1",
+  "step": "APSTEP19",
+  "pr": 4224,
+  "base": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "candidate": "a7ef24ac3ae310f5c74ffd2af056c95aea063cce",
+  "tree": "2fe1eb925dab78cd061e86e61f8522dd9109fd83",
+  "historical_wheel": {
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "zip_sha256": "d674c03605f4d0b2c6da3cca9ceaed3edad14c0acc077e0a8d0210700eaf1aea",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578"
+  },
+  "baseline": {
+    "passed": 2,
+    "failed": 12,
+    "pytest_exit": 1,
+    "source_tree": "e0a5c6188aae93ff7c6c0e623738aa4712a17512",
+    "loaded_or_opened": 160,
+    "git_tree_aggregate_fnv1a64": "8f0fd46e6420e96c"
+  },
+  "corrected": {
+    "passed": 14,
+    "failed": 0,
+    "pytest_exit": 0,
+    "source_tree": "339b47bc700ecc611dea4bee925b6ea64685b68c",
+    "loaded_or_opened": 160,
+    "git_tree_aggregate_fnv1a64": "dccf916a33f98bfd"
+  },
+  "scope": "Actual Linux LibraryApp/SQLite/Vault/backup-repository CLI main, synthetic data and controlled late Stop or error injection; independently verified and reopened snapshot, original repository file SHA256 inventory unchanged. Direct Event.is_set or explicit pure content query checked before atomic materialization; post-commit receipt preserved. Exact loaded Git blob identities from historical wheel plus four current dependency postimages and new adapter. No full installed-current-wheel/native Windows/manual NVDA claim. No new CEU.",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "dependencies": {
+    "pytest": "9.0.2",
+    "filelock": "3.29.0",
+    "platformdirs": "4.10.0",
+    "defusedxml": "0.7.1",
+    "cryptography": "46.0.4",
+    "pypdfium2": "5.8.0",
+    "numpy": "2.3.5"
+  },
+  "runs": {
+    "domain_source": 49218456607,
+    "natural_recovery": 49218456584,
+    "status_observed": "queued"
+  },
+  "files_sha256": {
+    "incremental_backup.before.py": "93ff2265df0a8dad7dfd240b1dc284d9f07e24f8a737d33ea0402029a832e463",
+    "incremental_backup.after.py": "859117296488bfe054082d93407045f92ba4399119417007ac7d8e8b87af7351",
+    "test_res12_incremental_final_stop.py": "893bbf00535f533f4f520d388dc289c4b3be8180c5951b197fa50d9a85d26906",
+    "run_replay.py": "6e7a84b5369c8f28b5af9b7207e792a1c87a9e5dc3046fc584eec6fb2f6a7117",
+    "baseline.log": "01437c6c322bb7c9d24e526540b4401f917df25359ebfe563a961a81aa3f2393",
+    "candidate.log": "6994c49339b5054a4ebcd1825c9c83771c26f65ef8aed988875939dd936ce406",
+    "baseline_manifest.json": "f33ac4f3f2b49cbadcbe1a18c146a2c968d1c56080758603c1921ee4234f85af",
+    "candidate_manifest.json": "c061ca02ea8ca74adb352f40f3cbdb51607ff6fcdd1ce187ee41626b2feadca3",
+    "postimages/carr_library/audio/book_store.py": "ead364b99929134a49760ef6bb878a8cd4190f16bb90ec02a1252c4dc60198f6",
+    "postimages/carr_library/audio/media_worker.py": "2871feb0436f96726915ad52da292fd27d3955c826fcd4d794bc301a99be38b6",
+    "postimages/carr_library/audio/playback_processing.py": "35032a707df3bc34eb8e3bd1d54e105645fc888a6286544c2f725ce81519ac53",
+    "postimages/carr_library/audio/recording.py": "52a232adfe4e609667e6fc89ba11c6aa2efe00dd893c996944c2f40bd6c51291"
+  },
+  "reproduction_archive": {
+    "filename": "resonance_apstep19_incremental_replay.zip",
+    "sha256": "4c67f3e74a4f0ffd1729fafa1f6fdd348b018cc84569131b739e13b3cbfbe0fd",
+    "bytes": 83529,
+    "members": 14,
+    "location": "Chat APSTEP19 attached archive, not committed binary."
+  }
+}
