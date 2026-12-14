@@ -1,0 +1,83 @@
+{
+  "schema": "resonance.actual-favorite-reopen-restore.v1",
+  "scope": "D05-C bounded #4152 ordinary saved-project and backup/restore regression",
+  "status": "PASS_BOUNDED",
+  "source": {
+    "commit": "3c68c6363d8b696810e389d75f45e82e973618d4",
+    "package_tree": "c37cc1422212e4135e684d39a0274fb964fad1b2",
+    "run": 49197373574,
+    "artifact": 16713782749,
+    "zip_sha256": "708f41fe48bd34356db62bfac17b3460bce1d0c176c919b423421d8b749737fd",
+    "wheel_sha256": "37b86d252c61fdaf0cca698e8eb57dc2350481d68412d2d51f952538bb1e1dac",
+    "verified": "CRC, all 628 RECORD rows, reconstructed exact 594-file package tree"
+  },
+  "candidate": {
+    "pr": 4152,
+    "commit": "5a8e13f99737baea15e2ad310c0cc693260359f0",
+    "src": "441f67b5f459ed5f5e76dc96bf2284c07c1e7d93",
+    "overlay": {
+      "path": "carr_library/ui/audio_studio.py",
+      "before": "1a1fcf339782f3141c8244818b89a50afde6760f",
+      "after": "ab4721814ed35f308d94e3c7b19d646f4f058553"
+    },
+    "loaded_modules": 168,
+    "verified": "Seven source deltas from wheel, only audio_studio loaded; all loaded module blobs equal candidate after exact overlay"
+  },
+  "combined": {
+    "receiver": "44f4884a90e02b4f0905d9b1f52cb28a45d05a0c",
+    "src": "336186b5ba30498cdacc4b28394a345ae42e334d",
+    "additional_overlay": {
+      "path": "carr_library/audio/player.py",
+      "before": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60",
+      "after": "903316c03ce2beeea93b1225c8b9f70f9fd4d74b"
+    },
+    "verified": "Only player.py among 18 receiver source deltas loaded; 166 modules unchanged; exact receiver plus proposed studio change for this loaded scope only, not a whole-head wheel",
+    "later_receiver": "8fa8c58ddc771a29669a6a6a7c955c4304fd6b35",
+    "later_delta": "audio/markers.py (loaded) and UI media overlay plus tests, not qualified by combined run"
+  },
+  "execution": {
+    "environment": "Linux Python3.13.5 pytest9.0.2; actual LibraryApp/StudioController/ManagedProjects and synthetic WAV, actual backup and restore, no native GUI or inference",
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python run_replay.py <isolated extracted wheel or exact overlay> <loaded.json> -vv --tb=short -p no:cacheprovider test_favorite_reopen_restore.py --basetemp=<disposable> --junitxml=<result.xml>",
+    "test_blob": "42272711e42a1a4e5354a34dbabe18a0efaceedc",
+    "test_sha256": "9e3754e7a8d56bc145915422a5a2fdbe9957ca306ec2fa054e617887f94d1442",
+    "runner_blob": "2a7c4132d578f924e55d3053f682b238fc9c7c6a",
+    "first_attempt": {
+      "test_sha256": "9af0f34bf9057001efd47167812926f703309364260f973df42df400e0ab3b48",
+      "base_log": "e7fb1757c7e41085bb940d2b4e75d30437c61d102b75d63e8e27ce71dc02a4f3",
+      "fixed_log": "51cf9fe273339f590f3245795369081c04648210548caebef3f8370c372fb49d",
+      "result": "Both 4 FAIL: two actual baseline duplicate defects and test fixture incorrectly treated directory backup as ZIP bytes. Changed only test to hash each backup member; original logs retained."
+    },
+    "baseline": {
+      "pass": 2,
+      "fail": 2,
+      "skip": 0,
+      "seconds": 1.77,
+      "log": "d6ae0a65a85e51157716b10012d28db9d5d1ac24d4b2a186e205a325facb71be",
+      "junit": "307cb9d73bb64f6fa2e8e34bdf878a46aa5fae965364996a32d03b14d2f44ab2",
+      "loaded_manifest": "bf2c6d46d159592461991d23f2da7c3393beac31a853dead6d40afd91f74d24f"
+    },
+    "fixed": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "seconds": 2.21,
+      "log": "9e6aefa9cfae5ece755934e5337f6b46c7ecdd493831dab296ea4981c5cf8959",
+      "junit": "d81159864df6c3132f484f8b2c69f28e10a0ff4ccecf82d0c73071b81e830039",
+      "loaded_manifest": "7c6d86da209e33ca3ebfcc9ef27165bd50ce4bfe10e46ec6567aafba02c1b64c"
+    },
+    "combined": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "seconds": 2.28,
+      "log": "f415de684b0bfdf47ae08d11648585678172c2b586753520bea75fc7173bf5c0",
+      "junit": "364a6553901e39fc190a3be63f6d2ddf75044e58f2fade360ecb2bf400c7a77a",
+      "loaded_manifest": "10d289c7e7f1e76df9c74918627ad6f920f35c421c5934712dfcab78d2270ab9"
+    },
+    "verified_scope": "Rights/provenance variants originally created third favorite instead of two. Both corrected variants and unchanged/independent-ID controls pass. Actual 4 distinct clips, repeated save/reopen, real verified directory backup, delete synthetic library and restore separate root, post-restore fifth clip with exact retained favorite IDs, owner bytes, recipe, WAV bytes and every archive member hash unchanged. Repeats not extra distinct requirements. Python3.13 pathlib deprecation warnings recorded."
+  },
+  "limitations": [
+    "Full current native Windows/installed/manual NVDA/physical audio/listening/model/thermal/rights/CEU NOT_RUN here.",
+    "Existing #4152 run49202440460 queued; no duplicate gate or premature merge."
+  ]
+}
