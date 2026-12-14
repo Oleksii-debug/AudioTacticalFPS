@@ -3392,4 +3392,42 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
   }
+,
+  "res05_music_guard_selector_83_union_4380_20261214": {
+    "recorded_utc": "2026-12-14T17:53:11.593Z",
+    "status": "83_SUITE_CURRENT_SELECTOR_INCLUDES_MUSIC_GUARD_EXACTLY_ONCE",
+    "direction": "D05-C",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "runtime_blob": "972e796d96ea7203a4213cb9c4924cee2c1f608a",
+    "test_blob": "68a949f01e16fe11d383933fe859102d3a5e3f04",
+    "selector_pr": 4380,
+    "selector_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "selector_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+    "selector_count": 83,
+    "unique_count": 83,
+    "music_guard_path": "tests/audio/test_res05_music_binary_guard.py",
+    "music_guard_occurrences": 1,
+    "exact_runs": [
+      {
+        "id": 49350451540,
+        "scope": "83-suite product Source+Installed",
+        "status": "queued"
+      },
+      {
+        "id": 49350451297,
+        "scope": "RES-08 playback source",
+        "status": "queued"
+      }
+    ],
+    "supersedes": "Earlier #4376 64-suite and #4374 71-suite selector reviews. #4380 is the newer 83-suite candidate and already includes the music guard exactly once.",
+    "next_action": "Do not mutate #4380 while its product and RES-08 runs are queued. Consume the exact 83-suite product run once terminal and inspect music guard source/installed receipts. If accepted, recompose onto the then-live receiver without adding the guard again. D05-C remains BLOCKED until actual device playback, Stop/retry and independent physical listening are accepted.",
+    "verified_scope": "Music runtime and regression test blobs are already present and identical on the live receiver. The latest 83-suite selector contains the regression exactly once. No D05-C CEU promotion; physical listening remains NOT_RUN.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
+  }
 }
