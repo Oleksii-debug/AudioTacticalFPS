@@ -226,6 +226,7 @@ class LibraryApp:
         finally:
             # Attempt every teardown step. A rollback failure must not prevent
             # close, and cleanup must not replace the active operation failure.
+            # Never let one failed teardown step skip the final connection close.
             cleanup_failures = []
             if budget is not None:
                 try:
