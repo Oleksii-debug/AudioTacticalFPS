@@ -665,3 +665,95 @@ def test_merge_history_stop_between_payload_inventory_entries(tmp_path, monkeypa
     assert history.state_paths(tmp_path) == expected
     assert tree_bytes(tmp_path) == before
 
+def test_merge_history_late_stop_after_manifest_read_failure_and_close(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from threading import Event
+
+    archive, _, _ = _merge_history_stop_fixture(tmp_path)
+    before = tree_bytes(tmp_path)
+    stop, validated = Event(), []
+    reader, validate = history.verified_reader, history._validate_manifest
+
+    @contextmanager
+    def failing_reader(*args, **kwargs):
+        try:
+            with reader(*args, **kwargs) as stream:
+                class FailedRead:
+                    def read(self, *read_args, **read_kwargs):
+                        raise OSError('injected manifest read failure')
+
+                    def __getattr__(self, name):
+                        return getattr(stream, name)
+                yield FailedRead()
+        finally:
+            stop.set()
+
+    def observed_validate(*args, **kwargs):
+        validated.append(True)
+        return validate(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history, 'verified_reader', failing_reader)
+        patch.setattr(history, '_validate_manifest', observed_validate)
+        with pytest.raises(InterruptedError) as caught:
+            history.state_paths(tmp_path, cancelled=stop.is_set)
+
+    assert any(
+        'Merge history manifest read also failed: OSError' in note
+        for note in caught.value.__notes__
+    )
+    assert not validated
+    assert archive.is_dir()
+    assert tree_bytes(tmp_path) == before
+
+    # The same retained archive is readable on explicit retry.
+    assert history.state_paths(tmp_path)
+    assert tree_bytes(tmp_path) == before
+
+
+def test_merge_history_copy_late_stop_after_source_read_failure_and_close(
+        tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from hashlib import sha256
+    from threading import Event
+
+    source = tmp_path / 'retained-source.bin'
+    payload = b'old retained merge history bytes Ω'
+    source.write_bytes(payload)
+    target = tmp_path / 'private-stage' / sha256(payload).hexdigest()
+    entry = {'size_bytes': len(payload), 'sha256': sha256(payload).hexdigest()}
+    stop = Event()
+    reader = history.verified_reader
+
+    @contextmanager
+    def failing_reader(*args, **kwargs):
+        try:
+            with reader(*args, **kwargs) as stream:
+                class FailedRead:
+                    def read(self, *read_args, **read_kwargs):
+                        raise OSError('injected retained payload read failure')
+
+                    def __getattr__(self, name):
+                        return getattr(stream, name)
+                yield FailedRead()
+        finally:
+            stop.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history, 'verified_reader', failing_reader)
+        with pytest.raises(InterruptedError) as caught:
+            history.copy_checked(source, target, entry, cancelled=stop.is_set)
+
+    assert any(
+        'Merge history source copy also failed: OSError' in note
+        for note in caught.value.__notes__
+    )
+    assert source.read_bytes() == payload
+    assert target.read_bytes() == b''
+
+    # A retry over the same retained source succeeds and publishes exact bytes.
+    target.unlink()
+    assert history.copy_checked(source, target, entry) is None
+    assert target.read_bytes() == payload
+    assert source.read_bytes() == payload
+
