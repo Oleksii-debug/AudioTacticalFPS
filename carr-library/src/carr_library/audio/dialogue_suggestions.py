@@ -532,7 +532,8 @@ _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
-    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'someone', 'somebody',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'afterwards', 'afterward', 'subsequently', 'beforehand', 'eventually', 'shortly', 'someone', 'somebody',
+    'long ago', 'long before', 'at dawn', 'at sunrise', 'at sunset', 'at midnight', 'at noon', 'at night', 'last night', 'last evening', 'last week', 'last month', 'next morning', 'next evening', 'on monday', 'on tuesday', 'on wednesday', 'on thursday', 'on friday', 'on saturday', 'on sunday',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
@@ -540,7 +541,7 @@ _REVIEW_NON_NAMES = frozenset((
     'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
     'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
     'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
-    'потім', 'згодом', 'тоді', 'тепер', 'сьогодні', 'учора', 'вчора', 'завтра', 'нині', 'незабаром', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'вранці', 'увечері', 'пізніше', 'зараз', 'тут', 'там', 'щось', 'ніщо',
+    'потім', 'згодом', 'тоді', 'тепер', 'сьогодні', 'учора', 'вчора', 'завтра', 'позавчора', 'післязавтра', 'нині', 'незабаром', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'вранці', 'увечері', 'пізніше', 'зараз', 'опівночі', 'вночі', 'торік', 'надвечір', 'тут', 'там', 'щось', 'ніщо',
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
 
