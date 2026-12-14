@@ -4539,7 +4539,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T13:36:25.947Z",
+  "updated_utc": "2026-12-14T13:36:38.688Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -4650,5 +4650,34 @@
     "next_action": "Consume run 49297321339 and job 151680078210. If PCM is captured, verify exact sample rate/channels, frame count, pause/resume/cancel, export and reopen receipts; retain D04-B IN_PROGRESS until all nine acceptance predicates and product/source/native requirements pass. If it fails, preserve the failure and obtain a sanitized pin/open diagnostic or separately authorized supported input endpoint.",
     "updated_utc": "2026-12-14T13:34:53.287Z",
     "whole_criterion_promoted": false
+  },
+  "res04_external_physical_capture_acceptance_apstep15": {
+    "status": "WAITING_FOR_AUTHORIZED_REAL_WINDOWS_INPUT_ENDPOINT",
+    "checked_utc": "2026-12-14T13:36:38.688Z",
+    "applies_to": [
+      "D04-B",
+      "D04-C"
+    ],
+    "preconditions": [
+      "Windows 11 x64 host with an actual physical microphone, not a virtual, loopback, RDP or synthetic endpoint.",
+      "Windows Settings > Privacy & security > Microphone permits desktop-app access; the device is enabled, unmuted, connected, and not exclusively held by another process.",
+      "The installed Carr Library uses its reviewed FFmpeg 9.1 runtime; for DirectShow, verify the pinned runtime identity through the app's runtime resolver before capture. If DirectShow enumeration is empty, record the WinMM fallback identity rather than substituting a synthetic device.",
+      "NVDA is running for the accessible UI route; a human listener is available for actual playback assessment."
+    ],
+    "required_input": {
+      "device": "One exact RecordingService.devices() entry, retaining backend, device_id and displayed name from the live inventory; never invent or reuse a stale ID.",
+      "recording": "10-second spoken phrase in Ukrainian and a short silence at the end, 48 kHz mono PCM, with a single Pause/Resume cycle before Stop.",
+      "output": "One owned recording WAV and its JSON receipt in the test library; retain SHA256, byte size, frame count, sample rate, channel count, completion reason and backend/device identity."
+    },
+    "operator_sequence": "In the installed app: Recording > Refresh microphones > select the exact live device > Start > speak the phrase > Pause > Resume > Stop > Save > reopen the saved recording > Play. NVDA must announce device selection, capture state, Pause/Resume, Stop, Save and reopened metadata; a human listener must confirm the retained audio is intelligible and the pause gap is omitted.",
+    "acceptance_observations": [
+      "The actual selected backend/device identity matches the current enumeration.",
+      "A nonempty PCM WAV and matching receipt are committed; receipt hash, WAV hash, byte size, frames, rate and channels agree.",
+      "Pause/Resume retains ordered segments; Stop during/after monitoring does not submit stale PCM or alter already retained bytes.",
+      "Reopen and playback reproduce the same saved PCM bytes and metadata; no .pending-recording stage remains.",
+      "NVDA speech and human hearing are separately recorded; neither is inferred from source CI or synthetic loopback."
+    ],
+    "failure_boundary": "If DirectShow still exits -5 before first PCM, or WinMM reports error 1, preserve the complete runtime/device identity and primary process log, do not repeat the unchanged attempt, do not accept a virtual device, and leave D04-B/D04-C blocked.",
+    "note": "No repository CLI currently authorizes a real-device capture independently of the installed Recording UI. Use the exact accessible application sequence above; do not present unit tests or ffmpeg list_devices output as capture acceptance."
   }
 }
