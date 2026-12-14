@@ -141,3 +141,47 @@ def test_third_attempt_receipt():
     decision={'attempts':3,'gain_db':-2.7,'initial_true_peak_dbfs':0.5,'status':'corrected'}
     assert guard.peak_guard_matches(decision,report)
     assert not guard.peak_guard_matches(dict(decision,gain_db=-1.5),report)
+
+@pytest.mark.parametrize('peak', [0.3, 5.5, -0.5])
+def test_peak_guard_settles_measurement_before_decision(tmp_path, monkeypatch, peak):
+    from contextlib import contextmanager
+    from hashlib import sha256
+    source = tmp_path / 'master.wav'
+    source.write_bytes(b'original PCM fixture')
+    target = tmp_path / 'result.mp3'
+    stopped = False
+    statuses = []
+    calls = []
+    real_reader = guard.verified_reader
+    @contextmanager
+    def reader(path, **kwargs):
+        nonlocal stopped
+        with real_reader(path, **kwargs) as stream:
+            yield stream
+        if path.name == target.name:
+            stopped = True
+    def transcode(source, dest, **kwargs):
+        calls.append(kwargs['gain_db'])
+        dest.write_bytes(b'encoded fixture')
+    def measurement(path, **kwargs):
+        return {'format': 'mp3', 'true_peak_dbfs': peak,
+                'sha256': sha256(path.read_bytes()).hexdigest()}
+    monkeypatch.setattr(guard, 'verified_reader', reader)
+    monkeypatch.setattr(guard.audio, 'transcode', transcode)
+    monkeypatch.setattr(guard, 'measure_encoded_output', measurement)
+    with pytest.raises(RenderCancelled):
+        guard.encode_peak_guard(source, target, ffmpeg='unused', format='mp3',
+                                cancelled=lambda: stopped, on_status=statuses.append)
+    assert statuses == ['Measuring the decoded listening copy.']
+    assert calls == [0.0]
+    assert not target.exists()
+    assert not list(tmp_path.glob('.peak-guard-*'))
+    assert source.read_bytes() == b'original PCM fixture'
+    monkeypatch.setattr(guard, 'verified_reader', real_reader)
+    stopped = False
+    peak = -0.5
+    report, decision = guard.encode_peak_guard(source, target, ffmpeg='unused', format='mp3',
+                                              cancelled=lambda: stopped)
+    assert guard.peak_guard_matches(decision, report)
+    assert sha256(target.read_bytes()).hexdigest() == report['sha256']
+    assert source.read_bytes() == b'original PCM fixture'

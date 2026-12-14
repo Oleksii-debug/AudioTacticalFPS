@@ -250,13 +250,26 @@ def _file(context, path, maximum, cancelled, *, expected=None, copy_to=None):
                 digest.update(block)
                 if output is not None:
                     output.write(block)
+            # EOF is an observed read result too, even when no bytes arrive.
+            context.current()
+            _check(cancelled)
+        context.current()
+        _check(cancelled)
         if output is not None:
             output.flush()
             os.fsync(output.fileno())
     finally:
         if output is not None:
             output.close()
-    if count != before.st_size or file_identity(regular(path)) != file_identity(before):
+    context.current()
+    _check(cancelled)
+    if count != before.st_size:
+        raise AudioError('A selected input changed during review.')
+    observed = file_identity(regular(path))
+    context.current()
+    _check(cancelled)
+    # The final caller checkpoint may itself change the observed input.
+    if observed != file_identity(before) or file_identity(regular(path)) != observed:
         raise AudioError('A selected input changed during review.')
     value = BoundFile(path, digest.hexdigest(), count, file_identity(before))
     if expected is not None and ((value.path, value.sha256, value.size) !=

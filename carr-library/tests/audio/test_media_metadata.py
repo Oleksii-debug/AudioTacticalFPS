@@ -296,3 +296,65 @@ def test_final_group_holds_earlier_file_until_later_real_descriptor_read(tmp_pat
     else:
         assert attempted == blocked == [True] and os.name == 'nt'
         assert first.read_bytes() == b'A' * 4096
+
+@pytest.mark.parametrize('boundary', ['eof', 'reader-close', 'last-stat'])
+@pytest.mark.parametrize('reason', ['stop', 'deadline'])
+@pytest.mark.parametrize('copy_input', [False, True])
+def test_metadata_input_settles_stop_and_deadline(tmp_path, monkeypatch, boundary, reason, copy_input):
+    from contextlib import contextmanager
+    from hashlib import sha256
+    source = tmp_path / 'selected.bin'
+    data = b'reviewed audio bytes' * 4096
+    source.write_bytes(data)
+    target = tmp_path / 'staged.bin' if copy_input else None
+    interrupted = False
+    reads = 0
+    stats = 0
+    class Context:
+        def _input(self, path):
+            return path
+        def current(self):
+            if interrupted and reason == 'deadline':
+                raise TimeoutError('Selected deadline expired')
+    def stopping():
+        return interrupted and reason == 'stop'
+    real_reader, real_regular = metadata.verified_reader, metadata.regular
+    class Reader:
+        def __init__(self, stream):
+            self.stream = stream
+        def read(self, size):
+            nonlocal interrupted, reads
+            block = self.stream.read(size)
+            if not block:
+                reads += 1
+                if boundary == 'eof':
+                    interrupted = True
+            return block
+    @contextmanager
+    def reader(*args, **kwargs):
+        nonlocal interrupted
+        with real_reader(*args, **kwargs) as stream:
+            yield Reader(stream)
+        if boundary == 'reader-close':
+            interrupted = True
+    def regular(path):
+        nonlocal stats, interrupted
+        result = real_regular(path)
+        stats += 1
+        if boundary == 'last-stat' and stats == 2:
+            interrupted = True
+        return result
+    monkeypatch.setattr(metadata, 'verified_reader', reader)
+    monkeypatch.setattr(metadata, 'regular', regular)
+    with pytest.raises(AudioCancelled if reason == 'stop' else TimeoutError):
+        metadata._file(Context(), source, len(data), stopping, copy_to=target)
+    assert source.read_bytes() == data
+    assert reads == 1
+    monkeypatch.setattr(metadata, 'verified_reader', real_reader)
+    monkeypatch.setattr(metadata, 'regular', real_regular)
+    interrupted = False
+    retry = tmp_path / 'retry.bin' if copy_input else None
+    result = metadata._file(Context(), source, len(data), stopping, copy_to=retry)
+    assert (result.sha256, result.size) == (sha256(data).hexdigest(), len(data))
+    if retry is not None:
+        assert retry.read_bytes() == data

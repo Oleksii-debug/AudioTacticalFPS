@@ -54,6 +54,7 @@ def encode_peak_guard(source, output, *, ffmpeg, format, metadata=None,
                     on_status('Measuring the decoded listening copy.')
                     check_cancelled(cancelled)
                     report = measure_encoded_output(candidate, format=format, ffmpeg=ffmpeg, cancelled=cancelled)
+                check_cancelled(cancelled)
                 peak = report['true_peak_dbfs']
                 if attempts == 1:
                     initial_peak = peak
