@@ -1,0 +1,177 @@
+{
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-egadb74%3Achat%3Ageneration-2:27",
+  "scope": "Final bounded audit and handoff, zero additional CEU, no production ref advancement",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "product_pr": 2204,
+  "product_head": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "identity_checked_head": "063ed4f873c3e37c17b6e1783b093a900b4b71a9",
+  "latest_delta": "2 commits: research-interchange workflow, RIS evidence, bibliography_import.py and UI test only; outside loaded scope",
+  "elected_RELEASE_candidate": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+  "historical_owner_windows_app": "18f265c072902911fa447387c6d0ae35bea57207",
+  "historical_owner_setup": "98307a7d",
+  "release_status": "IN_PROGRESS",
+  "D17_B": "IN_PROGRESS",
+  "D17_C": "BLOCKED",
+  "accepted_CEU_this_step": 0,
+  "composition_base": "7772647d628401252caf4bdcd1033254aa2ad739",
+  "composition": "daf38ba790c2a6346e7551acbedf6b56696b9854",
+  "composition_tree": "3b9843602848900faf430df31f29bd81131f1629",
+  "canonical_disposition": "Receive through #2204 only: earlier 22 changed/absent dependency comparison, no direct canonical transplant",
+  "identity_audit": "48/48 loaded union base/expected composition blobs match; four exact test postimages retained",
+  "previous_junit_audit": {
+    "git_blob": "d054a0a4bb98503c272b2560e47888458365433e",
+    "xml_sha256": "d8c7dca80de3f2987c95711e85e4b66935429bfcee4f723c32149b39f9e8feee",
+    "gzip_sha256": "fc338720442f68be7a02e6cf9c1cd0fad0c91f29da911a573395aafb92cc5342",
+    "distinct": 91,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "verification": "Recomputed deterministic gzip from original local XML, matched actual Git blob and receipt hashes, parsed exact distinct JUnit case identities; no repeated execution counted"
+  },
+  "new_integration_test": {
+    "path": "carr-library/docs/release-control/evidence/apstep27-20261214-res07-final-handoff/test_handoff_ap27.py",
+    "test_blob": "e32dda61411808e55c0d5a0e22ed989d0093fde0",
+    "harness": "carr-library/docs/release-control/evidence/apstep27-20261214-res07-final-handoff/audit.py",
+    "harness_blob": "68956064457a0b43383e8c22cf5b6c532c54bc78",
+    "input": "Two retained 160-frame PCM16 WAVs with Unicode filenames, existing converter v1 receipts and selected stream indices 1/2; existing synthetic non-executable runtime fixture",
+    "command": "Temporary exact composition checkout: copy test_handoff_ap27.py into carr-library/tests/ and audit.py into carr-library/. Using APSTEP26 installed derivative wheel: from carr-library run PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 <installed-venv-python> -I -B audit.py. Expected 1 PASS, 37 installed loaded identities exact. Source-only reproduction: python -m pytest -q tests/test_handoff_ap27.py with project source configured. No shared branch or CI redispatch for this proof.",
+    "actual": "Existing TranscriptionService.prepare_media_batch, review, prepare, jobs, definition and retained-job prepare; real file/lock/hash/PCM/copy. Stop injected after final read; no ASR job/stage publication, converter byte inventory unchanged. Explicit retry prepares two tracks; original converter removed and library relocated; reopen and reprepare preserved exact original definition/input hashes, selected stream provenance and runtime/model identities; new job identity, no execution/completion receipt. No data migration needed for this tested v1 saved-job route, no broader claim.",
+    "result": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "loaded": 37,
+      "junit_sha256": "808993d7cdf149015619207690256f03b9ced1ef992c287123758c0b22b1184c",
+      "junit_gzip_sha256": "02fc8ab2bec2d97dd57ddc2bacd021dba54af11d53938a565abea78654c3f1db",
+      "junit_gzip_blob": "53e2e257c5bcb5147ccebd8f829e6f4bbd76fa29",
+      "loaded_manifest_sha256": "936ddb457451ac8bf713b30f5575c53a09c516511e5238353f40a5437eced48d",
+      "loaded_blobs": {
+        "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "audio/__init__.py": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+        "audio/capture_process.py": "e222575abec85c185ca2e8e37ab320b1230a5989",
+        "audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "audio/ffmpeg.py": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+        "audio/jobs.py": "3c8054ad601356cc43f740f832744cf480a6fa89",
+        "audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+        "audio/media_conversion.py": "4d41a17ae26326d8ba4d846c7d650345da6682b6",
+        "audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+        "audio/media_worker.py": "1df8f97a49c785133a68bdac2c219592949c7688",
+        "audio/model_manifest.py": "56676bf7e0231b16c7f9eae67805960f0fb978b0",
+        "audio/models.py": "d573de9c8008220dc4d265e300768b65534fb4e1",
+        "audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+        "audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "audio/pcm_peak.py": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+        "audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+        "backup_files.py": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+        "ingest/writer_guard.py": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "legacy_transcription_values.py": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+        "native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+        "offline_policy.py": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+        "operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+        "operations/_locks.py": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+        "operations/_state.py": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+        "operations/broker.py": "bc3b0d1d68876b7e39b7097c37205e43b7e63efd",
+        "operations/facade.py": "bf1fa3c53965fd19fd96dccdb0bc85d870dcd290",
+        "operations/models.py": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+        "operations/thermal.py": "f20a2177c17696a3d3ddc916490c15989440e78e",
+        "progress.py": "4dfb724d84fc00787f8723e6638f2381ae18b953",
+        "reader/legacy_reading.py": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+        "reader/narration.py": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+        "reader/reading_state.py": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+        "research/export_file.py": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+        "transcription_media.py": "c443b3708200928adeb0dec7c43ed39d3eb261ab",
+        "transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+        "transcription_service.py": "d15bd5128764cbd5793777a0bdc7b6f09875a37d",
+        "transcription_state.py": "d0e66fd29aa4693efd2f0aeb11bedafb578ad368"
+      }
+    },
+    "limitations": "Local derivative wheel from APSTEP26 876d0e6be71eba9cb520fd7cb3e336df9947ce5f08924af259f079305b17e97c; scoped Linux installed service route, Python3.13.5. Runtime fixture never executes. No real FFmpeg decoding/ASR, Windows, physical/manual NVDA, full current signed installer or full strict official installed gate."
+  },
+  "adjacent_terminal": {
+    "pr4161": {
+      "tested_head": "0d1aad2ad2bdd7d8cbf50a17876de765fc145568",
+      "run": 49205295530,
+      "jobs": [
+        151372056032,
+        151372056332
+      ],
+      "passed_each": 146,
+      "failed": 0,
+      "skipped": 0,
+      "merge": "74deec38f011a9599051644252ec59857bea23b6",
+      "source_blob": "439330631c9dc53d442cf8e2ec80fc671be4f3a5",
+      "test_blob": "080d8fc3141f840926e92bb60e48f44065989d62",
+      "verified": "Primary strict logs read, actual merge and both exact postimages present in checked #2204; latest delta outside scope."
+    },
+    "pr4117": {
+      "merge": "8fa68c8899b836778e8aeb09bf395c7adbb949fe",
+      "run": 49204550002,
+      "all_five_jobs": "SUCCESS",
+      "native_job": 151369666787,
+      "native_scope": "Actual installed Windows wx EN/UK synthetic controls; original primary JSON PASS; inference=NOT_RUN, nvda=NOT_RUN. No carry of whole run to current candidate."
+    },
+    "pr4159": {
+      "original_head": "23b32598c923b0425210f3a4d2ff58059a4a92d9",
+      "original_run": 49205039199,
+      "original_verdict": "FAIL at ffmpeg -version exit 127 both OS; scoring suites NOT_RUN, primary logs read",
+      "successor_head": "16548d0d67d7ee9599554de3c43a628e7a1f6950",
+      "successor_run": 49224108273,
+      "successor_jobs": [
+        151432276536,
+        151432277040
+      ],
+      "successor_verdict": "queued; preserve original FAIL and no quality promotion"
+    }
+  },
+  "pending": [
+    {
+      "pr": 4230,
+      "head": "ab81581b36248713642d30cc6496e6c95dbc3907",
+      "run": 49219261228,
+      "jobs": [
+        151416854591,
+        151416854986
+      ],
+      "expected_per_os": 43
+    },
+    {
+      "pr": 4236,
+      "head": "e227508d5bb3207955b1fc9d6e414a370a412a8a",
+      "run": 49220354795,
+      "jobs": [
+        151420324180,
+        151420324611
+      ],
+      "expected_per_os": 13
+    },
+    {
+      "pr": 4239,
+      "head": "85c8387ac72663c759496b82808ac72c7af35c06",
+      "run": 49221759506,
+      "jobs": [
+        151424759496,
+        151424759905
+      ],
+      "expected_per_os": 23
+    },
+    {
+      "pr": 4243,
+      "head": "106cfca96fc837588063897b939067fedf2de95b",
+      "run": 49223203137,
+      "jobs": [
+        151429366869,
+        151429367109
+      ],
+      "expected_per_os": 12
+    }
+  ],
+  "pending_verdict": "All 8 jobs queued at observation, NOT_RUN; no rerun, no merge",
+  "conditional_selector_pr": 4167,
+  "conditional_selector_commit": "878b9535983a9eaf8c9e7bfbe78116ffb03948b5",
+  "next_actions": [
+    "First consume original #4230 run49219261228 jobs151416854591/151416854986 on ab81581; tests/test_res07_legacy_schema_types.py, command from carr-library python -B scripts/ci_check.py --jobs 2 tests/test_res07_legacy_schema_types.py, expected 43 PASS/0 FAIL/0 SKIP each. Read existing jobs/artifacts, do not redispatch. Then similarly #4236/#4239/#4243, fresh preimages and material dependencies, retire temporary triggers and normal expected-head reception.",
+    "Second existing #4167 owner preserve additive 43-selector conditional union (plus newer owner additions) after actual reception. Natural strict source+installed product gate at exact receiver successor; no duplicate dispatch.",
+    "Third consume #4159 successor run49224108273 and preserve original missing-FFmpeg FAIL; actual authorized supplied Windows worker + video/approved independent UA/EN/mixed acoustic/diarization and manual physical NVDA remain gated; #3585 private-only opt-in, no public CI."
+  ]
+}
