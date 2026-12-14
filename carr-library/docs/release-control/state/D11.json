@@ -484,7 +484,7 @@
     "superseded_by": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4341",
     "updated_utc": "2026-12-14T13:30:07.010Z"
   },
-  "updated_utc": "2026-12-14T15:24:47Z",
+  "updated_utc": "2026-12-14T15:23:47Z",
   "res11_catalog_report_live_receiver_reconciliation_20261214": {
     "status": "SUPERSEDED_BY_RECEIVER_PR_4341",
     "gate": "D11-A",
@@ -748,104 +748,103 @@
     "next_action": "Consume PR run 49317346186 on exact head 01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee. Require Ubuntu 151750864756 and Windows 151750865577 terminal SUCCESS; inspect complete primary logs and JUnit for all 7 test functions and parametrized malformed inputs, including oversize-unicode-parent. Preserve any original FAIL. Do not double-count push run 49317330278 or promote any CEU from this supplemental source fix."
   },
   "res15_d11_catalog_teardown_precedence_review_20261214": {
-    "status": "FIXED_RECEIVER_CANDIDATE_EXACT_QUALIFICATION_QUEUED",
+    "status": "EXACT_HEAD_SOURCE_AND_PRODUCT_QUALIFICATION_QUEUED",
     "pr": 4350,
     "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
     "review_id": 6333246924,
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#pullrequestreview-6333246924"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350#pullrequestreview-6333246924",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321028293",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321041964",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321041846",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49321028423"
     ],
-    "verified_scope": "The prior review finding was reproduced on the pre-fix head: catalog_report body ValueError was replaced by rollback/close OSError during Application.read teardown. On exact head dee3aa449, LibraryApp.read attempts progress-handler removal, rollback and close independently; a rollback failure cannot skip close. Existing primary failures remain authoritative over ordinary cleanup failures, with each cleanup error noted; a process-control cleanup signal supersedes an ordinary primary, with the original attached as a note. Three real LibraryApp/SQLite consumer tests now cover both rollback+close OSError, close-time KeyboardInterrupt, and cleanup-only OSError; they also assert connection close and a fresh report retry.",
-    "next_action": "Consume exact head dee3aa449 source/product qualification: RES-11 source gate (push 49321028293 and PR 49321041964 are duplicate workflow/head events), RES-12 source run 49321041846, and product source+installed run 49321028423. Require all applicable Windows/Ubuntu jobs terminal SUCCESS; inspect full primary logs, JUnit and installed-wheel artifacts. The prior live receiver product run 49307245062 is CANCELLED, not PASS; do not mutate receiver until #4342 and #4344 exact runs are terminal PASS and their disjoint scopes are received. Keep #4350 Draft. PR #4352 is canonical-based and shares the workflow path; do not merge #4350/#4352 independently. After prerequisites, compose both workflow selector/trigger postimages on a fresh receiver head and qualify that exact composite. No CEU/Plan 6 promotion.",
-    "blocker": "All exact-head candidate jobs are queued/pending; receiver product run 49307245062 is cancelled without PASS. #4342 and #4344 remain unreceived with queued exact runs. PR #4352 shares .github/workflows/res11-convergence-source.yml.",
+    "verified_scope": "The live candidate now contains the Application.read cleanup correction (progress-handler removal, rollback and close all attempted; primary ordinary errors retained with cleanup notes; process-control cleanup may supersede an ordinary primary). Added three real LibraryApp/SQLite consumer regressions in the already selected tests/e2e/test_catalog_tools.py: primary ValueError with rollback+close OSError; close-time KeyboardInterrupt over ordinary primary; cleanup-only OSError. Tests assert all cleanup steps are attempted and a fresh report retry succeeds. Existing test selector already covers this module in RES-11 source and product source+installed suites.",
+    "next_action": "Consume the exact current-head RES-11 source push/PR runs and RES-12 source run plus the product source+installed run; require terminal SUCCESS on all required Windows/Ubuntu jobs and inspect full logs/JUnit/installed artifacts. Then receive #4342 and #4344 disjoint scopes first. Only after #4352's exact source gate and canonical reception are resolved, compose the #4350 catalog selector with #4352 topic-tree selector on a freshly re-read receiver, then run the exact combined source and installed-product gates. Keep Draft until then; no CEU promotion.",
+    "blocker": "All exact current-head runs are queued/pending. #4342 and #4344 disjoint source scopes are still unreceived and their exact source runs remain queued. #4352 is a separate canonical-based topic-tree candidate sharing .github/workflows/res11-convergence-source.yml; do not merge workflow postimages independently.",
     "local_replay": {
-      "scenario": "catalog_report body raises ValueError while read teardown rollback and close both raise OSError",
-      "observed_exception_chain": [
-        "OSError: injected close failure",
-        "OSError: injected rollback failure",
-        "ValueError: primary catalog report failure"
-      ],
-      "primary_preserved": false,
-      "scope": "isolated Python contextmanager/closing reproduction; not full application or project test"
+      "preceding_head_fragment_replay": "9/9 PASS on the immediately preceding candidate head 2a79f09168ca639cfcb90f965a2ab7d43430de25; focused SQLite-backed exception-precedence replay only, not repository pytest or installed-product acceptance.",
+      "current_head_regressions": "Three real LibraryApp/SQLite regression tests added in tests/e2e/test_catalog_tools.py; NOT_RUN locally; exact current-head CI is pending.",
+      "full_repository_pytest": "NOT_RUN"
     },
     "updated_utc": "2026-12-14T15:24:47Z",
     "exact_runs": {
       "res11_source_push": {
         "id": 49321028293,
-        "status": "QUEUED",
+        "status": "queued",
         "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
         "jobs": [
           {
             "id": 151764059545,
-            "os": "ubuntu-24.04",
-            "status": "QUEUED"
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
           },
           {
             "id": 151764060579,
-            "os": "windows-2022",
-            "status": "QUEUED"
+            "name": "source (windows-2022)",
+            "status": "queued"
           }
         ]
       },
       "res11_source_pull_request": {
         "id": 49321041964,
-        "status": "PENDING",
+        "status": "pending",
         "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
         "jobs": [
           {
             "id": 151764106393,
-            "os": "windows-2022",
-            "status": "QUEUED"
+            "name": "source (windows-2022)",
+            "status": "queued"
           },
           {
             "id": 151764106680,
-            "os": "ubuntu-24.04",
-            "status": "QUEUED"
+            "name": "source (ubuntu-24.04)",
+            "status": "queued"
           }
         ],
-        "dedupe": "Same workflow/head as push event; count as one unique source gate, inspect both if both complete."
+        "dedupe_note": "Same workflow and head as push run 49321028293; one unique source gate, inspect both event records if both complete."
       },
       "res12_source_pull_request": {
         "id": 49321041846,
-        "status": "QUEUED",
+        "status": "queued",
         "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
         "jobs": [
           {
             "id": 151764095649,
-            "os": "windows-2022",
-            "status": "QUEUED"
+            "name": "windows-2022 / import, drafts and separate-root restoration",
+            "status": "queued"
           },
           {
             "id": 151764096292,
-            "os": "ubuntu-24.04",
-            "status": "QUEUED"
+            "name": "ubuntu-24.04 / import, drafts and separate-root restoration",
+            "status": "queued"
           }
         ]
       },
       "product_source_installed": {
         "id": 49321028423,
-        "status": "QUEUED",
+        "status": "queued",
         "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
         "jobs": [
           {
             "id": 151764062750,
-            "os": "ubuntu-24.04",
-            "status": "QUEUED"
+            "name": "ubuntu-24.04 / source and installed wheel",
+            "status": "queued"
           },
           {
             "id": 151764064501,
-            "os": "windows-2022",
-            "status": "QUEUED"
+            "name": "windows-2022 / source and installed wheel",
+            "status": "queued"
           }
         ]
       },
       "live_receiver_product": {
         "id": 49307245062,
-        "status": "COMPLETED_CANCELLED",
+        "status": "pending",
         "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
         "jobs": [],
-        "effect": "No receiver product PASS; fresh current-head qualification remains required after integration."
+        "note": "Zero jobs allocated; do not mutate current receiver."
       }
     },
     "superseded_runs": [
@@ -883,26 +882,38 @@
         "id": 49319991035,
         "head_sha": "cfb1a8487e044e22ed2d4870220b33d5c0d7de0b",
         "status": "CANCELLED_OLD_HEAD"
-      }
+      },
+      49319990936,
+      49319999497,
+      49319999461,
+      49319991035,
+      49320453832,
+      49320453833,
+      49316582707,
+      49316582650
     ],
     "local_replay_after_fix": "Focused SQLite-backed exception-precedence harness reported 9/9 PASS on preceding head 2a79f091. The current head dee3aa449 adds three real LibraryApp/SQLite consumer regressions; they await exact-head CI. The 9/9 harness is not repository pytest or product acceptance.",
-    "scenario_marker": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-y7mxlb9%3Achat%3Ageneration-1:17]",
+    "scenario_marker": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-l6v7rq4%3Achat%3Ageneration-1:19]",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "receiver_mutated": false,
-    "consumer_verification": "Standard consumer path covered by new real LibraryApp/SQLite tests in carr-library/tests/e2e/test_catalog_tools.py; tests are committed but not yet executed by CI."
+    "consumer_verification": "Standard consumer path covered by new real LibraryApp/SQLite tests in carr-library/tests/e2e/test_catalog_tools.py; tests are committed but not yet executed by CI.",
+    "recorded_utc": "2026-12-14T15:23:47Z",
+    "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "branch": "resonance/product-completion-res11-catalog-stop-20261214-apstep15"
   },
   "res15_d11_receiver_overlap_apstep21_20261214": {
-    "recorded_utc": "2026-12-14T15:05:30Z",
-    "status": "OVERLAPPING_DRAFTS_CI_PENDING_DEPENDENCIES_NOT_RECEIVED",
+    "recorded_utc": "2026-12-14T15:23:47Z",
+    "status": "TWO_OPEN_DRAFTS_SHARE_RES11_SOURCE_WORKFLOW_CI_PENDING",
     "receiver": {
       "branch": "resonance/product-completion-current-20261204",
-      "sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2"
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "mutation": "none"
     },
     "candidates": [
       {
         "pr": 4350,
-        "title": "RES-11: settle catalog Stop after SQLite cleanup on live receiver",
+        "title": "RES-11: catalog report and quality Stop settlement on live receiver",
         "state": "OPEN_DRAFT",
         "base_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
         "head_sha": "dee3aa44988045b5fb9d725811386cc5846bfd29",
@@ -918,59 +929,17 @@
           "carr-library/tests/e2e/test_catalog_tools.py"
         ],
         "exact_runs": [
-          {
-            "id": 49321028293,
-            "event": "push",
-            "status": "queued",
-            "jobs": [
-              151764059545,
-              151764060579
-            ],
-            "scope": "RES-11 exact source"
-          },
-          {
-            "id": 49321041964,
-            "event": "pull_request",
-            "status": "pending",
-            "jobs": [
-              151764106393,
-              151764106680
-            ],
-            "scope": "RES-11 exact source; duplicate workflow/head event"
-          },
-          {
-            "id": 49321041846,
-            "event": "pull_request",
-            "status": "queued",
-            "jobs": [
-              151764095649,
-              151764096292
-            ],
-            "scope": "RES-12 durable import and Save All source"
-          },
-          {
-            "id": 49321028423,
-            "event": "push",
-            "status": "queued",
-            "jobs": [
-              151764062750,
-              151764064501
-            ],
-            "scope": "product source and installed wheel"
-          }
+          49321028293,
+          49321041964,
+          49321041846,
+          49321028423
         ],
-        "focused_replay": "4/4 cleanup-precedence branches PASS on CPython 3.13.5/Linux; fragment replay only, not repository CI.",
-        "consumer_tests": [
-          "test_read_preserves_primary_report_failure_when_rollback_and_close_fail",
-          "test_read_process_control_cleanup_interrupts_primary_report_failure",
-          "test_read_cleanup_only_failure_propagates_after_connection_close"
-        ]
+        "status_detail": "All four exact-head workflow records are queued/pending; source push and PR events are the same RES-11 workflow/head."
       },
       {
         "pr": 4352,
-        "title": "RES-11: qualify topic-tree read admission and bounded Windows pytest node ID",
-        "state": "OPEN_DRAFT_CANONICAL_BASE",
-        "base": "carr-library",
+        "title": "RES-11: qualify topic-tree read admission and bound Windows pytest node ID",
+        "state": "OPEN_DRAFT",
         "base_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
         "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
         "changed_paths": [
@@ -980,7 +949,6 @@
         "exact_runs": [
           {
             "id": 49317346186,
-            "event": "pull_request",
             "status": "queued",
             "jobs": [
               151750864756,
@@ -988,7 +956,7 @@
             ]
           }
         ],
-        "scope_received": false
+        "status_detail": "Canonical-based candidate; not received into the live receiver."
       }
     ],
     "overlap": {
@@ -996,56 +964,46 @@
       "finding": "PR #4350 adds catalog source/test selectors and product receiver trigger; PR #4352 adds topic-tree admission selector and bounded Windows node ID on canonical base. Compose both changes once on a fresh receiver head after #4342/#4344 dependencies; do not merge either workflow postimage independently."
     },
     "prerequisites": {
-      "pr4258": {
-        "state": "merged",
-        "receiver_contains_process_test": true,
-        "verified_by_compare": "receiver 9161bd33 is 235 commits ahead of PR base 6859a53; current compare includes test_res14_exclusive_publication_process.py"
-      },
       "pr4342": {
-        "state": "open_draft",
         "head_sha": "d5ed67e84bab1037e436d9a09e7fae806c7fce63",
-        "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
-        "exact_run": 49305729033,
-        "run_status": "queued",
-        "jobs": [
-          151709533521,
-          151709534172
-        ],
-        "scope_received": false
+        "run": 49305729033,
+        "status": "queued"
       },
       "pr4344": {
-        "state": "open_draft",
         "head_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
-        "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
-        "exact_run": 49307005104,
-        "run_status": "queued",
-        "jobs": [
-          151714045092,
-          151714045705,
-          151714045718,
-          151714045781,
-          151714045927
-        ],
-        "scope_received": false
+        "run": 49307005104,
+        "status": "queued"
       },
-      "receiver_compare_from_shared_base": {
-        "base_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
-        "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
-        "ahead_by": 10,
-        "behind_by": 0,
-        "receiver_changed_paths": [
-          ".github/workflows/res04-recording-preview-source.yml",
-          ".github/workflows/res14-update-path-publication-source.yml",
-          "carr-library/tests/packaging/test_res14_exclusive_publication_process.py"
-        ],
-        "finding": "D07 export and D03 reading-state scopes remain absent from the current receiver; their PR paths are disjoint from the receiver's ten-commit advance."
+      "pr4352": {
+        "head_sha": "01699e3a1a0b8e3ba11870aed0e7fd45c6da61ee",
+        "run": 49317346186,
+        "status": "queued"
       }
     },
     "verified_scope": "PR #4350 advanced to exact receiver candidate head dee3aa449; 9 changed paths, base receiver 9161bd33. Three real LibraryApp/SQLite consumer regressions are now present. Exact source, RES-12 and product runs are queued/pending. PR #4351 is closed; PR #4352 is the canonical-based topic-tree candidate. Both open candidates share .github/workflows/res11-convergence-source.yml. No merge or CEU promotion.",
-    "next_action": "Do not merge #4350 or #4351 separately. First consume existing exact runs for #4342 and #4344 and inspect full Windows/Ubuntu primary logs/JUnit; only after terminal PASS re-read current receiver preimages and receive their disjoint product/test paths by expected-head semantics. Then compose #4350 and #4351 workflow changes into one current-receiver selector/trigger postimage (retaining both test modules), run exact combined source and product qualification, inspect every job/artifact, and keep D11 historical CEU/Plan 6 statuses unchanged until the complete acceptance contract is met.",
+    "next_action": "Consume #4342 and #4344 exact source runs and receive their disjoint scopes first. Then re-read the live receiver and compose #4350 catalog selectors with #4352 topic-tree selector, preserving all existing selectors and broad trigger filters. Run exact combined Windows/Ubuntu source and product installed gates; inspect primary logs/JUnit. Do not merge either workflow postimage independently.",
     "new_done_ceu_ids": [],
     "closed_superseded_prs": [
       4351
+    ],
+    "superseded_candidates": [
+      {
+        "pr": 4351,
+        "state": "closed_unmerged",
+        "head_sha": "6afa2e5aa2502da034851a71b32e4b3175c0ffd9",
+        "superseded_by": 4352
+      }
+    ],
+    "shared_path": ".github/workflows/res11-convergence-source.yml",
+    "finding": "PR #4350 adds catalog report/quality source selectors; PR #4352 adds the topic-tree read-admission selector. The workflow files must be composed additively on a fresh receiver after #4342/#4344 are received and #4352's exact source gate/canonical reception is resolved. Never transplant either full workflow postimage independently.",
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false,
+    "scenario_marker": "[APSTEP:scenario-work%3Ascenario-mxmzo6r0-l6v7rq4%3Achat%3Ageneration-1:19]",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4350",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4342",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344"
     ]
   },
   "res15_d11_three-stage-cleanup-note-loss_apstep22_20261214": {
@@ -1143,5 +1101,27 @@
     "verified_scope": "Current PR #4350 metadata, branch ref, exact head file and current run/job states were re-read. Previous-head runs on 2a79 were cancelled after the head advanced; no old run is counted for dee3. #4351 is closed and #4352 is the current supplemental candidate. No receiver branch mutation or CEU promotion.",
     "next_action": "Do not move #4350 while its current exact runs are pending/queued. Inspect all Windows/Ubuntu logs, JUnit and installed-wheel artifacts after terminal success. After CI is terminal, fix the three-stage cleanup-note preservation defect with a budget-enabled regression, then requalify the exact successor. Independently consume #4342/#4344 exact gates and receive their disjoint scopes by expected-head semantics. Once prerequisites are received, compose #4350 and #4352 workflow selectors/trigger into one fresh receiver workflow postimage, run exact source plus full product source/installed qualification, and keep D11 CEU/Plan 6 status unchanged until acceptance.",
     "new_done_ceu_ids": []
+  },
+  "res15_d11_insights_budget_receiver_compatibility_20261214": {
+    "recorded_utc": "2026-12-14T15:23:47Z",
+    "pr": 4266,
+    "state": "OPEN_DRAFT_NO_CURRENT_RECEIVER_DELTA_PROVEN",
+    "donor_base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+    "donor_head_sha": "44c5283fb534d1d10558a27f12654ff966f26524",
+    "receiver_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+    "receiver_files": {
+      "application_py_sha": "d7fdb166ecdcb1639371ecd00f66e225ef46b389",
+      "insights_py_sha": "c8b20c64444dd91537473a0f47a5e015e27fcc4a",
+      "res11_source_workflow_sha": "a33df944d6687537178882cd6bf60c0407025fdc",
+      "product_workflow_sha": "043239aba464fd13efffa264527ca9292aa82321"
+    },
+    "finding": "On the live receiver, LibraryApp._search_read() already calls budget.check() after the with self.read(...) block exits; analyze_catalog() already uses _search_read(). The proposed _settled_catalog_read() adds a duplicate post-read check and no distinct current-receiver failure has been demonstrated. Donor baseline 4 FAIL/2 PASS is scoped to its old base/head and does not transfer to receiver 9161bd33.",
+    "selector_gap": "The donor adds tests/catalog/test_insights_budget.py to res11-convergence-source.yml, but the live product workflow PRODUCT_REQUIRED_SUITES does not include that test module. If the donor test is retained, it needs source+installed product selection too.",
+    "donor_evidence": "Comment 7690234090 reports donor-branch SQLite replay baseline 4 FAIL/2 PASS and corrected 6 PASS; exact donor run 49230142643 remains queued. Full LibraryApp/installed/native NOT_RUN. Evidence qualifies donor head only.",
+    "review_comment_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4266#issuecomment-7704077468",
+    "next_action": "Do not transplant the wrapper or count the donor as receiver acceptance. Replay the late Stop/deadline cases against receiver 9161bd33; retain only if a distinct failure remains. If retained, add test_insights_budget.py to PRODUCT_REQUIRED_SUITES as well as the source selector.",
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false,
+    "receiver_mutated": false
   }
 }
