@@ -217,3 +217,76 @@ def test_noninteger_verification_state_is_not_unverified(app,config):
     revision=app.add(config,verified=0.0)
     with pytest.raises(ValueError,match='section text'):
         app.load(revision)
+
+
+@pytest.mark.parametrize('boundary,message', [
+    ('missing_header', 'book is unavailable'),
+    ('missing_extraction', 'extraction revision is unavailable'),
+    ('different_original', 'differs from its original extraction'),
+])
+def test_stop_after_negative_epub_query_before_diagnostic(app, config, boundary, message):
+    current = 'metadata-revision'
+    if boundary != 'missing_header':
+        app.add(config, revision=current)
+    if boundary == 'different_original':
+        base = app.add(config, raw='Different original text')
+    else:
+        base = digest(canonical(['library', 'book', ASSET,
+                                json.dumps(config, ensure_ascii=True, sort_keys=True)]))
+
+    def reached(statement):
+        if boundary == 'missing_header':
+            return 'SELECT r.asset,m.title' in statement
+        if boundary == 'missing_extraction':
+            return 'SELECT 1 FROM revision r JOIN sealed' in statement
+        return 'FROM page' in statement and base in statement and 'ordinal=' in statement
+
+    before = tuple(app.db.iterdump())
+    with pytest.raises(ValueError, match=message):
+        app.load(current)
+    app.statements.clear()
+    with pytest.raises(InterruptedError, match='cancelled'):
+        app.load(current, cancelled=lambda: any(reached(q) for q in app.statements))
+    assert tuple(app.db.iterdump()) == before
+    with pytest.raises(ValueError, match=message):
+        app.load(current)
+
+    if boundary == 'missing_header':
+        app.add(config, revision=current)
+    if boundary == 'different_original':
+        app.db.execute('UPDATE page SET raw=?, digest=? WHERE revision=?', (RAW, digest(RAW), base))
+    else:
+        app.add(config)
+    result = app.load(current)
+    assert result.raw_text == RAW and result.identity.revision == current
+    assert result.alternatives == ((1, 'Опис 😀'),) and not result.verified
+
+
+def test_stop_after_ebook_list_limit_observation_before_diagnostic(app):
+    app.db.executescript('''
+        ALTER TABLE source_metadata ADD COLUMN author;
+        ALTER TABLE source_metadata ADD COLUMN edition_label;
+        CREATE TABLE active(workspace,edition,revision);
+    ''')
+    for i in range(501):
+        edition, revision = f'edition-{i}', f'revision-{i}'
+        app.db.execute('INSERT INTO catalog_edition VALUES(?,?,?)', ('library', edition, ASSET))
+        app.db.execute('INSERT INTO revision VALUES(?,?,?,?,?)', (revision, 'library', edition, ASSET, '{}'))
+        app.db.execute('INSERT INTO sealed VALUES(?)', (revision,))
+        app.db.execute('INSERT INTO active VALUES(?,?,?)', ('library', edition, revision))
+        app.db.execute('INSERT INTO source_metadata VALUES(?,?,?,?,?,?)',
+                       ('library', edition, revision, f'Книга {i}', 'Автор', 'Видання'))
+    before = tuple(app.db.iterdump())
+    with pytest.raises(ValueError, match='at most 500'):
+        ebook.list_ebooks(app, 'library')
+    app.statements.clear()
+    with pytest.raises(InterruptedError, match='cancelled'):
+        ebook.list_ebooks(app, 'library', cancelled=lambda: any('LIMIT 501' in q for q in app.statements))
+    assert tuple(app.db.iterdump()) == before
+    with pytest.raises(ValueError, match='at most 500'):
+        ebook.list_ebooks(app, 'library')
+    app.db.execute('DELETE FROM active WHERE edition=?', ('edition-500',))
+    books = ebook.list_ebooks(app, 'library')
+    assert len(books) == 500
+    assert {book.edition_id for book in books} == {f'edition-{i}' for i in range(500)}
+    assert all(book.workspace == 'library' and book.author == 'Автор' for book in books)

@@ -103,10 +103,12 @@ def _chapters(db, identity, *, cancelled=lambda: False):
     # extraction settings. Keep its original deterministic import as the text
     # and section-index reference instead of mistaking the new ID for corruption.
     _cancelled(cancelled)
-    if not db.execute('SELECT 1 FROM revision r JOIN sealed s ON s.revision=r.id '
+    original_revision = db.execute('SELECT 1 FROM revision r JOIN sealed s ON s.revision=r.id '
             'WHERE r.id=? AND r.workspace=? AND r.edition=? AND r.asset=? AND r.config=?',
             (baseline, identity.workspace, identity.edition_id,
-             identity.asset_sha256, row[0])).fetchone():
+             identity.asset_sha256, row[0])).fetchone()
+    _cancelled(cancelled)
+    if not original_revision:
         raise ValueError('The original EPUB extraction revision is unavailable.')
     chapters = []
     descriptions = []
@@ -169,9 +171,9 @@ def list_ebooks(app, workspace, *, authorized_topic=None, cancelled=lambda: Fals
             JOIN source_metadata m ON m.workspace=e.workspace AND m.edition=e.id AND m.revision=r.id
             WHERE e.workspace=? AND f.mime='application/epub+zip'
             ORDER BY m.title COLLATE NOCASE,e.id COLLATE BINARY LIMIT 501''', (workspace,)).fetchall()
+        _cancelled(cancelled)
         if len(rows) > 500:
             raise ValueError('This EPUB list supports at most 500 editions per library.')
-        _cancelled(cancelled)
         return tuple(EbookBook(workspace, row[0], row[1], row[2], row[3] or 'Unknown author',
                               row[4] or '', row[5]) for row in rows)
 
@@ -205,10 +207,10 @@ def read_ebook_section(app, workspace, edition_id, revision, position, *,
             JOIN source_metadata m ON m.workspace=r.workspace AND m.edition=r.edition AND m.revision=r.id
             WHERE r.workspace=? AND r.edition=? AND r.id=?''',
             (workspace, edition_id, revision)).fetchone()
+        _cancelled(cancelled)
         if row is None:
             raise ValueError('The EPUB book is unavailable in this library.')
         identity = Identity(workspace, edition_id, row[0], revision)
-        _cancelled(cancelled)
         app._retained_source(db, workspace, identity, cancelled=cancelled)
         result = _chapters(db, identity, cancelled=cancelled)
         if result is None:
@@ -226,6 +228,7 @@ def read_ebook_section(app, workspace, edition_id, revision, position, *,
         if baseline != revision:
             _cancelled(cancelled)
             original = _section_row(db, baseline, position)
+            _cancelled(cancelled)
             if (original is None or type(original[4]) is not int
                     or tuple(original) != tuple(page)):
                 raise ValueError('The EPUB section differs from its original extraction.')
