@@ -8044,5 +8044,36 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/852a53a585b8a39c85e67e7a6acc52a26126d65a"
     ],
     "next_action": "Do not dispatch duplicates or move any queued branch. Consume the four exact runs above; preserve #4357 as draft because its fixture is incomplete. After the full #4324 fixture and #3933 source/policy gates are terminal PASS, re-read the 14 staged paths and 12 source pins at current receiver 852a53a, adapt the evolved windows_job API, add the five missing staged paths (including prepare_p8_windows.py and source-lock.json), and atomically reseal source-lock against accepted postimage SHA-256 values. Actual P8 model/native acceptance still requires explicit authorization and the two already-sealed external inputs in an authorized local Windows staging environment. Keep D17-B IN_PROGRESS and D17-C BLOCKED."
+  },
+  "res13_res12_d17b_scandir_fixture_20261214": {
+    "status": "IN_PROGRESS_EXACT_FIXTURE_PR_QUEUED",
+    "candidate_sha": "1fb6077012897207896679dd3c50d45bf9876a5d",
+    "receiver_sha": "852a53a585b8a39c85e67e7a6acc52a26126d65a",
+    "tree": "d1eec8f46cfa190f545d3278facaa5d851da8907",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4361",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1fb6077012897207896679dd3c50d45bf9876a5d",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49260995043/job/151554651519",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333182704"
+    ],
+    "verified_scope": "Original predecessor Windows integrated source run 49260995043 job151554651519 had 1 PASS/5 FAIL in retained directory-identity module, all AttributeError Scan.close. Current fixture preimage unchanged; production audio/jobs.py uses direct resource.close in _close_stage_resource. Existing test adapter now delegates __exit__ to close and preserves scanner close and replacement callback; all six original tests/assertions unchanged. Exact compare ahead1/behind0, two files only: test preimage42336cebe1b2b546a1e6f132d74c60e45ece0ab5 →2987d654ae9d312613508148b260cdb40cf9f4c7; product workflow206bd3361933b6c443f8c99660df4039c2d19c86 →1007087f13f4b9b15bddf8dc0cb967ee54ce7610, one additive selector 55→56 unique; both blobs read back. Local Linux reconstructed fragment/test replay with real temporary files 1 PASS/5 FAIL before, 6 PASS/0 FAIL after; local reconstructed test blob differs from remote so no exact full-checkout/native verdict. Original fail preserved; no production code, policy or final package changes.",
+    "local_replay": {
+      "before": {
+        "passed": 1,
+        "failed": 5,
+        "junit_sha256": "b2b9d64de57cbdd98c6106ad54c44f8113274f6144d7d14fd097cdbb9d7003f6"
+      },
+      "after": {
+        "passed": 6,
+        "failed": 0,
+        "junit_sha256": "4888d470dc7ee7d41894ae9f834f37913144e682713471e5db31d67d24a8eeb9"
+      },
+      "source_fragment_sha256": "e0361081c92cc521fcaf133c00b1959da61df588c7244d8c5b7ca8b49573a260"
+    },
+    "pending_pr": 4361,
+    "pending_run": 49333182704,
+    "blocker": "Exact dual-OS source/development-installed qualification queued; no whole D17-B acceptance.",
+    "next_action": "Consume natural run 49333182704 terminal logs/JUnit (all six existing directory cases per applicable source and installed modes; no unexpected skip), compare latest receiver test preimage and additive selector union with #4167 and other domain changes; normal expected-head reception only. No new duplicate workflow/dispatch, final package or CEU promotion.",
+    "updated_utc": "2026-12-14T16:16:00Z"
   }
 }
