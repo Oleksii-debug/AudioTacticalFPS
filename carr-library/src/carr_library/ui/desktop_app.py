@@ -1111,10 +1111,14 @@ class DesktopFrame(WorkspaceFrame):
 
     def _finish_job_controls(self):
         snapshot = getattr(self, '_job_control_state', None)
+        # Retire the terminal callback before native restoration can reenter,
+        # but keep admission closed until the old controls have settled.
         self._job_control_state = None
-        self.working = self.busy = False
-        if snapshot is not None:
-            snapshot.restore(self)
+        try:
+            if snapshot is not None:
+                snapshot.restore(self)
+        finally:
+            self.working = self.busy = False
 
     def _open_workspace(self, workspace, topic=None):
         self.refresh_scopes()

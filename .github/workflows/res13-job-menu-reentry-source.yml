@@ -5,6 +5,7 @@ on:
     branches: [resonance/product-completion-current-20261204]
     paths:
       - 'carr-library/src/carr_library/ui/job_control_state.py'
+      - 'carr-library/src/carr_library/ui/desktop_app.py'
       - 'carr-library/tests/ui/test_res13_job_control_state.py'
       - '.github/workflows/res13-job-menu-reentry-source.yml'
 
@@ -63,12 +64,15 @@ jobs:
           from xml.etree import ElementTree as ET
           tree = ET.parse('menu-reentry-results/pytest.xml')
           cases = tree.findall('.//testcase')
-          assert len(cases) >= 286, len(cases)
+          assert len(cases) >= 294, len(cases)
           assert all(case.find(kind) is None for case in cases for kind in ('failure', 'error', 'skipped'))
           names = [case.get('name', '') for case in cases]
           assert sum(n.startswith('test_menu_admission_reentry_refuses_submit_and_allows_retry[') for n in names) == 3
           assert sum(n.startswith('test_terminal_menu_restore_tracks_identity_during_enable_callback[') for n in names) == 4
-          print(f'PASS: {len(cases)} source cases; all seven new job-menu regressions; no fail/skip.')
+          assert sum(n.startswith('test_job_restoration_keeps_admission_closed_until_controls_settle[') for n in names) == 6
+          assert names.count('test_duplicate_terminal_callback_during_restore_does_not_deliver_twice') == 1
+          assert names.count('test_success_callback_may_admit_next_job_after_restoration') == 1
+          print(f'PASS: {len(cases)} source cases; all fifteen job-menu regressions; no fail/skip.')
           PY
           git diff --exit-code
       - name: Preserve exact source evidence
