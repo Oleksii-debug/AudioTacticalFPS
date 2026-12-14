@@ -1862,7 +1862,7 @@
     "whole_criterion_promoted": false,
     "common_candidate_changed": false
   },
-  "updated_utc": "2026-12-14T13:26:40Z",
+  "updated_utc": "2026-12-14T14:20:04.108Z",
   "latest_res15_20261214_p8_loopback_gate_failure_and_repair": {
     "status": "IN_PROGRESS",
     "candidate_sha": "fa058399e31c8c0ea2821fd915679b9437c9ee6e",
@@ -2081,6 +2081,39 @@
     "blocker": "#4204 Windows gate pending, current receiver changed materially (application.py and CI), overlapping QueryActions/QueryDialogs and QueryManager.run/list must be composed without dropping existing selectors. D12-B actual isolated P8 and independent V3-08 unchanged.",
     "next_action": "Consume natural integrated product49296993642 and remaining #4204 Windows151515421682, preserve source-qualified #4300/#4255 and integrate method-level nonoverlapping changes with #4204/#4250 on fresh current receiver. #4253 already merged and read back; do not repeat or remerge. No further unchanged original CI. Preserve D12-A historical DONE and D12-B actual quality gates.",
     "updated_utc": "2026-12-14T13:26:40Z",
+    "new_done_ceu_ids": []
+  },
+  "res15_20261214_4204_terminal_donor_successor": {
+    "id": "res15-4204-terminal-donor-and-receiver-anchored-successor",
+    "status": "DONOR_DUAL_OS_PASS_SUCCESSOR_PENDING",
+    "candidate_sha": "f32d4a00505b3de0fb290215b86dfd9daf6dd1e7",
+    "tested_sha": "797438f84cdcb6eafec93c9a3b4714e864e24a2f",
+    "observed_product_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "release_candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "verified_scope": "Independent terminal Windows primary log 49249411447/job/151515421682: exact checkout and RES11_TESTED_SHA; 5/5 preflight plus 115/115 main required groups, 120 PASS receipts, 118 distinct modules, 5117 executions/5031 distinct module-case results, zero failed/skipped/nonzero; topic search 28, saved-query binding 23, query UI 33 incl final read/format and scope transitions. Windows artifact 16755218500 uploaded 96808 bytes with reported SHA256 5c407dae2c91e37c949d30a872f992b284575da8e13278c03f7df1c8d384810f (not independently downloaded/rehashed). Prior independently accepted Linux same 5031 distinct results, not summed as distinct tests. Other agent already composed #4204 f32d4a00 from live 379e38d6; independently confirmed all four source/test postimages equal tested donor and original preimages still on observed 1043895e. Convergence workflow on successor ff193757dd8f8c828075704b612f0b90d1c32e64 exactly adds one UI test selector to live/base c18e5a10ebd6b8a2acff10086e5465bfce6f0059, no removals; both saved-query binding and search-read-settlement retained. Live 1043895e is four ahead of 379e38d6, only recording-preview workflow changed. Successor diverges 8 ahead/4 behind live and five target paths; do not merge until exact successor gate 49298195472 terminal and fresh compatibility recheck. Both jobs queued. No duplicate CI, no runtime edit, no whole candidate/native/installed or new CEU claim.",
+    "postimages": {
+      "carr-library/src/carr_library/research/query_manager.py": "4c0cfff1ace5bed7d1ab5947cfabee72b46314a9",
+      "carr-library/src/carr_library/ui/query_manager.py": "e1038f7751ed2830ad600637bb5c66143fbc334c",
+      "carr-library/tests/research/test_res11_saved_query_binding.py": "2d2f3b649445c30e4f1f559fb2b69132e4bb8550",
+      "carr-library/tests/ui/test_query_manager_actions.py": "1078890c9c649e630253733c6de1b348a37b1611"
+    },
+    "pending_pr": [
+      4204
+    ],
+    "pending_run": [
+      49298195472
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49249411447/job/151515421682",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49249411447/job/151515421944",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49249411447/artifacts/16755218500",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4204#issuecomment-7700629440",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f32d4a00505b3de0fb290215b86dfd9daf6dd1e7",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49298195472"
+    ],
+    "blocker": "Exact receiver-anchored dual-OS jobs 151683146979 and 151683147523 queued; independent P8 actual parity, V3-08 quality, authorized resource preparation, rights, physical/manual and D17 final release unchanged.",
+    "next_action": "Consume 49298195472 primary logs once terminal; recheck current #2204 and method-level overlap with #4255/#4300/#4250, all selectors and target dependencies before permitted expected-head reception. Do not separately remerge #4195 or repeat donor tests. Keep elected candidate, Plan 7, both DONE routes and existing statuses unchanged.",
+    "updated_utc": "2026-12-14T14:20:04.108Z",
     "new_done_ceu_ids": []
   }
 }
