@@ -133,3 +133,73 @@ def test_short_profile_requires_the_actual_private_mkdir_capability(
     monkeypatch.setattr(office_profile, 'sys', SimpleNamespace(version_info=version))
     monkeypatch.setattr(office_profile.tempfile, 'gettempdir', lambda: str(root))
     assert office_profile.short_profile_root() == (root if supported else None)
+
+
+@pytest.mark.parametrize('primary_type', [InterruptedError, ConversionError,
+                                           KeyboardInterrupt, SystemExit])
+@pytest.mark.parametrize('cleanup_kind', ['replacement', 'rmtree'])
+def test_profile_cleanup_preserves_primary_and_retry(
+        roots, monkeypatch, primary_type, cleanup_kind):
+    root, stage = roots
+    original = stage / 'оригінал.txt'
+    original.write_bytes(b'unchanged source')
+    primary = primary_type('primary conversion outcome')
+    cleanup = OSError('secondary cleanup failure')
+    real_rmtree = office_profile.shutil.rmtree
+
+    with monkeypatch.context() as scoped:
+        with pytest.raises(primary_type) as captured:
+            with office_profile.separate_profile(root, stage) as receipt:
+                path = Path(receipt['path'])
+                (path / 'owned').write_bytes(b'owned')
+                if cleanup_kind == 'replacement':
+                    moved = path.with_name(path.name + '-moved')
+                    path.rename(moved)
+                    path.mkdir()
+                    (path / 'foreign').write_bytes(b'preserve')
+                else:
+                    def fail_owned(value, *args, **kwargs):
+                        if Path(value) == path:
+                            raise cleanup
+                        return real_rmtree(value, *args, **kwargs)
+                    scoped.setattr(office_profile.shutil, 'rmtree', fail_owned)
+                raise primary
+    assert captured.value is primary
+    assert any('profile cleanup also failed' in note for note in primary.__notes__)
+    assert original.read_bytes() == b'unchanged source'
+    if cleanup_kind == 'replacement':
+        assert (path / 'foreign').read_bytes() == b'preserve'
+        assert (moved / 'owned').read_bytes() == b'owned'
+    else:
+        assert (path / 'owned').read_bytes() == b'owned'
+
+    # A failed cleanup is not an acknowledged result. A new operation must
+    # still be able to create, admit and remove its own independent profile.
+    with office_profile.separate_profile(root, stage) as retry:
+        retry_path, _ = office_profile.admit_profile(retry, stage)
+        assert retry_path != path
+    assert not retry_path.exists()
+    assert original.read_bytes() == b'unchanged source'
+
+
+def test_profile_cleanup_failure_without_primary_is_not_success(roots, monkeypatch):
+    root, stage = roots
+    failure = OSError('standalone cleanup failure')
+    real_rmtree = office_profile.shutil.rmtree
+
+    with monkeypatch.context() as scoped:
+        with pytest.raises(OSError) as captured:
+            with office_profile.separate_profile(root, stage) as receipt:
+                path = Path(receipt['path'])
+                (path / 'owned').write_bytes(b'owned')
+
+                def fail_owned(value, *args, **kwargs):
+                    if Path(value) == path:
+                        raise failure
+                    return real_rmtree(value, *args, **kwargs)
+                scoped.setattr(office_profile.shutil, 'rmtree', fail_owned)
+    assert captured.value is failure
+    assert (path / 'owned').read_bytes() == b'owned'
+    with office_profile.separate_profile(root, stage) as retry:
+        retry_path, _ = office_profile.admit_profile(retry, stage)
+    assert not retry_path.exists()

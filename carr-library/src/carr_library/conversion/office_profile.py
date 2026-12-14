@@ -70,13 +70,23 @@ def separate_profile(root, stage):
         raise ConversionError('Not enough free disk for the private LibreOffice profile.')
     path = Path(tempfile.mkdtemp(prefix=_PREFIX, dir=root))
     identity = _identity(path)
+    primary = None
     try:
         check_profile(path, identity)
         yield dict(path=str(path), identity=list(identity))
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
         # Never recursively delete a replacement or a substituted reparse point.
-        check_profile(path, identity)
-        shutil.rmtree(path)
+        try:
+            check_profile(path, identity)
+            shutil.rmtree(path)
+        except Exception as cleanup_error:
+            if primary is None:
+                raise
+            primary.add_note('Private LibreOffice profile cleanup also failed: '
+                             + type(cleanup_error).__name__)
 
 
 def admit_profile(receipt, stage):
