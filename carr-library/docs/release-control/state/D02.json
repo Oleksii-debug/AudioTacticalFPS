@@ -2074,7 +2074,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
   },
-  "updated_utc": "2026-12-14T17:51:04.954Z",
+  "updated_utc": "2026-12-14T17:53:11.593Z",
   "res02_selector_omission_recheck_pr4374_20261214": {
     "recorded_utc": "2026-12-14T17:38:20.746Z",
     "status": "LATEST_SELECTOR_HEAD_OMITS_READER_SOURCE_EXACT_RUN_NOT_CREATED",
@@ -2187,6 +2187,53 @@
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4374",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49348936474",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970"
+    ],
+    "new_done_ceu_ids": [],
+    "whole_criterion_promoted": false
+  }
+,
+  "res02_book_source_selector_83_union_4380_20261214": {
+    "recorded_utc": "2026-12-14T17:53:11.593Z",
+    "status": "83_SUITE_CURRENT_SELECTOR_INCLUDES_BOOK_SOURCE_EXACTLY_ONCE",
+    "direction": "D02-A",
+    "receiver_sha": "d51f87eebcf2406aea7341f38c6686ce32a051da",
+    "selector_pr": 4380,
+    "selector_head": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
+    "selector_blob": "f6e18f60d59598366c1688bb1fca0e14ea4174eb",
+    "selector_count": 83,
+    "unique_count": 83,
+    "book_source_path": "tests/reader/test_book_source.py",
+    "book_source_occurrences": 1,
+    "book_source_blob": "01beace7f91b194210e96a4663fdf9561ce07e19",
+    "donor_pr": 4216,
+    "donor_run": 49216820970,
+    "donor_run_status": "success",
+    "donor_jobs": "6/6",
+    "donor_module_result": "28/28 PASS, zero FAIL/SKIP",
+    "exact_runs": [
+      {
+        "id": 49350451540,
+        "scope": "83-suite product Source+Installed",
+        "status": "queued",
+        "jobs": [
+          151868927860,
+          151868928392
+        ]
+      },
+      {
+        "id": 49350451297,
+        "scope": "RES-08 playback source",
+        "status": "queued"
+      }
+    ],
+    "supersedes": "The earlier #4374 71-suite and #4376 64-suite selector reviews. #4380 is the newer 83-suite candidate and already includes book_source exactly once.",
+    "next_action": "Do not mutate #4380 while its product and RES-08 runs are queued. Consume exact #4380 jobs and inspect JUnit plus installed wheel origins. If accepted, recompose onto the then-live receiver without adding book_source again; retain exactly one occurrence and require fresh exact-head Source+Installed qualification after all remaining donor deltas.",
+    "verified_scope": "The reader-source regression file is present in the live receiver and donor run 49216820970 passed 28/28 with 6/6 jobs. The latest 83-suite selector contains the file exactly once. This is selector coverage only until #4380 exact product run is terminal; no D02 CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4216",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49216820970"
     ],
