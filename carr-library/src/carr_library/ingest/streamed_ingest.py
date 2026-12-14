@@ -1,6 +1,7 @@
 """Streamed text through the existing Ingest journal and atomic publisher."""
 from contextlib import closing
 import json
+import sqlite3
 from pathlib import Path
 
 from .pipeline import Ingest, IngestError, canonical, digest
@@ -145,10 +146,17 @@ class StreamedTextIngest(Ingest):
             existing = self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?', (job,)).fetchone()[0]
             if existing > row['count']:
                 raise IngestError('streamed checkpoint count mismatch')
-            previous = iter(self._rows(job, existing))
             performed = 0
-            with closing(fragments(path, self.profile, expected_digest=plan.digest,
-                    expected_size=plan.size, expected_identity=plan.identity, cancelled=cancelled)) as incoming:
+            # Close an owned checkpoint cursor even when validation or an early
+            # return leaves rows unread. A failed rollback may have already
+            # closed the journal; cursor cleanup must preserve the primary Stop.
+            from ..audio.jobs import _close_stage_resource
+            with _close_stage_resource(self._rows(job, existing),
+                    label='SQLite streamed checkpoint reader',
+                    close_errors=(OSError, sqlite3.Error)) as previous, \
+                    closing(fragments(path, self.profile, expected_digest=plan.digest,
+                            expected_size=plan.size, expected_identity=plan.identity,
+                            cancelled=cancelled)) as incoming:
                 for ordinal, fragment in enumerate(incoming, 1):
                     check_cancelled(cancelled)
                     if ordinal <= existing:
@@ -166,8 +174,8 @@ class StreamedTextIngest(Ingest):
                         self.db.execute('INSERT INTO checkpoint VALUES(?,?,?,?)',
                                         (job, ordinal, payload, digest(payload)))
                     performed += 1
-            if next(previous, None) is not None:
-                raise IngestError('streamed checkpoint sequence changed')
+                if next(previous, None) is not None:
+                    raise IngestError('streamed checkpoint sequence changed')
             if performed >= max_steps:
                 return self.inspect(workspace, job)
             check_cancelled(cancelled)
