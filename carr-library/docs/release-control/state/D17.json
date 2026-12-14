@@ -4890,7 +4890,7 @@
       49275269391
     ]
   },
-  "updated_utc": "2026-12-14T13:39:35.700Z",
+  "updated_utc": "2026-12-14T14:12:53.560Z",
   "res15_live_receiver_audit_20261214": {
     "status": "AUDIT_COMPLETE_NO_CEU_PROMOTION",
     "recorded_utc": "2026-12-14T13:35:28.399Z",
@@ -5359,5 +5359,80 @@
       "native_egress": "NOT_MEASURED"
     },
     "next_action": "Only an authorized operator with both already-sealed local model bundles and OS-isolated native Linux execution may run the one-time command. If any precondition is absent, do not download/acquire resources or run; keep D17-B IN_PROGRESS. After a completed trace, preserve original ordinary FAIL and evaluate independently under the original frozen quality/parity gates; this diagnostic is not quality acceptance."
+  },
+  "res15_a01_live_receiver_refresh_apstep17_20261214": {
+    "status": "A01_CANDIDATE_NOT_ACCEPTED_EXACT_HEAD_PRODUCT_RUN_STALE",
+    "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "canonical_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2",
+    "canonical_merge_base_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "previous_receiver_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+    "receiver_tail_compare": {
+      "status": "ahead",
+      "ahead_by": 4,
+      "behind_by": 0,
+      "changed_paths": 1,
+      "only_path": ".github/workflows/res04-recording-preview-source.yml",
+      "additions": 19,
+      "deletions": 0
+    },
+    "canonical_compare": {
+      "status": "diverged",
+      "ahead_by": 2099,
+      "behind_by": 4,
+      "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "compare_file_count": 300
+    },
+    "old_product_run": {
+      "id": 49296993642,
+      "head_sha": "379e38d635d90131831ce38ee3af8473e88e83de",
+      "status": "PENDING",
+      "jobs": 0
+    },
+    "current_head_pr_workflows": {
+      "total": 23,
+      "pending": [
+        49303383113,
+        49303383119,
+        49303383373
+      ],
+      "queued": [
+        49303383127,
+        49303383233,
+        49303383186,
+        49303383178,
+        49303383238,
+        49303383130,
+        49303383352,
+        49303383441,
+        49303383131,
+        49303383144,
+        49303383425,
+        49303383201
+      ],
+      "skipped": [
+        49303383200,
+        49303383205,
+        49303383325,
+        49303383303,
+        49303383266,
+        49303383117,
+        49303383193,
+        49303383302
+      ],
+      "terminal_failures": 0
+    },
+    "product_workflow_path_filter": "push on resonance/product-completion-*; paths include the product workflow itself, carr-library/src, tests, scripts, packaging and pyproject. The current four-commit tail changed only a separate RES-04 workflow, so no current-head product-completion run was created.",
+    "verified_scope": "A01 current live refs, ancestry and donor reconciliation were rechecked. Current receiver is four commits ahead of the previous receiver checkpoint with one workflow-only path; canonical compare remains four commits behind. Existing donor #3045's five exact postimages and #3006's 10 exact / 8 evolved / 0 absent path reconciliation remain applicable because the receiver tail touched none of those product paths. #3307/#4059/#4068 are already ancestors. Old product run 49296993642 remains pending with zero jobs on superseded SHA 379e; current head has 23 child PR workflows (3 pending, 12 queued, 8 skipped, no failures), but no exact-head product completion run. Therefore A01 is not accepted and RELEASE candidate remains unchanged.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1043895efd83b8c880a00e5285942c4e4692e077",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/34f3299ec880fcd076fa4d595ccf82587cf466c2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49296993642",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383113",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383119",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303383373"
+    ],
+    "next_action": "Do not move the receiver or change RELEASE while the existing product run is pending. Consume run 49296993642 only if it reaches terminal; its SHA is not current head. Obtain exact-head product qualification on a material receiver SHA using the existing product workflow, then reconcile canonical ancestry with a non-destructive expected-head merge and verify exact source/native/runtime evidence. Do not use an empty commit or claim A01 DONE."
   }
 }
