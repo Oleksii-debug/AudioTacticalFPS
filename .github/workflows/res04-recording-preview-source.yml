@@ -161,7 +161,7 @@ jobs:
           import re
           from pathlib import Path
           log = Path('recording-preview-results/monitor-cancel.txt').read_text(encoding='utf-8')
-          rows = re.findall(r'^PASS: tests/audio/test_res04_monitor_cancel\\.py: junit_passed=(\\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          rows = re.findall(r'^PASS: tests/audio/test_res04_monitor_cancel\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
           if len(rows) != 1 or int(rows[0]) < 22:
               raise SystemExit('Missing complete live-monitor cancellation receipt (22 cases minimum).')
           PY
