@@ -12,6 +12,8 @@ env:
   TRANSFORMERS_OFFLINE: '1'
 jobs:
   english:
+    # Completed at run 49252793961; retain the immutable negative result, do not repeat.
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -84,7 +86,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git hash-object carr-library/scripts/observe_res03_udracor.py)" = "46a0e584a73d88b8e07b5807c1ff5a64f2ea9aa6"
+          test "$(git hash-object carr-library/scripts/observe_res03_udracor.py)" = "df35586b3e36dd5fffbdc7c4d55bd18491cbd7c2"
           python3 -B carr-library/scripts/observe_res03_udracor.py candidate d107c637ec68533a098e76bf8b48470c1bb07f3a eeea5b1425405b691eb1c006e915c2d5b349e341 udracor "$RUNNER_TEMP/ukrainian.json"
       - name: Upload aggregate receipt only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
