@@ -260,3 +260,43 @@ def test_streamed_start_stop_never_admits_or_changes_job(tmp_path, monkeypatch, 
     with closing(sqlite3.connect(journal)) as reopened:
         assert reopened.execute('SELECT state FROM job').fetchall() == [('complete',)]
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('profile', [TextProfile(), LargeTextProfile()], ids=['v1', 'v2'])
+def test_streamed_validation_failure_releases_reader_before_reopen(tmp_path, profile):
+    journal = tmp_path / 'imports.sqlite'
+    catalog = tmp_path / 'library.sqlite'
+    path = tmp_path / 'Ґанок.txt'
+    original = ('First\r\n' + 'x' * FRAGMENT_CHARS + '\fДруге джерело').encode('utf-8')
+    path.write_bytes(original)
+    with closing(Storage(catalog)) as storage:
+        with closing(StreamedTextIngest(journal, storage, profile=profile)) as ingest:
+            job = ingest.start('A', 'edition', path.parent, path.name)
+            result = ingest.run('A', job, path.parent, path.name, max_steps=2)
+            assert result['state'] == 'pending' and result['completed'] == 2
+            saved = ingest.db.execute('SELECT payload,digest FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()
+            value = json.loads(saved['payload'])
+            value['raw_text'] += 'corrupt'
+            payload = canonical(value)
+            ingest.db.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1', (payload, digest(payload), job))
+            with pytest.raises(IngestError, match='streamed checkpoint differs from exact original bytes') as retained:
+                ingest.run('A', job, path.parent, path.name)
+            assert ingest.inspect('A', job)['state'] == 'failed'
+            assert not ingest.db.in_transaction
+            assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
+        # Keep the error and its traceback alive across connection close. The
+        # unfinished SQLite cursor must not retain a shared lock on the journal.
+        assert retained.value.__traceback__ is not None
+        with closing(sqlite3.connect(journal, timeout=0, isolation_level=None)) as fresh:
+            fresh.execute('UPDATE checkpoint SET payload=?,digest=? WHERE job=? AND ordinal=1', (saved['payload'], saved['digest'], job))
+            assert fresh.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        with closing(StreamedTextIngest(journal, storage, profile=profile)) as reopened:
+            reopened.retry('A', job)
+            assert reopened.run('A', job, path.parent, path.name)['state'] == 'complete'
+            assert reopened.run('A', job, path.parent, path.name)['state'] == 'complete'
+            assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
+            pages = [row[0] for row in storage.db.execute('SELECT raw FROM active_page ORDER BY ordinal')]
+            assert (pages[0] + pages[1] + '\f' + pages[2]).encode('utf-8') == original
+            assert path.read_bytes() == original
+            storage.check()
+        assert retained.value.__traceback__ is not None

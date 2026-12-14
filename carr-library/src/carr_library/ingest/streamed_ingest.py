@@ -148,10 +148,13 @@ class StreamedTextIngest(Ingest):
             existing = self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?', (job,)).fetchone()[0]
             if existing > row['count']:
                 raise IngestError('streamed checkpoint count mismatch')
-            previous = iter(self._rows(job, existing))
             performed = 0
-            with closing(fragments(path, self.profile, expected_digest=plan.digest,
-                    expected_size=plan.size, expected_identity=plan.identity, cancelled=cancelled)) as incoming:
+            # A retained validation traceback must not keep an unfinished
+            # journal reader alive after close/reopen.
+            with closing(self._rows(job, existing)) as previous, \
+                    closing(fragments(path, self.profile, expected_digest=plan.digest,
+                            expected_size=plan.size, expected_identity=plan.identity,
+                            cancelled=cancelled)) as incoming:
                 for ordinal, fragment in enumerate(incoming, 1):
                     check_cancelled(cancelled)
                     if ordinal <= existing:
@@ -169,8 +172,8 @@ class StreamedTextIngest(Ingest):
                         self.db.execute('INSERT INTO checkpoint VALUES(?,?,?,?)',
                                         (job, ordinal, payload, digest(payload)))
                     performed += 1
-            if next(previous, None) is not None:
-                raise IngestError('streamed checkpoint sequence changed')
+                if next(previous, None) is not None:
+                    raise IngestError('streamed checkpoint sequence changed')
             if performed >= max_steps:
                 return self.inspect(workspace, job)
             check_cancelled(cancelled)
