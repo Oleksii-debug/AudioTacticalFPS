@@ -686,10 +686,11 @@ def test_temporary_directory_cleanup_failure_is_retained_and_retried(
             self.name = str(tmp_path / f'notification-{len(created)}')
             Path(self.name).mkdir()
             self.cleanup_attempts = 0
+            self.fail_first_cleanup = not created
 
         def cleanup(self):
             self.cleanup_attempts += 1
-            if self.cleanup_attempts == 1:
+            if self.fail_first_cleanup and self.cleanup_attempts == 1:
                 raise cleanup_error
             shutil.rmtree(self.name)
 
@@ -768,8 +769,12 @@ def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
                 raise interrupted
             shutil.rmtree(self.name)
 
-    directory = Directory()
-    monkeypatch.setattr(progress_audio, 'TemporaryDirectory', lambda **kwargs: directory)
+    def make_directory(**kwargs):
+        value = Directory()
+        created.append(value)
+        return value
+
+    monkeypatch.setattr(progress_audio, 'TemporaryDirectory', make_directory)
 
     class Player:
         state = 'stopped'
@@ -785,18 +790,21 @@ def test_temporary_directory_cleanup_process_control_is_retained_and_propagated(
         with pytest.raises(signal) as caught:
             output.beep(b'cue', cancelled=lambda: False)
         assert caught.value is interrupted
-        assert directory.cleanup_attempts == 1
-        assert Path(directory.name).is_dir()
-        assert output._retained == [directory]
-        assert output._retained_directories == [directory]
+        assert len(created) == 1
+        assert created[0].cleanup_attempts == 1
+        assert Path(created[0].name).is_dir()
+        assert output._retained == [created[0]]
+        assert output._retained_directories == [created[0]]
         assert output.quiescent
 
         output.beep(b'retry', cancelled=lambda: False)
-        assert directory.cleanup_attempts == 2
-        assert not Path(directory.name).exists()
+        assert created[0].cleanup_attempts == 2
+        assert not Path(created[0].name).exists()
+        assert len(created) == 2 and not Path(created[1].name).exists()
         assert output._retained == []
         assert output._retained_directories == []
         assert output.quiescent
     finally:
-        if Path(directory.name).exists():
-            shutil.rmtree(directory.name)
+        for item in created:
+            if Path(item.name).exists():
+                shutil.rmtree(item.name)
