@@ -6,6 +6,18 @@ on:
       - 'resonance/res08-qualification-*'
       - 'resonance/res08-studio-resume-*'
       - 'resonance/res08-borrowed-settings-*'
+  pull_request:
+    branches:
+      - 'resonance/product-completion-current-20261204'
+      - 'carr-library'
+    paths:
+      - '.github/workflows/res08-source-qualification.yml'
+      - 'carr-library/src/carr_library/audio/playback.py'
+      - 'carr-library/src/carr_library/audio/playback_devices.py'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/tests/audio/test_playback.py'
+      - 'carr-library/tests/audio/test_playback_devices.py'
+      - 'carr-library/tests/ui/test_playback_controls.py'
 
 permissions:
   contents: read
@@ -24,6 +36,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -46,6 +59,10 @@ jobs:
           New-Item -ItemType Directory -Force res08-source-results | Out-Null
           git rev-parse HEAD | Set-Content res08-source-results/tested-commit.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:EXPECTED_SOURCE_SHA) {
+            throw "Expected exact source revision $env:EXPECTED_SOURCE_SHA; checked out $actual"
+          }
           $source = (Join-Path $PWD 'src') + ';' + $PWD
           "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -193,7 +210,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res08-source-${{ github.sha }}-${{ github.run_attempt }}
+          name: res08-source-${{ env.EXPECTED_SOURCE_SHA }}-${{ github.run_attempt }}
           path: carr-library/res08-source-results/
           if-no-files-found: warn
           retention-days: 7
@@ -207,6 +224,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -218,7 +236,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -228,6 +246,7 @@ jobs:
           set -euo pipefail
           mkdir -p res08-linux-results
           git rev-parse HEAD > res08-linux-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           python - <<'PY'
           import importlib.metadata as m
           import subprocess, sys, tomllib
@@ -305,7 +324,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res08-linux-${{ github.sha }}-${{ github.run_attempt }}
+          name: res08-linux-${{ env.EXPECTED_SOURCE_SHA }}-${{ github.run_attempt }}
           path: carr-library/res08-linux-results/
           if-no-files-found: warn
           retention-days: 7
