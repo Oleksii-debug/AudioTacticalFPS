@@ -74,10 +74,14 @@ class _Topics:
                     raise ValueError('topic paths exceed notebook search budget')
                 cursor = self.store.db.execute('SELECT ' + _STORED_TOPIC_FIELDS +
                     ' FROM research_topic WHERE workspace=? AND id=?', (self.store.workspace, topic))
+                primary = None
                 try:
                     node = cursor.fetchone()
+                except BaseException as exc:
+                    primary = exc
+                    raise
                 finally:
-                    cursor.close()
+                    _close_search_resources(cursor, None, primary)
                 self.budget.check()
                 node = _stored_topic(node)
                 if node.id != topic:
@@ -116,14 +120,18 @@ def _tags(store, topic, evidence, budget):
         'WHERE e.workspace=? AND e.topic=? AND e.evidence=? LIMIT 101',
         (store.workspace, topic, evidence))
     tags = []
+    primary = None
     try:
         for (name,) in cursor:
             budget.check()
             if len(tags) >= 100:
                 raise ValueError('evidence tags exceed notebook search budget')
             tags.append(_name(name))
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        cursor.close()
+        _close_search_resources(cursor, None, primary)
     budget.check()
     return tuple(sorted(tags))
 

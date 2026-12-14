@@ -76,6 +76,10 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-source-results/dependencies.json
+      - name: Require notebook inner cursor settlement and ordinary saved-source recovery
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/research/test_res11_notebook_read_admission.py tests/research/test_res11_notebook_signals.py tests/research/test_notebook_search.py tests/e2e/test_notebook_research_workflow.py 2>&1 | tee res11-source-results/notebook-inner-cursor-receiver.txt
       - name: Require complete literal search and locator admission on the received source
         run: |
           set -euo pipefail
