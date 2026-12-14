@@ -6461,5 +6461,196 @@
     },
     "next_action": "Preserve both exact source runs. After #3933 and #4324 are terminal PASS, re-read current receiver preimages and all 14 staged P8 paths; compose only the P8-specific delta, including the bounded windows_job API and its native test, with the #4324 file_publication postimage; atomically reseal source-lock.json and prepare_p8_windows.py; run the composed source/native gate. Do not transplant the 326-file #3933 PR wholesale or mark D17-B/D17-C DONE from source-only evidence.",
     "verified_scope": "Static three-point source/API compatibility comparison only. No Windows native process run, no resource download, no installation, no P8 parity or V3-08 quality claim."
+  },
+  "apstep22_20261214_current_reconciliation_and_update_audit": {
+    "date": "2026-12-14",
+    "status": "AUDIT_CHECKPOINT_ONLY_NO_CEU_PROMOTION",
+    "direction": "D17",
+    "receiver": {
+      "pr": 2204,
+      "base_branch": "carr-library",
+      "base_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "head_branch": "resonance/product-completion-current-20261204",
+      "head_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "tree_sha": "16292b340bd6c080ac85c962676d064ac4141a1c",
+      "canonical_head_sha": "34f3299ec880fcd076fa4d595ccf82587cf466c2"
+    },
+    "control_register": {
+      "branch_head_sha": "2c590f6dc6b57e046af138ce51e4829af012fc84",
+      "release_blob_sha": "e7ef482947eb3baf5777166dd5262fdaf9d66918",
+      "gates_blob_sha": "7055864c8f01875aa13bb622278910cfa94ccb85",
+      "d17_blob_sha_before_this_record": "aaaebc12531e4272dfb80f3fb04defc69a3bbd05"
+    },
+    "selected_units": {
+      "01_candidate_reconciliation": {
+        "status": "RECONCILED_NO_NEW_RECEIVE",
+        "receiver_vs_canonical": {
+          "status": "diverged",
+          "receiver_ahead_by": 2105,
+          "canonical_ahead_by": 4,
+          "merge_base": "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+        },
+        "elected_candidate": {
+          "sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+          "relation": "ancestor_of_receiver",
+          "receiver_ahead_by": 1377,
+          "receiver_behind_by": 0
+        },
+        "c12_merge": {
+          "sha": "2dce22bb4428ac0a837503a45967532296d5cd2c",
+          "relation": "ancestor_of_receiver",
+          "receiver_ahead_by": 2108,
+          "receiver_behind_by": 0
+        },
+        "received_prs": {
+          "3307": "merged commit is ancestor of receiver",
+          "4059": "merged commit is ancestor of receiver",
+          "4068": "merged commit is ancestor of receiver"
+        },
+        "pr3045": {
+          "changed_files": 5,
+          "exact_blob_matches_in_canonical_and_receiver": 5,
+          "missing": 0,
+          "decision": "no transplant"
+        },
+        "pr3006": {
+          "changed_files": 18,
+          "exact_blob_matches": 10,
+          "evolved_receiver_postimages": 8,
+          "missing": 0,
+          "decision": "no blind transplant; all donor behavior is represented by exact or evolved receiver content"
+        },
+        "function_level_review": {
+          "media_worker.py": "RF64/BW64, RIFF, AIFF, declared-extent, MP3 and ASF logic is already represented; receiver adds cancellation checks, stream-position restoration and bounded MP3 frame counting in evolved functions.",
+          "audio_studio.py": "Marker: {title} display is present in receiver.",
+          "studio_labels.py": "Marker label localization is present in receiver.",
+          "res08-source-qualification.yml": "Receiver's strict-received-media selectors already cover the relevant donor tests; preserve its current grouping."
+        }
+      },
+      "02_windows_package_install": {
+        "status": "NOT_RUN_ON_CURRENT_RECEIVER",
+        "historical_reference": {
+          "application_sha": "18f265c072902911fa447387c6d0ae35bea57207",
+          "controller_sha": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+          "artifact_id": 16384180884,
+          "artifact_bytes": 3613205,
+          "artifact_sha256": "46268fd83b769f18b68c7b3c973cf0f9bc14f5f48cb8215f0e4ba7aefbb280ce",
+          "accepted_runs": [
+            48501472900,
+            48502580456
+          ],
+          "scope": "historical D17-A only; not the current 9161 receiver"
+        },
+        "receiver_relation": {
+          "application_commit": {
+            "status": "diverged",
+            "receiver_ahead_by": 1377,
+            "application_ahead_by": 2,
+            "merge_base": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9"
+          },
+          "application_only_delta": "two commits, workflow-only .github/workflows/res14-owner-local-package.yml",
+          "controller_only_paths": [
+            ".github/workflows/res14-owner-bootstrap.yml",
+            ".github/workflows/res14-owner-local-package.yml",
+            "carr-library/packaging/OWNER_SETUP.txt",
+            "carr-library/packaging/SetupResonance.cmd.in"
+          ],
+          "controller_path_relation": "all four current receiver blobs are evolved, not byte-identical"
+        },
+        "current_signed_package": "NOT_RUN",
+        "current_windows_install": "NOT_RUN",
+        "current_unicode_path": "NOT_RUN",
+        "manual_nvda_and_physical_audio": "NOT_RUN"
+      },
+      "03_update_repair_rollback": {
+        "status": "SOURCE_AUDIT_COMPLETE_CURRENT_NATIVE_NOT_RUN",
+        "current_receiver_files": {
+          "maintenance.py": "source reviewed; cleanup wait retains the exclusive lease and repair tree until owner quiescence",
+          "managed_update.py": "source reviewed",
+          "setup.iss.in": "source reviewed; failed upgrade leaves retained state for trusted-owner recovery",
+          "test_standard_installer.py": "repair rollback, pre-bootstrap failure, cleanup-pending, descendant timeout and Unicode shortcut tests are present",
+          "test_res14_populated_update_recovery.py": "blob a40a598a4576140dcb624aa5a752b5e72195a5bb",
+          "test_res14_update_commit_authority.py": "current blob bc3f2c86e806e53bfe09a2b8e9a3073c225c239b"
+        },
+        "historical_source_run": {
+          "run_id": 46670006876,
+          "head_sha": "a4cdc8c742ca48e3249ce759468e019813aa0ea2",
+          "conclusion": "success",
+          "populated_recovery_tests": "7 passed",
+          "update_commit_authority_tests": "52 passed on historical blob b7d6df0555fe9fa0afb7485e9b7b01378c183ec7, not current blob bc3f2c86e806e53bfe09a2b8e9a3073c225c239b",
+          "caveat": "security.installation.py, library_backup.py, application.py and voice_profiles.py have changed since this historical run; it is not current-head acceptance"
+        },
+        "cleanup_wait_boundary": "bootstrap has a 1800-second timeout; cleanup deliberately waits until quiescence to avoid releasing the lease or moving live files. A permanently non-quiescing native child was NOT_RUN.",
+        "current_a_to_b_update": "NOT_RUN",
+        "current_repair_and_rollback": "NOT_RUN",
+        "current_user_data_hash_preservation": "NOT_RUN"
+      }
+    },
+    "cloud_handoff": {
+      "head_sha": "b628da741b6ba0f198e7acfbf5b04898f53b0add",
+      "common_base_with_receiver_and_canonical": "41c03bfdc9db488078abfc6799e6b269683f3885",
+      "vs_receiver": {
+        "status": "diverged",
+        "receiver_ahead_by": 2546,
+        "cloud_handoff_ahead_by": 2094
+      },
+      "vs_canonical": {
+        "status": "diverged",
+        "canonical_ahead_by": 445,
+        "cloud_handoff_ahead_by": 2094
+      },
+      "decision": "do not merge or copy the branch wholesale; receive only independently qualified path-level deltas"
+    },
+    "live_runs": [
+      {
+        "id": 49289548082,
+        "status": "queued",
+        "jobs_materialized": 0,
+        "scope": "P8 source gate #3933"
+      },
+      {
+        "id": 49263650054,
+        "status": "queued",
+        "jobs_materialized": 0,
+        "scope": "P8 source gate #4324"
+      },
+      {
+        "id": 49307257225,
+        "status": "queued",
+        "jobs_materialized": 0,
+        "scope": "parent source admission"
+      },
+      {
+        "id": 49307245062,
+        "status": "pending",
+        "jobs_materialized": 0,
+        "scope": "product completion"
+      }
+    ],
+    "current_barrier": "pre-job GitHub Actions scheduling; no job log exists to diagnose as code FAIL",
+    "ceu": {
+      "D17-A": "DONE unchanged",
+      "D17-B": "IN_PROGRESS unchanged",
+      "D17-C": "BLOCKED unchanged",
+      "promoted": []
+    },
+    "next_action": "Do not move #2204 while the exact P8 runs and product gate have no jobs. When both P8 runs are terminal PASS, inspect their Windows/Ubuntu primary logs, then re-read all 12 pinned inputs, 14 staged paths and live #2204 preimages before the narrow two-file reseal; run the composed source/native gate on the authorized executor. Only after D17-B may D17-C qualify the exact signed current Windows package, Unicode clean-profile install, offline launch, A-to-B update, interrupted recovery, repair/rollback with user-data hashes, and separate manual NVDA/physical checks.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3006",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3045",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4059",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4068",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/34f3299ec880fcd076fa4d595ccf82587cf466c2...9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b628da741b6ba0f198e7acfbf5b04898f53b0add...9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49289548082",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49263650054",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307257225",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307245062",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46670006876",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502580456"
+    ]
   }
 }
