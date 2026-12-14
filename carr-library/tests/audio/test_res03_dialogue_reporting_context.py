@@ -250,6 +250,9 @@ def test_review_role_does_not_infer_pronouns_or_non_names():
         ('At Last said,', ''), ('Meanwhile said,', ''),
         ('Невдовзі сказав:', ''), ('Нещодавно сказав:', ''),
         ('Щойно сказав:', ''), ('Раніше сказав:', ''),
+        ('Again said,', ''), ('Знову сказав:', ''), ('Вперше сказав:', ''),
+        ('Востаннє сказала:', ''), ('Наразі сказав:', ''), ('Нині сказала:', ''),
+        ('Зараз сказав:', ''),
     ):
         turn = Turn(1, 0, 0, '', 'Wait.', 'Dialogue', before, after)
         assert turn.review_role == 'Dialogue'
@@ -284,6 +287,8 @@ def test_named_review_prefill_does_not_change_source_or_approve_automatically(tm
     'Врешті сказав:', 'Після сказав:',
     'Today said:', 'Yesterday said:', 'Tomorrow said:',
     'Сьогодні сказав:', 'Учора сказав:', 'Вчора сказала:', 'Завтра сказала:',
+    'Again said,', 'Знову сказав:', 'Вперше сказав:', 'Востаннє сказала:',
+    'Наразі сказав:', 'Нині сказала:', 'Зараз сказав:',
 ))
 def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     from carr_library.audio.dialogue_suggestions import Turn
@@ -313,6 +318,13 @@ def test_review_role_rejects_discourse_and_temporal_prefills(clause):
     'Нещодавно сказав: «Відчини ворота.»',
     'Щойно сказав: «Відчини ворота.»',
     'Раніше сказав: «Відчини ворота.»',
+    'Again said, “Open the gate.”',
+    'Знову сказав: «Відчини ворота.»',
+    'Вперше сказав: «Відчини ворота.»',
+    'Востаннє сказала: «Відчини ворота.»',
+    'Наразі сказав: «Відчини ворота.»',
+    'Нині сказала: «Відчини ворота.»',
+    'Зараз сказав: «Відчини ворота.»',
 ))
 def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     proposal = suggest(source)
@@ -322,3 +334,24 @@ def test_suggest_keeps_date_adverbs_generic_in_normal_consumer(source):
     assert turn.review_role == 'Dialogue'
     assert turn.raw == source
     assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+
+def test_temporal_review_prefill_does_not_mutate_saved_project(tmp_path):
+    source = 'Знову сказав: «Відчини ворота.»\\r\\n— Чому?'
+    private = tmp_path / 'private'
+    private.mkdir()
+    controller = StudioController(private_root=private)
+    controller.new(source)
+    proposal = controller.dialogue_suggestions()
+    assert [turn.review_role for turn in proposal.turns] == ['Dialogue', 'Dialogue']
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+    controller.approve_dialogue_suggestions(proposal, ('', 'Other'))
+    assert controller.draft.source_text == source
+    expected = controller.plan()
+    path = tmp_path / 'temporal-prefill.json'
+    controller.save(path)
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == expected
