@@ -10325,30 +10325,36 @@
   "res15_d17b_linux_skip_platform_split_apstep_20261214": {
     "id": "res15-d17b-linux-skip-platform-split",
     "status": "DETERMINISTIC_LINUX_SKIP_FAILURE_SOURCE_CONFIRMED_SUCCESSOR_PREPARED_NOT_CI_QUALIFIED",
-    "candidate_sha": "52b7afafdb1a8c4284b08e39559d72b43dbb179b",
-    "successor_sha": "868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+    "candidate_sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+    "successor_sha": "f2f1a959597107e6860f42edfec7d180deafa8ad",
     "receiver_sha_observed": "07ea1ff60795825f0aac30e6f75e126644024926",
     "pending_pr": [
       4380,
       4367
     ],
     "pending_run": [
-      49350451540,
-      49350451297,
+      49361073977,
+      49361074496,
       49336519776
     ],
-    "blocker": "The frozen #4380 head selects tests/audio/test_windows_job_limits.py in the cross-platform product suite. That module contains seven portable tests plus one @skipUnless(os.name == 'nt') native test. ci_check marks any pytest skipped report as a failed required suite and rejects skipped JUnit cases; therefore Linux would deterministically fail if it reaches this selector. This is source-derived, not an observed Actions conclusion: #4380 product run 49350451540 and RES-08 run 49350451297 are still queued, as is #4367 donor run 49336519776. The #2204 receiver has advanced to 07ea1ff; the prepared fix is a child of frozen #4380 head, not yet recomposed on the live receiver.",
-    "next_action": "Keep #4380 and #4367 frozen while exact runs 49350451540 (product Source+Installed), 49350451297 (RES-08 source), and 49336519776 (#4367 donor) settle; both jobs of 49350451540 and 49336519776 are materialized but queued. Then re-read live #2204 head and all changed-path preimages; compose the three-path platform split from branch resonance/d17b-platform-split-20261214 with only qualified donor scopes and missing selector union into the existing receiver successor. Preserve 83 shared suites, select the one native-only test only on Windows, retain strict skip rejection, and require fresh exact-head Windows/Linux Source+Installed qualification with primary logs/JUnit. Do not merge, promote a CEU, or claim Windows-native acceptance from a Linux N/A receipt.",
-    "verified_scope": "Compared 52b7afafdb1a8c4284b08e39559d72b43dbb179b to 868af11d1d4bb11ab1795e10e91661e7dfcc042f: ahead 1 / behind 0, exactly three files. Read back portable test module (7 test methods, no skip markers), native module (1 Windows-only test with skipUnless), and workflow selector placement. Counted 83 unique shared PRODUCT_REQUIRED_SUITES entries on both OS plus exactly one PRODUCT_WINDOWS_REQUIRED_SUITES entry: Linux runs 83; Windows runs 84. Read ci_check.py: pytest_runtest_logreport marks skipped reports as seen; JUnit acceptance requires skipped == 0. Created persistent branch resonance/d17b-platform-split-20261214 at exact successor SHA. No full pytest or Actions run on 868af11; no CEU promotion.",
+    "blocker": "The old exact product run 49350451540 on frozen head 52b7afaf was cancelled (not failed). Existing PR #4380 was then re-anchored to current receiver 07ea1ff and advanced to 8256b5df; fresh product Source+Installed run 49361073977 has Ubuntu job151908026771 and Windows job151908027474 queued, while RES-08 run49361074496 has Windows job151908016269 and Linux job151908016729 queued. Donor #4367 run49336519776 remains queued. The deterministic Linux skip defect remains source-confirmed; the current-head fix is prepared on a separate branch and has not been run through CI. Do not move #4380 while its exact runs are pending.",
+    "next_action": "Consume exact current-head runs 49361073977 and 49361074496 and donor run49336519776; inspect primary logs/JUnit and installed-wheel/native receipts. After terminal results, re-read #2204/#4380 refs and all three file preimages; compose the exact three-path platform split from f2f1a959 with only qualified donor scopes and missing selectors into the same composite successor. Advance the existing #4380 branch only with expected-head protection, then require fresh exact-head Windows/Linux Source+Installed and RES-08 qualification. Keep the native-only test Windows-only, preserve strict skip rejection, do not merge or promote a CEU from queued or cancelled runs.",
+    "verified_scope": "Old frozen head 52b7afaf→868af11d split the module into seven portable tests (no skip) and one Windows-only test (skipUnless) with exact 83 shared selectors + one Windows-only selector. #4380 was subsequently re-anchored to current receiver 07ea1ff and advanced to 8256b5df; exact preimages for the workflow and portable module at 8256b5df are identical to 52b7afaf, and the native-only path is still absent. Applied the exact three blob postimages from 868af11d to tree 5a0215e7 of 8256b5df. New successor f2f1a959 is exactly one commit ahead / zero behind, with exactly three paths. Readback confirms 83 unique shared selectors plus one Windows-only selector; seven portable tests/no skip, one Windows-only test/skipUnless. New branch is separate and does not move #4380. No full pytest or Actions run on f2f1a959; old run49350451540 is CANCELLED, not a test failure; no CEU promotion.",
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709493198",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380#issuecomment-7709692952",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/868af11d1d4bb11ab1795e10e91661e7dfcc042f",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/52b7afafdb1a8c4284b08e39559d72b43dbb179b...868af11d1d4bb11ab1795e10e91661e7dfcc042f",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451540",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350451297",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f2f1a959597107e6860f42edfec7d180deafa8ad",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/8256b5df42cdf1f79633458f6d77fb1eca170760...f2f1a959597107e6860f42edfec7d180deafa8ad",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361074496",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49336519776"
     ],
-    "branch": "resonance/d17b-platform-split-20261214"
+    "branch": "resonance/d17b-platform-split-live-20261214",
+    "previous_successor_sha": "868af11d1d4bb11ab1795e10e91661e7dfcc042f",
+    "previous_branch": "resonance/d17b-platform-split-20261214",
+    "cancelled_run": [
+      49350451540
+    ]
   }
 }
