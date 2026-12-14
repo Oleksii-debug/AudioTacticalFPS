@@ -332,8 +332,9 @@ class DeclaredLanguageBinding:
     def __post_init__(self):
         object.__setattr__(self, 'tag', canonical_language_tag(self.tag))
         if (not isinstance(self.language_id, str) or not self.language_id
-                or not isinstance(self.evidence, str) or not self.evidence.strip()
-                or len(self.evidence) > 4000):
+                or type(self.evidence) is not str or not self.evidence.strip()
+                or len(self.evidence) > 4000
+                or any(0xD800 <= ord(character) <= 0xDFFF for character in self.evidence)):
             raise CatalogError('An explicit language binding needs a catalog ID and its review evidence.')
         if self.coverage not in ('candidate', 'partial'):
             raise CatalogError('A declared tag binding can only be candidate or partial, never verified.')

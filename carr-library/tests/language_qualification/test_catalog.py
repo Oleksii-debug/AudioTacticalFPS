@@ -199,3 +199,25 @@ def test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voic
         voices=[replace(voice, available=False)], bindings=bindings)
     assert unavailable.unmatched_voice_ids == (voice.id,)
     assert unavailable.summary()['entries_with_declared_voice_matches'] == 0
+
+
+@pytest.mark.parametrize('code_unit', ['\\ud800', '\\udfff'])
+def test_declared_binding_rejects_non_scalar_unicode_evidence(code_unit):
+    catalog = load_catalog()
+    english = _entry(catalog, 'Англійська')
+    with pytest.raises(CatalogError, match='review evidence'):
+        DeclaredLanguageBinding(english.id, 'en', 'Fixture evidence ' + code_unit)
+
+
+def test_declared_binding_preserves_valid_unicode_evidence_when_published():
+    catalog = load_catalog()
+    english = _entry(catalog, 'Англійська')
+    evidence = 'Доказ 𝄞 e\\u0301 👩‍💻'
+    voice = Voice('fixture-en', 'English fixture', 'Metadata fixture', 'en')
+    binding = DeclaredLanguageBinding(english.id, 'en', evidence)
+    matrix = build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+    entry = next(row for row in matrix.entries if row.language.id == english.id)
+    assert entry.voices[0].binding_evidence == evidence
+    encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+    assert evidence.encode('utf-8') in encoded
+    assert matrix.summary()['qualified_entries'] == 0
