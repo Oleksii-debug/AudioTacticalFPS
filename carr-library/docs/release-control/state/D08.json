@@ -6101,7 +6101,7 @@
     },
     "next_action": "Consume exact runs 49284968235 (#4306), 49283785949 (#4331), and 49285613687 (#4333), requiring terminal PASS on both Windows and Linux for all. Then re-read latest receiver preimages, compose all three scopes at function/test granularity, preserve both MP3 test additions and the separate declared-extent test, and qualify the exact combined SHA. Do not merge stale whole-file postimages separately. Keep D08-C physical hearing/manual NVDA separately BLOCKED; no CEU promotion."
   },
-  "updated_utc": "2026-12-14T14:14:10Z",
+  "updated_utc": "2026-12-14T14:15:10.135Z",
   "res15_reader_cursor_restore_ogg_matroska_mov_20261214": {
     "status": "SOURCE_CI_PENDING",
     "pr": 4339,
@@ -6527,5 +6527,66 @@
     },
     "acceptance": "No CI PASS claimed; source-only and fixture correction only. No D08 CEU promotion; D08-C physical/manual remains blocked.",
     "next_action": "Consume exact run 49306194898, inspect Windows/Linux primary logs and JUnit; then re-read current receiver and compose the seven cursor-restoration function scopes without overwriting the shared media_worker.py."
+  },
+  "res15_d08_declared_extent_fixture_correction_apstep17_20261214": {
+    "status": "SOURCE_FIX_CURRENT_HEAD_CONFIRMED_EXACT_DUAL_OS_CI_QUEUED",
+    "gate": "D08-C",
+    "pr": 4333,
+    "donor_head_sha": "7d76b19c50cb6283332e89c88b30f98afc6424df",
+    "donor_parent_before_fixture_fix": "900a589f9bf891100a092db7e4af58552699669c",
+    "receiver_head_sha": "1043895efd83b8c880a00e5285942c4e4692e077",
+    "compare": {
+      "status": "diverged",
+      "candidate_ahead_by": 4,
+      "receiver_ahead_by": 16,
+      "merge_base": "ffb36bacaaf106f31879945262a114e3b6523487",
+      "changed_paths": 2
+    },
+    "paths": {
+      "carr-library/src/carr_library/audio/media_worker.py": {
+        "receiver_blob": "c08da684b619d5bee0499eff69302ce7135b3eca",
+        "donor_blob": "4ae6fd6462b54a4e3858a9e085bfe050e302c235",
+        "receiver_equals_merge_base": true
+      },
+      "carr-library/tests/audio/test_res08_declared_extent.py": {
+        "receiver_blob": "e715dd913e366300c06df552b37a1a3dd3d14bf7",
+        "donor_blob": "fcab8cb756851cd915107818415c7aa329ebbce0",
+        "receiver_equals_merge_base": true
+      }
+    },
+    "run": {
+      "id": 49306194898,
+      "event": "push",
+      "status": "QUEUED",
+      "jobs": [
+        {
+          "id": 151711179406,
+          "name": "Windows / pinned FFmpeg / native player controls",
+          "status": "QUEUED"
+        },
+        {
+          "id": 151711180063,
+          "name": "Linux / isolated kernel ENOSPC / product source runner",
+          "status": "QUEUED"
+        }
+      ]
+    },
+    "superseded_runs": [
+      {
+        "id": 49285613687,
+        "head_sha": "5282e3bfbfd0627704c4ceacfae496755137f800"
+      },
+      {
+        "id": 49293614441,
+        "head_sha": "900a589f9bf891100a092db7e4af58552699669c"
+      }
+    ],
+    "verified_scope": "Exact check_declared_extent cursor restoration settlement; current source postimage is read back at 4ae6fd6. The corrected AVI fixture now uses four actual NUL bytes and asserts len(payload)==16, matching the RIFF size. Tests cover KeyboardInterrupt/SystemExit/GeneratorExit during restore, cleanup-only failure, late Stop, late Stop over primary read failure, exception notes, retry and unchanged source bytes. The current receiver's two preimages still exactly equal the original merge-base blobs. The function hunk is disjoint from #4306/#4331 MP3 hunks in media_worker.py; compose all three only after exact runs pass. No exact-head CI PASS yet; D08-C physical listening/manual NVDA remains NOT_RUN/BLOCKED.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7d76b19c50cb6283332e89c88b30f98afc6424df",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306194898"
+    ],
+    "next_action": "Consume exact run 49306194898 on 7d76b19; require both Windows and Linux jobs terminal PASS and inspect primary logs/JUnit. Re-read current receiver preimages; then compose #4306 and #4331 check_mp3_extent plus #4333 check_declared_extent at function-level, merge their MP3 test additions and retain this separate declared-extent test. Qualify the exact composed receiver SHA. Do not merge stale whole-file donor postimages or mark D08-C DONE without physical listening/manual NVDA."
   }
 }
