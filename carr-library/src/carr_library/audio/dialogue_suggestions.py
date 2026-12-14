@@ -532,7 +532,7 @@ _REVIEW_AFTER_INVERTED = re.compile(
     rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
 _REVIEW_NON_NAMES = frozenset((
     'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
-    'so', 'well', 'as', 'thus', 'indeed', 'later', 'finally', 'first', 'tonight', 'recently', 'earlier', 'previously', 'soon', 'once', 'meanwhile', 'at last', 'someone', 'somebody',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'finally', 'first', 'tonight', 'recently', 'earlier', 'previously', 'soon', 'once', 'meanwhile', 'at last', 'today', 'yesterday', 'tomorrow', 'afterwards', 'afterward', 'subsequently', 'beforehand', 'eventually', 'shortly', 'thereafter', 'henceforth', 'thereupon', 'suddenly', 'immediately', 'currently', 'someone', 'somebody',
     'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
     'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
     'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
@@ -540,9 +540,26 @@ _REVIEW_NON_NAMES = frozenset((
     'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
     'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
     'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
-    'потім', 'згодом', 'тоді', 'тепер', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'знову', 'вперше', 'востаннє', 'нині', 'наразі', 'зараз', 'тут', 'там', 'щось', 'ніщо',
+    'потім', 'згодом', 'тоді', 'тепер', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'знову', 'вперше', 'востаннє', 'нині', 'наразі', 'зараз', 'позавчора', 'післязавтра', 'опівночі', 'вночі', 'торік', 'надвечір', 'тут', 'там', 'щось', 'ніщо',
     'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
     'оповідач', 'діалог'))
+
+
+# Calendar/time phrases can satisfy the capitalized-name grammar. Match the
+# complete phrase so single-word character names (Dawn, Monday, May) remain
+# eligible while temporal attributions stay generic.
+_REVIEW_TEMPORAL_NAME = re.compile(
+    r"^(?:"
+    r"long (?:ago|before)|"
+    r"at (?:dawn|daybreak|sunrise|sunset|dusk|twilight|midnight|noon|night)|"
+    r"(?:last|next|previous) (?:morning|afternoon|evening|night|day|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday) night|"
+    r"on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"(?:на світанку|під ранок|минулої (?:ночі|неділі)|минулого (?:вечора|тижня|місяця|року)|"
+    r"наступного (?:дня|ранку|вечора|тижня|місяця|року)|попереднього (?:дня|тижня|місяця|року))"
+    r")$",
+    re.IGNORECASE,
+)
 
 
 def _review_name(match):
@@ -550,7 +567,8 @@ def _review_name(match):
         return None
     words = match.group('name').split()
     name = ' '.join(words)
-    if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
+    if (len(name) > 80 or _REVIEW_TEMPORAL_NAME.fullmatch(name) is not None
+            or name.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
             or any(word.casefold() in _REVIEW_NON_NAMES | _NON_SPEAKERS | _DOCUMENT_FIELDS
                    or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
                    for word in words)):
