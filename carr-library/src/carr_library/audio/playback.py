@@ -245,9 +245,12 @@ class _WinMMBackend:
         if cancelled():
             raise InterruptedError("Playback output selection was cancelled.")
         fmt = _WAVEFORMATEX(1, info.channels, info.rate, info.rate * info.channels * 2, info.channels * 2, 16, 0)
-        _check(self.dll, self.dll.waveOutOpen(C.byref(self.handle), 0xffffffff if device_id is None else device_id,
-               C.byref(fmt), 0, 0, 0), "Open audio output", opening=True)
         try:
+            # The native handle becomes our cleanup responsibility as soon as
+            # waveOutOpen succeeds. Keep the open itself inside this boundary:
+            # Stop/KeyboardInterrupt immediately after return must still close it.
+            _check(self.dll, self.dll.waveOutOpen(C.byref(self.handle), 0xffffffff if device_id is None else device_id,
+                   C.byref(fmt), 0, 0, 0), "Open audio output", opening=True)
             actual = U32()
             _check(self.dll, self.dll.waveOutGetID(self.handle, C.byref(actual)), "Identify audio output")
             if requested_device is not None:
