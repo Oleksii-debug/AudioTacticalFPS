@@ -1,0 +1,82 @@
+{
+  "scope": "D13-A / D17-B scoped RIS import and transaction integration, no CEU promotion",
+  "apstep": "scenario-work:scenario-mxmzo6r0-d7vz66j:chat:generation-1:2",
+  "receiver_before": "4ccdc565828ac36aa274257464fdfda80e0f1edb",
+  "received": {
+    "pr": 4218,
+    "qualified_sha": "a263ac7599359d3792ce4264bcdc50771238b4f1",
+    "retired_trigger_only_sha": "e6b6e0e2cdcb92fd19b940b38233144e73a3d0da",
+    "merge_sha": "6d2e8590f77ab5e014227b75d5f97627748adc08",
+    "source_run": 49217266135,
+    "jobs": [
+      {
+        "os": "Windows",
+        "id": 151410493352,
+        "strict_selectors": 15,
+        "pass": 236,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "os": "Linux",
+        "id": 151410493677,
+        "strict_selectors": 7,
+        "pass": 241,
+        "fail": 0,
+        "skip": 0
+      }
+    ],
+    "new_stop_cases_per_os": 6,
+    "postimages": {
+      "ris_apply": "d3983b167388230a590b45ed00a93c5e1b292d49",
+      "ris_preview": "14f881cff86fa3455c729d56c812c9bf86a07f78",
+      "bibliography_file": "62c9437c1c185f34c1b34f9ad1b8391827839504",
+      "admission_test": "f5443dbd6af7edfe4652d1f28ae687182f81cb89",
+      "stop_test": "130f19b081856ed546012b418ba3cf348c6a0d0b"
+    },
+    "readback": "all five exact in qualified SHA, merge and observed receiver"
+  },
+  "combined": {
+    "pr": 4210,
+    "old_qualified_sha": "2de22f4212fdb86e7c275b72219ed4581a1a93b6",
+    "old_run": 49215872922,
+    "old_jobs": [
+      {
+        "os": "Linux",
+        "id": 151406065819,
+        "pass": 110,
+        "fail": 0,
+        "skip": 0
+      },
+      {
+        "os": "Windows",
+        "id": 151406066263,
+        "pass": 110,
+        "fail": 0,
+        "skip": 0
+      }
+    ],
+    "three_actual_rollback_reopen_retry_cases_per_os": true,
+    "base_sha": "6d2e8590f77ab5e014227b75d5f97627748adc08",
+    "head_sha": "1cb9f679680f894e3c64ec922c14e88eb70e9b62",
+    "tree": "2e61a79e7c2e056ff21b0ca851438d3acb1190d6",
+    "source_blob": "813c7800d46ea8875325e035e3c5f2f261529beb",
+    "test_blob": "b8ba79a17a31063e8cddb88d72cf2ec69059ddc2",
+    "temporary_gate_blob": "5879fd204aa338839bea75295345249ba35af326",
+    "run": 49245939431,
+    "combined_gate": "QUEUED at observation",
+    "merge": "NOT_RUN"
+  },
+  "installed_native_manual_model": "NOT_RUN",
+  "new_ceu": 0,
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4218#issuecomment-7692484373",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4218#issuecomment-7692504666",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49217266135",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4210#issuecomment-7692555387",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49215872922",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49245939431",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7692561998"
+  ],
+  "next_action": "Consume existing exact combined run49245939431 both OS all five strict modules; verify live product preimages; retire only branch-specific workflow and normal expected-head merge. Ensure permanent gate retains RIS stop module through existing selector lane. No duplicate CI; no final package or CEU promotion."
+}
