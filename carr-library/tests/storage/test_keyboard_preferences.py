@@ -255,3 +255,96 @@ def test_external_edit_during_temporary_write_is_preserved(tmp_path, registry, m
         store.save({'library.import': 'Ctrl+J'}, registry)
     assert path.read_bytes() == external
     assert not list(tmp_path.glob('.*.tmp'))
+
+
+@pytest.mark.parametrize('route', ['keymap', 'progress'])
+@pytest.mark.parametrize('phase', ['fdopen', 'fdopen-close', 'read', 'read-close', 'close', 'normal'])
+def test_preference_reader_settles_owned_descriptor_without_losing_primary(tmp_path, monkeypatch, route, phase):
+    from carr_library import progress
+
+    root = tmp_path / 'Налаштування'
+    root.mkdir()
+    if route == 'keymap':
+        path = root / 'keyboard-shortcuts.json'
+        expected = {'library.import': 'Ctrl+K'}
+        raw = json.dumps({'version': 1, 'bindings': expected}).encode('utf-8')
+        store = KeymapStore(path)
+        read = lambda: store.load(require_existing=True)
+        error_type = KeymapError
+    else:
+        path = root / progress.FILENAME
+        expected = progress.ProgressPreferences(mode='beep', interval_seconds=7)
+        raw = progress.encode_preferences(expected)
+        read = lambda: progress.load_preferences(root)
+        error_type = OSError
+    path.write_bytes(raw)
+    primary = OSError('Synthetic primary preference read failure')
+    secondary = OSError('Synthetic cleanup failure after release')
+    actual_fdopen, actual_close = os.fdopen, os.close
+    opened, closed = [], []
+
+    class Reader:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            if phase.startswith('read'):
+                raise primary
+            return self.stream.read(size)
+
+        def close(self):
+            closed.append(self.stream.fileno())
+            self.stream.close()
+            if phase in ('read-close', 'close'):
+                raise secondary
+
+    def fdopen(fd, mode):
+        opened.append(fd)
+        if phase.startswith('fdopen'):
+            raise primary
+        return Reader(actual_fdopen(fd, mode))
+
+    def close(fd):
+        closed.append(fd)
+        actual_close(fd)
+        if phase == 'fdopen-close':
+            raise secondary
+
+    try:
+        with monkeypatch.context() as m:
+            m.setattr(os, 'fdopen', fdopen)
+            m.setattr(os, 'close', close)
+            if phase == 'normal':
+                assert read() == expected
+            else:
+                with pytest.raises(error_type) as caught:
+                    read()
+                observed = caught.value.__cause__ if route == 'keymap' else caught.value
+                assert observed is (secondary if phase == 'close' else primary)
+                if phase in ('fdopen-close', 'read-close'):
+                    assert any('cleanup failure' in note
+                               for note in getattr(observed, '__notes__', ()))
+        assert len(opened) == 1 and opened == closed
+        with pytest.raises(OSError):
+            os.fstat(opened[0])
+    finally:
+        # Keep the failing baseline runnable without leaving an open descriptor.
+        for fd in opened:
+            try:
+                os.fstat(fd)
+            except OSError:
+                pass
+            else:
+                actual_close(fd)
+    assert path.read_bytes() == raw
+    assert read() == expected
+    assert list(root.iterdir()) == [path]

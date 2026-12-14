@@ -1,0 +1,71 @@
+name: RES-15 preference read settlement source qualification
+
+on:
+  push:
+    branches: ['res15/preference-read-settlement-20261214']
+    paths:
+      - 'carr-library/src/carr_library/keyboard_preferences.py'
+      - 'carr-library/src/carr_library/progress.py'
+      - 'carr-library/tests/storage/test_keyboard_preferences.py'
+      - '.github/workflows/res15-preference-read-settlement.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res15-preference-read-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact preference source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Record exact source and prepare declared test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p preference-results
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          git rev-parse HEAD > preference-results/commit.txt
+          git rev-parse 'HEAD^{tree}' > preference-results/tree.txt
+          python -m pip install --only-binary=:all: filelock==3.29.0 pytest==9.0.2
+          python -m pip check
+      - name: Require complete source suites and preserve primary logs
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py tests/storage/test_keyboard_preferences.py tests/ui/test_command_registry.py tests/ui/test_shared_progress.py 2>&1 | tee preference-results/source.txt
+      - name: Retain exact source results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: res15-preference-source-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/preference-results/
+          if-no-files-found: error
