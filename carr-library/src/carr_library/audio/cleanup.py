@@ -17,6 +17,7 @@ from .capture_types import AudioCleanupPending
 
 _RETAINED = set()
 _PRIVATE_RETAINED = set()
+_PRIVATE_STAGE_OWNERS = {}
 _RETAINED_LOCK = threading.Lock()
 
 
@@ -45,6 +46,13 @@ class PrivateScratchDirectory:
         if (self._identity(os.path.dirname(self.name)) != self._parent_identity
                 or self._identity(self.name) != self._stage_identity):
             raise OSError('Private scratch directory identity changed.')
+        # Another owner may retain a failed nested stage. Never remove that
+        # stage (or a substituted directory at its path) through this parent.
+        prefix = os.path.normcase(self.name) + os.sep
+        with _RETAINED_LOCK:
+            if any(other is not self and os.path.normcase(other.name).startswith(prefix)
+                   for other in _PRIVATE_STAGE_OWNERS):
+                raise OSError('A nested private scratch directory is still retained.')
         rmtree(self.name)
         self._cleaned = True
 
@@ -93,16 +101,21 @@ class CleanupOwner:
         with self._private_lock:
             return bool(self._private_stages)
 
-    def retain_private_stage(self, stage):
+    def retain_private_stage(self, stage, *, settle_on_quiescence=True):
         if not isinstance(stage, PrivateScratchDirectory):
             raise TypeError('Private scratch requires explicit directory ownership.')
         with self._private_lock:
             if stage in self._private_stages:
                 return
-            self._private_stages.append(stage)
             with _RETAINED_LOCK:
+                previous = _PRIVATE_STAGE_OWNERS.get(stage)
+                if previous is not None and previous is not self:
+                    raise RuntimeError('Private scratch already has an owner.')
+                self._private_stages.append(stage)
                 _PRIVATE_RETAINED.add(self)
-        self.add_quiescent_callback(lambda: self._settle_private_stage(stage))
+                _PRIVATE_STAGE_OWNERS[stage] = self
+        if settle_on_quiescence:
+            self.add_quiescent_callback(lambda: self._settle_private_stage(stage))
 
     def _settle_private_stage(self, stage):
         with self._private_attempt_lock:
@@ -122,8 +135,9 @@ class CleanupOwner:
                 return
             with self._private_lock:
                 self._private_stages.remove(stage)
-                if not self._private_stages:
-                    with _RETAINED_LOCK:
+                with _RETAINED_LOCK:
+                    _PRIVATE_STAGE_OWNERS.pop(stage, None)
+                    if not self._private_stages:
                         _PRIVATE_RETAINED.discard(self)
 
     def retry_private_cleanup(self):
@@ -168,12 +182,23 @@ class CleanupOwner:
             self.quiescent_event.wait(.25)
 
 
+def retain_failed_private_stage(stage):
+    """Remember an already-failed cleanup without retrying it on this path."""
+    # No native cleanup was reported pending. This owner tracks scratch only.
+    owner = CleanupOwner(lambda: True)
+    owner.retain_private_stage(stage, settle_on_quiescence=False)
+    owner.close()
+
+
 def retry_retained_private_cleanup():
     """Retry retained scratch only; return the number of owners still pending."""
     with _RETAINED_LOCK:
-        owners = tuple(_PRIVATE_RETAINED)
-    for owner in owners:
-        owner.retry_private_cleanup()
+        stages = tuple(_PRIVATE_STAGE_OWNERS.items())
+    # A nested stage can have a separate owner after an ordinary failure.
+    # Attempt deepest stages first, without retrying any native operation.
+    for stage, owner in sorted(stages, key=lambda pair: len(pair[0].name), reverse=True):
+        if owner.quiescent:
+            owner._settle_private_stage(stage)
     with _RETAINED_LOCK:
         return len(_PRIVATE_RETAINED)
 

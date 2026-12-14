@@ -1072,6 +1072,8 @@ def test_named_openvoice_pure_stop_during_final_authority(input_data, monkeypatc
 @pytest.mark.parametrize('operation', ['enroll', 'transfer'])
 @pytest.mark.parametrize('error_type', [InterruptedError, OSError, ValueError, KeyboardInterrupt])
 def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data, monkeypatch, operation, error_type):
+    from carr_library.audio import cleanup
+
     root, recording, embedding = input_data
     before = recording.read_bytes()
     if operation == 'transfer':
@@ -1114,10 +1116,12 @@ def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data
             assert recording.read_bytes() == before
             if embedding_before is not None:
                 assert embedding.read_bytes() == embedding_before
+            # Failed ordinary cleanup has an explicit owner even without a native error.
+            assert cleanup.retry_retained_private_cleanup() == 1
+            assert markers[0].read_bytes() == b'local synthetic scratch'
         finally:
-            # Explicitly clean the same owned synthetic stage, not another path.
-            for stage in stages:
-                original_cleanup(stage)
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', original_cleanup)
+            assert cleanup.retry_retained_private_cleanup() == 0
     assert not list(embedding.parent.glob('.kx47-*'))
     receipt = invoke()
     assert receipt['sha256'] == sha256(output.read_bytes()).hexdigest()
@@ -1128,6 +1132,8 @@ def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data
 
 
 def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_path, monkeypatch):
+    from carr_library.audio import cleanup
+
     original_cleanup = module.PrivateScratchDirectory.cleanup
     stages = []
     failure = PermissionError('Synthetic cleanup failure without a primary error.')
@@ -1143,9 +1149,11 @@ def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_pat
                 with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
                     (Path(stage) / 'scratch.bin').write_bytes(b'local synthetic scratch')
             assert caught.value is failure
+            assert cleanup.retry_retained_private_cleanup() == 1
+            assert (Path(stage) / 'scratch.bin').read_bytes() == b'local synthetic scratch'
         finally:
-            for stage in stages:
-                original_cleanup(stage)
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', original_cleanup)
+            assert cleanup.retry_retained_private_cleanup() == 0
     assert not list(tmp_path.iterdir())
 
 
@@ -1298,3 +1306,28 @@ def test_openvoice_private_scratch_parent_waits_for_failed_nested_stage(tmp_path
     assert owner.retry_private_cleanup()
     assert not owner.private_cleanup_pending and not Path(outer).exists()
     assert owner not in cleanup._PRIVATE_RETAINED
+
+def test_openvoice_ordinary_nested_replacement_survives_parent_cleanup(tmp_path):
+    from carr_library.audio import cleanup
+
+    primary = InterruptedError('Primary synthetic cancellation.')
+    with pytest.raises(InterruptedError) as caught:
+        with module._retained_stage(prefix='.kx47-outer-', directory=tmp_path) as outer:
+            with module._retained_stage(prefix='.kx47-inner-', directory=outer) as inner_str:
+                inner = Path(inner_str)
+                moved = inner.with_name(inner.name + '-moved')
+                (inner / 'private.bin').write_bytes(b'original synthetic scratch')
+                inner.rename(moved)
+                inner.mkdir()
+                (inner / 'replacement.bin').write_bytes(b'independent bytes')
+                raise primary
+    assert caught.value is primary
+    assert (inner / 'replacement.bin').read_bytes() == b'independent bytes'
+    assert (moved / 'private.bin').read_bytes() == b'original synthetic scratch'
+    assert cleanup.retry_retained_private_cleanup() == 2
+    replacement = tmp_path / 'replacement'
+    inner.rename(replacement)
+    moved.rename(inner)
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not Path(outer).exists()
+    assert (replacement / 'replacement.bin').read_bytes() == b'independent bytes'

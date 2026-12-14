@@ -8,7 +8,7 @@ import wave
 from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
 from zlib import error as ZlibError
 
-from .cleanup import AudioCleanupPending, PrivateScratchDirectory
+from .cleanup import AudioCleanupPending, PrivateScratchDirectory, retain_failed_private_stage
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
                    publish_noreplace, regular_file, sha256_file, verified_reader)
@@ -36,6 +36,7 @@ def _retained_stage(*, prefix, directory):
             try:
                 stage.cleanup()
             except Exception:
+                retain_failed_private_stage(stage)
                 if primary is None:
                     raise
                 # Never turn a failed or cancelled voice operation into a
