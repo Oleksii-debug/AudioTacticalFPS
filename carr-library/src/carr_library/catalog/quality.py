@@ -158,7 +158,7 @@ Cancellation raises instead of returning a misleading partial report.
             summary = QualitySummary(len(editions), len({r.work_id for r in editions}),
                 len(authors), len(languages), len(collections) if collection is None else 1,
                 len(assets), len({identity for issue in issues for identity in issue.edition_ids}))
-            return CatalogQualitySnapshot(workspace, collection, collections,
+            result = CatalogQualitySnapshot(workspace, collection, collections,
                                           tuple(editions), tuple(issues), summary)
         except sqlite3.OperationalError as exc:
             if cancelled() or getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
@@ -166,3 +166,7 @@ Cancellation raises instead of returning a misleading partial report.
             raise
         finally:
             db.set_progress_handler(None, 0)
+
+    # The report is still provisional until the read snapshot has closed.
+    check()
+    return result

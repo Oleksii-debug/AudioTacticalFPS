@@ -279,3 +279,46 @@ def test_sqlite_progress_cancellation_interrupts_actual_author_join(library, mon
     with pytest.raises(InterruptedError, match='cancelled'):
         quality.catalog_quality(app, workspace, cancelled=cancelled)
     assert interrupted == [sqlite3.SQLITE_INTERRUPT]
+
+
+@pytest.mark.parametrize('phase', ['handler', 'snapshot'])
+def test_stop_during_successful_quality_cleanup_discards_report(library, monkeypatch, phase):
+    app, workspace, _ = library
+    with app.catalog_transaction(workspace) as catalog:
+        add(catalog, 'a', title='Історія', language='uk')
+    original_read = app.read
+    with original_read(workspace) as db:
+        before = tuple(db.iterdump())
+    stopped = Event()
+    armed = True
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None and armed and phase == 'handler':
+                stopped.set()
+
+    @contextmanager
+    def read(scope):
+        with original_read(scope) as db:
+            yield ObserveCleanup(db)
+        if armed and phase == 'snapshot':
+            stopped.set()
+
+    monkeypatch.setattr(app, 'read', read)
+    with pytest.raises(InterruptedError, match='no report'):
+        quality.catalog_quality(app, workspace, cancelled=stopped.is_set)
+    assert stopped.is_set()
+    armed = False
+    stopped.clear()
+    result = quality.catalog_quality(app, workspace, cancelled=stopped.is_set)
+    assert result.summary.sources == 1
+    assert result.editions[0].edition_id == 'a'
+    with original_read(workspace) as db:
+        assert tuple(db.iterdump()) == before
