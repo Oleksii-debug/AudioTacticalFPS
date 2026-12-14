@@ -175,3 +175,106 @@ def test_native_windows_existing_writer_is_rejected(binary):
         with pytest.raises(OSError):
             with music_binary.music_binary_guard(binary, cancelled=lambda: False):
                 pytest.fail('A concurrent writer must prevent opening the executable lease')
+
+@pytest.mark.parametrize('boundary', ['stat', 'lease', 'native', 'digest'])
+def test_stop_after_guard_admission_observation(binary, monkeypatch, boundary):
+    simulated_lease(monkeypatch)
+    stopped, events = [False], []
+    original_stat, original_reader, original_digest = jobs.regular_file, jobs.verified_reader, jobs.sha256_file
+
+    def stat_file(path):
+        result = original_stat(path)
+        events.append('stat')
+        if boundary == 'stat':
+            stopped[0] = True
+        return result
+
+    @contextmanager
+    def reader(path, **kw):
+        events.append('lease')
+        with original_reader(path, **kw) as stream:
+            if boundary == 'lease':
+                stopped[0] = True
+            yield stream
+
+    def native_time(stream):
+        events.append('native')
+        if boundary == 'native':
+            stopped[0] = True
+            return None
+        return 12345
+
+    def digest_file(path, **kw):
+        result = original_digest(path, **kw)
+        events.append('digest')
+        if boundary == 'digest':
+            stopped[0] = True
+        return result
+
+    before = binary.read_bytes()
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, 'regular_file', stat_file)
+        patch.setattr(jobs, 'verified_reader', reader)
+        patch.setattr(jobs, 'sha256_file', digest_file)
+        patch.setattr(music_binary, 'stream_change_time', native_time)
+        with pytest.raises(InterruptedError, match='cancelled'):
+            with music_binary.music_binary_guard(binary, cancelled=lambda: stopped[0]):
+                pytest.fail('Stopped admission reached the render consumer')
+    following = {'stat': 'lease', 'lease': 'native', 'native': 'digest'}.get(boundary)
+    if following:
+        assert following not in events
+    assert binary.read_bytes() == before
+    with music_binary.music_binary_guard(binary, cancelled=lambda: False) as (digest, _, finish):
+        assert digest == hashlib.sha256(before).hexdigest()
+        finish()
+
+
+@pytest.mark.parametrize('boundary', ['path', 'descriptor', 'native', 'digest'])
+@pytest.mark.parametrize('stop', [False, True])
+def test_guard_observation_stop_precedes_drift_classification(binary, monkeypatch, boundary, stop):
+    from types import SimpleNamespace
+
+    simulated_lease(monkeypatch)
+    stopped, armed, events = [False], [False], []
+    original_stat, original_digest = jobs.regular_file, jobs.sha256_file
+    alternate = binary.with_name('alternate.exe')
+    alternate.write_bytes(binary.read_bytes())
+    before = binary.read_bytes()
+    def observed(name):
+        if armed[0]:
+            events.append(name)
+            if name == boundary:
+                stopped[0] = stop
+                return True
+        return False
+
+    def stat_file(path):
+        return original_stat(alternate if observed('path') else path)
+
+    def descriptor(fd):
+        return original_stat(alternate) if observed('descriptor') else os.fstat(fd)
+
+    def native_time(stream):
+        return 12346 if observed('native') else 12345
+
+    def digest_file(path, **kw):
+        value = original_digest(path, **kw)
+        return '0' * 64 if observed('digest') else value
+
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, 'regular_file', stat_file)
+        patch.setattr(jobs, 'sha256_file', digest_file)
+        patch.setattr(music_binary, 'os', SimpleNamespace(name=os.name, fstat=descriptor))
+        patch.setattr(music_binary, 'stream_change_time', native_time)
+        expected = InterruptedError if stop else RuntimeError
+        with pytest.raises(expected, match='cancelled' if stop else 'changed'):
+            with music_binary.music_binary_guard(binary, cancelled=lambda: stopped[0]) as (_, check, finish):
+                armed[0] = True
+                (finish if boundary == 'digest' else check)()
+                pytest.fail('Changed or stopped observation reached the render consumer')
+    if boundary != 'digest':
+        assert events == ['path', 'descriptor', 'native'][:['path', 'descriptor', 'native'].index(boundary) + 1]
+    assert binary.read_bytes() == before == alternate.read_bytes()
+    with music_binary.music_binary_guard(binary, cancelled=lambda: False) as (digest, _, finish):
+        assert digest == hashlib.sha256(before).hexdigest()
+        finish()

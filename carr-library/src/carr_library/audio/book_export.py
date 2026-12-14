@@ -210,11 +210,13 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                 completed = {'status': 'complete', 'destination': str(target), 'reused': False,
                              'run_key': receipt['run_key'], 'project': plan.job_id(index)}
             finally:
-                if not committed and stage is not None and optional_present(stage):
+                if not committed and stage is not None:
                     try:
-                        if _directory_identity(stage)[1] == stage_identity:
+                        if optional_present(stage) and _directory_identity(stage)[1] == stage_identity:
                             shutil.rmtree(stage)
-                    except OSError:
+                    except (OSError, ValueError):
+                        # An unavailable export volume or failed stage identity
+                        # review must not replace the original copy/Stop failure.
                         pass
     
     except BaseException as error:
