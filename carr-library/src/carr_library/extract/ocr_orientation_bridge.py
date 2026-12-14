@@ -1,4 +1,5 @@
 """Optional PR32 OSD integration; baseline evidence remains authoritative as a candidate."""
+from contextlib import closing
 from dataclasses import asdict, replace
 from hashlib import sha256
 import csv
@@ -92,20 +93,22 @@ def orientation_candidate(image, config, exe, remaining, run, recognize, *, nati
         if not evidence.clockwise:
             result['status'] = 'no_rotation_candidate'
             return result
-        rotated = candidate_image(image, evidence)
-        result.update(transformed_size=rotated.size,
-                      transformed_rgb_sha256=sha256(rotated.tobytes()).hexdigest())
-        raw, tsv = recognize(rotated, 'oriented')
-        # Preserve native evidence, but only label a nonempty, matching TXT/TSV
-        # pair as an orientation OCR candidate. Reuse the baseline geometry gate.
-        from .page_ocr import _matching_ocr_blocks
-        result.update(raw_text=raw, raw_tsv=tsv)
-        try:
-            blocks = _matching_ocr_blocks(tsv, rotated.size, raw)
-        except (csv.Error, ValueError, OverflowError):
-            result['status'] = 'orientation_candidate_layout_invalid'
-        else:
-            result['status'] = 'ocr_candidate' if blocks else 'orientation_candidate_empty'
+        # Own only the derived raster; release its pixel buffer before model
+        # observations and on every recognition/layout failure or cancellation.
+        with closing(candidate_image(image, evidence)) as rotated:
+            result.update(transformed_size=rotated.size,
+                          transformed_rgb_sha256=sha256(rotated.tobytes()).hexdigest())
+            raw, tsv = recognize(rotated, 'oriented')
+            # Preserve native evidence, but only label a nonempty, matching TXT/TSV
+            # pair as an orientation OCR candidate. Reuse the baseline geometry gate.
+            from .page_ocr import _matching_ocr_blocks
+            result.update(raw_text=raw, raw_tsv=tsv)
+            try:
+                blocks = _matching_ocr_blocks(tsv, rotated.size, raw)
+            except (csv.Error, ValueError, OverflowError):
+                result['status'] = 'orientation_candidate_layout_invalid'
+            else:
+                result['status'] = 'ocr_candidate' if blocks else 'orientation_candidate_empty'
         # Optional observational provenance must not discard successful OCR.
         if not pinned:
             result['traineddata_sha256_observed'] = _model_observations(exe, config.languages, remaining, run)
