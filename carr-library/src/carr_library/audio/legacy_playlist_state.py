@@ -127,10 +127,13 @@ def decode_queue(raw):
 def read_bytes(path, maximum, *, cancelled=lambda: False):
     _cancel(cancelled)
     before = regular_file(path)
+    _cancel(cancelled)
     if before.st_nlink != 1 or not 0 < before.st_size <= maximum:
         raise ValueError('Historical metadata must be a bounded independent regular file.')
     with verified_reader(path, expected_identity=file_identity(before)) as stream:
+        _cancel(cancelled)
         raw = stream.read(maximum + 1)
+        _cancel(cancelled)
     _cancel(cancelled)
     if len(raw) != before.st_size:
         raise ValueError('Historical metadata changed while it was read.')
