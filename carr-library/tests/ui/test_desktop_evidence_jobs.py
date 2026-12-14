@@ -331,11 +331,13 @@ def test_invalid_note_completion_is_rejected_before_recovery_or_submission(evide
     assert current.note.GetValue() == 'Unsubmitted editor text'
 
 
+@pytest.mark.parametrize('language, message', [('en', 'Note saved.'), ('uk', 'Нотатку збережено.')])
 @pytest.mark.parametrize('broken', ['status', 'focus'])
 @pytest.mark.parametrize('broken_fallback', [False, True])
-def test_committed_note_receipt_survives_native_presentation_failure(evidence, broken, broken_fallback):
+def test_committed_note_receipt_survives_native_presentation_failure(evidence, broken, broken_fallback, language, message):
     from carr_library.ui.save_all import SaveResult
     current, app, _ = evidence
+    current.frame.ui_language = language
     current.note.SetValue('Durably saved despite native presentation failure')
     replies = []
     current.save_note(completed=replies.append)
@@ -347,6 +349,7 @@ def test_committed_note_receipt_survives_native_presentation_failure(evidence, b
     assert replies == [SaveResult(True)]
     assert app.evidence(current.workspace, current.topic)[0].note == current.note.GetValue()
     assert current.displayed.note == current.note.GetValue() and not current._dirty()
+    current.frame.report.assert_called_with(message)
 
 
 def test_committed_note_late_completion_error_cannot_erase_saved_view(evidence):
