@@ -57,15 +57,12 @@ def consumer(monkeypatch, app, language):
     menus = (Mock(), Mock())
     frame.menu_bar.GetMenuCount.return_value = len(menus)
     frame.menu_bar.GetMenu.side_effect = menus.__getitem__
-    # Native EnableTop changes the state subsequently read by IsEnabledTop.
-    # Keep the mock faithful to the job admission/restore contract.
-    menu_enabled = [True] * len(menus)
-    frame.menu_bar.IsEnabledTop.side_effect = menu_enabled.__getitem__
-
-    def enable_top(index, enabled):
-        menu_enabled[index] = bool(enabled)
-
-    frame.menu_bar.EnableTop.side_effect = enable_top
+    # Model the native contract: EnableTop changes the state subsequently
+    # returned by IsEnabledTop. Keep one menu intrinsically disabled so the
+    # real job consumer must restore the exact original state.
+    enabled = [True, False]
+    frame.menu_bar.IsEnabledTop.side_effect = enabled.__getitem__
+    frame.menu_bar.EnableTop.side_effect = enabled.__setitem__
 
     def submit(operation):
         future = Future()
@@ -83,7 +80,7 @@ def consumer(monkeypatch, app, language):
     desktop = SimpleNamespace(show_text=lambda parent, title, text: shown.append((title, text)))
     monkeypatch.setitem(sys.modules, 'carr_library.ui.desktop_app', desktop)
     return SimpleNamespace(frame=frame, shown=shown, reports=reports, tasks=tasks,
-                           callbacks=callbacks, finish=finish, desktop=desktop)
+                           callbacks=callbacks, finish=finish, desktop=desktop, menu_enabled=enabled)
 
 
 def restore_selection(monkeypatch, repository, token, destination):
@@ -129,6 +126,7 @@ def test_old_receipt_does_not_interrupt_new_request_started_by_native_status(
         assert c.shown == [], 'Old completion opened a modal above the newer active job.'
         assert c.finish()['restored']
     assert not c.frame.working
+    assert c.menu_enabled == [True, False]
     assert len(c.shown) == 1 and str(second) in c.shown[0][1] and str(first) not in c.shown[0][1]
     assert_reopened(first, workspace, expected)
     assert_reopened(second, workspace, expected)
@@ -160,6 +158,7 @@ def test_receipt_modal_reentry_is_not_a_second_restore(saved, tmp_path, monkeypa
     c.finish()
     assert_reopened(second, workspace, expected)
     assert len(c.shown) == 2 and inventory(repository) == before
+    assert c.menu_enabled == [True, False]
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -184,6 +183,7 @@ def test_committed_receipt_survives_display_failure(saved, tmp_path, monkeypatch
     assert ('результат отримано, але не вдалося його показати' if language == 'uk'
             else 'result returned, but its display failed') in message
     assert not c.frame.working and not c.frame._incremental_backup_prompt_active
+    assert c.menu_enabled == [True, False]
     if action == 'create':
         assert result['published'] and result['parent'] == token
         assert result['snapshot_sha256'] in message and result['backup_manifest_sha256'] in message
