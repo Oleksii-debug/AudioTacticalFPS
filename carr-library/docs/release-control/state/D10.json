@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-15T07:15:11Z",
+  "updated_utc": "2026-12-15T11:16:00Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -4402,6 +4402,80 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/cd307a6cfc0e9e8a4886b8e6a67ddd957819999f...e72744a3705c2f56b5c31fed5edb81edea3abb81",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7731403039",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505714769"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_current_linux_archive_and_windows_watchdog_20261215": {
+    "status": "LINUX_EXACT_ARCHIVE_VERIFIED_WINDOWS_SOURCE_FAIL_INSTALLED_PENDING",
+    "candidate_sha": "cd307a6cfc0e9e8a4886b8e6a67ddd957819999f",
+    "observed_live_sha": "c1a742a5b56e560ef6555ae35625f986aa643ad3",
+    "updated_utc": "2026-12-15T11:16:00Z",
+    "verified_scope": {
+      "linux_artifact": 16868117038,
+      "archive_sha256": "9cd2d05e841ea15124f87479ad5c979fd5f7eef4cb8cf5748a7c263c3bb1d1ed",
+      "archive_crc": "PASS",
+      "archive_entries": 12,
+      "source_tree": "9f550ff7eb2f4adb3456355d0ae92f253c9b00d0",
+      "wheel_sha256": "c1a5b178b80ab58b923351e240f28fc3fa21529de0f4ab7cf52b7447ed77790e",
+      "wheel_record_hash_and_size_verified": 630,
+      "record_inventory_exact": true,
+      "source_required_suites": 169,
+      "installed_required_suites": 163,
+      "source_junit_pass": 11263,
+      "installed_junit_pass": 11038,
+      "source_junit_summaries": 150,
+      "installed_junit_summaries": 144,
+      "failed": 0,
+      "skipped": 0,
+      "each_linux_phase": {
+        "ocr_execution_capture": 40,
+        "ocr_languages": 150,
+        "office_profile": 49,
+        "matrix_installed_consumer": 4
+      },
+      "windows_source": {
+        "status": "FAIL",
+        "job": 152445962693,
+        "module": "tests/audio/test_media_conversion.py",
+        "timeout_seconds": 600.45,
+        "last_observed_case": "test_res08_export_preserves_primary_and_reopens_completed_batch[lookup-stop]",
+        "ocr_execution_capture": 40,
+        "ocr_languages": 150,
+        "office_profile": 49
+      },
+      "windows_installed": "IN_PROGRESS at observation",
+      "live_delta": {
+        "ahead": 6,
+        "behind": 0,
+        "paths": [
+          ".github/workflows/res11-convergence-source.yml",
+          ".github/workflows/resonance-product-completion.yml"
+        ],
+        "runtime_or_test_changes": false
+      },
+      "new_product_run": 49517948036,
+      "owner_watchdog_pr": 4413,
+      "owner_watchdog_run": 49517689409
+    },
+    "pending_pr": [
+      2204,
+      4413
+    ],
+    "pending_run": [
+      49505714769,
+      49517948036,
+      49517689409
+    ],
+    "blocker": "Windows full media source suite exceeded watchdog; installed not terminal, RES08 owns successor. D10-B independent rights-cleared book-disjoint mandatory glyph corpus, CER/typography and human reference acceptance unchanged. Physical keyboard/NVDA and final package not qualified.",
+    "next_action": "Consume only terminal Windows receipt and existing RES08 partitioned successor/current receiver runs; preserve original FAIL and exact Linux archive custody. No duplicate CI or media patch. Reconcile workflow union and dependencies on the elected candidate; no new DONE.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505714769/artifacts/16868117038",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505714769/job/152445962693",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/cd307a6cfc0e9e8a4886b8e6a67ddd957819999f...c1a742a5b56e560ef6555ae35625f986aa643ad3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4413",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517689409",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517948036",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7732989813"
     ],
     "new_done_ceu_ids": []
   }
