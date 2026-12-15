@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-14",
+  "scope": "D12-A / D17-B source-only paged retrieval",
+  "base": "e528f8ee57321b7851c8948bde405363a6c27794",
+  "base_tree": "0c4fc1c52c7808c1c4d7c019cae6e71b9ad7b806",
+  "source_preimage": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+  "test_preimage": "1076a760045479525127e14c8cd595c437517b76",
+  "local_environment": "Linux CPython 3.13.5; actual SQLite native cursor, controlled locator and cancellation/close faults; exact isolated source fragments, not full checkout",
+  "fragment_fnv32": {
+    "identity": "2d37cef0",
+    "close_rows": "9aff17c",
+    "read_source_before": "81357b46",
+    "read_source_after": "5f459d20",
+    "test_append_utf16": "c95bdbe3"
+  },
+  "fragment_sha256": {
+    "before": "b584acf2b070a5c8002ce829adb0d475b71d6ee1c6250d602477d953ed6777ed",
+    "after": "1ef1f9d5c5f5654230d54dbf61734f6f4755154f77e99bfe3ccd666b93798da7",
+    "test_append": "e4b0a3d852a4d51bb94ae3e736993d87fa6b4bf3524bfc0e17f7443bfe58cac6"
+  },
+  "cases": [
+    "ordinary",
+    "fetch-primary",
+    "close-primary",
+    "invalid-primary",
+    "stop-fetch",
+    "stop-close"
+  ],
+  "baseline": {
+    "pass": 0,
+    "fail": 6,
+    "exit": 1,
+    "log_sha256": "a1b5a41790a166c04db6e652c09fb3e418daa95cd87ddf1b0cae0b8676ca88dc"
+  },
+  "fixed": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "log_sha256": "a4ce3c4d2d126cf54794b588fe0568dcf174b80e68913316f73e0da7b9f1c64b",
+    "repeat": "6 PASS (same IDs)"
+  },
+  "verification": "Actual cursor closed once on all six cases, primary error identity and cleanup note retained, standalone cleanup fatal, Stop during fetch before classification and Stop during close before delivery, unchanged SQLite dump before explicit retry, ordinary retry passes.",
+  "command": "python -m pytest -q tests/search/test_res11_paged_source_admission.py",
+  "ci": "NOT_RUN at checkpoint; existing res11-convergence-source.yml push branch prefix, no added workflow",
+  "installed_native_manual_quality_release": "NOT_RUN",
+  "ceu_promotion": false
+}
