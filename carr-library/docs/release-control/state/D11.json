@@ -485,7 +485,7 @@
     "superseded_by": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4341",
     "updated_utc": "2026-12-14T13:30:07.010Z"
   },
-  "updated_utc": "2026-12-14T22:20:59Z",
+  "updated_utc": "2026-12-15T00:20:31Z",
   "res11_catalog_report_live_receiver_reconciliation_20261214": {
     "status": "SUPERSEDED_BY_RECEIVER_PR_4341",
     "gate": "D11-A",
@@ -1798,6 +1798,54 @@
     "blocker": "New exact candidate source and installed qualification queued, no PASS for corrected nine cases yet. Live receiver product gate pending. D17-B original mandatory gates and final owner/physical requirements independent.",
     "next_action": "Consume natural exact successor runs, inspect nine fault-injection cases and full source/installed logs on both OS; do not rerun duplicate event. Reconcile all nine candidate paths and additive shared selector union against fresh receiver after successful proof. Preserve accepted Plan 7, E2E and historical D11-A; no CEU or common-candidate promotion.",
     "updated_utc": "2026-12-14T22:20:59Z",
+    "new_done_ceu_ids": []
+  },
+  "res10_res11_installed_fixture_import_detached_20261215": {
+    "status": "INSTALLED_FIXTURE_COLLECTION_FAILURE_DETACHED_SUCCESSOR_NOT_EXECUTED",
+    "candidate_sha": "ba61c6feb0057753727a2d4b309f3921c25d40c6",
+    "updated_utc": "2026-12-15T00:20:31Z",
+    "verified_scope": {
+      "failed_union_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+      "failed_run": 49369257300,
+      "linux_job": 151937315625,
+      "windows_job": 151937316244,
+      "linux_model_free_source": {
+        "pass": 25,
+        "fail": 7,
+        "skip": 0
+      },
+      "linux_model_free_installed": {
+        "pass": 0,
+        "collection_fail": 1,
+        "skip": 0
+      },
+      "source_root_cause": "ranking keyword omitted; existing designated #4363 fixes forwarding and edition retention",
+      "installed_root_cause": "ModuleNotFoundError for test-only _res11_source_fixture under strict -I -B --import-mode=importlib; not a production retrieval failure.",
+      "parent": "f4291b7f4be9443753a4448371b73affab0fc6bd",
+      "tree": "ed0f1aafcb787b20b6b2590f7eb06ec5b0b139ad",
+      "changed_path": "carr-library/tests/search/test_res11_model_free_evaluation.py",
+      "preimage_blob": "a19112aa757dabb4fcc3ed349cbee69eb5d7c192",
+      "postimage_blob": "09e80ccde65b025df02573aa8bb22e5effb55791",
+      "proof": "Exact one-file detached child, ahead 1/behind 0, content readback identical. Explicit importlib spec from sibling helper file, no sys.path modifications or changes to actual installed package origin, ranking/edition/citation assertions retained. No actual local pytest, installed or source CI execution of child."
+    },
+    "pending_pr": [
+      4363,
+      4393,
+      4400
+    ],
+    "pending_run": [
+      49406882665,
+      49379165434
+    ],
+    "blocker": "Owner #4363 current exact source run queued; child deliberately detached, no branch mutation or duplicate dispatch. Windows detailed archive not inspected. No new D11 CEU or common acceptance.",
+    "next_action": "RES-11/13/15: consume exact #4363 current run, then re-read owner head and receive child if unchanged (else compose only helper-load delta), qualify complete model-free suite in strict Source and Installed on existing product successor. Preserve ranking forwarding, edition assertion, actual installed origin and previous failures. No duplicate workflow/PR.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4363#issuecomment-7718565233",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393#issuecomment-7718566030",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937315625",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937316244",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ba61c6feb0057753727a2d4b309f3921c25d40c6"
+    ],
     "new_done_ceu_ids": []
   }
 }
