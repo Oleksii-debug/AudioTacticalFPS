@@ -670,10 +670,31 @@ class VoiceProfileStore:
                     # and leaves remaining owned-copy cleanup explicitly pending.
                     _cancel(cancelled)
                     if optional_present(path):
+                        from ..native_file_metadata import stream_change_time
+                        self._root()
+                        parent = checked_directory(self.root).lstat()
+                        parent_identity = (parent.st_dev, parent.st_ino)
                         info = _regular(path)
-                        if info.st_size != ref['size_bytes'] or sha256_file(path, cancelled=cancelled) != ref['sha256']:
+                        identity = file_identity(info)
+                        with verified_reader(path, expected_identity=identity) as stream:
+                            change_time = stream_change_time(stream)
+                        if (info.st_size != ref['size_bytes']
+                                or sha256_file(path, cancelled=cancelled, expected_identity=identity,
+                                    expected_change_time=change_time) != ref['sha256']):
                             raise ValueError('An owned reference changed before deletion.')
-                        path.unlink()
+                        # Hashing calls the Stop observer once more after its reader
+                        # closes. Bind final deletion to the very object and change
+                        # time admitted above, without another caller observer.
+                        self._root()
+                        with verified_reader(path, expected_identity=identity,
+                                             expected_change_time=change_time):
+                            pass
+                        _discard_owned_stage(path, identity[:2], parent_identity)
+                        self._root()
+                        current_parent = checked_directory(self.root).lstat()
+                        if ((current_parent.st_dev, current_parent.st_ino) != parent_identity
+                                or optional_present(path)):
+                            raise ValueError('An owned reference changed before deletion.')
                 except (OSError, ValueError, RuntimeError, InterruptedError) as exc:
                     pending.append(ref)
                     errors.append(type(exc).__name__)
