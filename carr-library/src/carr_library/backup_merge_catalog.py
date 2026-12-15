@@ -10,6 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 import sqlite3
 
+from .audio.jobs import _close_stage_resource
 from .backup_merge_history import canonical, check_stop, stage_record
 from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 
@@ -77,9 +78,19 @@ def display_value(value):
 
 def read_database(path):
     db = sqlite3.connect(Path(path).absolute().as_uri() + '?mode=ro', uri=True)
-    db.row_factory = sqlite3.Row
-    db.execute('PRAGMA trusted_schema=OFF')
+    try:
+        db.row_factory = sqlite3.Row
+        db.execute('PRAGMA trusted_schema=OFF')
+    except BaseException:
+        with close_merge_database(db):
+            raise
     return db
+
+
+def close_merge_database(db, *, cancelled=None):
+    return _close_stage_resource(
+        db, label='Merge SQLite connection', close_errors=(sqlite3.Error, OSError),
+        cleanup_failure_check=(lambda: check_stop(cancelled)) if cancelled is not None else None)
 
 
 def conflict_id(kind, name, key):
@@ -214,7 +225,9 @@ def natural_unique_blockers(first, second, cancelled):
 def preview(first, second, *, cancelled=lambda: False):
     conflicts, blockers, counts = [], [], {}
     identities = [sha256(), sha256()]
-    with closing(read_database(first)) as a, closing(read_database(second)) as b:
+    check_stop(cancelled)
+    with close_merge_database(read_database(first), cancelled=cancelled) as a, \
+            close_merge_database(read_database(second), cancelled=cancelled) as b:
         for table in TABLES:
             first_count = second_count = merged_count = 0
             for key, left, right in paired(a, b, table, cancelled):
@@ -269,6 +282,7 @@ def preview(first, second, *, cancelled=lambda: False):
                 blockers.append({'id': conflict_id('sealed-revision', 'page', (revision,)),
                     'kind': 'immutable', 'label': 'Sealed revision pages: ' + revision,
                     'reason': 'The same sealed source revision has different page identities or contents.'})
+    check_stop(cancelled)
     return {'conflicts': conflicts, 'blockers': blockers, 'tables': counts,
             'first_sha256': identities[0].hexdigest(), 'second_sha256': identities[1].hexdigest()}
 
