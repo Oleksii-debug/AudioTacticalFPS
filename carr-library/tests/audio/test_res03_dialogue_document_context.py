@@ -111,6 +111,15 @@ class DocumentContextTests(unittest.TestCase):
                 self.assertEqual(approved_script(
                     source, p, tuple(turn.suggested_role for turn in p.turns)), expected)
 
+    def test_explicit_role_identifier_does_not_admit_pronouns_or_headings(self):
+        from carr_library.audio.dialogue_suggestions import _named
+        for label in ('One', 'No One', 'The One', 'Chapter One', 'Scene One', 'Next Week'):
+            with self.subTest(label=label):
+                self.assertIsNone(_named(f'{label}: Ready?'))
+        source = 'Guard One: Ready?\nGuard Two: Yes!'
+        self.assertEqual(tuple(t.review_role for t in suggest(source).turns),
+                         ('Guard One', 'Guard Two'))
+
     def test_approval_preserves_suppressed_document_content_as_narration(self):
         source = 'AUTHOR: Dana Reed\r\nPublisher: River Press\r\nRequired items:\r\n— Lamp\r\n— Map\r\nMARA: Are we ready?\r\nJON: Yes!'
         proposal = suggest(source)
