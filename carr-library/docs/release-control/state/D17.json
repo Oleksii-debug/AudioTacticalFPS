@@ -13710,5 +13710,33 @@
     "next_action": "No repeat of #4356 or already accepted transport fixture scope; consume natural current candidate qualification and diagnose only remaining mandatory blockers without relaxing thresholds.",
     "updated_utc": "2026-12-15T10:15:49Z",
     "new_done_ceu_ids": []
+  },
+  "res15_reader_marker_braille_selector_retirement_20261215": {
+    "status": "SCOPED_SELECTOR_RECEPTION_CONFIRMED_REDUNDANT_PRS_RETIRED",
+    "candidate_sha": "e72744a3705c2f56b5c31fed5edb81edea3abb81",
+    "tested_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "workflow_blob": "6f1b982c28a3a587673f7581d8125156b263a0e6",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4405#issuecomment-7731400110",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167#issuecomment-7731402080",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367649411",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367648963",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/0b9316e88c781150d8d67f2f92b77176b7267c0c...cd307a6cfc0e9e8a4886b8e6a67ddd957819999f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/cd307a6cfc0e9e8a4886b8e6a67ddd957819999f...e72744a3705c2f56b5c31fed5edb81edea3abb81",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4363"
+    ],
+    "verified_scope": "Exact full PR deltas: #4405 adds only four test selector lines; #4167 adds 35 selector lines and nine-line Ubuntu official-only APT block replacing two unrestricted apt commands, all retained. 39 unique modules each 39/39 strict groups per Source and Installed phase on each OS, 3614 summed executions per OS (1807 per phase), failed/skipped/nonzero exit zero in primary job logs. Prior-to-cd307a6c 27 ahead/0 behind/13 paths, no 39 test paths changed; common workflow +9 lines. Later dialogue runtime and provider backup changes prevent whole-head evidence transfer. Both stale PRs closed without merge after exact head verification and comment; readback closed/merged false. Subsequent owner #4363 merge e72744a is 5 ahead/0 behind from cd307a6c, only one additive line in res11-convergence-source.yml; no change to common product workflow or runtime. No duplicate CI, no new CEU, no new product code or package, no archive rehash in this run.",
+    "pending_pr": [
+      2204
+    ],
+    "pending_run": [
+      49505714769,
+      49516807490
+    ],
+    "blocker": "Current whole-head gate pending; actual model rights and quality, OCR/semantic mandatory thresholds, physical Windows/NVDA/audio and final signed package remain separate.",
+    "next_action": "Consume natural 49505714769 and compatible #4363 source convergence 49516807490. Do not remerge retired #4405/#4167 or duplicate tests. Preserve historical CEU and Plan 7, no final build.",
+    "updated_utc": "2026-12-15T10:14:27Z",
+    "new_done_ceu_ids": [],
+    "release_candidate_changed": false
   }
 }
