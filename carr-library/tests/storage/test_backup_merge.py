@@ -460,3 +460,347 @@ def test_referenced_note_conflict_preserves_losing_history_and_restored_sources(
     restored.assets.resolve(saved_sources[1].anchor.identity.asset_sha256).write_bytes(b'Changed second original')
     with pytest.raises(ValueError):
         restored.get_notebook_hit(workspace, topic, evidence)
+
+
+def _merge_history_stop_fixture(root):
+    payloads = (b'first retained record', b'second retained record')
+    digests = tuple(sha256(raw).hexdigest() for raw in payloads)
+    manifest = dict(kind='carr-backup-merge-history', version=1,
+        review_sha256='a' * 64, inputs=['b' * 64, 'c' * 64],
+        decisions={'1' * 64: 'first', '2' * 64: 'second'},
+        entries=[dict(label=str(i), source='first', kind='catalog',
+                      sha256=digest, size_bytes=len(raw))
+                 for i, (digest, raw) in enumerate(zip(digests, payloads))])
+    raw = history.canonical(manifest)
+    archive = root / history.DIRECTORY / sha256(raw).hexdigest()
+    (archive / 'files').mkdir(parents=True)
+    (archive / 'manifest.json').write_bytes(raw)
+    for digest, data in zip(digests, payloads):
+        (archive / 'files' / digest).write_bytes(data)
+    return archive, manifest, digests
+
+
+def test_merge_history_stop_after_manifest_close_before_validation(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from threading import Event
+    archive, _, _ = _merge_history_stop_fixture(tmp_path)
+    before = tree_bytes(tmp_path)
+    stop, validated = Event(), []
+    reader, validate = history.verified_reader, history._validate_manifest
+
+    @contextmanager
+    def closing_reader(*args, **kwargs):
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        stop.set()
+
+    def observed_validate(*args, **kwargs):
+        validated.append(True)
+        return validate(*args, **kwargs)
+
+    monkeypatch.setattr(history, 'verified_reader', closing_reader)
+    monkeypatch.setattr(history, '_validate_manifest', observed_validate)
+    with pytest.raises(InterruptedError):
+        history.state_paths(tmp_path, cancelled=stop.is_set)
+    assert not validated
+    assert tree_bytes(tmp_path) == before
+    assert archive.is_dir()
+
+
+@pytest.mark.parametrize('phase', ['decisions', 'entries'])
+def test_merge_history_stop_between_manifest_rows(tmp_path, monkeypatch, phase):
+    from threading import Event
+    _, _, digests = _merge_history_stop_fixture(tmp_path)
+    before = tree_bytes(tmp_path)
+    stop, observed = Event(), []
+    first, second = ('1' * 64, '2' * 64) if phase == 'decisions' else digests
+    original = history._HASH
+
+    class ObservedHash:
+        def fullmatch(self, value):
+            if value in (first, second):
+                observed.append(value)
+                if value == first:
+                    stop.set()
+            return original.fullmatch(value)
+
+    monkeypatch.setattr(history, '_HASH', ObservedHash())
+    with pytest.raises(InterruptedError):
+        history.state_paths(tmp_path, cancelled=stop.is_set)
+    assert observed == [first]
+    assert tree_bytes(tmp_path) == before
+
+
+def test_merge_history_stop_after_archive_inventory_close(tmp_path, monkeypatch):
+    from threading import Event
+    archive, _, _ = _merge_history_stop_fixture(tmp_path)
+    before = tree_bytes(tmp_path)
+    stop, reads = Event(), []
+    scandir, reader = history.os.scandir, history.verified_reader
+
+    class ArchiveScan:
+        def __enter__(self):
+            self.scan = scandir(archive)
+            return self.scan.__enter__()
+
+        def __exit__(self, *exc):
+            result = self.scan.__exit__(*exc)
+            stop.set()
+            return result
+
+    def observed_reader(*args, **kwargs):
+        reads.append(args[0])
+        return reader(*args, **kwargs)
+
+    monkeypatch.setattr(history.os, 'scandir',
+        lambda path: ArchiveScan() if Path(path) == archive else scandir(path))
+    monkeypatch.setattr(history, 'verified_reader', observed_reader)
+    with pytest.raises(InterruptedError):
+        history.state_paths(tmp_path, cancelled=stop.is_set)
+    assert not reads
+    monkeypatch.undo()
+    assert tree_bytes(tmp_path) == before
+
+
+def test_merge_history_repeated_inventory_retains_all_original_bytes(tmp_path):
+    archive, _, digests = _merge_history_stop_fixture(tmp_path)
+    before = tree_bytes(tmp_path)
+    expected = tuple(sorted((archive / 'manifest.json',
+                            *(archive / 'files' / digest for digest in digests))))
+    assert history.state_paths(tmp_path) == expected
+    assert history.state_paths(tmp_path) == expected
+    assert tree_bytes(tmp_path) == before
+
+
+def test_merge_history_cancelled_backup_retry_and_reopen(forks, tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from threading import Event
+    before = [tree_bytes(path) for path in forks['folders']]
+    review = preview(forks)
+    receipt = apply(forks, review)
+    merged = LibraryApp(forks['destination'])
+    archive = merged.root / history.DIRECTORY / receipt['history_sha256']
+    retained = tree_bytes(archive)
+    stop, validated = Event(), []
+    reader, validate = history.verified_reader, history._validate_manifest
+
+    @contextmanager
+    def closing_reader(*args, **kwargs):
+        with reader(*args, **kwargs) as stream:
+            yield stream
+        if Path(args[0]).name == 'manifest.json':
+            stop.set()
+
+    def observed_validate(*args, **kwargs):
+        validated.append(True)
+        return validate(*args, **kwargs)
+
+    cancelled_destination = tmp_path / 'cancelled-history-backup'
+    with monkeypatch.context() as patch:
+        patch.setattr(history, 'verified_reader', closing_reader)
+        patch.setattr(history, '_validate_manifest', observed_validate)
+        with pytest.raises(InterruptedError):
+            create_backup(merged, cancelled_destination, cancelled=stop.is_set)
+    assert stop.is_set() and not validated
+    assert not cancelled_destination.exists()
+    assert tree_bytes(archive) == retained
+
+    retry = tmp_path / 'history-retry'
+    retry_sha = create_backup(merged, retry)
+    verify_backup(retry, retry_sha)
+    reopened = LibraryApp(restore_backup(retry, tmp_path / 'history-reopened', retry_sha))
+    assert tree_bytes(reopened.root / history.DIRECTORY / receipt['history_sha256']) == retained
+    assert reopened.get_notebook_hit(forks['workspace'], forks['topic'], forks['evidence']).evidence.note == 'second note Ω'
+    manifest = json.loads((archive / 'manifest.json').read_bytes())
+    lost, = [row for row in manifest['entries'] if row['kind'] == 'catalog']
+    assert json.loads((archive / 'files' / lost['sha256']).read_bytes())['record']['note'] == 'first note Ω'
+    assert [tree_bytes(path) for path in forks['folders']] == before
+
+def test_merge_history_stop_between_payload_inventory_entries(tmp_path, monkeypatch):
+    from threading import Event
+    archive, _, digests = _merge_history_stop_fixture(tmp_path)
+    files = archive / 'files'
+    before = tree_bytes(tmp_path)
+    stop, observed = Event(), set()
+    scandir = history.os.scandir
+
+    class ObservedEntry:
+        def __init__(self, entry):
+            self.entry = entry
+
+        @property
+        def name(self):
+            name = self.entry.name
+            observed.add(name)
+            if len(observed) == 1:
+                stop.set()
+            return name
+
+    class PayloadScan:
+        def __init__(self, path):
+            self.scan = scandir(path)
+
+        def __enter__(self):
+            return self
+
+        def __iter__(self):
+            for entry in self.scan:
+                yield ObservedEntry(entry)
+
+        def __exit__(self, *exc):
+            return self.scan.__exit__(*exc)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history.os, 'scandir',
+            lambda path: PayloadScan(path) if Path(path) == files else scandir(path))
+        with pytest.raises(InterruptedError):
+            history.state_paths(tmp_path, cancelled=stop.is_set)
+
+    # Exactly one payload name was admitted before Stop; the next entry was
+    # never inspected. The inventory remains byte-identical and retry succeeds.
+    assert len(observed) == 1
+    assert tree_bytes(tmp_path) == before
+    expected = tuple(sorted((archive / 'manifest.json',
+                            *(files / digest for digest in digests))))
+    assert history.state_paths(tmp_path) == expected
+    assert tree_bytes(tmp_path) == before
+
+def test_merge_history_late_stop_after_manifest_read_failure_and_close(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from threading import Event
+
+    archive, _, _ = _merge_history_stop_fixture(tmp_path)
+    before = tree_bytes(tmp_path)
+    stop, validated = Event(), []
+    reader, validate = history.verified_reader, history._validate_manifest
+
+    @contextmanager
+    def failing_reader(*args, **kwargs):
+        try:
+            with reader(*args, **kwargs) as stream:
+                class FailedRead:
+                    def read(self, *read_args, **read_kwargs):
+                        raise OSError('injected manifest read failure')
+
+                    def __getattr__(self, name):
+                        return getattr(stream, name)
+                yield FailedRead()
+        finally:
+            stop.set()
+
+    def observed_validate(*args, **kwargs):
+        validated.append(True)
+        return validate(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history, 'verified_reader', failing_reader)
+        patch.setattr(history, '_validate_manifest', observed_validate)
+        with pytest.raises(InterruptedError) as caught:
+            history.state_paths(tmp_path, cancelled=stop.is_set)
+
+    assert any(
+        'Merge history manifest read also failed: OSError' in note
+        for note in caught.value.__notes__
+    )
+    assert not validated
+    assert archive.is_dir()
+    assert tree_bytes(tmp_path) == before
+
+    # The same retained archive is readable on explicit retry.
+    assert history.state_paths(tmp_path)
+    assert tree_bytes(tmp_path) == before
+
+
+def test_merge_history_copy_late_stop_after_source_read_failure_and_close(
+        tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from hashlib import sha256
+    from threading import Event
+
+    source = tmp_path / 'retained-source.bin'
+    payload = 'old retained merge history bytes Ω'.encode('utf-8')
+    source.write_bytes(payload)
+    target = tmp_path / 'private-stage' / sha256(payload).hexdigest()
+    entry = {'size_bytes': len(payload), 'sha256': sha256(payload).hexdigest()}
+    stop = Event()
+    reader = history.verified_reader
+
+    @contextmanager
+    def failing_reader(*args, **kwargs):
+        try:
+            with reader(*args, **kwargs) as stream:
+                class FailedRead:
+                    def read(self, *read_args, **read_kwargs):
+                        raise OSError('injected retained payload read failure')
+
+                    def __getattr__(self, name):
+                        return getattr(stream, name)
+                yield FailedRead()
+        finally:
+            stop.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history, 'verified_reader', failing_reader)
+        with pytest.raises(InterruptedError) as caught:
+            history.copy_checked(source, target, entry, cancelled=stop.is_set)
+
+    assert any(
+        'Merge history source copy also failed: OSError' in note
+        for note in caught.value.__notes__
+    )
+    assert source.read_bytes() == payload
+    assert target.read_bytes() == b''
+
+    # A retry over the same retained source succeeds and publishes exact bytes.
+    target.unlink()
+    assert history.copy_checked(source, target, entry) is None
+    assert target.read_bytes() == payload
+    assert source.read_bytes() == payload
+
+@pytest.mark.parametrize('phase', ['base', 'archive', 'files'])
+def test_merge_history_late_stop_after_inventory_scan_failure_and_close(
+        tmp_path, monkeypatch, phase):
+    from threading import Event
+
+    archive, _, _ = _merge_history_stop_fixture(tmp_path)
+    base = archive.parent
+    target = {'base': base, 'archive': archive, 'files': archive / 'files'}[phase]
+    before = tree_bytes(tmp_path)
+    stop = Event()
+    scandir = history.os.scandir
+
+    class FailedInventory:
+        def __init__(self, path):
+            self.path = Path(path)
+            self.scan = scandir(path)
+
+        def __enter__(self):
+            self.scan.__enter__()
+            return self
+
+        def __iter__(self):
+            raise OSError('injected merge-history inventory failure')
+
+        def __exit__(self, *exc):
+            result = self.scan.__exit__(*exc)
+            stop.set()
+            return result
+
+    def observed_scandir(path):
+        if Path(path) == target:
+            return FailedInventory(path)
+        return scandir(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(history.os, 'scandir', observed_scandir)
+        with pytest.raises(InterruptedError) as caught:
+            history.state_paths(tmp_path, cancelled=stop.is_set)
+
+    assert any('also failed: OSError' in note for note in caught.value.__notes__)
+    assert archive.is_dir()
+    assert tree_bytes(tmp_path) == before
+
+    # Retry reads the same retained inventory after the caller handles Stop.
+    assert history.state_paths(tmp_path)
+    assert tree_bytes(tmp_path) == before
+
