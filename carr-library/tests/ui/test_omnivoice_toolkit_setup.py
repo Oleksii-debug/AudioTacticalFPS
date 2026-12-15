@@ -303,6 +303,7 @@ def test_existing_studio_menu_dispatches_setup_without_an_existing_kx47_root(inp
     assert not view.studio.cancelled.is_set()
     mode.Destroy.assert_called_once()
     choices = view.studio.wx.SingleChoiceDialog.call_args.args[-1]
-    assert len(choices) == 6
+    assert len(choices) == 7
     assert choices[5] == 'Налаштувати локальний OmniVoice із наданих файлів'
+    assert choices[6] == 'Повторити очищення тимчасових даних KX-47'
     view.studio._error.assert_not_called()

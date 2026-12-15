@@ -2656,12 +2656,7 @@ class AudioStudioDialog:
         if (self.busy or self.closed or getattr(self, 'close_pending', False)
                 or getattr(self, '_omnivoice_setup_active', False)):
             return
-        from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
-        from ..operations import ResourceRequest
-        from ..progress import report_progress
-        from .speech_preparation import choose_kx47_installation
         from .research_actions import localize_dialog_buttons
-        from uuid import uuid4
 
         wx, window = self.wx, self.dialog
         controller = getattr(self, 'controller', None)
@@ -2696,7 +2691,8 @@ class AudioStudioDialog:
                  _studio_text(self, 'Register an OpenVoice profile as a local speaking voice'),
                  _studio_text(self, 'Create and register a local speaking voice from WAV recordings'),
                  _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'),
-                 _studio_text(self, 'Set up local OmniVoice from supplied files')])
+                 _studio_text(self, 'Set up local OmniVoice from supplied files'),
+                 _studio_text(self, 'Retry retained KX-47 private scratch cleanup')])
             try:
                 localize_dialog_buttons(mode, self.parent, wx)
                 if mode.ShowModal() != wx.ID_OK or abandoned():
@@ -2704,12 +2700,32 @@ class AudioStudioDialog:
                 selected = mode.GetSelection()
             finally:
                 mode.Destroy()
-            if abandoned() or type(selected) is not int or selected not in (0, 1, 2, 3, 4, 5):
+            if abandoned() or type(selected) is not int or selected not in (0, 1, 2, 3, 4, 5, 6):
                 return
             if selected == 5:
                 from .omnivoice_toolkit_dialog import show_toolkit_setup
                 show_toolkit_setup(self, continued=True)
                 return
+            if selected == 6:
+                from ..audio.cleanup import retry_retained_private_cleanup
+
+                def retried(remaining):
+                    self._message(_studio_text(
+                        self, 'KX-47 private scratch cleanup retry finished. Remaining cleanup owners: {count}.',
+                        count=remaining), focus=True)
+
+                self._run(
+                    'Retrying retained KX-47 private scratch cleanup',
+                    retry_retained_private_cleanup,
+                    retried,
+                    stop_playback=False,
+                )
+                return
+            from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
+            from ..operations import ResourceRequest
+            from ..progress import report_progress
+            from .speech_preparation import choose_kx47_installation
+            from uuid import uuid4
             enroll = selected == 0
             root = choose_kx47_installation(window, wx)
             if root is None or abandoned():

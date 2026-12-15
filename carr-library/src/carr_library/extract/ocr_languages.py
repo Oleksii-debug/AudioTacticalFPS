@@ -176,12 +176,15 @@ def parse_language_report(report, *, expected_directory=None):
 
 
 def _capture(runtime, option, remaining):
+    from ..audio.jobs import _close_stage_resource
     from .ocr_process import prepare_ocr_query, normalize_ocr_query_output
     # A file-backed capture prevents a malformed native inventory from filling
     # Python's memory. The runtime remains bounded by the shared deadline.
     remaining()
     argv, cwd, report_directory = prepare_ocr_query(runtime, [runtime.executable, option])
-    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+    # Keep a primary child failure or Stop authoritative if capture close fails.
+    with (_close_stage_resource(tempfile.TemporaryFile(), label='OCR inventory stdout capture') as output,
+          _close_stage_resource(tempfile.TemporaryFile(), label='OCR inventory stderr capture') as errors):
         with subprocess.Popen(argv, stdout=output, stderr=errors, cwd=cwd,
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as process:
             try:
