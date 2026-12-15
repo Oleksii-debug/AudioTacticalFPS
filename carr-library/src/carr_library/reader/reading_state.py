@@ -257,7 +257,7 @@ class ReadingState:
         except BaseException as primary:
             try:
                 os.close(descriptor)
-            except BaseException as cleanup:
+            except Exception as cleanup:
                 primary.add_note('Reading-state descriptor cleanup failure: ' + type(cleanup).__name__)
             raise
         try:
@@ -274,7 +274,7 @@ class ReadingState:
         except BaseException as primary:
             try:
                 stream.close()
-            except BaseException as cleanup:
+            except Exception as cleanup:
                 primary.add_note('Reading-state stream cleanup failure: ' + type(cleanup).__name__)
             raise
         else:
@@ -310,7 +310,16 @@ class ReadingState:
 
     def _read(self, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
-        raw, identity = self._snapshot()
+        try:
+            raw, identity = self._snapshot()
+        except Exception as read_error:
+            # Stop may arrive while the bounded sidecar snapshot is in progress.
+            # Report cancellation without discarding the underlying read failure.
+            if cancelled():
+                raise InterruptedError(
+                    'Reading-state operation cancelled; nothing was saved.'
+                ) from read_error
+            raise
         _check_cancelled(cancelled)
         if raw is None:
             return {}, {}, None
