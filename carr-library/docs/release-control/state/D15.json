@@ -12808,5 +12808,113 @@
     "updated_utc": "2026-12-15T08:16:34Z",
     "new_done_ceu_ids": [],
     "release_candidate_changed": false
+  },
+  "res12_4278_independent_archive_and_linux_wheel_integrity_20261215": {
+    "status": "INDEPENDENT_ARCHIVE_INTEGRITY_PASS_SCOPED_PENDING_WINDOWS",
+    "candidate_sha": "263d23421d0f65af4c7b13f29b52697011d6b1fa",
+    "receiver_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4278",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997135/artifacts/16856726573",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997135/artifacts/16856645530",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997064/artifacts/16856606164",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997064/artifacts/16855684564",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997030/artifacts/16857370284",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/artifacts/16856633438"
+    ],
+    "artifacts": [
+      {
+        "run": 49491997135,
+        "id": 16856726573,
+        "bytes": 150634,
+        "sha256": "862fe7e8d61aadd2d7ed79f32f2824c2146d5defc85d822f83275d44e32924dc",
+        "members": 15,
+        "scope": "Windows recovery: 91 strict receipts/2295 passing executions; UA/EN native 98 checks each PASS",
+        "crc": "PASS",
+        "unique_members": true,
+        "sha256_matches_github_digest": true
+      },
+      {
+        "run": 49491997135,
+        "id": 16856645530,
+        "bytes": 46538,
+        "sha256": "9b08c135c5800ac83401b353a5556824ef51641b3571dfa730a0358011f56e96",
+        "members": 11,
+        "scope": "Linux recovery: 86 strict receipts/2310 passing executions",
+        "crc": "PASS",
+        "unique_members": true,
+        "sha256_matches_github_digest": true
+      },
+      {
+        "run": 49491997064,
+        "id": 16856606164,
+        "bytes": 37156,
+        "sha256": "6662dd02d8bb92e0b026b949ec81ddfc17f96a91306eeded3637dfd41aa4a298",
+        "members": 10,
+        "scope": "Linux provider: 48 strict receipts/1567 passing executions",
+        "crc": "PASS",
+        "unique_members": true,
+        "sha256_matches_github_digest": true
+      },
+      {
+        "run": 49491997064,
+        "id": 16855684564,
+        "bytes": 38724,
+        "sha256": "3454d25a32f61ba60f21588756940b0e25c0ee67e70d8f884ff396cf248635e0",
+        "members": 13,
+        "scope": "Windows provider: 47 strict receipts/1559 passing executions; separate native Vault 29 PASS",
+        "crc": "PASS",
+        "unique_members": true,
+        "sha256_matches_github_digest": true
+      },
+      {
+        "run": 49491997030,
+        "id": 16857370284,
+        "bytes": 110549,
+        "sha256": "1e4963eba05e0f0cfb61e76712c1eae5fdf9247713b74d21725db9879c21ae86",
+        "members": 7,
+        "scope": "Linux RES11: 138 strict receipts/5971 passing executions",
+        "crc": "PASS",
+        "unique_members": true,
+        "sha256_matches_github_digest": true
+      },
+      {
+        "run": 49491508294,
+        "id": 16856633438,
+        "bytes": 3593219,
+        "sha256": "47f925856984997d63794fd8ce6f09f359dc4d89c20ad585455e004bdf74873e",
+        "members": 12,
+        "scope": "Linux #2204: 160 source receipts/10638 passes, 154 installed receipts/10413 passes",
+        "crc": "PASS",
+        "unique_members": true,
+        "sha256_matches_github_digest": true
+      }
+    ],
+    "wheel": {
+      "source_commit": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+      "source_tree": "b446286ffaabb28d7781dc3680cebba7ef3d709b",
+      "bytes": 3363682,
+      "sha256": "d54283a0b2ba7f7bbcc0990d73a2560a933fec9b20213ad0afe5c9ea19893c0e",
+      "wheel_sha256_matches_ci_proof": true,
+      "record_hashed_entries": 630,
+      "record_unhashed_self_entry": 1,
+      "record_all_files_listed": true,
+      "record_errors": 0,
+      "source_required_runtime_files_ci_claim": 542
+    },
+    "verified_scope": "Downloaded six original GitHub Actions ZIPs, independently computed local SHA256 and length against GitHub metadata, checked ZIP CRC and unique members; all match. Five #4278 archives contain exact tested-commit; recovery source/test trees be6f066791b0cf172726e8f1feb05fdc6c11013c/e4d71b989a51184b745be8b0329db4ba1ca3a89c match both OS. Actual strict JUnit receipt counts (not pytest-summary counts): zero failed/skipped/nonzero exit across these logs. Receipt-owner 10/10 and provider_jobs_backup 15/15 each OS; provider_backup_stop 4/4 each OS. Native Save All both en/uk 98 checks each PASS with exact source_commit and root tree f06fdeb1d2b72cd87db7f69ba5b9ce9d35308afe. #2204 Linux source/installed process exit 0, no timeout; nested wheel ZIP CRC, all 630 hashed RECORD entries and size, full member inventory, wheel SHA256 match independent local check. 542 source-to-wheel byte checks are CI receipt, not independently fetched 542 Git blobs. Not Windows final installer, actual NVDA, final product or independent listening evidence. Exact compare live 0b9316e8→263d2342 eight ahead/zero behind, eight changed paths; only provider backup runtime plus tests/receipts and additive workflows. No PR mutations or duplicate CI. Historical scoped D15 DONE unchanged.",
+    "pending_pr": [
+      4278,
+      2204
+    ],
+    "pending_run": [
+      49491997030,
+      49491508294
+    ],
+    "blocker": "Both Windows jobs still IN_PROGRESS on last direct read: 152360681429 (RES11 #4278), 152367649411 (#2204 product). Await terminal exact primary receipts and re-read live base/claims before qualified merge. Physical/human/rights/signing/package gates separate.",
+    "next_action": "Consume remaining Windows primary receipts and archive integrity; if all required gates pass, reconcile exact live paths and normal expected-head merge #4278 into existing product branch, not canonical. No duplicate run. Retain the source/installed wheel evidence without claiming final-package acceptance.",
+    "updated_utc": "2026-12-15T08:23:00Z",
+    "new_done_ceu_ids": []
   }
 }
