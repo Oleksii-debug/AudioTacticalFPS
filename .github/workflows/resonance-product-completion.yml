@@ -399,7 +399,24 @@ jobs:
           not_applicable = [] if os.name == 'nt' else windows_suites
           if os.name == 'nt':
               suites += windows_suites
-          exclusive = ['--exclusive-suite', 'tests/audio/test_media_conversion.py'] if os.name == 'nt' else []
+          exclusive = []
+          if os.name == 'nt':
+              # Run 49505346561 exceeded the suite watchdog in both Windows phases.
+              # Keep all existing cases, strict per-selector and outer deadlines.
+              import ast, hashlib
+              media = 'tests/audio/test_media_conversion.py'
+              assert suites.count(media) == 1
+              data = Path(media).read_text(encoding='utf-8').encode('utf-8')
+              blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\x00' + data).hexdigest()
+              assert blob == '09724486b63a0e9504fef22129ce489136cba24b', (
+                  'Media suite changed; recheck full collection before partitioning')
+              names = [node.name for node in ast.parse(data).body
+                       if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')]
+              assert len(names) == len(set(names)) == 49
+              parts = [media + '::' + name for name in names]
+              position = suites.index(media)
+              suites[position:position + 1] = parts
+              exclusive = [argument for part in parts for argument in ('--exclusive-suite', part)]
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
               '--jobs', '2', *exclusive, *suites]
           log = evidence / 'source-tests.txt'
@@ -468,7 +485,24 @@ jobs:
           not_applicable = [] if os.name == 'nt' else windows_suites
           if os.name == 'nt':
               suites += windows_suites
-          exclusive = ['--exclusive-suite', 'tests/audio/test_media_conversion.py'] if os.name == 'nt' else []
+          exclusive = []
+          if os.name == 'nt':
+              # Run 49505346561 exceeded the suite watchdog in both Windows phases.
+              # Keep all existing cases, strict per-selector and outer deadlines.
+              import ast, hashlib
+              media = 'tests/audio/test_media_conversion.py'
+              assert suites.count(media) == 1
+              data = Path(media).read_text(encoding='utf-8').encode('utf-8')
+              blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\x00' + data).hexdigest()
+              assert blob == '09724486b63a0e9504fef22129ce489136cba24b', (
+                  'Media suite changed; recheck full collection before partitioning')
+              names = [node.name for node in ast.parse(data).body
+                       if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')]
+              assert len(names) == len(set(names)) == 49
+              parts = [media + '::' + name for name in names]
+              position = suites.index(media)
+              suites[position:position + 1] = parts
+              exclusive = [argument for part in parts for argument in ('--exclusive-suite', part)]
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
               '--installed', '--jobs', '2', *exclusive, *suites]
           log = evidence / 'installed-tests.txt'
