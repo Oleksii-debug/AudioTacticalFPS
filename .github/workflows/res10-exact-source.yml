@@ -229,11 +229,68 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          # Bootstrap only; all qualification uses the exact pinned shipped runtime.
+          python-version: '3.11'
           architecture: x64
+      - name: Acquire and bind the pinned Windows CPython 3.11.18
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, json, os, subprocess, tarfile, urllib.request
+          from pathlib import Path
+          evidence = Path('res10-reading-publication-results')
+          evidence.mkdir()
+          lock = json.loads(Path('packaging/windows-python.json').read_bytes())
+          pin = lock['download']
+          assert lock['target'] == 'cpython-3.11.18-windows-x86_64-none'
+          assert (pin['major'], pin['minor'], pin['patch']) == (3, 11, 18)
+          assert pin['os'] == 'windows' and pin['arch']['family'] == 'x86_64'
+          stage = Path(os.environ['RUNNER_TEMP']) / 'res10-office-profile-python'
+          stage.mkdir()
+          archive_path = stage / 'python.tar.gz'
+          size = 0
+          with urllib.request.urlopen(pin['url'], timeout=60) as response, archive_path.open('xb') as output:
+              while block := response.read(1024 * 1024):
+                  size += len(block)
+                  assert size <= 128 * 1024 * 1024, 'Pinned interpreter download exceeds its limit'
+                  output.write(block)
+          with archive_path.open('rb') as stream:
+              checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+          assert checksum == pin['sha256'], 'Pinned interpreter archive differs'
+          expanded = stage / 'expanded'
+          expanded.mkdir()
+          with tarfile.open(archive_path, 'r:gz') as archive:
+              members = archive.getmembers()
+              assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024 * 1024
+              for item in members:
+                  parts = Path(item.name).parts
+                  assert parts and parts[0] == 'python' and '..' not in parts
+                  assert item.isfile() or item.isdir(), 'Unexpected interpreter archive entry'
+              archive.extractall(expanded, filter='data')
+          shipped = expanded / 'python/python.exe'
+          environment = stage / 'environment'
+          subprocess.run([str(shipped), '-I', '-B', '-m', 'venv', str(environment)], check=True)
+          python = environment / 'Scripts/python.exe'
+          identity = json.loads(subprocess.check_output([str(python), '-I', '-B', '-c',
+              'import json, struct, sys; assert sys.platform == "win32"; '
+              'assert sys.version_info[:3] == (3, 11, 18); assert struct.calcsize("P") == 8; '
+              'print(json.dumps({"version": sys.version, "executable": sys.executable, "prefix": sys.prefix}))']))
+          (evidence / 'shipped-python.json').write_text(json.dumps({
+              'source': 'packaging/windows-python.json', 'url': pin['url'],
+              'bytes': size, 'sha256': checksum, 'identity': identity,
+          }, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
+              stream.write(str(python.parent) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('RES10_OFFICE_PYTHON=' + str(python) + '\n')
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare pinned dependencies and identify exact source
         run: |
           New-Item -ItemType Directory -Force 'res10-reading-publication-results' | Out-Null
+          python -I -B -c "import os, pathlib, struct, sys; assert pathlib.Path(sys.executable).resolve() == pathlib.Path(os.environ['RES10_OFFICE_PYTHON']).resolve(); assert sys.version_info[:3] == (3, 11, 18); assert struct.calcsize('P') == 8"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res10-reading-publication-results/dependencies.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: pytest==9.0.2
@@ -246,7 +303,8 @@ jobs:
           root = Path.cwd().resolve()
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           assert commit == os.environ['GITHUB_SHA']
-          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 18)
+          assert Path(sys.executable).resolve() == Path(os.environ['RES10_OFFICE_PYTHON']).resolve()
           try:
               metadata.distribution('universal-research-library')
           except metadata.PackageNotFoundError:
