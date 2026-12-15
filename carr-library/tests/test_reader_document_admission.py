@@ -181,13 +181,14 @@ def test_selection_guard_releases_after_rejected_document(tmp_path):
 
 
 @pytest.mark.parametrize('boundary', ['transfer', 'read'])
-@pytest.mark.parametrize('secondary', [False, True])
+@pytest.mark.parametrize('secondary', [False, True, KeyboardInterrupt, SystemExit, GeneratorExit])
 def test_document_retains_primary_failure_through_owned_cleanup(tmp_path, monkeypatch, boundary, secondary):
     path = tmp_path / 'Книга.txt'
     payload = 'Україна\r\nEnglish\nза́мок'.encode('utf-8')
     path.write_bytes(payload)
     primary = InterruptedError('primary document interruption')
-    close_fault = OSError('secondary document cleanup')
+    close_fault = (OSError('secondary document cleanup') if type(secondary) is bool
+                   else secondary('secondary document cleanup'))
     original_open, original_fdopen, original_close = reader.open_snapshot_descriptor, os.fdopen, os.close
     descriptors, streams, settlements = [], [], []
 
@@ -235,16 +236,16 @@ def test_document_retains_primary_failure_through_owned_cleanup(tmp_path, monkey
         faults.setattr(reader, 'open_snapshot_descriptor', selected_open)
         faults.setattr(os, 'fdopen', selected_fdopen)
         faults.setattr(os, 'close', selected_close)
-        with pytest.raises(InterruptedError) as caught:
+        with pytest.raises(InterruptedError if type(secondary) is bool else secondary) as caught:
             read_document(path)
-    assert caught.value is primary
+    assert caught.value is (primary if type(secondary) is bool else close_fault)
     assert len(descriptors) == len(settlements) == 1
     if boundary == 'read':
         assert len(streams) == 1 and streams[0].closed
     else:
         with pytest.raises(OSError):
             os.fstat(descriptors[0])
-    if secondary:
+    if secondary is True:
         assert len(primary.__notes__) == 1 and 'cleanup failure' in primary.__notes__[0]
     assert path.read_bytes() == payload
     assert read_document(path) == payload
