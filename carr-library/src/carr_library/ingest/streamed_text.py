@@ -139,7 +139,14 @@ def _decoded(stream, admitted_size, hashed, cancelled):
         check_cancelled(cancelled)
         # Read only the admitted original plus one trailing-byte sentinel.
         # A concurrent grow must not expand the selected work allowance.
-        block = stream.read(min(BLOCK_BYTES, admitted_size - total + 1))
+        try:
+            block = stream.read(min(BLOCK_BYTES, admitted_size - total + 1))
+        except (InterruptedError, TimeoutError):
+            raise
+        except OSError:
+            check_cancelled(cancelled)
+            raise
+        check_cancelled(cancelled)
         if not block:
             if total != admitted_size:
                 raise ValueError('The streamed original changed while it was read.')

@@ -120,3 +120,151 @@ def test_exact_byte_boundary_and_unicode_offsets(tmp_path, profile, n):
     assert [(f.field, f.offset, f.text) for f in items[-2:]] == [(2, 0, ''), (3, 0, 'ľšč\r\n')]
     assert all(f.offset == i * text.FRAGMENT_CHARS for i, f in enumerate(items[:-2]))
     assert path.read_bytes() == raw
+
+
+
+@pytest.mark.parametrize('mode', ['valid', 'short', 'growth', 'nul', 'invalid-utf8',
+                                  'eof', 'oserror', 'timeout', 'interrupted'])
+def test_stop_after_streamed_read_precedes_format_or_extent_classification(
+        tmp_path, monkeypatch, profile, mode):
+    path = tmp_path / 'Ґанок-ľšč.txt'
+    raw = 'Ґанок'.encode()
+    path.write_bytes(raw)
+    stopped = False
+    reads = []
+    signals = []
+    reader = text.verified_reader
+
+    @contextmanager
+    def observed_reader(*args, **kwargs):
+        with reader(*args, **kwargs) as real:
+            class Probe:
+                def read(self, size):
+                    nonlocal stopped
+                    reads.append(size)
+                    data = real.read(size)
+                    if mode == 'eof' and len(reads) == 1:
+                        return data
+                    stopped = True
+                    error = {'oserror': OSError, 'timeout': TimeoutError,
+                             'interrupted': InterruptedError}.get(mode)
+                    if error is not None:
+                        signal = error('controlled reader signal')
+                        signals.append(signal)
+                        raise signal
+                    return {'short': b'', 'growth': data + b'x',
+                            'nul': b'x\x00', 'invalid-utf8': b'\xff'}.get(mode, data)
+
+                def tell(self):
+                    return real.tell()
+
+                def fileno(self):
+                    return real.fileno()
+
+            yield Probe()
+
+    monkeypatch.setattr(text, 'verified_reader', observed_reader)
+    summary = {}
+    delivered = []
+    expected = TimeoutError if mode == 'timeout' else InterruptedError
+    with pytest.raises(expected) as observed:
+        for fragment in text.fragments(path, profile, cancelled=lambda: stopped,
+                                       _summary=summary):
+            delivered.append(fragment)
+    if mode in ('timeout', 'interrupted'):
+        assert observed.value is signals[0]
+    assert len(reads) == (2 if mode == 'eof' else 1)
+    assert delivered == [] and summary == {}
+    assert path.read_bytes() == raw
+    monkeypatch.setattr(text, 'verified_reader', reader)
+    retry = text.inspect_text(path, profile)
+    assert retry.digest == sha256(raw).hexdigest()
+    assert [f.sha256 for f in retry.fragments] == [sha256(raw).hexdigest()]
+
+
+@pytest.mark.parametrize('boundary', ['pragma', 'missing-row', 'existing-row',
+                                     'resolve-error', 'resolve-value',
+                                     'ordinary-missing', 'ordinary-error', 'ordinary-success'])
+def test_streamed_attestation_stop_is_not_negative_source_evidence(
+        tmp_path, monkeypatch, profile, boundary):
+    from contextlib import closing
+    from carr_library.citations import streamed_text_attestation as module
+    from carr_library.citations.anchors import Identity, Locator
+    from carr_library.ingest.streamed_ingest import StreamedTextIngest
+    from carr_library.storage.revisions import Storage
+
+    path = tmp_path / 'джерело-ľšč.txt'
+    raw = 'Ґанок'.encode()
+    path.write_bytes(raw)
+    digest = sha256(raw).hexdigest()
+    stopped = False
+    queries, resolutions, scans = [], [], []
+    real_inspect = module.inspect_text
+
+    def observed_inspect(*args, **kwargs):
+        scans.append(True)
+        return real_inspect(*args, **kwargs)
+
+    monkeypatch.setattr(module, 'inspect_text', observed_inspect)
+    with closing(Storage(tmp_path / 'каталог.sqlite')) as storage:
+        with closing(StreamedTextIngest(tmp_path / 'imports.sqlite', storage,
+                                        profile=profile)) as ingest:
+            job = ingest.start('scope', 'edition', tmp_path, path.name)
+            assert ingest.run('scope', job, tmp_path, path.name)['state'] == 'complete'
+        db = storage.db
+        db.execute('BEGIN')
+        try:
+            class ObservedDB:
+                @property
+                def in_transaction(self):
+                    return db.in_transaction
+
+                def execute(self, sql, params=()):
+                    queries.append(sql)
+                    cursor = db.execute(sql, params)
+
+                    class ObservedCursor:
+                        def fetchone(self):
+                            nonlocal stopped
+                            with closing(cursor):
+                                row = cursor.fetchone()
+                            if ((boundary == 'pragma' and sql.startswith('PRAGMA'))
+                                    or (boundary in ('missing-row', 'existing-row')
+                                        and sql.startswith('SELECT'))):
+                                stopped = True
+                            return row
+
+                    return ObservedCursor()
+
+            def resolve(_):
+                nonlocal stopped
+                resolutions.append(True)
+                if boundary in ('resolve-error', 'resolve-value'):
+                    stopped = True
+                if boundary in ('resolve-error', 'ordinary-error'):
+                    raise OSError('controlled source resolution failure')
+                return path
+
+            identity = Identity('scope', 'edition', digest,
+                                'missing' if boundary in ('missing-row', 'ordinary-missing') else job)
+            locator = Locator('logical_segment', 1)
+            attest = module.streamed_text_attestor(ObservedDB(), 'scope', resolve,
+                                                   cancelled=lambda: stopped)
+            if boundary.startswith('ordinary-'):
+                assert attest(identity, locator, digest) is (boundary == 'ordinary-success')
+            else:
+                with pytest.raises(InterruptedError):
+                    attest(identity, locator, digest)
+                assert not scans
+                if boundary in ('pragma', 'missing-row', 'existing-row'):
+                    assert not resolutions
+                if boundary == 'pragma':
+                    assert len(queries) == 1
+            # A fresh ordinary action must still attest the exact retained source.
+            retry = module.streamed_text_attestor(db, 'scope', lambda _: path)
+            assert retry(Identity('scope', 'edition', digest, job), locator, digest)
+        finally:
+            db.rollback()
+        with closing(db.execute('PRAGMA integrity_check')) as cursor:
+            assert [tuple(row) for row in cursor] == [('ok',)]
+    assert path.read_bytes() == raw
