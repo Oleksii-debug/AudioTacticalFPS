@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-15T05:18:25Z",
+  "updated_utc": "2026-12-15T07:15:11Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3926,6 +3926,100 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477700652",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469546651",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212548"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_office_and_ocr_common_candidate_terminal_20261215": {
+    "status": "EXACT_COMMON_SOURCE_INSTALLED_PASS_AND_NATIVE_OFFICE_PASS_TEST_CARRY_PREPARED",
+    "candidate_sha": "b0b33c4482ed7df9d9872c9bbcf9d893b50f0dd3",
+    "updated_utc": "2026-12-15T07:15:11Z",
+    "verified_scope": {
+      "office_donor": {
+        "pr": 4353,
+        "sha": "6069294dcfd50b2ca6b7002ae7dc8d3212228b4f",
+        "run": 49477700652,
+        "linux": {
+          "job": 152313219390,
+          "suites": 57,
+          "passed": 1784
+        },
+        "windows": {
+          "job": 152313219812,
+          "suites": 4,
+          "passed": 92,
+          "native_office": 10,
+          "version": "LibreOffice 26.8.3.1"
+        },
+        "failed": 0,
+        "skipped": 0,
+        "artifact_ids": [
+          16850003735,
+          16849898839
+        ]
+      },
+      "shared": {
+        "pr": 4400,
+        "run": 49479206855,
+        "linux": {
+          "job": 152318239590,
+          "source_suites": 158,
+          "installed_suites": 152,
+          "junit_pass_executions": 20917
+        },
+        "windows": {
+          "job": 152318240117,
+          "source_suites": 160,
+          "installed_suites": 154,
+          "junit_pass_executions": 20925
+        },
+        "each_os_each_phase": {
+          "ocr_capture": 40,
+          "ocr_languages": 150,
+          "office_profile": 47,
+          "notebook_workflow": 13,
+          "incremental_receipt_owner": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "installed_package_inventory_verified": true,
+        "artifact_ids": [
+          16852522789,
+          16850608520
+        ],
+        "res08_run": 49479206769,
+        "prior_failed_runs": [
+          49470212548,
+          49470212467
+        ]
+      },
+      "compatibility": {
+        "office_profile_blob": "8f7ab9bb905e5281a378d79c2a32e49c2292d97b",
+        "office_py_blob": "f25a8ab70f1c07d7913bc257e3d1db554e61e804",
+        "native_test_blob": "a0dbfa8dfb4732cd2d3f9334200709a4f86960b5",
+        "ocr_capture_test_blob": "7f16e73e92817798ebd1ee5d8aeec8ca45875ddb",
+        "live_union_observed": "5f3997e0ce98d329574e41d10eab1b48bb3e7779",
+        "same_tree": "035b11b84b15751e3f119238e432bb09881eddbf",
+        "prepared_test_commit": "7c8439061afabd47e875c23bd49e4b4fbafd2e67",
+        "qualified_test_blob": "a4b1c656b5416f55ba51b0a44284526556577fbc",
+        "disposition": "Exact one-line GeneratorExit test carry from #4353; prepared and read back, concurrent ref advance respected, not integrated. No duplicate CI."
+      },
+      "limitations": "Primary logs and artifact metadata verified, original ZIP bytes not independently rehashed. Shared candidate not elected or merged into #2204 by this worker. No final package or independent OCR quality acceptance."
+    },
+    "pending_pr": [
+      4353,
+      4205,
+      4400,
+      2204
+    ],
+    "pending_run": [],
+    "blocker": "D10-B independent human/right-cleared book-disjoint mandatory glyph corpus, CER and typography unchanged. Candidate reception and exact updated Office test carry remain.",
+    "next_action": "RES-15 receive exact qualified D10 scope in compatible existing product composition; preserve current owner reanchor, additive GeneratorExit test and existing selector. No unchanged duplicate CI, CEU promotion or final build.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7726982959",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477700652",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49479206855",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49479206769",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7c8439061afabd47e875c23bd49e4b4fbafd2e67"
     ],
     "new_done_ceu_ids": []
   }
