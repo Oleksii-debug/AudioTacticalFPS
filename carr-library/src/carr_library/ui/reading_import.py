@@ -1,4 +1,5 @@
 """Explicit native import of retained canonical reading histories."""
+from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -19,6 +20,10 @@ from .studio_dialog_language import dialog_translator
 
 _IMPORT_UK = {
     **HISTORY_UK,
+    'The reading import dialog did not confirm closure.':
+        'Закриття діалогу імпорту читання не підтверджено.',
+    'Reading import dialog cleanup also failed: {error}':
+        'Також не вдалося закрити діалог імпорту читання: {error}',
     "Import an earlier reading history or recovery session": "Імпортувати попередню історію читання або сеанс відновлення",
     "Reading history or recovery JSON (*.json)|*.json|All files (*.*)|*.*": "Історія читання або відновлення JSON (*.json)|*.json|Усі файли (*.*)|*.*",
     "Review historical reading revision": "Переглянути історичну редакцію тексту для читання",
@@ -50,6 +55,23 @@ _IMPORT_UK = {
 }
 
 
+@contextmanager
+def _owned_import_dialog(dialog, tr):
+    def destroy():
+        if dialog.Destroy() is False:
+            raise RuntimeError(tr('The reading import dialog did not confirm closure.'))
+    try:
+        yield
+    except BaseException as error:
+        try:
+            destroy()
+        except BaseException as cleanup:
+            error.add_note(tr('Reading import dialog cleanup also failed: {error}', error=cleanup))
+        raise
+    else:
+        destroy()
+
+
 class ReadingImportDialogs(NativeDialogs):
     def choose(self, parent, title, label, choices):
         tr = dialog_translator(parent, _IMPORT_UK)
@@ -60,7 +82,7 @@ class ReadingImportDialogs(NativeDialogs):
         import wx
         from .research_actions import localize_dialog_buttons
         dialog = wx.SingleChoiceDialog(parent, label, title, list(choices))
-        try:
+        with _owned_import_dialog(dialog, tr):
             dialog.SetName(title)
             localize_dialog_buttons(dialog, parent, wx)
             dialog.SetEscapeId(wx.ID_CANCEL)
@@ -76,8 +98,6 @@ class ReadingImportDialogs(NativeDialogs):
             if type(selected) is not int or not 0 <= selected < len(choices):
                 raise ValueError(tr('Choose an existing historical reading revision.'))
             return selected
-        finally:
-            dialog.Destroy()
 
     def path(self, parent):
         import wx
@@ -85,17 +105,15 @@ class ReadingImportDialogs(NativeDialogs):
         picker = wx.FileDialog(parent, tr('Import an earlier reading history or recovery session'),
             wildcard=tr('Reading history or recovery JSON (*.json)|*.json|All files (*.*)|*.*'),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-        try:
+        with _owned_import_dialog(picker, tr):
             return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
-        finally:
-            picker.Destroy()
 
     def preview(self, parent, snapshot):
         import wx
         tr = dialog_translator(parent, _IMPORT_UK)
         dialog = wx.Dialog(parent, title=tr('Review historical reading revision'), size=(900, 720),
                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        try:
+        with _owned_import_dialog(dialog, tr):
             dialog.SetName(tr('Review historical reading revision'))
             layout = wx.BoxSizer(wx.VERTICAL)
             label = wx.StaticText(dialog, label=tr(
@@ -135,8 +153,6 @@ class ReadingImportDialogs(NativeDialogs):
             text.SetInsertionPoint(0)
             text.SetFocus()
             return title.GetValue() if dialog.ShowModal() == wx.ID_OK else None
-        finally:
-            dialog.Destroy()
 
 
 @dataclass(frozen=True)
