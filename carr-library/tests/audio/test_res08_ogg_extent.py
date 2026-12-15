@@ -156,3 +156,119 @@ def test_maximum_page_payload(tmp_path):
     raw = (b'OggS\x00\x06' + bytes(8) + (1).to_bytes(4, 'little')
            + bytes(8) + b'\xff' + bytes([255])*254 + b'\xfe' + bytes(255*254+254))
     validate(tmp_path, with_crc(raw))
+
+
+class _StopAfterRead:
+    def __init__(self, stream, stop_at):
+        self.stream, self.stop_at = stream, stop_at
+        self.reads = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.reads += 1
+        if self.reads == self.stop_at:
+            self.stopped = True
+        return data
+
+
+@pytest.mark.parametrize('raw,stop_at', [
+    (b'OggS', 1),
+    (page(1, 0, 6)[:27], 2),
+    (page(1, 0, 6)[:-1] + b'y', 3),
+])
+def test_stop_wins_over_late_invalid_read(tmp_path, raw, stop_at):
+    path = tmp_path / 'перевірка Ω.ogg'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(1)
+        observed = _StopAfterRead(stream, stop_at)
+        try:
+            with pytest.raises(InterruptedError):
+                check_ogg_extent(observed, cancelled=lambda: observed.stopped)
+        finally:
+            assert stream.tell() == 1
+        assert observed.reads == stop_at
+        with pytest.raises(AudioError):
+            check_ogg_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 3])
+def test_stop_at_valid_read_and_fresh_retry(tmp_path, stop_at):
+    raw = page(1, 0, 6)
+    path = tmp_path / 'повтор Ω.ogg'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(1)
+        observed = _StopAfterRead(stream, stop_at)
+        with pytest.raises(InterruptedError):
+            check_ogg_extent(observed, cancelled=lambda: observed.stopped)
+        assert stream.tell() == 1
+        assert observed.reads == stop_at
+        check_ogg_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 1
+    assert path.read_bytes() == raw
+
+
+class _StopOnOggField(bytes):
+    def __new__(cls, data, owner, trigger):
+        value = super().__new__(cls, data)
+        value.owner = owner
+        value.trigger = trigger
+        return value
+
+    def __getitem__(self, key):
+        if self.trigger == 'segment-count' and key == 26:
+            self.owner.stopped = True
+        return super().__getitem__(key)
+
+    def __iter__(self):
+        if self.trigger == 'payload-size':
+            self.owner.stopped = True
+        return super().__iter__()
+
+
+class _StopDuringOggSizing:
+    def __init__(self, stream, trigger):
+        self.stream = stream
+        self.trigger = trigger
+        self.reads = 0
+        self.stopped = False
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.reads += 1
+        if self.trigger == 'segment-count' and self.reads == 1:
+            return _StopOnOggField(data, self, self.trigger)
+        if self.trigger == 'payload-size' and self.reads == 2:
+            return _StopOnOggField(data, self, self.trigger)
+        return data
+
+
+@pytest.mark.parametrize(('trigger', 'expected_reads'), [
+    ('segment-count', 1),
+    ('payload-size', 2),
+])
+def test_stop_during_ogg_size_derivation_precedes_next_read(tmp_path, trigger, expected_reads):
+    raw = page(1, 0, 6)
+    path = tmp_path / 'зупинка Ω.ogg'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(2)
+        observed = _StopDuringOggSizing(stream, trigger)
+        with pytest.raises(InterruptedError):
+            check_ogg_extent(observed, cancelled=lambda: observed.stopped)
+        assert observed.stopped
+        assert observed.reads == expected_reads
+        assert stream.tell() == 2
+        check_ogg_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 2
+    assert path.read_bytes() == raw
