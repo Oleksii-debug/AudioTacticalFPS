@@ -2523,7 +2523,15 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4362",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4380",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b79f4b9eafff0cac22f2e0f1c7cde5a38c685b5b",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169#issuecomment-7719816786",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394392349",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376934",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376997",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399807",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399860",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399789"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185287949/job/147898583692",
@@ -2542,7 +2550,8 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4167",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4340",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4362"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4362",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349"
       ],
       "pending_run": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49217071430",
@@ -2558,11 +2567,14 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297321339",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303368649",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49303381984",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49333514236",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399807",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399860",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399789"
       ],
-      "blocker": "Exact DirectShow successor run48616231600 still exits -5 before PCM with only input_open despite nine extra markers. Earlier WinMM error 1. Root cause/effective host input access unestablished. No unchanged native retry; authorized supported input endpoint or new independent evidence required. D04-C physical/manual/listening separate. Playback-first DirectShow probe is now queued on exact current receiver base; no native result or D04-B acceptance yet.",
-      "next_action": "APSTEP29 live state: PR #4179 is the current-receiver canonical Studio import Stop/retry candidate at head f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd, based on receiver #2204 head 07ea1ff60795825f0aac30e6f75e126644024926. Exact dual-OS source run 49361069685 remains queued. Historical run 49234275512 is SUCCESS on both OS for old head 29a4da328a69651aba1a630644b4cfcd61130d6b: 24/24 Stop/retry cases and 38 canonical-import cases passed, with 0 failures/skips; supporting evidence only, not current-head acceptance. Its selector tests/ui/test_legacy_studio_import_stop.py is absent from #4380 and #4391, so keep #4179 Draft and do not merge it independently while the product workflow is being consolidated. After current exact source run and candidate gates terminate, re-read live source/test/receipt/workflow preimages, receive only qualified postimages and add the selector exactly once, then require a fresh exact-head Windows/Linux Source+Installed gate. Separately consume #4362 run 49333514236 on its exact donor head before parser reception; #4370's selector-only path is already included once in the current 83/86 suite candidate, so do not merge a second workflow edit. Physical DirectShow input, native keyboard/UIA, NVDA and independent listening remain NOT_RUN; D04-B stays IN_PROGRESS and D04-C stays BLOCKED.",
-      "updated_utc": "2026-12-14T13:34:53.287Z",
+      "blocker": "Exact DirectShow successor run48616231600 still exits -5 before PCM with only input_open despite nine extra markers. Earlier WinMM error 1. Root cause/effective host input access unestablished. No unchanged native retry; authorized supported input endpoint or new independent evidence required. D04-C physical/manual/listening separate. Playback-first DirectShow probe is now queued on exact current receiver base; no native result or D04-B acceptance yet.\nCurrent owner composition: New exact composition not qualified or integrated; supported Windows input/monitor endpoint, manual NVDA, independent acoustic evidence not available; full receiver source+installed remains unresolved.",
+      "next_action": "Consume exact 49437399807 and 49437399860 (and adjacent 49437399789); require all existing strict cases, no duplicate dispatch. Reconcile #4349 identical postimages once and current receiver changes before receiving #4169. For native probe retain diagnostic source/cleanup candidate1c01e27 NOT_RUN until all 15 source contracts pass and permitted native endpoint available. Preserve D04-A DONE/B IN_PROGRESS/C BLOCKED.",
+      "updated_utc": "2026-12-15T01:18:44Z",
       "blocker_history": [
         {
           "recorded_utc": "2026-12-10T00:21:57Z",
@@ -4461,6 +4473,20 @@
         "next_action": "Consume frozen #4169 exact natural runs and current product recording PR run; do not merge #4316 separately. Once qualified, reconcile prepared header settlement commit with latest #4169/receiver, retain exact original 22 monitor cases and 20 new cases, run existing source gate naturally; no independent competing PR, no final build. D04-A historical DONE and D04-C BLOCKED unchanged. Adjacent D03/D05/D06/D07/D08/D09/D10/D15/D16/D17/D18 reviewed, none newly eligible for whole CEU closure.",
         "updated_utc": "2026-12-14T13:14:08Z",
         "whole_criterion_promoted": false
+      },
+      "res04_apstep36_exact_dependency_received_existing_owner_20261215": {
+        "candidate_sha": "b79f4b9eafff0cac22f2e0f1c7cde5a38c685b5b",
+        "status": "EXACT_DEPENDENCY_PASS_OWNER_COMPOSITION_PUBLISHED_CI_PENDING",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b79f4b9eafff0cac22f2e0f1c7cde5a38c685b5b",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169#issuecomment-7719816786",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394392349",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376934",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376997",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399807",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399860",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399789"
+        ]
       }
     },
     {
@@ -4578,7 +4604,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-15T00:18:02Z",
+  "updated_utc": "2026-12-15T01:18:44Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5975,6 +6001,66 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292/job/151937305675",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bcba19e7f1b8502b882ef87bcdd1ac25894e4656",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718539281"
+    ]
+  },
+  "res04_apstep36_exact_dependency_received_existing_owner_20261215": {
+    "status": "EXACT_DEPENDENCY_PASS_OWNER_COMPOSITION_PUBLISHED_CI_PENDING",
+    "candidate_sha": "b79f4b9eafff0cac22f2e0f1c7cde5a38c685b5b",
+    "tree_sha": "e6f50f39a5216d2614125c7d0b2214cd46912352",
+    "observed_product_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3",
+    "previous_owner_sha": "73fa70eb90834d47dc490f9fc12dcab929447d39",
+    "dependency_sha": "ecf9e09a386bf32601d3f98fd90bd55458664c76",
+    "verified_scope": "49394392349 primary logs exact #4349 checkout, Ubuntu152026927660 and Windows152026928341 each 614 PASS +25 subtests; 67 shared-progress cases including all 16 suppression races and five settlement cases. Artifact digests match upload/API, raw ZIP not independently hashed. #4169 prior 49371376934 both OS 644 PASS +25 subtests then required guard FAIL (AssertionError: 0); separate recovery 49371376997 both OS SUCCESS. Actual existing draft #4169 fast-forward with expected old head, no force: two-parent composition anchored at receiver 7dd5c04, 66 ahead from original base with zero overlapping ten paths, exact compare 9 ahead/0 behind/10 changed paths, all ten postimages independently read back. No receiver/canonical mutation. Exact natural new source/recovery runs queued; no whole acceptance. Adjacent D03-B active owner/quality, D05-C/D06-C/D08-C/D16-B physical/quality, D12-B primary quality, D17-B source/installed and D17-C final prerequisites remain open.",
+    "postimages": {
+      "carr-library/src/carr_library/progress_audio.py": "04b53c44cb4ab844c5c4ce1dbecef5cc093b1166",
+      "carr-library/tests/ui/test_shared_progress.py": "d270e35f10f7157a3edbb70414445e4a26134d3a",
+      "carr-library/src/carr_library/audio/recording_monitor.py": "56eb2f2c87c89a49c4887291bff448dffc88e5d2",
+      "carr-library/src/carr_library/audio/recording_backup.py": "e72917f425f711df921512221ca402a106d79654"
+    },
+    "terminal_runs": [
+      {
+        "id": 49394392349,
+        "status": "PASS_SCOPED_SOURCE",
+        "passed_per_os": 614,
+        "subtests_per_os": 25
+      },
+      {
+        "id": 49371376934,
+        "status": "FAIL_REQUIRED_GUARD",
+        "passed_per_os": 644,
+        "subtests_per_os": 25
+      },
+      {
+        "id": 49371376997,
+        "status": "PASS_RECOVERY_SOURCE"
+      }
+    ],
+    "pending_pr": [
+      4169,
+      4349,
+      4393,
+      4400,
+      3853
+    ],
+    "pending_run": [
+      49437399807,
+      49437399860,
+      49437399789
+    ],
+    "blocker": "New exact composition not qualified or integrated; supported Windows input/monitor endpoint, manual NVDA, independent acoustic evidence not available; full receiver source+installed remains unresolved.",
+    "next_action": "Consume exact 49437399807 and 49437399860 (and adjacent 49437399789); require all existing strict cases, no duplicate dispatch. Reconcile #4349 identical postimages once and current receiver changes before receiving #4169. For native probe retain diagnostic source/cleanup candidate1c01e27 NOT_RUN until all 15 source contracts pass and permitted native endpoint available. Preserve D04-A DONE/B IN_PROGRESS/C BLOCKED.",
+    "updated_utc": "2026-12-15T01:18:44Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b79f4b9eafff0cac22f2e0f1c7cde5a38c685b5b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169#issuecomment-7719816786",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394392349",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376934",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371376997",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399807",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399860",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399789"
     ]
   }
 }
