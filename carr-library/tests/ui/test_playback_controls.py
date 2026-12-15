@@ -251,8 +251,8 @@ def test_delayed_media_action_rechecks_original_scope_and_keeps_selected_positio
     assert len(value.player.native.plays) == before
 
 
-@pytest.mark.parametrize('device_index,expected_device', [(0, None), (1, 7)])
-def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals(tmp_path, monkeypatch, device_index, expected_device):
+@pytest.mark.parametrize('device_index', [0, 1])
+def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals(tmp_path, monkeypatch, device_index):
     from carr_library.ui.audio_studio import AudioStudioDialog
     source = recording(tmp_path / 'source.wav')
     root = tmp_path / 'library'; root.mkdir()
@@ -266,18 +266,22 @@ def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals
         def Start(self, interval): self.running = True; events.append(('start', interval))
     frame = SimpleNamespace(library=object(), _closing=False)
     choice = SimpleNamespace(GetSelection=lambda: 0, SetSelection=lambda index: calls.append(('select', index)))
+    selected_device = PlaybackDevice(7, 'Synthetic output', 'synthetic-output', 1, 2, 3, 2)
+    expected_device = (None, selected_device)[device_index]
     owner = SimpleNamespace(
         busy=False, closed=False, close_pending=False, editing_dirty=False,
         controller=SimpleNamespace(private_root=root, ffmpeg=None, result=None),
         parent=frame, playback=player, playlist_choice=choice, playback_device=SimpleNamespace(GetSelection=lambda: device_index),
-        playback_device_ids=[None, 7], cancelled=threading.Event(), executor=object(),
+        playback_device_ids=[None, 7], playback_device_bindings=[None, selected_device],
+        cancelled=threading.Event(), executor=object(),
         operation_progress=object(), dialog=object(), timer=Timer(30000), playback_timer=Timer(500),
         _cancel_content_request=lambda: calls.append('cancel-content'),
         _error=lambda error: pytest.fail(str(error)),
         _refresh_playback_choices=lambda: calls.append('refresh'), refresh_playback=lambda: calls.append('status'))
+    owner._selected_playback_binding = AudioStudioDialog._selected_playback_binding.__get__(owner)
     def show(parent, workspace, **kwargs):
         assert parent is owner.dialog and workspace.player is player
-        assert workspace.device_id == expected_device
+        assert workspace.device_id is expected_device
         assert kwargs['executor'] is owner.executor and kwargs['progress'] is owner.operation_progress
         assert owner.busy and not owner.timer.running and not owner.playback_timer.running
         assert kwargs['alive']()
@@ -315,11 +319,13 @@ def test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_fu
             busy=False, closed=False, close_pending=False, editing_dirty=False,
             controller=SimpleNamespace(private_root=root, ffmpeg=None, result=None),
             parent=frame, playback=player, playlist_choice=choice, playback_device=choice,
-            playback_device_ids=[None], cancelled=threading.Event(), executor=executor,
+            playback_device_ids=[None], playback_device_bindings=[None],
+            cancelled=threading.Event(), executor=executor,
             wx=SimpleNamespace(CallAfter=post), operation_progress=None, dialog=object(),
             timer=Timer(30000), playback_timer=Timer(500), _cancel_content_request=lambda: None,
             _error=errors.append, _refresh_playback_choices=lambda: events.append('refresh'),
             refresh_playback=lambda: events.append('status'))
+        owner._selected_playback_binding = AudioStudioDialog._selected_playback_binding.__get__(owner)
         def forced_show(parent, workspace, **kwargs):
             def work():
                 workspace.begin(AudioBudget(threads=1, reserve_disk_bytes=0))
