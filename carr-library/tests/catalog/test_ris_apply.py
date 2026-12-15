@@ -261,3 +261,75 @@ def test_ordinary_full_metadata_edit_keeps_its_existing_normalization_and_defaul
     assert selected.authors == ('New Author', 'Автор Два')
     assert (selected.language, selected.edition, selected.volume) == (None, None, None)
     assert sibling == replace(before, title=selected.title, authors=selected.authors)
+
+
+@pytest.mark.parametrize('phase', ['service-entry', 'writer-acquired', 'first-revision'])
+def test_ris_stop_reaches_atomic_metadata_writer_and_allows_explicit_retry(case, monkeypatch, phase):
+    from contextlib import contextmanager
+    from threading import Event
+    import carr_library.application as application_module
+
+    app, workspace = case
+    prepared = review(case)
+    topic = app.create_topic(workspace, 'Retained exact historical evidence')
+    hit = next(row for row in app.search(workspace, 'railway passage') if row.edition_id == 'e1')
+    app.save_hit(workspace, topic, hit.ref, hit.revision)
+    evidence = app.evidence(workspace, topic)
+    before = state(app)
+    assets = {path.name: path.read_bytes() for path in app.assets_dir.iterdir()}
+    stop = Event()
+    observed = []
+
+    with monkeypatch.context() as patch:
+        if phase == 'service-entry':
+            original = app.update_metadata
+
+            def update(*args, **kwargs):
+                observed.append(phase)
+                stop.set()
+                return original(*args, **kwargs)
+
+            patch.setattr(app, 'update_metadata', update)
+        elif phase == 'writer-acquired':
+            original = application_module.exclusive_writer
+
+            @contextmanager
+            def writer(*args, **kwargs):
+                with original(*args, **kwargs):
+                    observed.append(phase)
+                    stop.set()
+                    yield
+
+            patch.setattr(application_module, 'exclusive_writer', writer)
+        else:
+            original = Storage.stage_revision
+
+            def stage(self, *args, **kwargs):
+                result = original(self, *args, **kwargs)
+                if not observed:
+                    observed.append(phase)
+                    stop.set()
+                return result
+
+            patch.setattr(Storage, 'stage_revision', stage)
+
+        with pytest.raises(InterruptedError, match='cancelled'):
+            apply_ris_metadata(app, workspace, prepared, {'title': 'Alternative title'},
+                               cancelled=stop.is_set)
+
+    assert observed == [phase]
+    reopened = LibraryApp(app.root)
+    assert state(reopened) == before
+    assert reopened.evidence(workspace, topic) == evidence
+    assert {path.name: path.read_bytes() for path in reopened.assets_dir.iterdir()} == assets
+    stop.clear()
+    revision = apply_ris_metadata(reopened, workspace, prepared, {'title': 'Alternative title'},
+                                  cancelled=stop.is_set)
+    assert revision
+    final = LibraryApp(app.root)
+    assert final.edition_metadata(workspace, 'e1').title == 'Alternative title'
+    assert final.edition_metadata(workspace, 'e2').title == 'Alternative title'
+    assert final.edition_metadata(workspace, 'e1').language == 'en'
+    assert final.edition_metadata(workspace, 'e2').language == 'sk'
+    assert final.evidence(workspace, topic) == evidence
+    assert {path.name: path.read_bytes() for path in final.assets_dir.iterdir()} == assets
