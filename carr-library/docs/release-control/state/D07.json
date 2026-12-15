@@ -1768,7 +1768,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-15T00:21:17Z",
+  "updated_utc": "2026-12-15T01:18:04Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2694,5 +2694,37 @@
     "next_action": "Consume natural integrated qualification for 170b7d17 when visible, and #4342 existing dual-OS run when terminal; no duplicate dispatch. Reconcile exact elected candidate. Actual supplied local Windows worker/video, independent UA/EN/mixed WER/CER/DER and overlap/speaker gates and physical/manual NVDA remain mandatory.",
     "updated_utc": "2026-12-15T00:46:33Z",
     "whole_criterion_promoted": false
+  },
+  "res07_raw_export_terminal_integration_20261215": {
+    "status": "EXACT_EXPORT_DONOR_QUALIFIED_AND_INTEGRATED",
+    "candidate_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3",
+    "tested_sha": "a2bd3a2598b37ff0f3d74fe3e111dd66930040ae",
+    "receiver_preimage": "170b7d17c943793973ce3733c08693766ff3bd60",
+    "pr_head_after_trigger_cleanup": "a6d67c3c83c57e4c5103c5f103b8a6a3cb12ee00",
+    "verified_scope": "Both exact #4342 primary logs show 7/7 suites, 161 PASS per OS, no failure or skip; 38 raw export tests include all 15 process-control cases with actual filesystem publication and synthetic protocol child. Both artifact API digests and sizes present, original ZIP bytes not rehashed this cycle. Ten named direct runtime/fixture/runner/dependency blobs identical between donor and receiver. Receiver had changed subtitle/quality/CLI contracts since old base, so require integrated qualification rather than infer whole acceptance. Removed only temporary workflow trigger on same PR, marked ready, merged via expected head. Readback on live #2204 confirms precisely two donor product postimages; previous receiver ancestry retained (6 ahead/0 behind), workflow original blob restored. No final package, actual ASR, acoustic or manual acceptance.",
+    "postimages": {
+      "carr-library/src/carr_library/transcription_exports.py": "edeb2328c926faf686492dd58d9e9be6bdc79276",
+      "carr-library/tests/test_transcription_exports.py": "740e9d65afe1d7165da9f10d562f0db14e0b8e60",
+      ".github/workflows/res07-export-final-contents.yml": "82beb72b1a19096db0ce778363cac2b7c7a6f61a"
+    },
+    "pending_pr": [
+      2204
+    ],
+    "pending_run": [
+      49418452556
+    ],
+    "blocker": "New integrated push run not yet visible at readback. Live product workflow 206bd3361933b6c443f8c99660df4039c2d19c86 still lacks root tests/test_transcription_exports.py and tests/test_transcription_subtitles.py. Approved supplied local Windows Whisper worker/model and video, independent UA/EN/mixed WER/CER/DER/overlap, rights and physical NVDA remain outstanding.",
+    "next_action": "Consume natural integrated product run and exact selected installed/source evidence without duplicate CI; coordinate existing product selector union to admit both actual root modules once (not incorrect tests/e2e or tests/audio paths), then recheck candidate compatibility. #4342, #4183 and #4309 already integrated; do not merge again.",
+    "updated_utc": "2026-12-15T01:18:04Z",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4342",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383786952",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383786952/job/151989233608",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383786952/job/151989234415",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383786952/artifacts/16829023282",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383786952/artifacts/16830785388",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3"
+    ]
   }
 }
