@@ -4578,7 +4578,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-14T23:19:25Z",
+  "updated_utc": "2026-12-15T00:18:02Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -5903,6 +5903,78 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4393",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4349",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169"
+    ]
+  },
+  "res04_apstep35_terminal_import_and_master_preflight_fixture_20261215": {
+    "status": "EXACT_IMPORT_DONOR_PASS_UNION_FAIL_FIXTURE_POSTIMAGE_PREPARED",
+    "candidate_sha": "bcba19e7f1b8502b882ef87bcdd1ac25894e4656",
+    "parent_sha": "07eb216d1417814f88c3b1351a9d65162ca857f8",
+    "tree_sha": "90ffac2fb49d8617dec60eab26578c7f463ec43b",
+    "observed_product_sha": "818a7dbe9f0574ee3554331cdaef5c0d4109b0ea",
+    "verified_scope": "Exact #4179 f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd run49361069685 primary Windows151907999352 and Linux151907999797 logs: 12+38+24=74 PASS per OS, 0 FAIL/SKIP, 3/3 required suites, checkout exact, artifacts16825053127/16826335113 uploaded (raw ZIP not rehashed). #4393 e132fcb063536272b631565e39a6ce0c99b0630d run49369257300 FAIL both OS: Ubuntu source and installed each 85/89 modules; D03 master navigation 574 PASS/224 FAIL each due to missing actual _selected_playback_binding on stale SimpleNamespace, D08 playback controls 39/4, D05 music guard 26 PASS/2 SKIP, D11 model-free fixture failure (source25/7, installed collection error). Windows source and installed each timed out at450s; no full acceptance. Linux RES08 run49369257292 also FAIL at same master suite 574/224. #4400 retains exact stale test and the new production method. Prepared detached one-path child on frozen #4400: compile and bind actual production _selected_playback_binding via MethodType, provide portable binding inventory and reject accidental AttributeError at all three negative assertion sites; 25→28 assertion statements, no selector/runtime change, compare +13/-4, exact postimage readback. No test execution of new patch, no branch mutation, merge or dispatch. Checkpoint existing #4400 comment7718539281. D03-B active owner/quality, D05-C/D06-C/D08-C/D16-B physical/quality, D11 already3/3, D12-B primary quality and D17-B failed/active qualification, D17-C prerequisites; no newly eligible adjacent whole criterion.",
+    "postimages": {
+      "carr-library/tests/audio/test_res03_master_playback_preflight.py": "577eae985dda9441628e6a091e847e59e27838b2"
+    },
+    "preimages": {
+      "carr-library/tests/audio/test_res03_master_playback_preflight.py": "e4eb0d6148a937f2d4e15b4343d45dd5fbc0d0c3"
+    },
+    "terminal_runs": [
+      {
+        "id": 49361069685,
+        "head": "f5417c10ef48f27dd67a8bb6b1f968d0cd3410fd",
+        "status": "PASS_SCOPED_SOURCE",
+        "jobs": [
+          151907999352,
+          151907999797
+        ],
+        "passed_per_os": 74
+      },
+      {
+        "id": 49369257300,
+        "head": "e132fcb063536272b631565e39a6ce0c99b0630d",
+        "status": "FAIL",
+        "jobs": [
+          151937315625,
+          151937316244
+        ]
+      },
+      {
+        "id": 49369257292,
+        "status": "LINUX_FAIL_WINDOWS_IN_PROGRESS",
+        "jobs": [
+          151937305675,
+          151937304957
+        ]
+      }
+    ],
+    "pending_pr": [
+      4169,
+      4349,
+      4179,
+      4393,
+      4400,
+      3853
+    ],
+    "pending_run": [
+      49394392349,
+      49371376934,
+      49371376997,
+      49369257292,
+      49395768165
+    ],
+    "blocker": "Current #4169/#4349 CI not terminal; current union source/installed failures and Windows timeout; actual supported Windows input/monitor endpoint, manual NVDA and independent acoustic acceptance unavailable.",
+    "next_action": "Carry only exact qualified #4179 import source/test/receipt already in #4393; do not repeat or merge donor separately. Reconcile one fixture postimage into existing current union with active D08 successor, D11 and D05 donors, preserve all cases and strict skip policy. Require full 798 existing D03 cases and complete dual-OS source/installed with bounded sufficient time. Consume #4169/#4349 pending gates; diagnostic source/cleanup candidate1c01e27 remains NOT_RUN and must meet 15 source contracts before authorized native probe. Preserve D04-A DONE/B IN_PROGRESS/C BLOCKED.",
+    "updated_utc": "2026-12-15T00:18:02Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361069685/job/151907999352",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361069685/job/151907999797",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937315625",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937316244",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292/job/151937305675",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/bcba19e7f1b8502b882ef87bcdd1ac25894e4656",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718539281"
     ]
   }
 }
