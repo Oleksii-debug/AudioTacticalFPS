@@ -4,6 +4,9 @@ from math import ceil
 _UK = {
     'Loading saved evidence': 'Завантаження збережених доказів',
     'Saving research note': 'Збереження дослідницької нотатки',
+    'Preparing local research evidence': 'Підготовка доказів для локального дослідження',
+    'Generating local research draft': 'Створення локальної дослідницької чернетки',
+    'Saving generated research note': 'Збереження згенерованої дослідницької нотатки',
     'Preparing a separate narration copy of the selected source': 'Підготовка окремої копії вибраного джерела для озвучення',
     'Narration import cancelled.': 'Імпорт тексту для озвучення скасовано.',
     "Converting reading documents": "Перетворення документів для читання",

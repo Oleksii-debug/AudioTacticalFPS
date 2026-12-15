@@ -153,6 +153,14 @@ def _text_or_audio(profile, capability, result):
             response_format='json_object', allowed_modes=['LOCAL_ONLY'],
             budget_micros=0, estimate_micros=0, maximum_calls=1))
         result['limits']['total_seconds_by_operation']['plan-json'] = providers.LOCAL_LLM_TOTAL_SECONDS
+        result['operations'].append(_operation('research-json', 'POST', route,
+            providers.LocalResearchRequest, response=response, **constraints,
+            response_format='json_object', message_roles=['system', 'user'],
+            schema_utf8_bytes=providers.MAX_LOCAL_RESEARCH_SCHEMA,
+            system_utf8_bytes=providers.MAX_LOCAL_RESEARCH_SYSTEM,
+            canonical_schema=True, schema_references_allowed=False,
+            allowed_modes=['LOCAL_ONLY'], budget_micros=0, estimate_micros=0, maximum_calls=1))
+        result['limits']['total_seconds_by_operation']['research-json'] = providers.LOCAL_LLM_TOTAL_SECONDS
 
 
 def _translation(profile, result):

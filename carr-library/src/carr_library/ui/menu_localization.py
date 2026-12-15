@@ -20,6 +20,9 @@ _MENU_UK = {
 }
 
 _ACTION_UK = {
+    "Set up local research model...": "Налаштувати локальну дослідницьку модель...",
+    "Start local research model...": "Запустити локальну дослідницьку модель...",
+    "Answer or summarize saved evidence...": "Відповідь або підсумок за збереженими доказами...",
     'Rename or describe library': 'Перейменувати бібліотеку або змінити опис',
     'Resume interrupted import': 'Продовжити перерваний імпорт',
     'Edit selected book metadata': 'Редагувати метадані вибраної книжки',
