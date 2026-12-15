@@ -2093,7 +2093,7 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
   },
-  "updated_utc": "2026-12-15T00:17:36Z",
+  "updated_utc": "2026-12-15T01:23:21Z",
   "res02_selector_omission_recheck_pr4374_20261214": {
     "recorded_utc": "2026-12-14T17:38:20.746Z",
     "status": "LATEST_SELECTOR_HEAD_OMITS_READER_SOURCE_EXACT_RUN_NOT_CREATED",
@@ -2447,5 +2447,37 @@
     "whole_criterion_promoted": false,
     "release_candidate_changed": false,
     "workflow_blob": "169c54db4ca9dd0056608eb6dd5d07ba74439613"
+  },
+  "res02_snapshot_terminal_reception_20261215": {
+    "status": "INTEGRATED_SCOPED_WRITE_COHORT_PARTIAL",
+    "candidate_sha": "accd883e25029c55376fe0ec25f7f8dca2c54a6b",
+    "donor_sha": "2e38793db368102610004b9b4cf0820a7a5ca83e",
+    "receiver_preimage_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4344",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307005104/job/151714045718",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49307005104/job/151989077557",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/accd883e25029c55376fe0ec25f7f8dca2c54a6b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384004025/job/151990007766",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4310#issuecomment-7719877851",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49382288380/job/151983908704",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49382288380/job/151983909176",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4405#issuecomment-7719878413"
+    ],
+    "verified_scope": "Exact #4344 run 49307005104 all 6 jobs SUCCESS; newly inspected Ubuntu aggregate confirms COHORTS_RESULT=success only. Primary Windows reader log exact donor SHA 60/60 state_cancel_timestamp and 2000 passing executions across 53 invocations, zero failure/skip. Fresh live receiver exact source/test preimages and writer_guard/native_file_metadata/offline_policy/book_landmarks four dependency blobs identical to donor. No unresolved review threads or change requests; old advisory rebase/retest recommendation addressed by scoped exact preimage/dependency comparison, not a new whole-candidate pass. Marked ready and expected-head squash merged #4344 into existing #2204 branch, exact two changed paths and postimages ee7ada5314dc7b19a498041b2acc179a84da0316 and 050d44673f37a5005db2b75e5c050312d275dedd read back. #4310 exact 401b3666284efac74692b7b6c83642bc004ea364 primary Windows reader job151990007766: 34/34 write settlement, 1969 pass across 53 invocations, 0 failed/skipped. Four cohorts SUCCESS, media-integrity in progress. #4405 exact 12a4f91d3b3c4b0e253d22aa82da6216f1990c3b run49382288380 terminal: Ubuntu source+installed 59/59 each, Windows both phases outer TimeoutExpired at 450s, not an assertion result. Coordinated existing #4405/#4400 selector and timeout repair; no duplicate implementation or run. No artifact archive rehash, new combined test execution, manual/audible acceptance, or final build.",
+    "pending_pr": [
+      4310,
+      4405,
+      4400
+    ],
+    "pending_run": [
+      49384004025,
+      49307257140,
+      49428142628
+    ],
+    "blocker": "D02-C independent audible mixed-language evaluation and manual Windows/NVDA on compatible common candidate still absent. #4310 media-integrity/aggregate pending; #4405 Windows outer timeout requires existing union correction.",
+    "next_action": "Consume exact #4310 terminal run and aggregate152112505217. Reanchor previously prepared _publish composition onto current receiver preserving integrated #4344 and #4214; qualify both 60+34 regressions on exact successor, add integrated selectors once via coordinated #4400 union with bounded timeout correction. Do not duplicate CI or release package.",
+    "updated_utc": "2026-12-15T01:23:21Z",
+    "new_done_ceu_ids": []
   }
 }
