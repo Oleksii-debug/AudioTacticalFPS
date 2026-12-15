@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-14T22:19:48Z",
+  "updated_utc": "2026-12-15T04:14:45Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12470,6 +12470,36 @@
     "blocker": "New #4308 exact natural qualification queued, live product gate queued; #4224 primary source and recovery PASS but needs current receiver compatibility and remaining collateral, #4349 requires current receiver reconciliation, #4233 pending; #4278 needs additive workflow reconciliation. No physical NVDA, independent quality or final package.",
     "next_action": "Consume #4308 49445443247 and collateral runs before ordinary integration; reconcile live receiver and exact workflow. Reconcile #4224 four-path tested donor with current receiver (preserve all selector additions) and #4349 dependency for #4200; avoid duplicate dispatch or competing PR. Preserve prior failures and no whole-plan promotion.",
     "updated_utc": "2026-12-15T02:17:00Z",
+    "new_done_ceu_ids": []
+  },
+  "res12_4308_merged_4233_exact_terminal_20261215": {
+    "status": "EXACT_SCOPED_SOURCE_ACCEPTED_AND_MERGED",
+    "candidate_sha": "86c0c0f47154a3d0f09fbaab24bd8ea0e43e8f96",
+    "tree_sha": "c90f8f3d263ff8fb50f89e0474b652012b045d95",
+    "tested_sha": "d69f76f5b54b7073a293ae5c6a4b72698b1698f6",
+    "receiver_sha": "9df504a508ecd46384c90b24c5d88453265e8d9b",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4308#issuecomment-7723218709",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49445443247/job/152205282343",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49445443247/job/152205282580",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/86c0c0f47154a3d0f09fbaab24bd8ea0e43e8f96",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4233",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454082157/job/152234565587",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454082157/job/152234565978",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454082165/job/152234565772"
+    ],
+    "verified_scope": "Exact #4308 donor source 49445443247 both original primary logs 4 strict receipts/73 PASS each, including 18 content-Stop cases, zero fail/skip/nonzero. Compared recorded receiver accd883e to current 9df504a: 80 ahead/0 behind/33 changed paths, no overlap with four donor paths; all four preimages exact and 10 direct production/test/CI dependency identities match. Raw PR clean. Normal expected-head merge into #2204, actual parents 9df504a508ecd46384c90b24c5d88453265e8d9b/d69f76f5b54b7073a293ae5c6a4b72698b1698f6, exact parent→merge four paths, all four donor blob postimages read back: audio/jobs.py 32079390ba972c8023ce0fc9e7a869c85e1d4b7c, backup_merge_catalog.py b9c201338bc49ae5aa9fe6d04d56b4f6fc00769e, backup_merge_pending.py 08dc3c9c118af601ce5ee2b6d716a1f94e6ce2a9, test_backup_merge_content_stop.py d15f6dcc824bf1baa80c39c239748bc719519288. Separately exact #4233 f84669fcc5640c719a5f07af62f6bd3cb226614e run49454082157 Linux82 receipts/2283 PASS, Windows80/2253, all 20 modal +10 ownership cases each, zero fail/skip/nonzero; run49454082165 Windows source/native416 PASS including2 actual full-backup UA/EN. #4233 not yet integrated. #4224 exact focused primary logs confirm 14 final Stop and 6 content Stop PASS per OS; existing accepted evidence preserved. Archive independent rehash NOT_RUN. No final package, human/physical NVDA or whole common-candidate verdict. D15-A/B/C historical DONE unchanged.",
+    "pending_pr": [
+      4233,
+      4224,
+      4278,
+      4200
+    ],
+    "pending_run": [],
+    "blocker": "Remaining PR composition/current common candidate source+installed, physical/manual NVDA, independent quality, final package separate; no new CEU.",
+    "next_action": "Accept natural #4308 merged receiver gate when available; reconcile exact #4233 qualified postimages/current recovery and native selectors, #4224 and #4278 additive workflows, #4200 dependency #4349 already merged. No duplicate CI or merge. Preserve all prior FAIL and scopes.",
+    "updated_utc": "2026-12-15T04:14:45Z",
     "new_done_ceu_ids": []
   }
 }
