@@ -189,7 +189,7 @@ class _StopOnMovExtendedHeader(bytes):
         return value
 
     def __getitem__(self, key):
-        if key == slice(0, 4, None):
+        if key == slice(None, 4, None):
             self.owner.stopped = True
         return super().__getitem__(key)
 
