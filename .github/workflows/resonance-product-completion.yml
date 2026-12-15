@@ -120,6 +120,7 @@ env:
     tests/audio/test_playback.py
     tests/audio/test_playback_devices.py
     tests/audio/test_media_conversion.py
+    tests/packaging/test_ci_check_exclusive.py
     tests/conversion/test_office_profile.py
     tests/reader/test_book_source.py
     tests/audio/test_res08_mov_restore_settlement.py
@@ -164,6 +165,8 @@ env:
     tests/storage/test_backup_merge_content_stop.py
     tests/ui/test_res12_incremental_modal_settlement.py
     tests/ui/test_res12_incremental_receipt_owner.py
+    tests/ui/test_page_context_ui.py
+    tests/ui/test_res11_context_settlement.py
     tests/storage/test_res12_incremental_content_stop.py
     tests/storage/test_res12_incremental_final_stop.py
     tests/test_bibliography_file_admission.py::test_exact_bytes
@@ -186,8 +189,6 @@ env:
     tests/audio/test_music.py::test_res05_sound_cue_disk_observation_settles_before_work
     tests/audio/test_music.py::test_res05_music_stop_during_disk_observation_preserves_checkpoint
     tests/audio/test_music.py::test_res05_neural_peak_capacity_stop_preserves_unpublished_assembly
-    tests/ui/test_page_context_ui.py
-    tests/ui/test_res11_context_settlement.py
   PRODUCT_P8_SOURCE_REQUIRED_SUITES: |
     tests/packaging/test_p8_windows_preparation.py
     tests/packaging/test_p8_installed_preparation.py
@@ -369,7 +370,7 @@ jobs:
         id: source
         timeout-minutes: ${{ matrix.os == 'windows-2022' && 41 || 21 }}
         run: |
-          import json, os, shutil, subprocess, time
+          import json, os, shutil, subprocess
           from pathlib import Path
           binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
           probe = binary.with_name('ffprobe' + binary.suffix)
@@ -387,47 +388,22 @@ jobs:
           not_applicable = [] if os.name == 'nt' else windows_suites
           if os.name == 'nt':
               suites += windows_suites
-          prefix = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py']
-          # Keep ci_check's per-suite deadline and every assertion unchanged.
-          # The full conversion module passed alone but timed out under concurrent load.
-          serial = 'tests/audio/test_media_conversion.py'
-          if os.name == 'nt':
-              assert suites.count(serial) == 1
-              remaining_suites = [suite for suite in suites if suite != serial]
-              assert remaining_suites and sorted([serial] + remaining_suites) == sorted(suites)
-              commands = [prefix + ['--jobs', '1', serial],
-                          prefix + ['--jobs', '2', *remaining_suites]]
-          else:
-              commands = [prefix + ['--jobs', '2', *suites]]
+          exclusive = ['--exclusive-suite', 'tests/audio/test_media_conversion.py'] if os.name == 'nt' else []
+          command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
+              '--jobs', '2', *exclusive, *suites]
           log = evidence / 'source-tests.txt'
-          outer_timeout_seconds = 2400 if os.name == 'nt' else 1200
-          deadline = time.monotonic() + outer_timeout_seconds
-          outcomes = []
-          exit_code = 0
+          exit_code = 124
           timed_out = False
-          with log.open('wb') as output:
-              for command in commands:
-                  remaining = deadline - time.monotonic()
-                  if remaining <= 0:
-                      timed_out = True
-                      exit_code = 124
-                      outcomes.append({'command': command, 'exit_code': None, 'status': 'NOT_RUN_DEADLINE'})
-                      continue
-                  try:
-                      result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=remaining)
-                      code = result.returncode
-                      outcomes.append({'command': command, 'exit_code': code, 'status': 'COMPLETED'})
-                      if code != 0 and exit_code == 0:
-                          exit_code = code
-                  except subprocess.TimeoutExpired:
-                      timed_out = True
-                      exit_code = 124
-                      outcomes.append({'command': command, 'exit_code': 124, 'status': 'TIMEOUT'})
+          outer_timeout_seconds = 2400 if os.name == 'nt' else 1200
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=outer_timeout_seconds)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'source-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'],
-              'command': commands[0] if len(commands) == 1 else None,
-              'commands': commands, 'command_results': outcomes, 'exit_code': exit_code,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
               'timed_out': timed_out, 'outer_timeout_seconds': outer_timeout_seconds,
               'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
@@ -466,7 +442,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: ${{ matrix.os == 'windows-2022' && 41 || 21 }}
         run: |
-          import json, os, shutil, subprocess, time
+          import json, os, shutil, subprocess
           from pathlib import Path
           binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
           probe = binary.with_name('ffprobe' + binary.suffix)
@@ -481,47 +457,22 @@ jobs:
           not_applicable = [] if os.name == 'nt' else windows_suites
           if os.name == 'nt':
               suites += windows_suites
-          prefix = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py', '--installed']
-          # Keep ci_check's per-suite deadline and every assertion unchanged.
-          # The full conversion module passed alone but timed out under concurrent load.
-          serial = 'tests/audio/test_media_conversion.py'
-          if os.name == 'nt':
-              assert suites.count(serial) == 1
-              remaining_suites = [suite for suite in suites if suite != serial]
-              assert remaining_suites and sorted([serial] + remaining_suites) == sorted(suites)
-              commands = [prefix + ['--jobs', '1', serial],
-                          prefix + ['--jobs', '2', *remaining_suites]]
-          else:
-              commands = [prefix + ['--jobs', '2', *suites]]
+          exclusive = ['--exclusive-suite', 'tests/audio/test_media_conversion.py'] if os.name == 'nt' else []
+          command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
+              '--installed', '--jobs', '2', *exclusive, *suites]
           log = evidence / 'installed-tests.txt'
-          outer_timeout_seconds = 2400 if os.name == 'nt' else 1200
-          deadline = time.monotonic() + outer_timeout_seconds
-          outcomes = []
-          exit_code = 0
+          exit_code = 124
           timed_out = False
-          with log.open('wb') as output:
-              for command in commands:
-                  remaining = deadline - time.monotonic()
-                  if remaining <= 0:
-                      timed_out = True
-                      exit_code = 124
-                      outcomes.append({'command': command, 'exit_code': None, 'status': 'NOT_RUN_DEADLINE'})
-                      continue
-                  try:
-                      result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=remaining)
-                      code = result.returncode
-                      outcomes.append({'command': command, 'exit_code': code, 'status': 'COMPLETED'})
-                      if code != 0 and exit_code == 0:
-                          exit_code = code
-                  except subprocess.TimeoutExpired:
-                      timed_out = True
-                      exit_code = 124
-                      outcomes.append({'command': command, 'exit_code': 124, 'status': 'TIMEOUT'})
+          outer_timeout_seconds = 2400 if os.name == 'nt' else 1200
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=outer_timeout_seconds)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'installed-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'],
-              'command': commands[0] if len(commands) == 1 else None,
-              'commands': commands, 'command_results': outcomes, 'exit_code': exit_code,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
               'timed_out': timed_out, 'outer_timeout_seconds': outer_timeout_seconds,
               'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
