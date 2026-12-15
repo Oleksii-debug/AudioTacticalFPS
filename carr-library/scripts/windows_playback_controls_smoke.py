@@ -709,7 +709,8 @@ def main():
                    'Продовжити відтворення зі збереженої позиції'),
         }
         queue_cases = ('restore', 'default', 'named', 'invalid', 'end',
-                       'no-cursor', 'changed-selection', 'changed-session')
+                       'no-cursor', 'changed-selection', 'changed-session',
+                       'changed-binding', 'changed-binding-owner')
         for language in ('en', 'uk'):
             locale.ui_language = language
             for case in queue_cases:
@@ -730,6 +731,7 @@ def main():
                 owner.playback_device.SetSelection(wx.NOT_FOUND if case in ('restore', 'invalid')
                                                    else (0 if case == 'default' else 1))
                 owner.playback_device_ids = [None, 7]
+                owner.playback_device_bindings = [None, named_output]
                 owner.playlist_choice = wx.Choice(choice_owner, choices=['Україна'])
                 model = SimpleNamespace(
                     native=SimpleNamespace(_lock=RLock(), _thread=object(), _stop_generation=0),
@@ -786,13 +788,18 @@ def main():
                         owner.playback_device.SetSelection(0)
                     elif case == 'changed-session':
                         model.native._stop_generation += 1
+                    elif case == 'changed-binding':
+                        owner.playback_device_bindings[1] = changed_output
+                    elif case == 'changed-binding-owner':
+                        owner.playback_device_bindings = [None, named_output]
                     request.action()
                     request.action()
                     stale = case.startswith('changed-')
                     check('native retained resume dispatches the exact cursor or refuses stale intent: ' + tag,
                           (not calls and len(errors) == 1 and not messages) if stale else
-                          (calls == [(0, {'device_id': None if case == 'default' else 7,
+                          (calls == [(0, {'device_id': None if case == 'default' else named_output,
                                           'start_seconds': 0.5})]
+                           and calls[0][1]['device_id'] is (None if case == 'default' else named_output)
                            and not errors and len(messages) == 1))
                     check('native retained resume consumes its request once: ' + tag,
                           owner._content_request is None and owner._content_token is None
