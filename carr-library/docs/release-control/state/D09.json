@@ -1332,7 +1332,7 @@
       "updated_utc": "2026-12-14T19:13:23Z"
     }
   },
-  "updated_utc": "2026-12-15T03:15:42Z",
+  "updated_utc": "2026-12-15T04:15:31Z",
   "res09_candidate_dependency_reconciliation_20261214": {
     "status": "EXACT_SCOPED_MODEL_WIRE_IDENTITY_CARRY_ONLY",
     "candidate_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
@@ -1797,5 +1797,42 @@
     "updated_utc": "2026-12-15T03:15:42Z",
     "new_done_ceu_ids": [],
     "d09_tested_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3"
+  },
+  "res09_d15_4293_material_cleanup_reanchor_20261215": {
+    "status": "EXISTING_ADJACENT_PR_REANCHORED_AFTER_MATERIAL_CLEANUP_CONTRACT_CHANGE",
+    "candidate_sha": "2ca17604f5e4be6de5c990f6d519aca808a92803",
+    "candidate_tree": "6dd8979467a196801cb96064e66e25a224ec7d84",
+    "tested_sha": "11ed66aa25d621952aeb25290ea826884341d33c",
+    "receiver_parent": "86c0c0f47154a3d0f09fbaab24bd8ea0e43e8f96",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4293#issuecomment-7723244140",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/86c0c0f47154a3d0f09fbaab24bd8ea0e43e8f96...2ca17604f5e4be6de5c990f6d519aca808a92803",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49418186039",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49461792595",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49461792586",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49436465201/job/152174614643",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49436465201/job/152224949847"
+    ],
+    "verified_scope": "Prior #4293 five changed paths had exact receiver preimages/absences; initial 9df504a5 to actual receiver 86c0c0f4 advanced eight commits with four paths, materially changing direct helper audio/jobs.py _close_stage_resource (3c8054ad601356cc43f740f832744cf480a6fa89 -> 32079390ba972c8023ce0fc9e7a869c85e1d4b7c), including new optional cancellation callback and exception settlement behavior. Reused all five exact previously tested donor blobs without overwriting current helper or unrelated receiver changes; two-parent composition, expected-head nonforce ref update, compare ahead 5/behind 0, exactly five paths, PR head and all five blobs plus new helper read back. Existing #4293 only; new natural CI queued, not accepted. #4281 latest aggregate failed: media-integrity test_media_conversion.py hit 600-second timeout; five of six media suites passed, four other source cohorts passed, aggregate failed. No rerun or weakened gate. #2204 observed push 49454697832 pending on earlier head 9df504a5; run 49453753817 had no listed jobs on initial query, not PASS. D09-A historical DONE retained; no new model execution, independent bilingual or physical acceptance; no final build/install.",
+    "postimages": {
+      ".github/workflows/res12-recovery-source.yml": "cac6bff0d0e2db8bf7b53aa454a1b887531eb322",
+      "carr-library/src/carr_library/evidence_drafts.py": "fdf427f7fed17b69930b8e4cd50ef868b4e56be9",
+      "carr-library/tests/storage/test_evidence_draft_file_admission.py": "47d747139e2e6cd44597a402f46c19b22e46e40a",
+      "carr-library/docs/acceptance/res15-apstep27-evidence-draft-read-close/local-fragment-receipt.json": "16b498a20530c6ffd0a502d47e6f81efd36f8863",
+      "carr-library/tests/ui/test_res12_evidence_draft_read_close.py": "8a38268e348449a98caa1f34b265aed9ef590c9c"
+    },
+    "pending_pr": [
+      4293,
+      4281
+    ],
+    "pending_run": [
+      49461792595,
+      49461792586,
+      49454697832
+    ],
+    "blocker": "New material dependency exact dual-OS qualification not yet terminal; #4281 aggregate FAIL on media timeout. D09-B independent balanced bilingual verdict and approved runtime still missing; D09-C physical Windows/NVDA long-document acceptance missing.",
+    "next_action": "Consume 49461792595 and 49461792586 on terminal exact head, then fresh receiver dependency/permission check and ordinary expected-head merge if eligible. Coordinate #4281 timeout with existing owner; no duplicate dispatch. Check external D09 prerequisites around 08:20Z or material signal; retain historical D09-A DONE, no candidate promotion.",
+    "updated_utc": "2026-12-15T04:15:31Z",
+    "new_done_ceu_ids": []
   }
 }
