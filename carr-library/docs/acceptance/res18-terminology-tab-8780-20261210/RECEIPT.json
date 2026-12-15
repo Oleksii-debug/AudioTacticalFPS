@@ -1,0 +1,39 @@
+{
+  "schema": "resonance.source_component_receipt.v1",
+  "direction": "D18",
+  "component": "terminology_status_multiline_source",
+  "status": "DONE",
+  "completion_scope": "Source correction and existing regression suite only",
+  "date": "2026-12-10",
+  "base_commit": "d7103cdafa4a9ee6dbee84e27aba0bb6eb73e5f6",
+  "base_source_tree": "a89520d89a0f694d1f88111dbffc4e5f30693da6",
+  "verified_source_blob_count": 592,
+  "donor": {
+    "pr": 3871,
+    "commit": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+    "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+    "preimage_blob": "15e49d65a8d82f51c947ce66551d42a31ef76109",
+    "postimage_blob": "67ed7a4929756d911a95d69c30818ed8dd2803b3"
+  },
+  "change": "Existing labelled terminology status TextCtrl retains TE_READONLY and adds TE_MULTILINE. Exact single-line donor postimage; existing captions and callbacks unchanged.",
+  "verification": {
+    "platform": "Linux source-only",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "source_snapshot": "All 592 source blobs matched exact receiver base, except the one accepted donor postimage.",
+    "suite": "carr-library/tests/ui/test_translation_advanced.py",
+    "suite_blob": "5ba23d7193e0538c1e1b767d806e004da549e905",
+    "conftest_blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+    "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<exact-source-export>/src <source-venv>/bin/python -m pytest -q -p no:cacheprovider tests/ui/test_translation_advanced.py",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "observed_stdout": "..............                                                           [100%]\n14 passed in 0.35s\n",
+    "postimage_check": "Exact single-line substitution and ast.parse succeeded."
+  },
+  "limitations": [
+    "Existing 14 regression cases validate translation callbacks and accessible labels; they do not prove native Windows Tab traversal.",
+    "No installed/native/NVDA, bilingual pronunciation, engine-quality, model-rights, private-data, or whole-product completion claim.",
+    "D18-B remains IN_PROGRESS and D18-C remains OPEN. Original language and quality gates remain unchanged."
+  ]
+}

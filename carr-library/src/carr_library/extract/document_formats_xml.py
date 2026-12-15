@@ -51,6 +51,7 @@ MAX_REPEAT = 10_000
 MAX_SHEETS = 1000
 _CELL = re.compile(r'([A-Z]{1,3})([1-9][0-9]{0,6})\Z')
 _BAD_PERCENT = re.compile(r'%(?![0-9a-fA-F]{2})')
+_XSTRING_ESCAPE = re.compile(r'_x005[fF]_(x[0-9A-Fa-f]{4}_)|_x([0-9A-Fa-f]{4})_')
 
 
 @dataclass
@@ -383,13 +384,22 @@ def _odf_blocks(element, budget, locator, path=()):
             raise ValueError('Unexpected direct document body text requires review.')
 
 
+def _odf_display_flag(element, attribute):
+    # ODF 1.3 section 18.3.3 allows only true/false, unlike OOXML.
+    # Reject malformed flags before publishing a potentially hidden cell.
+    value = element.get(attribute, 'true')
+    if value not in ('true', 'false'):
+        raise ValueError('OpenDocument visibility flag is invalid.')
+    return value == 'true'
+
+
 def _odf_rows(table, budget):
     for element in table:
         budget.check()
         if element.tag == TABLE + 'table-row':
             yield element
         elif element.tag in {TABLE + x for x in ('table-row-group', 'table-header-rows', 'table-rows')}:
-            if element.get(TABLE + 'display') == 'false':
+            if not _odf_display_flag(element, TABLE + 'display'):
                 # Skipping a group without counting every repeated descendant
                 # would invent the subsequent logical row coordinates.
                 raise ValueError('Hidden spreadsheet row groups require review.')
@@ -402,14 +412,14 @@ def _ods(body, budget):
         raise ValueError('Document sheet count budget exceeded.')
     for si, sheet in enumerate(sheets, 1):
         budget.check()
-        if sheet.get(TABLE + 'display') == 'false':
+        if not _odf_display_flag(sheet, TABLE + 'display'):
             budget.warnings.add('hidden_sheets_not_read')
             continue
         # Column visibility can be inherited through styles. Do not guess it.
         if any(e.get(TABLE + 'visibility', 'visible') != 'visible'
                for e in sheet.iter(TABLE + 'table-column')):
             raise ValueError('Hidden spreadsheet columns require review.')
-        if any(e.get(TABLE + 'display') == 'false'
+        if any(not _odf_display_flag(e, TABLE + 'display')
                for e in sheet.iter(TABLE + 'table-column-group')):
             raise ValueError('Hidden spreadsheet column groups require review.')
         if any(e.get(TABLE + key) is not None for e in sheet.iter()
@@ -421,7 +431,10 @@ def _ods(body, budget):
         for row in _odf_rows(sheet, budget):
             repeated_rows = _positive(row.get(TABLE + 'number-rows-repeated', '1'), 1_048_576)
             cells, column = [], 1
-            hidden = row.get(TABLE + 'visibility', 'visible') != 'visible'
+            visibility = row.get(TABLE + 'visibility', 'visible')
+            if visibility not in ('visible', 'collapse', 'filter'):
+                raise ValueError('OpenDocument row visibility is invalid.')
+            hidden = visibility != 'visible'
             for cell in row:
                 budget.check()
                 if cell.tag not in (TABLE + 'table-cell', TABLE + 'covered-table-cell'):
@@ -478,11 +491,11 @@ def _odf(archive, suffix, budget):
     if 'styles.xml' in archive.namelist():
         styles = _member(archive, 'styles.xml', budget)
         _check_odf_visibility(styles, budget, page_layout=True)
-        if any(e.get(TABLE + 'display') == 'false' or
+        if any(not _odf_display_flag(e, TABLE + 'display') or
                e.get(TABLE + 'visibility', 'visible') != 'visible'
                for e in styles.iter()):
             raise ValueError('Inherited spreadsheet visibility requires review.')
-    if any(e.get(TABLE + 'display') == 'false' or
+    if any(not _odf_display_flag(e, TABLE + 'display') or
            e.get(TABLE + 'visibility', 'visible') != 'visible'
            for styles in root.findall(OFFICE + 'automatic-styles') for e in styles.iter()):
         raise ValueError('Inherited spreadsheet visibility requires review.')
@@ -492,6 +505,14 @@ def _odf(archive, suffix, budget):
     if suffix == '.ods':
         _ods(content, budget)
     elif suffix == '.odp':
+        style_roots = list(root.findall(OFFICE + 'automatic-styles'))
+        if 'styles.xml' in archive.namelist():
+            style_roots.append(styles)
+        for style_root in style_roots:
+            for element in style_root.iter():
+                budget.check()
+                if element.get(PRESENTATION + 'visibility', 'visible') != 'visible':
+                    raise ValueError('Inherited presentation visibility requires review.')
         slides = content.findall(DRAW + 'page')
         if len(slides) > MAX_SHEETS:
             raise ValueError('Document slide count budget exceeded.')
@@ -524,6 +545,19 @@ def _drawing_text(paragraph, budget):
     return ''.join(parts)
 
 
+def _visibility_flag(element, attribute, default):
+    """Read an XML Schema boolean without promoting hidden text to visible."""
+    value = element.get(attribute)
+    if value is None:
+        return default
+    value = value.strip(' \t\r\n')
+    if value in ('1', 'true'):
+        return True
+    if value in ('0', 'false'):
+        return False
+    raise ValueError('Document visibility flag is invalid.')
+
+
 def _pptx(archive, budget):
     primary = 'ppt/presentation.xml'
     _opc(archive, primary, budget)
@@ -546,14 +580,14 @@ def _pptx(archive, budget):
         slide = _member(archive, name, budget)
         if slide.tag != P + 'sld':
             raise ValueError('Presentation slide namespace is unsupported.')
-        if slide.get('show', '1') in ('0', 'false'):
+        if not _visibility_flag(slide, 'show', True):
             budget.warnings.add('hidden_slides_not_read')
             continue
         for element in slide.iter():
             budget.check()
             if element.tag == MC + 'AlternateContent' or element.tag == A + 'fld':
                 raise ValueError('Conditional or field presentation text requires review.')
-            if element.get('hidden') in ('1', 'true'):
+            if _visibility_flag(element, 'hidden', False):
                 raise ValueError('Hidden presentation shapes require review.')
         body = _one(_one(slide, P + 'cSld'), P + 'spTree')
         for pi, paragraph in enumerate(body.iter(A + 'p'), 1):
@@ -563,16 +597,47 @@ def _pptx(archive, budget):
                             'speaker_notes_master_slides_not_read', 'embedded_media_not_read'))
 
 
+def _xstring(value, budget):
+    """Decode one SpreadsheetML ST_Xstring, without decoding its result again.
+
+    Excel writes carriage returns as _x000D_ and a literal _x0041_ as
+    _x005F_x0041_. Consume that entire protected literal so its closing
+    underscore cannot become another escape's opening underscore. Decode each
+    text node before joining rich-text runs, without inventing new escapes.
+    """
+    surrogate = False
+
+    def decode(match):
+        nonlocal surrogate
+        budget.check()
+        if match[1] is not None:
+            return '_' + match[1]
+        code = int(match[2], 16)
+        if (code < 32 and code not in (9, 10, 13)) or code in (0xFFFE, 0xFFFF):
+            raise ValueError('Spreadsheet encoded control characters require review.')
+        surrogate = surrogate or 0xD800 <= code <= 0xDFFF
+        return chr(code)
+
+    value = _XSTRING_ESCAPE.sub(decode, value)
+    if surrogate:
+        try:
+            value = value.encode('utf-16-le', errors='surrogatepass').decode('utf-16-le')
+        except UnicodeError:
+            raise ValueError('Spreadsheet encoded Unicode characters require review.') from None
+    budget.check()
+    return value
+
+
 def _shared_text(parent, budget):
     parts = []
     for child in parent:
         budget.check()
         if child.tag == X + 't':
-            parts.append(_leaf_text(child))
+            parts.append(_xstring(_leaf_text(child), budget))
         elif child.tag == X + 'r':
             if any(item.tag not in (X + 'rPr', X + 't') for item in child):
                 raise ValueError('Spreadsheet text structure is unsupported.')
-            parts.append(_leaf_text(_one(child, X + 't')))
+            parts.append(_xstring(_leaf_text(_one(child, X + 't')), budget))
         elif child.tag in (X + 'rPh', X + 'phoneticPr'):
             budget.warnings.add('phonetic_annotations_not_read')
         else:
@@ -661,11 +726,11 @@ def _xlsx(archive, budget):
         if ws.find(X + 'conditionalFormatting') is not None:
             raise ValueError('Conditional spreadsheet formatting requires review.')
         defaults = ws.find(X + 'sheetFormatPr')
-        if defaults is not None and defaults.get('zeroHeight') in ('1', 'true'):
+        if defaults is not None and _visibility_flag(defaults, 'zeroHeight', False):
             raise ValueError('Default hidden spreadsheet rows require review.')
         hidden_cols = []
         for col in ws.findall(X + 'cols/' + X + 'col'):
-            if col.get('hidden') in ('1', 'true'):
+            if _visibility_flag(col, 'hidden', False):
                 lo, hi = _positive(col.get('min', ''), 16384), _positive(col.get('max', ''), 16384)
                 if lo > hi:
                     raise ValueError('Spreadsheet column range is invalid.')
@@ -679,7 +744,7 @@ def _xlsx(archive, budget):
             if ri <= previous_row:
                 raise ValueError('Spreadsheet row order is invalid.')
             previous_row = ri
-            if row.get('hidden') in ('1', 'true'):
+            if _visibility_flag(row, 'hidden', False):
                 budget.warnings.add('hidden_rows_not_read')
                 continue
             previous_col = 0
@@ -712,6 +777,8 @@ def _xlsx(archive, budget):
                         if not re.fullmatch(r'[0-9]{1,9}', value) or int(value) >= len(strings):
                             raise ValueError('Spreadsheet shared-string reference is invalid.')
                         value = strings[int(value)]
+                    elif data_type == 'str':
+                        value = _xstring(value, budget)
                     elif data_type not in ('n', 'b', 'd', 'e', 'str'):
                         raise ValueError('Spreadsheet cell type is unsupported.')
                 budget.add(value, {'sheet': si, 'sheet_name': sheet.get('name', ''),
@@ -720,12 +787,24 @@ def _xlsx(archive, budget):
                            'charts_images_comments_not_read', 'formula_cells_not_evaluated'))
 
 
+def _reject_fiction_clipped(element, ns):
+    # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
+    # Character references can leave tabs/newlines after the XML parser.
+    raw = element.get('clipped')
+    clipped = raw.strip(' \t\r\n') if raw is not None else None
+    if ns == FB3 and raw is not None and clipped not in ('0', 'false', '1', 'true'):
+        raise ValueError('Invalid FictionBook clipped boolean requires review.')
+    if element.tag == ns + 'clipped' or clipped in ('1', 'true'):
+        raise ValueError('Incomplete FictionBook fragments require review.')
+
+
 def _fiction_inline(element, ns, budget):
     allowed = {'strong', 'emphasis', 'em', 'strikethrough', 'sub', 'sup', 'code',
                'underline', 'spacing', 'span', 'smallcaps', 'a', 'style'}
     parts = [element.text or '']
     for child in element:
         budget.check()
+        _reject_fiction_clipped(child, ns)
         name = child.tag[len(ns):] if child.tag.startswith(ns) else ''
         if name in allowed:
             parts.append(_fiction_inline(child, ns, budget))
@@ -741,6 +820,7 @@ def _fiction_inline(element, ns, budget):
 
 def _fiction_blocks(element, ns, budget, locator, path=()):
     budget.check()
+    _reject_fiction_clipped(element, ns)
     name = element.tag[len(ns):] if element.tag.startswith(ns) else ''
     if name in ('p', 'v', 'subtitle', 'text-author', 'date', 'li'):
         budget.add(_fiction_inline(element, ns, budget), {**locator, 'path': list(path)})
@@ -752,8 +832,6 @@ def _fiction_blocks(element, ns, budget, locator, path=()):
         if name == 'paper-page-break':
             budget.warnings.add('unverified_print_labels_not_used')
         return
-    if name in ('clipped',) or element.get('clipped') in ('1', 'true'):
-        raise ValueError('Incomplete FictionBook fragments require review.')
     containers = {'body', 'fb3-body', 'section', 'title', 'epigraph', 'poem',
                   'stanza', 'cite', 'annotation', 'table', 'tr', 'td', 'th',
                   'subscription', 'blockquote', 'pre', 'div', 'ol', 'ul',
@@ -777,6 +855,12 @@ def _fb2(data, budget):
         raise ValueError('FictionBook namespace is unsupported.')
     if root.text and root.text.strip() or any(child.tail and child.tail.strip() for child in root):
         raise ValueError('Unexpected direct FictionBook body text requires review.')
+    _reject_fiction_clipped(root, FB2)
+    for child in root:
+        budget.check()
+        _reject_fiction_clipped(child, FB2)
+        if child.tag not in {FB2 + name for name in ('stylesheet', 'description', 'body', 'binary')}:
+            raise ValueError('Unsupported FictionBook root structure requires review.')
     bodies = root.findall(FB2 + 'body')
     if not bodies:
         raise ValueError('FictionBook body is missing.')
@@ -833,5 +917,6 @@ def extract_xml_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 1024
     return {'status': 'review_required', 'records': budget.records,
             'warnings': sorted(budget.warnings),
             'provenance': {'asset_sha256': sha256(data).hexdigest(),
-                           'engine': 'defusedxml-static-structure', 'version': '1',
+                           'engine': 'defusedxml-static-structure',
+                           'version': '2' if suffix == '.xlsx' else '1',
                            'format': suffix.removeprefix('.')}}

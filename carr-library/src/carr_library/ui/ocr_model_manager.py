@@ -7,42 +7,28 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Event, Lock
 
+from .ocr_model_manager_labels import INSTRUCTIONS, OCR_MANAGER_UK
+from .studio_dialog_language import accessible_caption, dialog_translator
+
 
 PROFILES = (('fast', 'Fast — prioritizes speed'),
             ('best', 'Best — prioritizes recognition accuracy'))
-INSTRUCTIONS = (
-    'This manager installs recognition data from a folder you choose. It never downloads files.\n\n'
-    'Choose Fast or Best to match your offline model files. These are separate official '
-    'Tesseract model sets; actual speed and accuracy depend on the document and hardware. '
-    'The catalogue shows the exact reviewed upstream revision, size and file identity.\n\n'
-    'The selected source folder must contain files such as eng.traineddata and '
-    'ukr.traineddata directly, and script models such as script/Latin.traineddata in '
-    'a script subfolder. Select the model folder, not an archive. Each selected file '
-    'must match this catalogue; files from another revision or profile are refused.\n\n'
-    'Use Find models to search names or identifiers. Space checks or clears a model. '
-    'Selections survive filtering; the selection summary includes hidden selections. '
-    'Fast and Best keep separate selections. Select all shown affects the current '
-    'search only; Clear selection clears the whole current profile.\n\n'
-    'The size estimate is the selected model data, including already installed models. '
-    'Temporary verification/copying may need additional free space. Cancel stops the '
-    'operation without activating an incomplete selection. Choose OCR languages '
-    'separately when importing; installing a script or orientation model is not '
-    'automatic language detection.'
-)
 
 
-def format_bytes(value):
+def format_bytes(value, *, translate=None):
     """Keep an exact count alongside a readable disk-size estimate."""
     if type(value) is not int or value < 0:
         raise ValueError('Invalid model size.')
     unit, amount = ('GiB', value / (1024 ** 3)) if value >= 1024 ** 3 else ('MiB', value / (1024 ** 2))
-    return f'{amount:.2f} {unit} ({value:,} bytes)'
+    translate = translate or dialog_translator(None, OCR_MANAGER_UK)
+    return translate('{amount:.2f} {unit} ({value:,} bytes)', amount=amount, unit=unit, value=value)
 
 
 class OcrModelManagerActions:
     """Bind stable identifiers to native rows; publish only verified results."""
 
-    def configure(self, store, catalogue, executor, call_after):
+    def configure(self, store, catalogue, executor, call_after, *, translate=None):
+        self.tr = translate or dialog_translator(self, OCR_MANAGER_UK)
         self.store, self.catalogue = store, catalogue
         self.executor, self.call_after = executor, call_after
         self.pending = self.closed = self.close_when_idle = False
@@ -61,9 +47,9 @@ class OcrModelManagerActions:
         self._enable(True)
         self.refresh()
 
-    def report(self, message, *, focus=True):
+    def report(self, message, *, focus=True, **values):
         if not self.closed:
-            self.status.SetValue(message)
+            self.status.SetValue(self.tr(message, **values))
             if focus:
                 self.status.SetFocus()
 
@@ -90,7 +76,7 @@ class OcrModelManagerActions:
         for row in self._rows:
             state = ('status unknown' if installed is None else
                      'installed' if row.identifier in installed else 'not installed')
-            labels.append(f'{row.label} — {row.identifier} — {row.kind} — {state}')
+            labels.append(f'{self.tr(row.label)} — {row.identifier} — {self.tr(row.kind)} — {self.tr(state)}')
         self.entries.SetItems(labels)
         for i, row in enumerate(self._rows):
             self.entries.Check(i, row.identifier in self._selected[self._profile])
@@ -112,8 +98,9 @@ class OcrModelManagerActions:
             # Installation itself verifies selected model bytes in the worker.
             self._installed[self._profile] = set(self.store.available(self._profile))
             self._render()
-            self.report(f'{len(rows)} official {self._profile} models in the catalogue. '
-                        'Check the models to install from your offline folder.', focus=False)
+            self.report('{count} official {profile} models in the catalogue. '
+                        'Check the models to install from your offline folder.', focus=False,
+                        count=len(rows), profile=self._profile)
         except Exception as exc:
             self._installed[self._profile] = None
             if self._profile in self._all:
@@ -122,7 +109,7 @@ class OcrModelManagerActions:
                 except Exception:
                     self._rows = ()
                     self.entries.SetItems([])
-            self.report(f'Model status could not be refreshed: {exc}')
+            self.report('Model status could not be refreshed: {error}', error=self.tr(str(exc)))
 
     def profile_changed(self, event=None):
         if self.pending or self.closed:
@@ -144,7 +131,7 @@ class OcrModelManagerActions:
             self._remember()
             self._render()
         except Exception as exc:
-            self.report(f'Model search could not be completed: {exc}')
+            self.report('Model search could not be completed: {error}', error=self.tr(str(exc)))
 
     def selection_changed(self, event=None):
         if self.pending or self.closed:
@@ -155,19 +142,23 @@ class OcrModelManagerActions:
         total = sum(rows[identifier].size for identifier in selected)
         visible = {row.identifier for row in self._rows}
         hidden = len(selected - visible)
-        self.summary.SetValue(f'{len(selected)} models selected; {hidden} outside the current search.\n'
-                              f'Selected model data: {format_bytes(total)}. Temporary space may also be needed.')
+        self.summary.SetValue(self.tr('{count} models selected; {hidden} outside the current search.\n'
+            'Selected model data: {size}. Temporary space may also be needed.', count=len(selected), hidden=hidden,
+            size=format_bytes(total, translate=self.tr)))
 
     def highlight_changed(self, event=None):
         index = self.entries.GetSelection()
         if not 0 <= index < len(self._rows):
-            self.details.SetValue('No model matches this search. Change the search or profile.')
+            self.details.SetValue(self.tr('No model matches this search. Change the search or profile.'))
             return
         row = self._rows[index]
-        self.details.SetValue(
-            f'{row.label}\nIdentifier: {row.identifier}\nKind: {row.kind}; profile: {row.profile}\n'
-            f'Model data: {format_bytes(row.size)}\nOffline file: {row.relative_path}\n'
-            f'Upstream revision: {row.revision}\nGit file identity: {row.blob_sha1}')
+        self.details.SetValue(self.tr(
+            '{label}\nIdentifier: {identifier}\nKind: {kind}; profile: {profile}\n'
+            'Model data: {size}\nOffline file: {path}\n'
+            'Upstream revision: {revision}\nGit file identity: {digest}',
+            label=self.tr(row.label), identifier=row.identifier, kind=self.tr(row.kind), profile=row.profile,
+            size=format_bytes(row.size, translate=self.tr), path=row.relative_path,
+            revision=row.revision, digest=row.blob_sha1))
 
     def select_shown(self, event=None):
         if self.pending or self.closed:
@@ -188,7 +179,7 @@ class OcrModelManagerActions:
         if self.pending or self.closed:
             return
         import wx
-        dialog = wx.DirDialog(self, 'Choose the offline folder containing traineddata files',
+        dialog = wx.DirDialog(self, self.tr('Choose the offline folder containing traineddata files'),
                               defaultPath=self.source.GetValue(),
                               style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
         try:
@@ -222,7 +213,8 @@ class OcrModelManagerActions:
         if self.cancelled.is_set():
             self.report('Cancellation requested. Waiting for the current copy to stop safely.', focus=False)
         else:
-            self.report(f'{identifier}: {completed:,} of {total:,} bytes processed.', focus=False)
+            self.report('{identifier}: {completed:,} of {total:,} bytes processed.', focus=False,
+                        identifier=identifier, completed=completed, total=total)
 
     def install_selected(self, event=None):
         if self.pending or self.closed:
@@ -244,7 +236,8 @@ class OcrModelManagerActions:
             self.cancelled.clear()
             self._enable(False)
             self.progress.SetValue(0)
-            self.report(f'Verifying and installing {len(identifiers)} {profile} models from the selected folder.')
+            self.report('Verifying and installing {count} {profile} models from the selected folder.',
+                        count=len(identifiers), profile=profile)
 
             def operation():
                 return self.store.install(profile, source, identifiers,
@@ -260,7 +253,7 @@ class OcrModelManagerActions:
         except Exception as exc:
             self.pending = False
             self._enable(True)
-            self.report(f'Installation could not start: {exc}')
+            self.report('Installation could not start: {error}', error=self.tr(str(exc)))
 
     def _finish_install(self, job, profile, identifiers, future):
         if self.closed or job != self._job:
@@ -284,22 +277,24 @@ class OcrModelManagerActions:
             self.result = report
             self.progress.SetValue(1000)
             new_count = len(report.installed) - len(report.already_present)
-            message = (f'{len(report.installed)} selected models verified and available: '
-                       f'{new_count} newly installed, {len(report.already_present)} already present. '
-                       f'New copied data: {format_bytes(report.bytes)}.')
+            message = self.tr('{count} selected models verified and available: '
+                '{new} newly installed, {present} already present. New copied data: {size}.',
+                count=len(report.installed), new=new_count, present=len(report.already_present),
+                size=format_bytes(report.bytes, translate=self.tr))
         except Exception as exc:
             error = exc
-            message = ('Installation cancelled. The previous active model set is preserved.'
-                       if isinstance(exc, InterruptedError) else f'Installation not completed: {exc}')
+            message = (self.tr('Installation cancelled. The previous active model set is preserved.')
+                       if isinstance(exc, InterruptedError) else self.tr('Installation not completed: {error}',
+                                                                       error=self.tr(str(exc))))
             try:
                 self._installed[profile] = set(self.store.available(profile))
             except Exception:
                 self._installed[profile] = None
-                message += ' Installed status could not be refreshed; choose Refresh installed.'
+                message += self.tr(' Installed status could not be refreshed; choose Refresh installed.')
         try:
             self._render()
         except Exception as exc:
-            message += f' Model list could not be refreshed: {exc}'
+            message += self.tr(' Model list could not be refreshed: {error}', error=self.tr(str(exc)))
         self.report(message)
         if error is not None:
             self.progress.SetValue(0)
@@ -339,7 +334,7 @@ class OcrModelManagerActions:
 
     def show_help(self, event=None):
         import wx
-        wx.MessageBox(INSTRUCTIONS, 'Offline OCR model installation', wx.OK | wx.ICON_INFORMATION, self)
+        wx.MessageBox(self.tr(INSTRUCTIONS), self.tr('Offline OCR model installation'), wx.OK | wx.ICON_INFORMATION, self)
 
 
 def create_ocr_model_manager(parent, store=None, *, catalogue=None, executor=None):
@@ -351,65 +346,72 @@ def create_ocr_model_manager(parent, store=None, *, catalogue=None, executor=Non
     if catalogue is None:
         from ..extract.model_catalog import models
         catalogue = models
+    translate = dialog_translator(parent, OCR_MANAGER_UK)
 
     class ModelDialog(OcrModelManagerActions, wx.Dialog):
         def __init__(self):
-            super().__init__(parent, title='Offline OCR model manager', size=(840, 780),
+            super().__init__(parent, title=translate('Offline OCR model manager'), size=(840, 780),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             layout = wx.BoxSizer(wx.VERTICAL)
-            intro = wx.StaticText(self, label='Choose official language or script models and install verified files '
-                                 'from your offline folder. No downloads are performed.')
+            intro = wx.StaticText(self, label=translate('Choose official language or script models and install verified files '
+                                 'from your offline folder. No downloads are performed.'))
             intro.Wrap(780)
             layout.Add(intro, 0, wx.EXPAND | wx.ALL, 8)
 
             def labelled(label, constructor, *, proportion=0, **kwargs):
+                label = translate(label)
                 layout.Add(wx.StaticText(self, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
                 control = constructor(self, **kwargs)
+                control.SetName(accessible_caption(label))
                 layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
                 return control
 
-            self.profile = labelled('&Profile', wx.Choice, choices=[label for _, label in PROFILES])
-            self.profile.SetName('OCR model profile')
+            def button(label, **kwargs):
+                caption = translate(label)
+                control = wx.Button(self, label=caption, **kwargs)
+                control.SetName(accessible_caption(caption))
+                return control
+
+            self.profile = labelled('&Profile', wx.Choice, choices=[translate(label) for _, label in PROFILES])
+            self.profile.SetName(translate('OCR model profile'))
             self.search = labelled('&Find models', wx.TextCtrl)
-            self.search.SetName('Find OCR models by language, script or identifier')
+            self.search.SetName(translate('Find OCR models by language, script or identifier'))
             self.search.SetMaxLength(200)
             self.entries = labelled('&Models to install', wx.CheckListBox, choices=[], proportion=1)
-            self.entries.SetName('OCR models; Space selects or clears a model')
+            self.entries.SetName(translate('OCR models; Space selects or clears a model'))
             self.entries.SetMinSize((-1, 140))
 
             selection_buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.select_button = wx.Button(self, label='Select &all shown')
-            self.clear_button = wx.Button(self, label='C&lear selection')
-            self.refresh_button = wx.Button(self, label='&Refresh installed')
-            for button in (self.select_button, self.clear_button, self.refresh_button):
-                selection_buttons.Add(button, 0, wx.ALL, 4)
+            self.select_button = button('Select &all shown')
+            self.clear_button = button('C&lear selection')
+            self.refresh_button = button('&Refresh installed')
+            for control in (self.select_button, self.clear_button, self.refresh_button):
+                selection_buttons.Add(control, 0, wx.ALL, 4)
             layout.Add(selection_buttons, 0, wx.LEFT, 4)
-            self.summary = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.summary.SetName('Selected models and disk-size estimate')
+            self.summary = labelled('Selected models and disk-size estimate', wx.TextCtrl,
+                                    style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.summary.SetMinSize((-1, 48))
-            layout.Add(self.summary, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.details = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.details.SetName('Selected model details and verified catalogue identity')
+            self.details = labelled('Selected model details and verified catalogue identity', wx.TextCtrl,
+                                    style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.details.SetMinSize((-1, 100))
-            layout.Add(self.details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.source = labelled('Offline source folder', wx.TextCtrl, style=wx.TE_READONLY)
-            self.source.SetName('Offline model source folder')
-            self.choose_button = wx.Button(self, label='Choose &source folder…')
+            self.source = labelled('Offline source folder', wx.TextCtrl,
+                                  style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 48))
+            self.source.SetName(translate('Offline model source folder'))
+            self.choose_button = button('Choose &source folder…')
             layout.Add(self.choose_button, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
             self.progress = wx.Gauge(self, range=1000)
-            self.progress.SetName('Current model copy progress')
+            self.progress.SetName(translate('Current model copy progress'))
             layout.Add(self.progress, 0, wx.EXPAND | wx.ALL, 8)
-            self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.status.SetName('OCR model installation status and errors')
+            self.status = labelled('OCR model installation status and errors', wx.TextCtrl,
+                                   style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.status.SetMinSize((-1, 64))
-            layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.install_button = wx.Button(self, label='&Install selected')
-            self.cancel_button = wx.Button(self, label='Cancel &operation')
-            self.help_button = wx.Button(self, label='&Help')
-            self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
-            for button in (self.install_button, self.cancel_button, self.help_button, self.close_button):
-                buttons.Add(button, 0, wx.ALL, 8)
+            self.install_button = button('&Install selected')
+            self.cancel_button = button('Cancel &operation')
+            self.help_button = button('&Help')
+            self.close_button = button('&Close', id=wx.ID_CANCEL)
+            for control in (self.install_button, self.cancel_button, self.help_button, self.close_button):
+                buttons.Add(control, 0, wx.ALL, 8)
             layout.Add(buttons, 0, wx.ALIGN_RIGHT)
             self.SetSizer(layout)
             self.SetMinSize((700, 650))
@@ -434,7 +436,7 @@ def create_ocr_model_manager(parent, store=None, *, catalogue=None, executor=Non
             self._owned_executor = executor is None
             worker = executor if executor is not None else ThreadPoolExecutor(
                 max_workers=1, thread_name_prefix='carr-ocr-models')
-            self.configure(store, catalogue, worker, wx.CallAfter)
+            self.configure(store, catalogue, worker, wx.CallAfter, translate=translate)
             self.search.SetFocus()
 
     return ModelDialog()

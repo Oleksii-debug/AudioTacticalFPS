@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_______ ERROR collecting tests/assistant/test_res09_chunk_separators.py ________
+ImportError while importing test module '/workspace/scratch/65c137d8705a/translation-integration/carr-library/tests/assistant/test_res09_chunk_separators.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/assistant/test_res09_chunk_separators.py:21: in <module>
+    from tests.ui.test_res15_translation_lifecycle import ui as ui_controls
+E   ModuleNotFoundError: No module named 'tests.ui'
+=========================== short test summary info ============================
+ERROR tests/assistant/test_res09_chunk_separators.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.99s

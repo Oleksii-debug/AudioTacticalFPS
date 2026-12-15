@@ -21,6 +21,12 @@ def publish_directory_no_replace(stage, destination):
         # Windows rename is exclusive for both files and directories.
         os.rename(stage, destination)
         return
+    # ctypes c_char_p would silently truncate an embedded NUL. Reject it
+    # before either native rename can observe a different path.
+    stage_bytes = os.fsencode(stage)
+    destination_bytes = os.fsencode(destination)
+    if b'\x00' in stage_bytes or b'\x00' in destination_bytes:
+        raise ValueError('embedded null byte')
     library = ctypes.CDLL(None, use_errno=True)
     if sys.platform.startswith('linux'):
         operation = getattr(library, 'renameat2', None)
@@ -29,14 +35,14 @@ def publish_directory_no_replace(stage, destination):
         operation.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
                               ctypes.c_char_p, ctypes.c_uint]
         operation.restype = ctypes.c_int
-        failed = operation(-100, os.fsencode(stage), -100, os.fsencode(destination), 1)
+        failed = operation(-100, stage_bytes, -100, destination_bytes, 1)
     elif sys.platform == 'darwin':
         operation = getattr(library, 'renamex_np', None)
         if operation is None:
             raise RuntimeError('Atomic no-replace directory publication is unavailable.')
         operation.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
         operation.restype = ctypes.c_int
-        failed = operation(os.fsencode(stage), os.fsencode(destination), 4)
+        failed = operation(stage_bytes, destination_bytes, 4)
     else:
         raise RuntimeError('Atomic no-replace directory publication is unavailable on this platform.')
     if failed:

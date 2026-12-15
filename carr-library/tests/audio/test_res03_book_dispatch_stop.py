@@ -112,7 +112,8 @@ def exercise(tmp_path, monkeypatch, phase, mode):
     monkeypatch.setattr(audio, 'project_lock', lock)
     monkeypatch.setattr(audio, 'export_part', export)
     monkeypatch.setattr(operations, 'ResourceBroker',
-                        SimpleNamespace(for_app=lambda *a, **k: object()))
+                        SimpleNamespace(for_app=lambda *a, **k: SimpleNamespace(
+                            limits=operations.ResourceLimits())))
     rows = service.run(plan.id, tmp_path, approval='approval',
                        cancelled=stopped.is_set, progress=progress)
     return rows, calls

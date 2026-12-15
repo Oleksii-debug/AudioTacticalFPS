@@ -142,17 +142,38 @@ def _clusters(values, records, *, note_style):
 
 
 class _SafeHTML(HTMLParser):
+    # This is a conservative passive-text projection, not a browser. Keep
+    # non-citation containers in the suppression stack even when a Python
+    # release classifies them as RAWTEXT. Script/style remain raw text; their
+    # contents are not parsed as nested HTML. Preserve other parser defaults.
+    _suppressed = frozenset(('script', 'style', 'iframe', 'object', 'head',
+                             'title', 'template', 'noembed', 'noframes', 'noscript'))
+    CDATA_CONTENT_ELEMENTS = tuple(
+        tag for tag in HTMLParser.CDATA_CONTENT_ELEMENTS
+        if tag not in ('iframe', 'object', 'head', 'title', 'template',
+                       'noembed', 'noframes', 'noscript'))
+
     _allowed = frozenset(('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'))
+    _void = frozenset(('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                       'link', 'meta', 'param', 'source', 'track', 'wbr'))
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts, self.plain, self.stack = [], [], []
-        self.blocked = 0
+        self.blocked = []
+        self.blocked_counts = {}
 
     def handle_starttag(self, tag, attrs):
-        if tag in ('script', 'style', 'iframe', 'object'):
-            self.blocked += 1
-        if self.blocked:
+        # The HTML hidden attribute suppresses the entire element regardless
+        # of its value. Do not equate aria-hidden (accessibility metadata)
+        # with visual hiding. A void element cannot open a suppression scope.
+        hidden = any(k == 'hidden' for k, _ in attrs)
+        if tag not in self._void and (tag in self._suppressed or hidden or tag in self.blocked_counts):
+            # Track same-tag descendants even when only their ancestor is
+            # hidden; their closing tags must not expose the remaining text.
+            self.blocked.append(tag)
+            self.blocked_counts[tag] = self.blocked_counts.get(tag, 0) + 1
+        if self.blocked or hidden:
             return
         if tag in self._allowed:
             self.parts.append('<' + tag + '>')
@@ -175,10 +196,14 @@ class _SafeHTML(HTMLParser):
                 self.plain.append(' ')
 
     def handle_endtag(self, tag):
-        if tag in ('script', 'style', 'iframe', 'object') and self.blocked:
-            self.blocked -= 1
-            return
         if self.blocked:
+            # Only the matching innermost active element ends suppression.
+            # A stray closing tag must not expose hidden citation content.
+            if tag == self.blocked[-1]:
+                self.blocked.pop()
+                self.blocked_counts[tag] -= 1
+                if not self.blocked_counts[tag]:
+                    del self.blocked_counts[tag]
             return
         if self.stack and tag == self.stack[-1][0]:
             _, rendered = self.stack.pop()

@@ -112,7 +112,7 @@ def test_epub_control_signal(monkeypatch, compression, signal, stage):
         err, calls = inject(monkeypatch, epub, '_values', signal)
     else:
         name = 'META-INF/container.xml' if stage == 'container' else 'OEBPS/book.opf'
-        err, calls = inject(monkeypatch, epub, '_read_xml', signal, predicate=lambda a, n: n == name)
+        err, calls = inject(monkeypatch, epub, '_xml', signal, predicate=lambda a, n, budget, **kw: n == name)
     with pytest.raises(signal) as exc:
         epub.preview_epub(s)
     assert exc.value is err and calls == [True]
@@ -173,7 +173,7 @@ def test_real_metadata_roundtrip(kind,title):
 @pytest.mark.parametrize('error', [OSError,ValueError,RuntimeError])
 def test_metadata_errors_remain_redacted(monkeypatch,kind,error):
     if kind=='epub':
-        s=snapshot(archive_bytes('.epub'),'application/epub+zip'); inject(monkeypatch,epub,'_read_xml',error); call=epub.preview_epub
+        s=snapshot(archive_bytes('.epub'),'application/epub+zip'); inject(monkeypatch,epub,'_xml',error); call=epub.preview_epub
     else:
         s=actual_metadata(kind,'title'); call=meta.preview_metadata
         if kind=='pdf':

@@ -105,8 +105,9 @@ def anchor_locations(anchor):
         for row in anchor.positions)
 
 
-def validate_anchor(value, text):
+def validate_anchor(value, text, *, cancelled=lambda: False):
     """Validate every exact slice, preserving historical verification as data."""
+    _cancel(cancelled)
     if (type(value) is not dict or set(value) != _ANCHOR_FIELDS
             or value['quotation_authority'] is not False
             or type(value['positions']) not in (list, tuple)
@@ -114,6 +115,7 @@ def validate_anchor(value, text):
         raise ValueError('Invalid reading-copy source anchor.')
     previous, positions = None, []
     for item in value['positions']:
+        _cancel(cancelled)
         if (type(item) is not dict or set(item) != _POSITION_FIELDS
                 or type(item['ordinal']) is not int or not 1 <= item['ordinal'] <= MAX_SOURCE_ORDINAL
                 or type(item['start']) is not int or type(item['end']) is not int
@@ -123,6 +125,7 @@ def validate_anchor(value, text):
         row = SourcePosition(**item)
         ReadingLocation(value['workspace'], value['edition'], value['revision'],
                         row.kind, row.index, row.text_sha256, value['asset_sha256'])
+        _cancel(cancelled)
         if previous is None:
             if row.start != 0:
                 raise ValueError('The first source position must begin the reading snapshot.')
@@ -130,17 +133,21 @@ def validate_anchor(value, text):
               or row.index <= previous.index or row.start != previous.end + 2
               or text[previous.end:row.start] != '\n\n'):
             raise ValueError('Invalid source position order or narration separator.')
-        if sha256(text[row.start:row.end].encode('utf-8')).hexdigest() != row.text_sha256:
+        digest = sha256(text[row.start:row.end].encode('utf-8')).hexdigest()
+        _cancel(cancelled)
+        if digest != row.text_sha256:
             raise ValueError('Reading-copy source position checksum mismatch.')
         positions.append(row)
         previous = row
+    _cancel(cancelled)
     if previous.end != len(text):
         raise ValueError('Unmapped text follows the last source position.')
     return SourceAnchor(value['workspace'], value['edition'], value['revision'],
                         value['asset_sha256'], tuple(positions))
 
 
-def _old_anchor(value, text, *, flag):
+def _old_anchor(value, text, *, flag, cancelled=lambda: False):
+    _cancel(cancelled)
     fields = {'schema', 'workspace', 'edition', 'revision', 'asset_sha256',
               'positions', 'derived_separators', 'quotation_authority'}
     if (type(value) is not dict or set(value) != fields
@@ -150,6 +157,7 @@ def _old_anchor(value, text, *, flag):
         raise ValueError('Unsupported legacy reading-copy source format.')
     positions = []
     for row in value['positions']:
+        _cancel(cancelled)
         if type(row) is not dict or set(row) != (_POSITION_FIELDS - {'text_verified_at_capture'}) | {flag}:
             raise ValueError('Invalid or mixed legacy reading-copy source position.')
         positions.append({**{key: part for key, part in row.items() if key != flag},
@@ -157,7 +165,8 @@ def _old_anchor(value, text, *, flag):
     anchor = validate_anchor({
         **{key: value[key] for key in ('workspace', 'edition', 'revision',
                                      'asset_sha256', 'quotation_authority')},
-        'positions': positions}, text)
+        'positions': positions}, text, cancelled=cancelled)
+    _cancel(cancelled)
     separators = value['derived_separators']
     expected = [{'start': first.end, 'end': second.start}
                 for first, second in zip(anchor.positions, anchor.positions[1:])]
@@ -343,11 +352,13 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
         anchor = None
         if version2:
             if 'source_origin' in value:
-                anchor = _old_anchor(value['source_origin'], source, flag='text_verified')
+                anchor = _old_anchor(value['source_origin'], source, flag='text_verified',
+                                     cancelled=cancelled)
             elif type(value['source_anchor']) is dict and 'schema' in value['source_anchor']:
-                anchor = _old_anchor(value['source_anchor'], source, flag='text_verified_at_read')
+                anchor = _old_anchor(value['source_anchor'], source, flag='text_verified_at_read',
+                                     cancelled=cancelled)
             else:
-                anchor = validate_anchor(value['source_anchor'], source)
+                anchor = validate_anchor(value['source_anchor'], source, cancelled=cancelled)
         if type(value['edits']) is not list or len(value['edits']) > MAX_EDITS:
             raise ValueError('Invalid legacy reading history length.')
         edits = []
@@ -661,31 +672,38 @@ def project_from_snapshot(snapshot, *, title, original_path=None):
     return project
 
 
-def history_description(snapshot):
+def history_description(snapshot, *, translate=None):
+    """Describe verified historical data with optional display-only translation."""
+    if translate is None:
+        def translate(message, **values):
+            return message.format(**values) if values else message
     anchor = snapshot.source_anchor
-    lines = [snapshot.title, 'Historical revision: ' + str(snapshot.selected_revision),
-             'Saved cursor: ' + str(snapshot.saved_revision),
-             'Complete history: ' + str(len(snapshot.edits)) + ' edits',
-             'Original file SHA256: ' + snapshot.archive_sha256,
-             'Quotation authority: none. Captured verification flags remain historical data.']
+    lines = [snapshot.title,
+             translate('Historical revision: {revision}', revision=snapshot.selected_revision),
+             translate('Saved cursor: {revision}', revision=snapshot.saved_revision),
+             translate('Complete history: {count} edits', count=len(snapshot.edits)),
+             translate('Original file SHA256: {digest}', digest=snapshot.archive_sha256),
+             translate('Quotation authority: none. Captured verification flags remain historical data.')]
     if snapshot.session is not None:
         session = snapshot.session
-        lines.extend(('Retained reader-session envelope: exact original bytes are kept.',
-            'Historical text cursor: ' + str(session.cursor),
-            'Historical audio position in seconds: ' + str(session.audio_seconds),
-            'Saved voice/rate/volume are inert. Select current playback settings explicitly.'))
+        lines.extend((translate('Retained reader-session envelope: exact original bytes are kept.'),
+            translate('Historical text cursor: {cursor}', cursor=session.cursor),
+            translate('Historical audio position in seconds: {seconds}', seconds=session.audio_seconds),
+            translate('Saved voice/rate/volume are inert. Select current playback settings explicitly.')))
     if anchor is not None:
-        lines.extend(('Library: ' + anchor.workspace, 'Edition: ' + anchor.edition,
-                      'Source revision: ' + anchor.revision,
-                      'Source positions: ' + str(len(anchor.positions))))
+        lines.extend((translate('Library: {workspace}', workspace=anchor.workspace),
+                      translate('Edition: {edition}', edition=anchor.edition),
+                      translate('Source revision: {revision}', revision=anchor.revision),
+                      translate('Source positions: {count}', count=len(anchor.positions))))
     else:
-        lines.append('Independent legacy copy: no library source anchor.')
+        lines.append(translate('Independent legacy copy: no library source anchor.'))
     offset = 0
     for run in snapshot.runs:
         end = offset + len(run.text)
-        label = 'Exact snapshot offsets' if run.exact else 'Derived text'
-        source = ('none' if run.source_start is None
+        label = translate('Exact snapshot offsets' if run.exact else 'Derived text')
+        source = (translate('none') if run.source_start is None
                   else f'[{run.source_start}, {run.source_end})')
-        lines.append(f'{label}: reading [{offset}, {end}); source {source}.')
+        lines.append(translate('{label}: reading [{start}, {end}); source {source}.',
+                               label=label, start=offset, end=end, source=source))
         offset = end
     return '\n'.join(lines)

@@ -1,0 +1,71 @@
+{
+  "base_commit": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "scope": "Plan 2: current Studio audiobook export modal, worker admission and presentation ownership",
+  "status": "DONE_SOURCE_SCOPE",
+  "baseline": {
+    "passed": 0,
+    "failed": 6,
+    "deselected": 49,
+    "exit_code": 1,
+    "source": "base_commit",
+    "selected_test": "test_publication_stale_project_is_refused_at_each_modal_boundary"
+  },
+  "close_pending_regression": {
+    "passed": 0,
+    "failed": 2,
+    "deselected": 64,
+    "exit_code": 1,
+    "source_sha256": "0e21fbb3faa9f837d5d237d467de6376208d13a0142798df57980ab9bd632e38",
+    "source_reconstruction": "Apply close-pending-before-fix.patch to final source; exact prior SHA256 is checked.",
+    "selected_test": "test_publication_close_waits_for_worker_then_finishes_native_close"
+  },
+  "source_gate": {
+    "passed": 109,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "elapsed_seconds": 2.78,
+    "modules": {
+      "tests.ui.test_audio_publication": 66,
+      "tests.ui.test_res13_studio_action_locale": 23,
+      "tests.ui.test_managed_playback_queue": 20
+    }
+  },
+  "intermediate_run": {
+    "passed": 106,
+    "failed": 0,
+    "elapsed_seconds": 3.0,
+    "raw_evidence": "Temporary /tmp source.log and source.xml disappeared during exec environment reconnection before persistence; terminal tool output remains in conversation. Not used as final primary evidence."
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux",
+    "minimal_direct_dependencies": [
+      "pytest==9.0.2",
+      "filelock==3.29.0",
+      "defusedxml==0.7.1"
+    ]
+  },
+  "source_sha256": {
+    "carr-library/src/carr_library/ui/audio_studio.py": "b2c23fc27190242de2962694851ed9fc713f063b395f17e8aeba7eb7414c415f",
+    "carr-library/tests/ui/test_audio_publication.py": "533018958c95068a93f66fcaddb0f8f8cb220befdabbf465c28324d54f7afa6e",
+    "carr-library/tests/ui/test_res13_studio_action_locale.py": "18f2ec11b639855bbd730a0b6fa03e0dc5099b0dc40ffa2f56c3c09064b2891c",
+    "carr-library/tests/ui/test_managed_playback_queue.py": "f3ebcc811539603a0db09950f3d653255589196351b8b1989dfcd1d1e51a3d53"
+  },
+  "evidence_sha256": {
+    "baseline.log": "4ba0debccb9b5f3001394896e71f35b43e60297885224d2c7b0e0e6ee56f9e07",
+    "baseline.xml": "da8a82ccd55bd7f34e9deaefc69a45d6d062b3f2fe7594445ab44eb0e1605444",
+    "close-pending-before-fix.log": "e896dd201577d168b3140dd8a19f8a054130f59d7e341d99e347599633fb306c",
+    "close-pending-before-fix.xml": "1498307e1cc107ed9048c992f6746ea8d3e89d15bd8792a7d36080e349409580",
+    "close-pending-before-fix.patch": "dc1902739b75efc166d714663e1efa37732d9c98150cafbed66e3c477b479494",
+    "source.log": "5faafb52e0b1834e33ed3a74f8253cf97a7159eb3ee1a2df98343fa357b1e322",
+    "source.xml": "378c560911db95ca55f65c7e16e576f8153e9eb5117c5e6a05da7daa92144546",
+    "source-command.txt": "7ccef15e869ac1845eeb60fb623d0192eb4acf48ff9af1b364edf068f2ac3388"
+  },
+  "limitations": [
+    "Native wx dialogs, Windows and NVDA NOT_RUN locally",
+    "Actual audiobook encoding/packaging not exercised by these controlled exporter seams",
+    "Physical input, human listening and independent quality/rights acceptance NOT_RUN",
+    "No whole Plan 2 completion, build, install or release claim"
+  ]
+}

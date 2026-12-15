@@ -1,6 +1,8 @@
 """Research Search Center captions; no translation of source material or IDs."""
 
 _UK = {
+    'No thematic excerpts matched the search concepts. Try fewer keywords or semantic search; a keyword match does not establish an answer.':
+        'Не знайдено тематичних уривків за поняттями запиту. Спробуйте менше ключових слів або семантичний пошук; збіг слів не підтверджує відповідь.',
     'Thematic search requires all search concepts in one source span. Try fewer keywords, or semantic search for a full question.':
         'Тематичний пошук вимагає всіх пошукових понять в одному фрагменті джерела. Спробуйте менше ключових слів або семантичний пошук для повного запитання.',
     'No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.':
@@ -93,6 +95,7 @@ _UK = {
     'Edition search was not selected: {error}': 'Не вдалося вибрати видання для пошуку: {error}',
     'Language code': 'Код мови',
     'Save selected quotation to &topic': 'Зберегти вибрану цитату в темі (&T)',
+    'Save selected quotation to topic': 'Зберегти вибрану цитату в темі',
     'Record independent review of selected PDF page': 'Записати незалежну перевірку вибраної сторінки PDF',
     'Open &original source file': 'Відкрити файл оригінального джерела (&O)',
     'Previous search page': 'Попередня сторінка пошуку',
@@ -171,6 +174,19 @@ _UK = {
     'All words on one page': 'Усі слова на одній сторінці',
     'Thematic (local keywords)': 'Тематичний (локальні ключові слова)',
     'Semantic (local model)': 'Семантичний (локальна модель)',
+    'Ranking for thematic and semantic search': 'Ранжування тематичного й семантичного пошуку',
+    'Work diversity first': 'Спочатку різні праці',
+    'Relevance first': 'Спочатку найвідповідніші результати',
+    ' Ranking: work diversity first; other works appear before additional editions.':
+        ' Ранжування: спочатку різні праці; інші праці передують додатковим виданням.',
+    ' Ranking: relevance first; editions of the same work may appear together.':
+        ' Ранжування: спочатку найвідповідніші результати; видання однієї праці можуть стояти поруч.',
+    'Choose work diversity or relevance ranking.':
+        'Виберіть ранжування за різноманіттям праць або відповідністю запиту.',
+    'Relevance ranking requires thematic or semantic search.':
+        'Ранжування за відповідністю потребує тематичного або семантичного пошуку.',
+    'Choose retrieval, ranking, presentation, and result limit before searching.':
+        'Перед пошуком виберіть метод, ранжування, подання та обмеження кількості результатів.',
     'Advanced (Boolean and proximity)': 'Розширений (логічні оператори й близькість слів)',
     'Result presentation': 'Подання результатів',
     'Short quotations': 'Короткі цитати',

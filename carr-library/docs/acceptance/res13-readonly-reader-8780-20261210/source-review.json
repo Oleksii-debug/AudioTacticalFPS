@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "scope": "D16 four read-only reader-review fields in existing native dialogs",
+  "status": "DONE_SOURCE",
+  "parent": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "receiver_preimages_rechecked_at": "7a15f0ff8f3431fdd4f834035f627729d09e935c",
+  "framework_primary_source": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.6/src/msw/textctrl.cpp",
+  "framework_reason": "wxTextCtrl::AcceptsFocusFromKeyboard requires editable or multiline control; previous read-only single-line fields are excluded on wxMSW.",
+  "change": "Use existing TE_READONLY | TE_MULTILINE pattern with compact height for Current word, Proposed correction, Selected font, Selected text and background colours. Preceding labels, localized names, exact text, handlers, worker admission, save/undo/cancel and identity guards remain unchanged.",
+  "validation": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "platform": "Linux source only",
+    "modules": [
+      {
+        "path": "tests/ui/test_res13_appearance_export_locale.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_reader_appearance.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res13_spelling_locale.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/spelling/test_component.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/spelling/test_session.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/spelling/test_reader_hook.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/spelling/test_handlers.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "passed": 134,
+    "failed": 0,
+    "skipped": 0,
+    "initial_failure": "Four suites passed. Three suites failed because optional code-only Spylls was absent, packaging was outside sparse checkout and CARR_SPELLCHECK_WHEEL was unset. Original log retained. Included unchanged packaging, reconstructed exact reviewed wheel using existing repo helper, installed it, and executed the same seven full suites. No test or acceptance weakening.",
+    "spelling_wheel": {
+      "file": "spylls-0.1.7+carr.1-py2.py3-none-any.whl",
+      "size": 224323,
+      "sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66",
+      "dictionaries_installed": false
+    }
+  },
+  "runtime_postimages": [
+    {
+      "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "git_blob": "beb19496229a47b110cb5837d83d051c14420277",
+      "sha256": "d474eb0823a995681e0ded5cf22b399617906b4534d7de8afcaaa3659cdc962a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/spellcheck_dialog.py",
+      "git_blob": "c2ea5bba1bdae38e98ed91668d2b184df9c13bc4",
+      "sha256": "8637bacac4a814845a16d5723f95bb0280c44dd3177223eb70929f5b7bf0fd81"
+    }
+  ],
+  "original_logs": {
+    "initial-environment-failure.log": {
+      "bytes": 84010,
+      "sha256": "10dab46c5b7a7b6fb7496d531d0aa8a8cebb805fce6b173aacf22aec3979e2c5"
+    },
+    "source-pass.log": {
+      "bytes": 27354,
+      "sha256": "d842eabed5b2f563370fab0a739bad07476f15420373d7ddfb2499356bfd1349"
+    }
+  },
+  "limitations": {
+    "native_windows": "NOT_RUN for this change",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard_or_sound": "NOT_RUN",
+    "final_package": "NOT_RUN for this change",
+    "D16_B": "BLOCKED unchanged",
+    "whole_plan": "NOT_CLAIMED"
+  }
+}

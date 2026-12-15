@@ -1,0 +1,180 @@
+{
+  "schema": "resfinish-qwen-canonical-source-qualification/1",
+  "scope_status": "PASS",
+  "claim_scope": "Qwen canonical URL/standalone-identifier guards and /5-/8 source/loopback checkpoint compatibility; receiver HyMT3 /10-/12 retained",
+  "not_claimed": [
+    "full D09 or D17 completion",
+    "full plan completion",
+    "real model translation quality",
+    "fresh Windows execution",
+    "physical device or human acoustic validation"
+  ],
+  "canonical_source": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver_base": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "receiver_disjoint_paths_checked_through": "e799b09c7238ba074a132f1682ef2731fd56dedf",
+  "executed_commit": "28369e433fc1c0b9c1718fe6848bfd30b87f1108",
+  "executed_tree": "399b5bfc75f2086b240cd4c15d59ad18a775931a",
+  "reviewed_source_commit": "a4f76daec900e16e68f8fe645553e2ee6293461e",
+  "reviewed_source_tree": "30060a0fa8255983a3aa7246c296b0f63063ef57",
+  "post_execution_carry": {
+    "changed_path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+    "exact_delta": "Removed one final blank line: before == after + newline. Python AST unchanged. No runtime source change.",
+    "independently_verified": true
+  },
+  "environment": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "mode": "source tests and local synthetic provider loopback"
+  },
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "carr-library/tests/assistant/test_res09_qwen_control_preflight.py",
+    "carr-library/tests/assistant/test_res09_qwen_receipt_json.py",
+    "carr-library/tests/assistant/test_translation.py",
+    "carr-library/tests/assistant/test_translation_local_wire.py",
+    "carr-library/tests/assistant/test_translation_checkpoint_validation.py",
+    "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+    "carr-library/tests/loopback/test_translation_schema_convergence.py",
+    "carr-library/tests/loopback/test_res12_qwen_versioned_backup.py",
+    "carr-library/tests/loopback/test_translation_local_adapter.py",
+    "carr-library/tests/loopback/test_res09_context_gateway.py",
+    "carr-library/tests/storage/test_res12_qwen_export_provenance.py"
+  ],
+  "final_run": {
+    "passed": 560,
+    "subtests_passed": 40,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 83.51,
+    "junit_uncompressed_sha256": "f9295bc863ddd762c65a3de09f1d42c9fbc1cd6bb8dcf74777e0b2efaa1382c5",
+    "junit_path": "source.xml.gz",
+    "log_path": "source.log"
+  },
+  "previous_runs": [
+    {
+      "phase": "before",
+      "passed": 127,
+      "failed": 133,
+      "purpose": "Canonical control/receipt regressions against unmodified receiver Qwen source"
+    },
+    {
+      "phase": "after",
+      "passed": 389,
+      "failed": 7,
+      "purpose": "Initial integration exposed receiver provenance label differences; corrected strict oracle preserves every other byte"
+    },
+    {
+      "phase": "final",
+      "passed": 555,
+      "subtests_passed": 40,
+      "failed": 1,
+      "purpose": "Expanded suite exposed existing nonbuiltin chunk hashing before typed admission; minimal memo guard added"
+    },
+    {
+      "phase": "focused",
+      "passed": 49,
+      "failed": 0,
+      "purpose": "Memo admission and schema convergence with historical /6-/7 URL-boundary restore cases"
+    },
+    {
+      "phase": "adapter-final",
+      "passed": 48,
+      "failed": 0,
+      "duration_seconds": 22.57,
+      "executed_commit": "a4f76daec900e16e68f8fe645553e2ee6293461e",
+      "purpose": "Already-launched affected module check after EOF-only cleanup; overlaps final suite, not added to its total"
+    }
+  ],
+  "previous_receipts_archive": "previous-runs.tar.gz",
+  "previous_receipt_members": {
+    "before.log": {
+      "bytes": 189565,
+      "sha256": "4a1e7e4f11ecec806b0dac1077aec15339d33875646b3381f1ff7966f51f23ef"
+    },
+    "before.xml": {
+      "bytes": 290691,
+      "sha256": "202c07e52f31ca0193212d1786cad9e040e30c770d0719671a78d28e5bb9e526"
+    },
+    "after.log": {
+      "bytes": 43663,
+      "sha256": "66fbde67e6595180f282c812a691dd43b60da7068d5fb3f1110bcff15c6f309f"
+    },
+    "after.xml": {
+      "bytes": 258033,
+      "sha256": "37cb17399212176048c8f3a15d87aa1f648335df79f02e5c816f2c0f9e3a34e6"
+    },
+    "final.log": {
+      "bytes": 3506,
+      "sha256": "e854db0f45737e19448ae0ddb29684a208571967186b7ed8c81a39f4ff9405e9"
+    },
+    "final.xml": {
+      "bytes": 285727,
+      "sha256": "ed8707d1f499bbb2cd755d5317a9161aa59294aa68bebae512385b82243e74af"
+    },
+    "focused.log": {
+      "bytes": 99,
+      "sha256": "a2c2385e7c6416368d903c993a1971a09fcbd03bb5b0433ad1550820e9ad875e"
+    },
+    "focused.xml": {
+      "bytes": 9132,
+      "sha256": "478409cdaa95da6dcaece8ff071b125dd583b60e588dcd40a677baf6b229b00f"
+    },
+    "adapter-final.log": {
+      "bytes": 100,
+      "sha256": "d8c912890617c88167e01e7892b3e6585a43819a86d4f42875364f35ef48757a"
+    },
+    "adapter-final.xml": {
+      "bytes": 66213,
+      "sha256": "b187d81398c606b9cbf7cacd26204115c40f37e8bebe89c1aec3b92ef37f0f38"
+    }
+  },
+  "independent_review": "independent-review.json",
+  "source_file_pins": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha256": "febc3008ca832e0c112466f96e222faf2075fcb4480660fbe1fd630942d8fbcc",
+      "git_blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha256": "547886b1f2405c64c6e103fa2dde5839657faed239fa55fc2934ae6c8ffae4a2",
+      "git_blob": "3ff4698f63c411b0fdd48ea5f75e5ce94b66d62b"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_qwen_control_preflight.py",
+      "sha256": "1e21d9f01594a44af51c1a97242eb424b0cd2c98258056f2ce1efbf982032069",
+      "git_blob": "8e4fe09de61e49606314530a480625fd1f5d158f"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_qwen_receipt_json.py",
+      "sha256": "ec3c890435963de854591a286844ac4fa129016e69e7ee8d2a301a991bfab5d4",
+      "git_blob": "a0271ae20a6c1a105215d880f9faee091bda90a1"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation.py",
+      "sha256": "5633a5128a0e9ee05226210ed9a404b2ea739bb8a88e14f92f6ff3b6ef60f8df",
+      "git_blob": "a210b23333f65294fc42891c369e47fb52fd10a2"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "sha256": "fe35f5d8e4e48f144cfc0312d0efb0b1fe292ef60cf09be07e4d4ea49f305872",
+      "git_blob": "2ea9b974158c57437515f43ecf2f6b92944034ef"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "sha256": "5463fa3c6c6e66f9b571e08147204c5c8cb27cb7c933883f44c21c7aad480678",
+      "git_blob": "f1cad86c68a7868d46aaca430718acc2cdaaee69"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+      "sha256": "21cb6342eab4a2aeb5321029e84c6bbd13ef804c5d45d2e51b5ae7ee500d6b94",
+      "git_blob": "a25fe4d0f2c6a2e7870ac53fb58aef7b5b6901fd"
+    }
+  ]
+}

@@ -1,0 +1,754 @@
+{
+  "schema_version": 1,
+  "scope_id": "D17-B.canonical-audio-reader-studio",
+  "scope_status": "DONE",
+  "review_date_utc": "2026-12-10",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "refs": {
+    "merge_base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical_branch": "carr-library",
+    "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver_branch": "res14/receive-product-privacy-https-20261208",
+    "receiver_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f"
+  },
+  "definition": "Finite source compatibility review of canonical changes since the common ancestor within the enumerated runtime paths.",
+  "method": [
+    "Enumerate canonical changes from the actual common ancestor using Git objects.",
+    "Compare canonical and receiver blob identities.",
+    "Inspect each nonidentical production diff and verify preserved canonical behavior plus receiver extensions.",
+    "Parse qualified function/class symbols, including definitions inside try blocks."
+  ],
+  "pathspecs": [
+    "carr-library/src/carr_library/audio",
+    "carr-library/src/carr_library/reader",
+    "carr-library/src/carr_library/ui/audio_generation.py",
+    "carr-library/src/carr_library/ui/audio_markers.py",
+    "carr-library/src/carr_library/ui/audio_publication.py",
+    "carr-library/src/carr_library/ui/audio_studio.py",
+    "carr-library/src/carr_library/ui/book_batch_dialog.py",
+    "carr-library/src/carr_library/ui/engine_settings_labels.py",
+    "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+    "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+    "carr-library/src/carr_library/ui/media_conversion.py",
+    "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+    "carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py",
+    "carr-library/src/carr_library/ui/paced_reading.py",
+    "carr-library/src/carr_library/ui/playback_queue.py",
+    "carr-library/src/carr_library/ui/publication_labels.py",
+    "carr-library/src/carr_library/ui/reading_shortcuts.py",
+    "carr-library/src/carr_library/ui/speech_preparation.py",
+    "carr-library/src/carr_library/ui/studio_labels.py"
+  ],
+  "summary": {
+    "canonical_changed_runtime_files": 66,
+    "identical_runtime_files": 22,
+    "adapted_runtime_files": 44,
+    "unreviewed_runtime_files": 0,
+    "missing_canonical_runtime_contracts_found": 0,
+    "production_edits_required": 0
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "blob_sha1": {
+        "merge_base": "85e5663866019309604452d073c3f182dc241c22",
+        "canonical": "740eae65d48110084d121fd92af294f60a382f75",
+        "receiver": "be1441c0ca914a92e5f68ff5da247716c95dcf8d"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical project/schema, asset, snapshot and restore admission remain. Receiver adds LRC and saved favorite assets, holds verified metadata through parsing/final Stop and streams the same bounded-depth admitted inventory instead of os.walk. Direct scandir errors replace the old local scan_error callback; scanner resources are closed."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "blob_sha1": {
+        "merge_base": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+        "canonical": "30d384754a539c79912ef4bbb3163efe992e2560",
+        "receiver": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical source-bound preparation, cached completion verification and export remain. Receiver honors service Stop during saved-plan discovery and retains a confirmed export receipt through cleanup failure only with this exact invocation token."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "blob_sha1": {
+        "merge_base": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+        "canonical": "8d7d6fe9acca0ad15ef40b2999cef2abefe1b91b",
+        "receiver": "5dd2fd31cc214f1928cc4317d8bb9af13415726e"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical ordered batch review and run remain. Saved-plan discovery adds Stop around the library read and passes the service-aware cancellation query to the store."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "blob_sha1": {
+        "merge_base": "d064285074cbade3700d51580eb6c6fc460bfad5",
+        "canonical": "c59504a00a0614b8058b84948ad5a214cb830014",
+        "receiver": "525c09fd36402ea9c8b842b74716d039e15ffa35"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical exact output namespace, completion/provenance comparison and source-bound export remain. Receiver checks Stop between comparisons and marks a cleanup-carried completed receipt with the caller token."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "blob_sha1": {
+        "merge_base": "2049d5d9d872573d9b314ccc14470463a0c1a236",
+        "canonical": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed",
+        "receiver": "bed25539033b45dfe847ef5df2473a0b9c3a608d"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical retained EPUB bookmark/heading capture remains. Receiver additionally verifies workspace/edition, rejects duplicate chapter ordinals and checks Stop after ebook opening."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_audio.py",
+      "blob_sha1": {
+        "merge_base": "a132e9dc6ad28967cdf4672be821aadbfe289059",
+        "canonical": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6",
+        "receiver": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "blob_sha1": {
+        "merge_base": "cf3efda74b633b15f6cb03ff2d5270912a57e9fe",
+        "canonical": "4884247a30315b7a0f8bdbbd67bb9f7361fb149c",
+        "receiver": "b9ea5aabc12558a813863638acc928dafef96235"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical independent source retention, clip editing, consolidation and preview remain. Receiver holds source/copy leases through durability, requires sample-aligned splits, supports checksum-bound favorites, checks Stop in more phases and rechecks preview cache bytes before return."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/daisy.py",
+      "blob_sha1": {
+        "merge_base": "c5b79256b54cb23af7f5256043c01c62188b51fb",
+        "canonical": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+        "receiver": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob_sha1": {
+        "merge_base": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+        "canonical": "b8be804f1654580fd434c90bee715fd452596519",
+        "receiver": "09adb7923084e4b453f36985c8bc6315fb02497c"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical owned-process lifetime, Stop, offline environment, inventory/model checks and PCM publication remain. Receiver adds Windows Piper raw-PCM-to-WAV transport with exact reviewed sample rate and bundled eSpeak inventory; other routes remain. SAPI inventory has a bounded separate timeout and InterruptedError never triggers fallback."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob_sha1": {
+        "merge_base": "2895e13568f04be6b6627eb71205c50ca9066729",
+        "canonical": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+        "receiver": "35368b1c8a84e969992b4c94f1e54f33fb79f490"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical PCM/DSP validation, source leases, Stop, publication and measured timelines remain. Receiver adds neutral-default gate hold/reverb controls, mono stems, shared exact PCM16 peak measurement, cancellable concatenation, tiny FLAC/Opus encoding fixes, updated low-rate MP3 delay correction and disclosed short-window true-peak measurement."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob_sha1": {
+        "merge_base": "6b89124903b4faa326fe66470243efdd3a9172d7",
+        "canonical": "86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6",
+        "receiver": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical JSON publication, cache and project-lock contracts remain. Receiver adds post-publication receipt/parent reattestation, binds lock descriptors/roots before writing the marker, and holds cache directory/budget identities across observers and publication. Scanner cleanup retains the existing owner."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "blob_sha1": {
+        "merge_base": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+        "canonical": "4d984da11ec603a65a73a8c656a9676b0f399268",
+        "receiver": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical authorized named profile, manifest, reference, carrier and runtime checks remain. Receiver retains scratch until owned workers settle, rechecks runtime/carrier/registration after observers and binds exact PCM identity/change-time/content through publication."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "blob_sha1": {
+        "merge_base": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+        "canonical": "6a8069a75274fae0251b4f4a883b0d1e63924134",
+        "receiver": "228f64322e211b1404daf544a4da68394b7dc9f7"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical four-route runtime separation, explicit locale, CPU budget, reference and output admission remain. Sealed CPU still dispatches _PORTABLE_CPU_WORKER independently of the legacy AVX2 observer, so its removed environment discriminator is redundant. Receiver gives only the selected optimized pack its reviewed 200-character/16-step policy, versions caches, rejects silent PCM and rechecks DLL inventory/registration."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "blob_sha1": {
+        "merge_base": "d1a527529ef3d79631736ddf68d3c99df163400c",
+        "canonical": "57150c9249b293caac8ee1ce28dbf44a049dc167",
+        "receiver": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical local enrollment/transfer and exact toolkit/model verification remain. Receiver defers scratch cleanup until the native owner is quiescent and re-admits interpreter/pinned entry script under held readers immediately before launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+      "blob_sha1": {
+        "merge_base": "41046d29cf47b0c3ca66a95450c64ddf7360fd39",
+        "canonical": "22672fb1005e0389d86b094e4122f56b0174b161",
+        "receiver": "22672fb1005e0389d86b094e4122f56b0174b161"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "blob_sha1": {
+        "merge_base": "3b73aab21800ce27c802c4c2dfebda3e41bee632",
+        "canonical": "fa7d839e7684f8d2f5beaae3909815d3b80a852f",
+        "receiver": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical strict finite/undefined input measurement semantics remain. Receiver binds native reports to unindented loudnorm filter headers so metadata cannot impersonate a report, retaining strict standalone fixtures and duplicate-field rejection."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/managed.py",
+      "blob_sha1": {
+        "merge_base": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+        "canonical": "737c922e9759bb19c192871d5c416683899e38f9",
+        "receiver": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "The complete canonical managed-project implementation remains; receiver adds saved audio favorite discovery and exact document/recipe revalidation through existing managed paths without a parallel catalog."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "blob_sha1": {
+        "merge_base": "6522bc7e36182c190cef1d28e778cb4ebfd6a91c",
+        "canonical": "f93df9225fd6e2b5321ffd5e18f42d290faa782c",
+        "receiver": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical mastering implementation remains. Receiver advances MASTER_REVISION 4 to 5 for affected derived output and clarifies selected true-peak priority; the safety limiter remains."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/measured_audio.py",
+      "blob_sha1": {
+        "merge_base": "0d0a6582562a70ff30c76cf993a9d7fecb6f8938",
+        "canonical": "d5088c2abb74a40f782e2ac5da8055c89ccab02a",
+        "receiver": "d5088c2abb74a40f782e2ac5da8055c89ccab02a"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_backup.py",
+      "blob_sha1": {
+        "merge_base": "68bc5828cdff3d0d4fec85abc92393da37f63b1b",
+        "canonical": "391ede74986bce0670e3eceb1384b43a1d0b4f23",
+        "receiver": "391ede74986bce0670e3eceb1384b43a1d0b4f23"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "blob_sha1": {
+        "merge_base": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+        "canonical": "af23b3ca1a16956b2ebeef5cd1ac61c989967908",
+        "receiver": "357ab483951f27a7f79714f5a22d8ca5b98cd258"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical reviewed inputs, resource admission, conversion, receipts and independent export remain. Receiver adds metadata entry points and final exact result/manifest/namespace reattestation after mutation-capable observers, pure content cancellation at publication, parent identity and stage-owned cleanup."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "blob_sha1": {
+        "merge_base": "5b7d7093421d82705b98439aaa43768ee4805862",
+        "canonical": "68063fc4900c4eceb2e07902cd2f269ea5035791",
+        "receiver": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical bounded headers, decoder validation, RIFF/FLAC/MP3/ASF handling and Stop remain. Receiver adds RF64/BW64 and AIFF/AIFC finite PCM extents, retains finite inner extents under unknown outer sizes, scans unindexed conventional MP3 framing with bounded checkpoints and checks exact fixed-packet ASF geometry."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob_sha1": {
+        "merge_base": "10d28f37b043b046c941ad1c9f0abb625010856a",
+        "canonical": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+        "receiver": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "blob_sha1": {
+        "merge_base": "2dc03547d827c82df53f18cd834151bd111c6d8e",
+        "canonical": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+        "receiver": "d936b47a5730a5db50528145d43ee81f0dfa48f6"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical typed production/effect/role models remain. Receiver adds optional gate hold, reverb pre-delay/damping and stem_layout. Stereo is default and omitted from serialization, preserving old saved-plan identities."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "blob_sha1": {
+        "merge_base": "2918ce6962e3f017f4cd40d359ac4bba4d785c9e",
+        "canonical": "5f202b934e19c52eed805e6e0902e0f2b5614790",
+        "receiver": "3d962bc71315cec1426d926807b2f1c9753578ee"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical isolated offline engines, explicit manifests/rights, seeded score, source-bound checkpoint hashes, bounded scratch, resume and no-overwrite publication remain. Receiver adds legal long MIDI gaps, guarded IEEE float32 MusicGen/ACE-Step conversion, exact pinned ACE-Step config/model code, explicit opt-in outpainting with parent-hash/geometry proof, live scratch disappearance tolerance with strict post-exit review, accepted resume disk credit and measured peak attenuation without rewriting accepted chunks. Affected checkpoint identities are versioned; listening/continuity remains unclaimed."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "blob_sha1": {
+        "merge_base": null,
+        "canonical": "62d7c70f9a2a2f693a421f735586769ec4fccf42",
+        "receiver": "30bb23650a7a1b2ed04dddc97a27198586005acb"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical reviewed AVX2 synthesis, exact PCM identity/change-time/content and publication remain. Receiver additionally rechecks current registration after each final Stop observer."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_contract.py",
+      "blob_sha1": {
+        "merge_base": null,
+        "canonical": "14e0fbc6af8969fec161e46a67a233386d0ac73f",
+        "receiver": "14e0fbc6af8969fec161e46a67a233386d0ac73f"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_languages.py",
+      "blob_sha1": {
+        "merge_base": null,
+        "canonical": "e24e998eab7f76fd1b38c36e5b94e88779add9f3",
+        "receiver": "e24e998eab7f76fd1b38c36e5b94e88779add9f3"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_setup.py",
+      "blob_sha1": {
+        "merge_base": null,
+        "canonical": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7",
+        "receiver": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_worker.py",
+      "blob_sha1": {
+        "merge_base": null,
+        "canonical": "24076e4c65463f6969fd1496a73eb2fe4856d4b9",
+        "receiver": "24076e4c65463f6969fd1496a73eb2fe4856d4b9"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_devices.py",
+      "blob_sha1": {
+        "merge_base": "fa001a4a3d3f785b7ba24f0cae11b685271f6c73",
+        "canonical": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711",
+        "receiver": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "blob_sha1": {
+        "merge_base": "35112b96eda948f3450efe59c42751468185cd38",
+        "canonical": "6eeb0fcd37a6f70ce43029f58132d0e36d9768cc",
+        "receiver": "e062773610060ca7e2e5a12d7c998ae329599d3c"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical resources and prepared playback remain. Receiver canonicalizes owned temporary directory before deriving PCM paths, handling Windows 8.3 TEMP aliases inside the same cleanup scope."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "blob_sha1": {
+        "merge_base": "eb81ba192024dee9d8fb7be152fe4e037e4b411a",
+        "canonical": "d0b471234c71947492fff3c75496ea3e9c616ad1",
+        "receiver": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical range, A-B, seek and queue remain. Receiver retains explicit endpoint identity so one-shot seeks stay bounded, and restores natural queue advance only after successful unbounded seek."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "blob_sha1": {
+        "merge_base": "30aa8a0e222c55804d1563f740dc20a3a7b329f4",
+        "canonical": "553558c98745b7077066da0e35ba20b3aa6e5009",
+        "receiver": "6725ed320f83d5c76538958106c5ec05e59ed25c"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical typed parsing, source references, resumable chunks, exact measured output, resources, Stop, stems and historical completion validation remain. Receiver adds optional mono stems, measured-line VTT/LRC with versioned completion identities, exact master measurement digest, typed measurements and shared whole-attempt deadline. Default stereo identities and historical SRT receipts remain readable."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production_markers.py",
+      "blob_sha1": {
+        "merge_base": "91f7d15e49d209b49d25f1c7f67e8fcfb256a1e6",
+        "canonical": "095cee71d19bb60ed510a5f8401910421b89f762",
+        "receiver": "64e91f78d141e9264888bac1bcefff94b7e44701"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical markers/chapter geometry remain. Receiver additionally requires historical unmarked chapter WAVs to cover the measured master exactly; valid old completions without chapter metadata remain supported."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "blob_sha1": {
+        "merge_base": "cacc766ef0ff78f548024580c321642ecc1cfcae",
+        "canonical": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+        "receiver": "2d43834fb4ce406149a23e5935dfdb4d0f36fbdc"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical source-bound synchronized publication remains. Receiver derives required subtitle names through the versioned helper and applies final source/stage/destination fences to all formats, retaining PCM-parts source guard."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "blob_sha1": {
+        "merge_base": "019d308fd71a3102f78f534bb4b8d29826497e0c",
+        "canonical": "459d69f2ecabc373ca829e628e9ac3b7c43f401d",
+        "receiver": "b8a859eba72a52c381ee5ed470aafea34c1d1885"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical verified geometry/content and metadata-only listing remain. Receiver rechecks PCM bytes/native change time after the last Stop observer and checks cancellation/root identity around listing."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "blob_sha1": {
+        "merge_base": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+        "canonical": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+        "receiver": "4bc405060b82102d8ad3507526c671a9ace58980"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical consent/profile/binding and installed voice authority remain. Receiver pins reference/recording receipt reads, checks exact saved audio, and revalidates carrier/consent/binding/reference after observers before publication. Output is independently identity/hash/change-time bound."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "blob_sha1": {
+        "merge_base": "063a6d7b1cc785515fb527244270204494856017",
+        "canonical": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+        "receiver": "0dab4ad952ecf2ffcad767404887b479db613ce3"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/braille_export.py",
+      "blob_sha1": {
+        "merge_base": "adc3c669b2e3240e19f09ef7ed088e60059ae13a",
+        "canonical": "003da58a67acbfc5add21c3e8985127d5695aa5b",
+        "receiver": "81d3a1e97a2473c0157fd8dc92d56f4264da94aa"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical bounded Liblouis Unicode translation, exact source and reviewed export remain. Receiver adds explicit six-dot BRF with bounded dimensions, exact cell mapping, CRLF/FF layout and refusal of oversized/eight-dot lines."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_routing.py",
+      "blob_sha1": {
+        "merge_base": "6f218f240d89b4a16edc1ffccc4cf1634c5a003b",
+        "canonical": "94c0f5d1cf22e8fc501f104f3536597a1499b8bc",
+        "receiver": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical validated rankings, ambiguity threshold and confident-unassigned refusal remain. Receiver chooses reviewed fallback only when the legacy package itself is absent, clears invalid ranker cache and adds bounded independently classified EN/UK clause prefixes. The removed duplicate _rank_entry has an identical retained implementation."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "blob_sha1": {
+        "merge_base": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+        "canonical": "92e63df683c4aca35ea55544a1d309c7e6353576",
+        "receiver": "ea2067287ad123fd2419ad8479fae7cfa90f4fe5"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical bounded utterances, pending punctuation/closer state, selected offsets, engine admission and speech controls remain. Receiver chooses a shorter independently confirmed EN/UK clause prefix when available and resets pending sentence state for it; ordinary whole-utterance routing remains fallback."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "blob_sha1": {
+        "merge_base": "c12977f945c2d57fb030d95c3a621f75c922d62d",
+        "canonical": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+        "receiver": "3e3315d28900a6d1de9fbbe473e0e775eec721e5"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/pronunciation_worker.py",
+      "blob_sha1": {
+        "merge_base": "0881666d6667d15ae95448c2c929d15a22ae5065",
+        "canonical": "ee5c2472acf24985a5eb96554bc36e3ace722c27",
+        "receiver": "ee5c2472acf24985a5eb96554bc36e3ace722c27"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "blob_sha1": {
+        "merge_base": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+        "canonical": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+        "receiver": "d736584413a8fe945a06ef5bc0b9a2e540b5898b"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "blob_sha1": {
+        "merge_base": "6881f79a56821c5404a6c8b3dbd1d6484a134dfe",
+        "canonical": "3c8dfd2bf168cbea1d6b872bf8f5b3a46e7fa922",
+        "receiver": "a1335cd288eafd8860730a283f74c65682c8792e"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical source-preserving profile transformations remain. Receiver protects unsupported compound units/exponents, Unicode mailbox spellings and combining boundaries, exposing finite abbreviation spans without changing source offsets."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spell_worker.py",
+      "blob_sha1": {
+        "merge_base": "c41154915ad3a0871eaa66ecb514ccaa86fe4dae",
+        "canonical": "8a87283e67b50db2589f845d80d88735ef24296e",
+        "receiver": "8a87283e67b50db2589f845d80d88735ef24296e"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "blob_sha1": {
+        "merge_base": "79c89243fced81cbb8f45689dbc3d9496291422b",
+        "canonical": "b3ef618d747ccc0157c36c1e532c2356bc0daf85",
+        "receiver": "b3ef618d747ccc0157c36c1e532c2356bc0daf85"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "blob_sha1": {
+        "merge_base": "6e50b24e2ac171c1099d4cc6781b6d00683aae02",
+        "canonical": "30f6d679e723af1f2cc5b11097218f3621a3af8b",
+        "receiver": "eae2c0bc1f590917a985b8386a6184ed0328cc1c"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical offline pinned dictionary, bounded text, acute-only suggestions and existing-stress preservation remain. Receiver requires complete Ukrainian lexical boundaries, treats marks/unknown codepoints conservatively, carries host Unicode uncertainty to worker and validates only admissible whole-word insertions."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "blob_sha1": {
+        "merge_base": "a12048ea40683a4d1ce4927e36f67f848a0ab506",
+        "canonical": "239bb2fad424d83d5b544a8ad08ea15e5b0da4ed",
+        "receiver": "89ac6ba751e76911bd67cd90642ba7c19efe7037"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical explicit settings/engine, reviewed manifest, output and resource admission remain. Receiver binds selected manifest bytes, applies whole-attempt deadline including preflight, credits only verified compatible resume chunks and accurately labels neural seed/continuation limitations."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "blob_sha1": {
+        "merge_base": "6246121223afe92f178f824ce96d1e5f6e5224d3",
+        "canonical": "c5bdd91df8abe73af56c222128878c83bd51cb31",
+        "receiver": "b8427a05d7b10f34343397b66c2b55141d40c8c5"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical typed scene/marker choices and current-context revalidation remain. Receiver additionally requires visible native modal so queued Windows callbacks after EndModal cannot settle hidden controls."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "blob_sha1": {
+        "merge_base": "bd2254bfb6dcfcbe978ee9cfe037a4a990824cad",
+        "canonical": "9b39c50978409b493b9bb634cc7ce122d5b9f845",
+        "receiver": "02528b029479805ff1d07eceebb4c5f87fb48a35"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical reviewed language/creator/publisher, DAISY validation and explicit native confirmation remain. Receiver puts initialization under cleanup and requires a live visible modal through confirmation/error/focus. The confirm function is retained inside try."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob_sha1": {
+        "merge_base": "0555a467f11cf7a51a4b165b7d48580c2ca480ca",
+        "canonical": "2d6906eff2cca29c7ec819deaa7f2150d637109d",
+        "receiver": "2870fda5b70eda9983149cb1471c58e78fe94d58"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical controller/source/recovery, SaveAll, output settings, worker tokens, rendering, publication, voice and playback integration remain. Receiver adds favorites/source-bound selected voices, reviewed dialogue with undo/redo mode restoration, UTF-32-safe import, editable drafts only during the same read-only discovery, stable voice selection, preserved format-dialog rate/disk budget, localized accessibility and exact request/source/destination binding through asynchronous publication."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "blob_sha1": {
+        "merge_base": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+        "canonical": "343d42d0aa287454e9069b9f452846b5afcea88c",
+        "receiver": "70e1fab7e92cd3200538d24e316e4beb0ac7e718"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical ordered BookWorkspace, generation-bound review, source capture, prepare/run separation, measured publication and recovery remain. Receiver adds Ukrainian presentation/progress without translating source identities, moves focus before disabling controls and restores only an owned current modeless successor."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "blob_sha1": {
+        "merge_base": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+        "canonical": "9d977fd03bdacdd2e3f9decaec838d76824a45dd",
+        "receiver": "5363a6fc6cba2177896d7dc7645ffefab0d19cee"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "All 117 canonical literal translation keys and values remain exactly; only entry order changes."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "blob_sha1": {
+        "merge_base": "b89d10ce2fff141daa321d03bcd2cd231390c94c",
+        "canonical": "a5333c34a7d2c7fcbb1e20531d7205c55a1b458b",
+        "receiver": "a5333c34a7d2c7fcbb1e20531d7205c55a1b458b"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "blob_sha1": {
+        "merge_base": "a5dca76e81675b77990abe0e0dc59137cb45825c",
+        "canonical": "9845a587fee5d21bf612e68356c3fd70355d5cd3",
+        "receiver": "9845a587fee5d21bf612e68356c3fd70355d5cd3"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "blob_sha1": {
+        "merge_base": "08ba7bea568f1bcaad11a45a86bb287c3e526ec0",
+        "canonical": "022af4aedd0bf71ad1745213a504207d268f62d3",
+        "receiver": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical complete-batch export and reviewed parent identity remain. Receiver captures exact job/definition/summary/generation across both pickers, prevents concurrent/stale modal publication and restores focus only to the same current enabled command."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+      "blob_sha1": {
+        "merge_base": "899634f31e48465a6cfea4e210cc985199913c5b",
+        "canonical": "5433f11d0457a303ce7d6457782d13ff2982f5b4",
+        "receiver": "70bfefd4e9ea2062d1ef5b3b6df6faa94117e7d0"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical synchronized loading, owned worker/player lifecycle, bounded navigation, Stop, seek and controls remain. Receiver completes all initialization cleanup owners, rejects stale/reentrant selection, binds visible 200-row windows, adds closed-state guards and finite localized decimal input."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py",
+      "blob_sha1": {
+        "merge_base": null,
+        "canonical": "8cd318377cefc4033789f8bdcf47d98e93c5db7d",
+        "receiver": "8cd318377cefc4033789f8bdcf47d98e93c5db7d"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/paced_reading.py",
+      "blob_sha1": {
+        "merge_base": "88e711c00fc75a8703c9b59d9569ad5b17e5771c",
+        "canonical": "32252be656023dec8e8bc380e6c92f0f6c25f18c",
+        "receiver": "b1eee5e7f07436d9abbdd1d1430e7a141c359c55"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical selected-range pacing, highlighting, pause/completion and stale-source checks remain. Receiver revalidates current model/frame after callbacks and starts each deadline after display, preventing reentrant ticks from skipping reading time."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/playback_queue.py",
+      "blob_sha1": {
+        "merge_base": "d2c363658b136b21124caa305dd0cb6e06573247",
+        "canonical": "cee5faa98723b88fceddc7d41471ad98e9239e5f",
+        "receiver": "cee5faa98723b88fceddc7d41471ad98e9239e5f"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/publication_labels.py",
+      "blob_sha1": {
+        "merge_base": "6549e00a32e095d4e52096314b77e80476087322",
+        "canonical": "94a33891a76a458e7874de41d5158b30196a02af",
+        "receiver": "08aef2825d5eb6d787045b98fe5bfe1863344309"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "All 82 canonical literal presentation keys and values remain. Receiver adds owned errors/provenance labels and finite Ukrainian comma-decimal parsing while keeping source values and unknown provenance literal."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "blob_sha1": {
+        "merge_base": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+        "canonical": "d6a23ab21512587653f9ed4e5975dc72b95f8f81",
+        "receiver": "c1556ea38d91305e868bbb5d833e29386566fd59"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical shortcut behavior is unchanged; receiver removes a duplicate import of the same three label functions."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "blob_sha1": {
+        "merge_base": "bdad194ac55cf9b59f47e8356bbabbddde8dd47b",
+        "canonical": "58ea169fb4b4177447814612a3612fd83ec15efd",
+        "receiver": "58ea169fb4b4177447814612a3612fd83ec15efd"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "blob_sha1": {
+        "merge_base": "79c55665d57f925a6c0008a4989a52529c7d3fa1",
+        "canonical": "b1ab393b6eb447c50c0d84d6519726e2ab07b2ea",
+        "receiver": "1a322f335273a65bde9f79707bd56ad98e3a44d2"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "All 436 canonical literal translation keys and values remain. Receiver adds help for accepted selected voices, dialogue, favorites, effects, mono stems, Unicode imports and explicit neural generation limitations."
+    }
+  ],
+  "static_verification": {
+    "qualified_symbol_difference": {
+      "carr-library/src/carr_library/audio/backup.py": [
+        "_inventory.scan_error"
+      ]
+    },
+    "symbol_difference_resolution": "The removed local os.walk callback is superseded by direct scandir exception propagation. All other canonical qualified functions/classes remain.",
+    "translation_maps": [
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "canonical_keys": 436,
+        "receiver_keys": 517,
+        "missing_keys": 0,
+        "changed_values": 0
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+        "canonical_keys": 117,
+        "receiver_keys": 117,
+        "missing_keys": 0,
+        "changed_values": 0
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/publication_labels.py",
+        "canonical_keys": 82,
+        "receiver_keys": 116,
+        "missing_keys": 0,
+        "changed_values": 0
+      }
+    ]
+  },
+  "execution": {
+    "status": "NOT_RUN",
+    "reason": "Source convergence and static syntax/data checks only. No production edits or relabeling historical runtime/native/model results as execution on the receiver SHA."
+  },
+  "claim_boundaries": [
+    "Only this enumerated canonical runtime compatibility slice is DONE.",
+    "Original D17-B/D17-C completion requires root integration and actual final-candidate evidence.",
+    "Physical Windows/NVDA, voice rights and independent model/language quality acceptance remain unchanged.",
+    "Preserve newer receiver additions and separately owned active feature work."
+  ],
+  "source_review_result": "No missing canonical production contract found in this enumerated slice."
+}

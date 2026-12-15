@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 from contextlib import contextmanager, ExitStack
 import ctypes
+import gc
 from hashlib import sha256
 import importlib.util
 import json
@@ -20,6 +21,7 @@ from tempfile import TemporaryDirectory
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+import weakref
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -129,6 +131,238 @@ class NativeFeedIntegrationTests(unittest.TestCase):
     def buffer(data=b'\x00\x01\x00\x02'):
         owned = ctypes.create_string_buffer(data, len(data))
         return owned, ctypes.cast(owned, ctypes.c_char_p)
+
+    @contextmanager
+    def speech_profile(self):
+        # The real observer body runs against substitute extension modules.
+        # These tests establish correlation contracts, never native speech.
+        class FocusLossCancellableSpeechCommand:
+            pass
+
+        class IndexCommand:
+            def __init__(self, index):
+                self.index = index
+
+        with self.profile(PLUGINS[1]) as p:
+            focus = SimpleNamespace(name='Confirm provider task',
+                role=SimpleNamespace(name='DIALOG'), states=[SimpleNamespace(name='FOCUSABLE')],
+                processID=317, windowHandle=2048, appModule=SimpleNamespace(appName='python'))
+            driver = SimpleNamespace(name='espeak', speak=Mock(side_effect=AssertionError(
+                'The observer must not request synthesis.')))
+            manager = SimpleNamespace(_cancelCommandsForUtteranceBeingSpokenBySynth={})
+            dependencies = {'speech.commands': module('speech.commands', IndexCommand=IndexCommand),
+                            'speech.speech': module('speech.speech', _manager=manager)}
+            with patch.dict(sys.modules, dependencies), \
+                    patch.object(p.module.api, 'getFocusObject', return_value=focus), \
+                    patch.object(p.module.synthDriverHandler, 'getSynth', return_value=driver):
+                p.command_type, p.index_type = FocusLossCancellableSpeechCommand, IndexCommand
+                p.focus, p.driver, p.manager = focus, driver, manager
+                p.generated = lambda sequence: p.plugin._generated(sequence, None, None)
+                p.spoken = p.plugin._speech
+                yield p
+                driver.speak.assert_not_called()
+
+    def test_exact_command_and_actual_index_link_changed_url_pronunciation_once(self):
+        cases = (
+            ('http://127.0.0.1:65261/v1', 'http: slash  slash 127.0.0.1:65261 slash v 1'),
+            ('http://127.0.0.1:62597/v1', 'http: слеш  слеш 127.0.0.1:62597 слеш v 1'),
+        )
+        for raw, audible in cases:
+            with self.subTest(raw=raw), self.speech_profile() as p:
+                command = p.command_type()
+                original = ['Confirm provider task', raw, command]
+                p.generated(original)
+                command._utteranceIndex = 17  # The manager's prior normal processing.
+                current = p.manager._cancelCommandsForUtteranceBeingSpokenBySynth
+                current[command] = 17
+                language = type('LangChangeCommand', (), {})()
+                spoken = [language, 'Confirm provider task', audible, p.index_type(17)]
+                original_ids, spoken_ids = list(map(id, original)), list(map(id, spoken))
+                command_state = dict(vars(command))
+                p.spoken(spoken)
+                generated, synth = p.rows()[-2:]
+                original_fields = {'sequence', 'kind', 'pid', 'monotonic', 'perf_counter_ns',
+                                   'text', 'commands', 'synth', 'focus'}
+                self.assertEqual(set(generated), original_fields)
+                self.assertEqual(set(synth), original_fields | {'speech_indices', 'speech_link'})
+                self.assertEqual(generated['text'], 'Confirm provider task ' + raw)
+                self.assertEqual(synth['text'], 'Confirm provider task ' + audible)
+                self.assertEqual(generated['commands'], ['FocusLossCancellableSpeechCommand'])
+                self.assertEqual(synth['commands'], ['LangChangeCommand', 'IndexCommand'])
+                self.assertEqual(synth['speech_indices'], [17])
+                self.assertEqual(synth['speech_link'], dict(schema='nvda-generated-synth-link/1',
+                    generated_sequence=generated['sequence'], utterance_index=17))
+                self.assertEqual(synth['focus'], generated['focus'])
+                self.assertLess(generated['perf_counter_ns'], synth['perf_counter_ns'])
+                self.assertEqual(list(map(id, original)), original_ids)
+                self.assertEqual(list(map(id, spoken)), spoken_ids)
+                self.assertEqual(vars(command), command_state)
+                self.assertEqual(list(current.items()), [(command, 17)])
+                p.spoken(spoken)
+                self.assertNotIn('speech_link', p.rows()[-1])
+
+    def test_identical_looking_equal_command_cannot_borrow_original_identity(self):
+        with self.speech_profile() as p:
+            command_type = type('FocusLossCancellableSpeechCommand', (), {
+                '__eq__': lambda self, other: True, '__hash__': lambda self: 1})
+            original, other = command_type(), command_type()
+            p.generated(['same dialog and exact same words', original])
+            p.manager._cancelCommandsForUtteranceBeingSpokenBySynth[other] = 8
+            p.spoken(['same dialog and exact same words', p.index_type(8)])
+            self.assertNotIn('speech_link', p.rows()[-1])
+            self.assertIs(next(iter(p.manager._cancelCommandsForUtteranceBeingSpokenBySynth)), other)
+
+    def test_missing_or_changed_manager_contract_keeps_original_event_logging(self):
+        cases = ('module_missing', 'manager_missing', 'mapping_missing', 'mapping_wrong_type',
+                 'mapping_too_large', 'invalid_mapping_index')
+        for case in cases:
+            with self.subTest(case=case), self.speech_profile() as p:
+                command = p.command_type()
+                p.generated(['exact raw disclosure', command])
+                if case == 'module_missing':
+                    del sys.modules['speech.speech']
+                elif case == 'manager_missing':
+                    del sys.modules['speech.speech']._manager
+                elif case == 'mapping_missing':
+                    del p.manager._cancelCommandsForUtteranceBeingSpokenBySynth
+                elif case == 'mapping_wrong_type':
+                    p.manager._cancelCommandsForUtteranceBeingSpokenBySynth = [(command, 8)]
+                elif case == 'mapping_too_large':
+                    p.manager._cancelCommandsForUtteranceBeingSpokenBySynth = {
+                        p.command_type(): 8 for _ in range(129)}
+                else:
+                    p.manager._cancelCommandsForUtteranceBeingSpokenBySynth = {command: True}
+                p.spoken(['actual audible disclosure', p.index_type(8)])
+                observed = p.rows()[-1]
+                self.assertEqual(observed['kind'], 'synth_speech')
+                self.assertEqual(observed['text'], 'actual audible disclosure')
+                self.assertEqual(observed['speech_indices'], [8])
+                self.assertNotIn('speech_link', observed)
+
+    def test_only_actual_unique_index_commands_can_identify_an_utterance(self):
+        cases = ('wrong_index', 'duplicate_index', 'bool_index', 'zero_index',
+                 'out_of_range', 'same_name_other_type', 'index_module_missing')
+        for case in cases:
+            with self.subTest(case=case), self.speech_profile() as p:
+                command = p.command_type()
+                p.generated(['raw disclosure', command])
+                p.manager._cancelCommandsForUtteranceBeingSpokenBySynth[command] = 8
+                indices = [p.index_type(8)]
+                if case == 'wrong_index':
+                    indices = [p.index_type(9)]
+                elif case == 'duplicate_index':
+                    indices *= 2
+                elif case == 'bool_index':
+                    indices = [p.index_type(True)]
+                elif case == 'zero_index':
+                    indices = [p.index_type(0)]
+                elif case == 'out_of_range':
+                    indices = [p.index_type(10000)]
+                elif case == 'same_name_other_type':
+                    indices = [type('IndexCommand', (), {'index': 8})()]
+                else:
+                    del sys.modules['speech.commands']
+                p.spoken(['audible disclosure', *indices])
+                self.assertNotIn('speech_link', p.rows()[-1])
+
+    def test_multiple_or_unrelated_original_commands_never_supply_a_link(self):
+        for case in ('none', 'multiple', 'extra_command', 'unrelated'):
+            with self.subTest(case=case), self.speech_profile() as p:
+                command = p.command_type()
+                commands = {'none': [], 'multiple': [command, p.command_type()],
+                            'extra_command': [command, object()], 'unrelated': [object()]}[case]
+                p.generated(['raw disclosure', *commands])
+                p.manager._cancelCommandsForUtteranceBeingSpokenBySynth[command] = 8
+                p.spoken(['audible disclosure', p.index_type(8)])
+                self.assertNotIn('speech_link', p.rows()[-1])
+
+    def test_ambiguous_raw_sources_retire_before_a_later_event_can_borrow_one(self):
+        for same_command in (False, True):
+            with self.subTest(same_command=same_command), self.speech_profile() as p:
+                first = p.command_type()
+                second = first if same_command else p.command_type()
+                p.generated(['first raw disclosure', first])
+                p.generated(['second raw disclosure', second])
+                current = p.manager._cancelCommandsForUtteranceBeingSpokenBySynth
+                current.update({first: 8, second: 8})
+                p.spoken(['audible disclosure', p.index_type(8)])
+                self.assertNotIn('speech_link', p.rows()[-1])
+                current.clear()
+                current[first] = 8
+                p.spoken(['later audible disclosure', p.index_type(8)])
+                self.assertNotIn('speech_link', p.rows()[-1])
+
+    def test_every_focus_identity_field_must_still_match_and_failure_retires_source(self):
+        for case in ('name', 'role', 'states', 'processID', 'windowHandle', 'appModule'):
+            with self.subTest(case=case), self.speech_profile() as p:
+                command = p.command_type()
+                p.generated(['raw disclosure', command])
+                p.manager._cancelCommandsForUtteranceBeingSpokenBySynth[command] = 8
+                previous = getattr(p.focus, case)
+                changed = {'name': 'Another dialog', 'role': SimpleNamespace(name='BUTTON'),
+                           'states': [], 'processID': 318, 'windowHandle': 2049,
+                           'appModule': SimpleNamespace(appName='another')}
+                setattr(p.focus, case, changed[case])
+                p.spoken(['audible disclosure', p.index_type(8)])
+                self.assertNotIn('speech_link', p.rows()[-1])
+                setattr(p.focus, case, previous)
+                p.spoken(['later audible disclosure', p.index_type(8)])
+                self.assertNotIn('speech_link', p.rows()[-1])
+
+    def test_both_original_and_actual_synth_must_be_espeak(self):
+        for change_at in ('generated', 'synth'):
+            with self.subTest(change_at=change_at), self.speech_profile() as p:
+                command = p.command_type()
+                p.driver.name = 'silence' if change_at == 'generated' else 'espeak'
+                p.generated(['raw disclosure', command])
+                p.manager._cancelCommandsForUtteranceBeingSpokenBySynth[command] = 8
+                p.driver.name = 'silence' if change_at == 'synth' else 'espeak'
+                p.spoken(['audible disclosure', p.index_type(8)])
+                self.assertNotIn('speech_link', p.rows()[-1])
+
+    def test_retention_is_bounded_and_original_object_references_retire_on_stop(self):
+        with self.speech_profile() as p:
+            references = []
+            for number in range(129):
+                command = p.command_type()
+                references.append(weakref.ref(command))
+                p.generated([str(number), command])
+            del command
+            gc.collect()
+            self.assertIsNone(references[0]())
+            self.assertTrue(all(reference() is not None for reference in references[1:]))
+            self.assertEqual(len(p.plugin._speech_links._entries), 128)
+            p.stop()
+            gc.collect()
+            self.assertTrue(all(reference() is None for reference in references))
+
+    def test_observer_extra_fields_survive_existing_event_parser_without_new_acceptance(self):
+        with self.speech_profile() as p:
+            consumer = load('speech_link_receipt_contract',
+                            ROOT / 'tests/ui/native_res14_provider_translation_smoke.py')
+            boundary = consumer.confirmation_event_mark(p.rows(), p.module.time.perf_counter_ns())
+            command = p.command_type()
+            p.generated(['Confirm provider task http://127.0.0.1:62597/v1', command])
+            p.manager._cancelCommandsForUtteranceBeingSpokenBySynth[command] = 8
+            p.spoken(['Confirm provider task http: слеш  слеш 127.0.0.1:62597 слеш v 1',
+                      p.index_type(8)])
+            rows = research.read_events(p.events)
+            self.assertEqual(rows, p.rows())
+
+            def window_process(hwnd, output):
+                output._obj.value = 317
+                return 16
+
+            native = SimpleNamespace(IsWindow=lambda hwnd: hwnd == 2048,
+                GetWindowThreadProcessId=window_process, IsChild=lambda parent, child: False)
+            options = dict(native=native, dialog_hwnd=2048, observer_pid=os.getpid(),
+                           process_id=317, required=['Confirm provider task', 'http://127.0.0.1:62597/v1'])
+            proof = consumer.paired_confirmation_speech_evidence(rows, boundary, **options)
+            self.assertEqual(proof['events'], [rows[-2]])
+            self.assertEqual(proof['audible_events'], [rows[-1]])
+            self.assertEqual(proof, consumer.paired_confirmation_speech_evidence(rows, boundary, **options))
+            self.assertIsNone(consumer.confirmation_speech_evidence(rows, boundary, **options,
+                event_kind='synth_speech', synth='espeak'))
 
     def test_complete_plugins_retain_ready_baseline_and_closing_prefix_only(self):
         for row in PLUGINS:

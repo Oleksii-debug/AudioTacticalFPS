@@ -34,9 +34,9 @@ def scenario(monkeypatch):
             metadata=NS(title='=Title',author='Автор',edition='II',volume=None),
             quote=quote,raw_sha256='b'*64,start=0,end=len(quote))
     a,b,c=anchor(1),anchor(2,verified=True),anchor(1,'r2','logical_segment')
-    records={'child':[NS(evidence_id='e',anchor=a,anchors=(a,b),note='=note'),
-                      NS(evidence_id='e2',anchor=c,anchors=(c,),note='new note')],
-             'hidden':[NS(evidence_id='hidden',anchor=a,anchors=(a,),note='hidden')]}
+    records={'child':[NS(topic_id='child',evidence_id='e',anchor=a,anchors=(a,b),note='=note',references=()),
+                      NS(topic_id='child',evidence_id='e2',anchor=c,anchors=(c,),note='new note',references=())],
+             'hidden':[NS(topic_id='hidden',evidence_id='hidden',anchor=a,anchors=(a,),note='hidden',references=())]}
     class Catalog:
         def __init__(self, connection, workspace):
             assert connection is db and workspace == 'w'

@@ -69,7 +69,22 @@ def show_page_context(parent, selection, current_selection, load_context, *,
     session = PageSession(selection, current_selection, load_context)
     dialog = wx.Dialog(parent, title=tr('Original source context'), size=(760, 550))
     alive = True
+    preparing = True
     pending = None
+
+    def active():
+        if not alive:
+            return False
+        # Initial population (including a synchronous worker callback) is
+        # intentionally allowed before ShowModal. Once entry starts, a hidden
+        # MSW modal may still report IsModal until its nested loop unwinds.
+        if preparing:
+            return True
+        try:
+            return dialog.IsModal() and dialog.IsShown()
+        except RuntimeError:
+            return False
+
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
         label = wx.StaticText(dialog, label=tr('Page information'))
@@ -93,18 +108,24 @@ def show_page_context(parent, selection, current_selection, load_context, *,
         dialog.SetSizer(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
 
+        def present(*steps):
+            # Native presentation can reenter the modal loop. If one control
+            # hides or destroys the dialog, no later control owns that update.
+            for step in steps:
+                if not active():
+                    return False
+                step()
+            return active()
+
         def unavailable(message='Context unavailable or changed. Return to search and try again.'):
-            if not alive:
-                return
-            reader.ChangeValue('')
-            status.ChangeValue(tr(message))
-            previous.Enable(False)
-            following.Enable(False)
-            status.SetInsertionPoint(0)
-            status.SetFocus()
+            present(lambda: reader.ChangeValue(''),
+                    lambda: status.ChangeValue(tr(message)),
+                    lambda: previous.Enable(False),
+                    lambda: following.Enable(False),
+                    lambda: status.SetInsertionPoint(0), status.SetFocus)
 
         def display(position, context=_UNLOADED):
-            if not alive:
+            if not active():
                 return
             try:
                 page, count = (session.visit(position) if context is _UNLOADED
@@ -112,20 +133,19 @@ def show_page_context(parent, selection, current_selection, load_context, *,
             except Exception:
                 unavailable()
                 return
-            status.ChangeValue(tr('Context page {number} of {count}',
-                                  number=position + 1, count=count) + '\n' + page.citation)
-            reader.ChangeValue(page.raw_text)
-            reader.SetInsertionPoint(0)
-            previous.Enable(position > 0)
-            following.Enable(position + 1 < count)
             # Move to the page information so keyboard users can read the new citation,
             # then Tab to original text. No native announcement is assumed.
-            status.SetInsertionPoint(0)
-            status.SetFocus()
+            present(lambda: status.ChangeValue(tr('Context page {number} of {count}',
+                    number=position + 1, count=count) + '\n' + page.citation),
+                    lambda: reader.ChangeValue(page.raw_text),
+                    lambda: reader.SetInsertionPoint(0),
+                    lambda: previous.Enable(position > 0),
+                    lambda: following.Enable(position + 1 < count),
+                    lambda: status.SetInsertionPoint(0), status.SetFocus)
 
         def render(position):
             nonlocal pending
-            if not alive or pending is not None:
+            if not active() or pending is not None:
                 return
             if run_job is None:
                 display(position)
@@ -137,18 +157,20 @@ def show_page_context(parent, selection, current_selection, load_context, *,
             except Exception:
                 unavailable()
                 return
+            if not active():
+                return
             ticket = object()
             pending = ticket
-            previous.Enable(False)
-            following.Enable(False)
-            reader.ChangeValue('')
-            status.ChangeValue(tr('Verifying original page…'))
-            status.SetInsertionPoint(0)
-            status.SetFocus()
+            if not present(lambda: previous.Enable(False),
+                           lambda: following.Enable(False),
+                           lambda: reader.ChangeValue(''),
+                           lambda: status.ChangeValue(tr('Verifying original page…')),
+                           lambda: status.SetInsertionPoint(0), status.SetFocus):
+                return
 
             def settle():
                 nonlocal pending
-                if not alive or pending is not ticket:
+                if not active() or pending is not ticket:
                     return False
                 pending = None
                 return True
@@ -173,12 +195,25 @@ def show_page_context(parent, selection, current_selection, load_context, *,
             if accepted is None and settle():
                 unavailable('Page verification did not start. Return to search and try again.')
 
-        previous.Bind(wx.EVT_BUTTON, lambda event: render(session.position - 1))
-        following.Bind(wx.EVT_BUTTON, lambda event: render(session.position + 1))
+        def navigate(button, offset):
+            # Native events already in the queue can arrive after a control
+            # was disabled, or after EndModal hid the dialog.
+            if preparing or not active():
+                return
+            try:
+                enabled = button.IsEnabled()
+            except RuntimeError:
+                return
+            if enabled and active():
+                render(session.position + offset)
+
+        previous.Bind(wx.EVT_BUTTON, lambda event: navigate(previous, -1))
+        following.Bind(wx.EVT_BUTTON, lambda event: navigate(following, 1))
         if initial_context is None:
             render(0)
         else:
             display(0, initial_context)
+        preparing = False
         dialog.ShowModal()
     finally:
         alive = False

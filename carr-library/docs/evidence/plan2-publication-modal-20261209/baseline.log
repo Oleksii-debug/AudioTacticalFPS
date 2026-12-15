@@ -1,0 +1,100 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__ test_publication_stale_project_is_refused_at_each_modal_boundary[metadata] __
+
+publication_dialog = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project0'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0e51c0>, <Future at 0x7f0a3f4f36b0 state=pending>)], posted=[], published=[])
+phase = 'metadata'
+
+    @pytest.mark.parametrize('phase', ['metadata', 'create', 'show', 'read', 'destroy', 'approval'])
+    def test_publication_stale_project_is_refused_at_each_modal_boundary(publication_dialog, phase):
+        h = publication_dialog
+        h.hooks[phase] = lambda: h.controller.new('Replacement book', title='New current book')
+        h.dialog.export_book('epub')
+>       assert not h.pending and not h.published and not h.errors
+E       AssertionError: assert (not [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0e51c0>, <Future at 0x7f0a3f4f36b0 state=pending>)])
+E        +  where [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0e51c0>, <Future at 0x7f0a3f4f36b0 state=pending>)] = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project0'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0e51c0>, <Future at 0x7f0a3f4f36b0 state=pending>)], posted=[], published=[]).pending
+
+carr-library/tests/ui/test_audio_publication.py:188: AssertionError
+___ test_publication_stale_project_is_refused_at_each_modal_boundary[create] ___
+
+publication_dialog = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project1'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f5b20>, <Future at 0x7f0a3f4f4950 state=pending>)], posted=[], published=[])
+phase = 'create'
+
+    @pytest.mark.parametrize('phase', ['metadata', 'create', 'show', 'read', 'destroy', 'approval'])
+    def test_publication_stale_project_is_refused_at_each_modal_boundary(publication_dialog, phase):
+        h = publication_dialog
+        h.hooks[phase] = lambda: h.controller.new('Replacement book', title='New current book')
+        h.dialog.export_book('epub')
+>       assert not h.pending and not h.published and not h.errors
+E       AssertionError: assert (not [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f5b20>, <Future at 0x7f0a3f4f4950 state=pending>)])
+E        +  where [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f5b20>, <Future at 0x7f0a3f4f4950 state=pending>)] = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project1'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f5b20>, <Future at 0x7f0a3f4f4950 state=pending>)], posted=[], published=[]).pending
+
+carr-library/tests/ui/test_audio_publication.py:188: AssertionError
+____ test_publication_stale_project_is_refused_at_each_modal_boundary[show] ____
+
+publication_dialog = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project2'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f6ac0>, <Future at 0x7f0a3f4f5ee0 state=pending>)], posted=[], published=[])
+phase = 'show'
+
+    @pytest.mark.parametrize('phase', ['metadata', 'create', 'show', 'read', 'destroy', 'approval'])
+    def test_publication_stale_project_is_refused_at_each_modal_boundary(publication_dialog, phase):
+        h = publication_dialog
+        h.hooks[phase] = lambda: h.controller.new('Replacement book', title='New current book')
+        h.dialog.export_book('epub')
+>       assert not h.pending and not h.published and not h.errors
+E       AssertionError: assert (not [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f6ac0>, <Future at 0x7f0a3f4f5ee0 state=pending>)])
+E        +  where [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f6ac0>, <Future at 0x7f0a3f4f5ee0 state=pending>)] = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project2'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f6ac0>, <Future at 0x7f0a3f4f5ee0 state=pending>)], posted=[], published=[]).pending
+
+carr-library/tests/ui/test_audio_publication.py:188: AssertionError
+____ test_publication_stale_project_is_refused_at_each_modal_boundary[read] ____
+
+publication_dialog = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project3'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f7c40>, <Future at 0x7f0a3f4f7860 state=pending>)], posted=[], published=[])
+phase = 'read'
+
+    @pytest.mark.parametrize('phase', ['metadata', 'create', 'show', 'read', 'destroy', 'approval'])
+    def test_publication_stale_project_is_refused_at_each_modal_boundary(publication_dialog, phase):
+        h = publication_dialog
+        h.hooks[phase] = lambda: h.controller.new('Replacement book', title='New current book')
+        h.dialog.export_book('epub')
+>       assert not h.pending and not h.published and not h.errors
+E       AssertionError: assert (not [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f7c40>, <Future at 0x7f0a3f4f7860 state=pending>)])
+E        +  where [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f7c40>, <Future at 0x7f0a3f4f7860 state=pending>)] = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project3'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f7c40>, <Future at 0x7f0a3f4f7860 state=pending>)], posted=[], published=[]).pending
+
+carr-library/tests/ui/test_audio_publication.py:188: AssertionError
+__ test_publication_stale_project_is_refused_at_each_modal_boundary[destroy] ___
+
+publication_dialog = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project4'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f6700>, <Future at 0x7f0a3f4d1130 state=pending>)], posted=[], published=[])
+phase = 'destroy'
+
+    @pytest.mark.parametrize('phase', ['metadata', 'create', 'show', 'read', 'destroy', 'approval'])
+    def test_publication_stale_project_is_refused_at_each_modal_boundary(publication_dialog, phase):
+        h = publication_dialog
+        h.hooks[phase] = lambda: h.controller.new('Replacement book', title='New current book')
+        h.dialog.export_book('epub')
+>       assert not h.pending and not h.published and not h.errors
+E       AssertionError: assert (not [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f6700>, <Future at 0x7f0a3f4d1130 state=pending>)])
+E        +  where [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0f6700>, <Future at 0x7f0a3f4d1130 state=pending>)] = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project4'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0f6700>, <Future at 0x7f0a3f4d1130 state=pending>)], posted=[], published=[]).pending
+
+carr-library/tests/ui/test_audio_publication.py:188: AssertionError
+__ test_publication_stale_project_is_refused_at_each_modal_boundary[approval] __
+
+publication_dialog = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project5'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0e4ae0>, <Future at 0x7f0a3f4f5640 state=pending>)], posted=[], published=[])
+phase = 'approval'
+
+    @pytest.mark.parametrize('phase', ['metadata', 'create', 'show', 'read', 'destroy', 'approval'])
+    def test_publication_stale_project_is_refused_at_each_modal_boundary(publication_dialog, phase):
+        h = publication_dialog
+        h.hooks[phase] = lambda: h.controller.new('Replacement book', title='New current book')
+        h.dialog.export_book('epub')
+>       assert not h.pending and not h.published and not h.errors
+E       AssertionError: assert (not [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0e4ae0>, <Future at 0x7f0a3f4f5640 state=pending>)])
+E        +  where [(<function AudioStudioDialog._run.<locals>.observed_action at 0x7f0a3f0e4ae0>, <Future at 0x7f0a3f4f5640 state=pending>)] = namespace(tmp_path=PosixPath('/tmp/pytest-of-agent/pytest-48/test_publication_stale_project5'), monkeypatch=<_pytest.m...._run.<locals>.observed_action at 0x7f0a3f0e4ae0>, <Future at 0x7f0a3f4f5640 state=pending>)], posted=[], published=[]).pending
+
+carr-library/tests/ui/test_audio_publication.py:188: AssertionError
+=========================== short test summary info ============================
+FAILED carr-library/tests/ui/test_audio_publication.py::test_publication_stale_project_is_refused_at_each_modal_boundary[metadata]
+FAILED carr-library/tests/ui/test_audio_publication.py::test_publication_stale_project_is_refused_at_each_modal_boundary[create]
+FAILED carr-library/tests/ui/test_audio_publication.py::test_publication_stale_project_is_refused_at_each_modal_boundary[show]
+FAILED carr-library/tests/ui/test_audio_publication.py::test_publication_stale_project_is_refused_at_each_modal_boundary[read]
+FAILED carr-library/tests/ui/test_audio_publication.py::test_publication_stale_project_is_refused_at_each_modal_boundary[destroy]
+FAILED carr-library/tests/ui/test_audio_publication.py::test_publication_stale_project_is_refused_at_each_modal_boundary[approval]
+6 failed, 49 deselected in 0.31s

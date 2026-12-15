@@ -11,6 +11,7 @@ import pytest
 from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
 from carr_library.research import notebook_search as service
 from carr_library.research.saved_evidence import SavedEvidenceStore
+from carr_library.research.span_snapshot import EvidenceReference
 from carr_library.research.topic_tree import TopicTree
 from carr_library.storage.revisions import Storage
 
@@ -113,6 +114,100 @@ def test_phrase_never_crosses_anchor_or_quote_note_boundaries(notebook):
     assert n.search('exact Separate').hits == ()
     assert n.search('first railway', field='quote').hits[0].evidence.anchors == anchors
     assert n.search('archives remain', field='quote').hits[0].evidence.anchors == anchors
+
+
+def referenced_answer(notebook):
+    primary = notebook.add('primary', 'Original railway account ends here.')
+    secondary = notebook.add('secondary', 'Separate archive procedure.',
+                             'Другий точний уривок.', note='Private source annotation')
+    store = notebook.store()
+    sources = tuple(store.get_saved('root', name) for name in ('primary', 'secondary'))
+    references = tuple(EvidenceReference('root', row.evidence_id, row.checksum, row.anchors)
+                       for row in sources)
+    store.save('root', 'answer', primary, 'Independent research commentary.',
+               references=references)
+    notebook.tag('root', 'answer', 'Answer only')
+    return primary, secondary, references
+
+
+def test_secondary_original_quote_finds_only_the_tagged_answer_without_joining_sources(notebook):
+    primary, secondary, references = referenced_answer(notebook)
+    result = notebook.search('Separate archive procedure', field='quote', tag='Answer only')
+    assert keys(result) == (('root', 'answer'),)
+    selected, = result.hits
+    assert selected.evidence.anchors == primary
+    assert selected.evidence.references == references
+    assert selected.evidence.source_anchors == primary + secondary
+    assert selected.matched_fields == ('quote',)
+    assert (result.total_matches, result.evidence_scanned, result.topics_scanned) == (1, 1, 1)
+    assert keys(notebook.search('ДРУГИЙ точний уривок', field='quote', tag='Answer only')) == keys(result)
+    for query in ('here Separate', 'procedure Другий', 'уривок Independent'):
+        assert notebook.search(query, tag='Answer only').hits == ()
+    assert notebook.search('Private source annotation', tag='Answer only').hits == ()
+    assert notebook.search('Separate archive procedure', field='note', tag='Answer only').hits == ()
+
+
+def test_referenced_snapshot_get_list_and_search_preserve_all_sources_without_rewriting(notebook):
+    primary, secondary, references = referenced_answer(notebook)
+    before = notebook.db.execute('SELECT id,payload,checksum,note FROM research_evidence '
+                                 'WHERE workspace=? ORDER BY id', ('a',)).fetchall()
+    store = notebook.store()
+    selected = store.get_saved('root', 'answer')
+    listed = next(row for row in store.iter_saved('root') if row.evidence_id == 'answer')
+    fresh = service.get_notebook_hit(store, 'a', 'root', 'answer')
+    assert selected == listed == fresh.evidence
+    assert selected.references == references
+    # The reference to the primary source is a membership binding, not a
+    # repeated quotation or a second FTS document for that same source slice.
+    assert selected.source_anchors == primary + secondary
+    assert len(selected.source_anchors) == 3
+    assert store.get_saved('root', 'primary').references == ()
+    assert store.get_saved('root', 'primary').source_anchors == primary
+    assert notebook.db.execute('SELECT id,payload,checksum,note FROM research_evidence '
+                               'WHERE workspace=? ORDER BY id', ('a',)).fetchall() == before
+
+
+def test_secondary_reference_drift_refuses_even_primary_match_before_partial_result(notebook):
+    _, secondary, _ = referenced_answer(notebook)
+    second = secondary[1]
+    notebook.pages[second.identity, second.locator] += ' changed'
+    with pytest.raises(ValueError):
+        notebook.search('Original railway', field='quote', tag='Answer only', limit=1)
+
+
+def test_cancellation_during_secondary_reference_never_returns_a_primary_match(notebook):
+    _, secondary, _ = referenced_answer(notebook)
+    notebook.loads.clear()
+    selected_source = (secondary[0].identity, secondary[0].locator)
+    with pytest.raises(TimeoutError):
+        notebook.search('Original railway', tag='Answer only',
+                        cancelled=lambda: selected_source in notebook.loads)
+    assert selected_source in notebook.loads
+    assert (secondary[1].identity, secondary[1].locator) not in notebook.loads
+
+
+def test_identical_quotation_text_from_distinct_editions_keeps_both_source_identities(notebook):
+    primary = notebook.add('edition-one', 'The same source words.')
+    secondary = notebook.add('edition-two', 'The same source words.')
+    store = notebook.store()
+    row = store.get_saved('root', 'edition-two')
+    reference = EvidenceReference('root', row.evidence_id, row.checksum, row.anchors)
+    store.save('root', 'comparison', primary, references=(reference,))
+    notebook.tag('root', 'comparison', 'Comparison only')
+    result = notebook.search('same source words', tag='Comparison only')
+    assert result.total_matches == 1
+    assert result.hits[0].evidence.source_anchors == primary + secondary
+    assert primary[0].identity != secondary[0].identity
+
+
+def test_foreign_secondary_source_is_rejected_at_notebook_row_boundary(notebook):
+    _, _, references = referenced_answer(notebook)
+    saved = notebook.store().get_saved('root', 'answer')
+    foreign, = notebook.add('foreign', 'Unrelated private source', workspace='b')
+    changed = replace(references[-1], anchors=(foreign,))
+    row = replace(saved, references=(*references[:-1], changed))
+    with pytest.raises(ValueError, match='cross-scope'):
+        service._validate_row(row, 'a', 'root', 'answer')
 
 
 @pytest.mark.parametrize('query', ['"railway" OR secret', 'rail*', 'note:word', '"', '---'])

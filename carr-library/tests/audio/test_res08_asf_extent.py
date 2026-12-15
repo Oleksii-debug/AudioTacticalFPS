@@ -43,13 +43,20 @@ def transform(material, mode):
     elif mode=='both_sizes_rewritten':
         b=b[:-packet];set8(b,p+40,len(b));set8(b,e+16,len(b)-e)
     elif mode=='count_mismatch': set8(b,e+40,n-1)
+    elif mode=='both_counts_lowered':
+        set8(b,e+40,n-1);set8(b,p+56,n-1)
+    elif mode=='data_extra_byte':
+        size=read8(b,e+16)
+        b[e+size:e+size]=b'\0'
+        set8(b,e+16,size+1);set8(b,p+40,len(b))
+    elif mode=='inverted_packet_bounds': set4(b,p+92,packet+1)
     elif mode=='data_id_mismatch': b[e+24]^=1
     elif mode=='broadcast':
         set4(b,p+88,1);set8(b,p+40,0);set8(b,p+56,0);set8(b,e+16,0);set8(b,e+40,0)
     else: raise AssertionError(mode)
     return b
 
-@pytest.mark.parametrize('mode',['valid','truncated','outer_rewritten','both_sizes_rewritten','count_mismatch','data_id_mismatch','broadcast'])
+@pytest.mark.parametrize('mode',['valid','truncated','outer_rewritten','both_sizes_rewritten','count_mismatch','both_counts_lowered','data_extra_byte','inverted_packet_bounds','data_id_mismatch','broadcast'])
 def test_asf_extent(material,mode,tmp_path):
     b=transform(material,mode)
     file=tmp_path/'input.wma';file.write_bytes(b)
@@ -75,3 +82,82 @@ def test_cancel(material,cancel_at,tmp_path):
         f.seek(7)
         with pytest.raises(InterruptedError):worker.check_declared_extent(f,'asf',cancelled=cancelled)
         assert f.tell()==7
+
+
+@pytest.fixture(scope='module')
+def asf_read_stop_material(tmp_path_factory):
+    ffmpeg = shutil.which('ffmpeg')
+    if not ffmpeg:
+        pytest.skip('local FFmpeg unavailable')
+    path = tmp_path_factory.mktemp('asf-read-stop') / 'Україна Ω.wma'
+    sp.run([ffmpeg, '-hide_banner', '-v', 'error', '-f', 'lavfi', '-i',
+            'sine=frequency=444:sample_rate=44100:duration=2', '-c:a', 'wmav2',
+            '-b:a', '128k', '-y', str(path)], check=True, capture_output=True, timeout=30)
+    original = path.read_bytes()
+    return original, *geometry(original)
+
+
+@pytest.mark.parametrize('mode', ['unknown', 'short-header', 'invalid-object',
+                                  'valid-object', 'short-properties', 'valid-properties',
+                                  'broadcast', 'invalid-data', 'valid-data'])
+def test_stop_after_asf_header_read_before_settlement(asf_read_stop_material, mode, tmp_path):
+    original, p, e, packet, n = asf_read_stop_material
+    b = bytearray(original)
+    if mode == 'unknown':
+        b[:16] = b'\0' * 16
+    elif mode == 'short-header':
+        b = b[:20]
+    elif mode == 'invalid-object':
+        set8(b, p + 16, 0)
+    elif mode == 'broadcast':
+        b = transform(asf_read_stop_material, 'broadcast')
+    elif mode == 'invalid-data':
+        b = transform(asf_read_stop_material, 'data_id_mismatch')
+    if mode in ('unknown', 'short-header'):
+        target = (0, 30)
+    elif mode in ('invalid-object', 'valid-object'):
+        target = (p, 24)
+    elif mode in ('short-properties', 'valid-properties'):
+        target = (p + 24, 80)
+    else:
+        target = (e, 50)
+    source = tmp_path / 'Україна Ω.wma'
+    source.write_bytes(b)
+    digest = hashlib.sha256(b).digest()
+
+    class StopOnRead:
+        stopped = False
+        armed = True
+        further_reads = 0
+
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            position = self.stream.tell()
+            if self.stopped:
+                self.further_reads += 1
+            result = self.stream.read(size)
+            if self.armed and (position, size) == target:
+                self.stopped = True
+                if mode == 'short-properties':
+                    return result[:-1]
+            return result
+
+    with source.open('rb') as raw:
+        raw.seek(7)
+        stream = StopOnRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'asf', cancelled=lambda: stream.stopped)
+        assert stream.stopped and stream.further_reads == 0 and raw.tell() == 7
+        stream.stopped = stream.armed = False
+        if mode in ('short-header', 'invalid-object', 'invalid-data'):
+            with pytest.raises(AudioError, match='ASF extent'):
+                worker.check_declared_extent(stream, 'asf', cancelled=lambda: stream.stopped)
+        else:
+            assert worker.check_declared_extent(stream, 'asf', cancelled=lambda: stream.stopped) is None
+        assert raw.tell() == 7
+    assert hashlib.sha256(source.read_bytes()).digest() == digest

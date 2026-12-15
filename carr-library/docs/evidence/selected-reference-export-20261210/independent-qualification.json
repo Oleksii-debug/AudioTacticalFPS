@@ -1,0 +1,28 @@
+{
+  "source_commit": "8dd3c6ae911e91b6b06708d52eff9a4859aaa667",
+  "result": "PASS",
+  "reviewer": "root independent source verification",
+  "environment": "Linux, Python 3.12.16; declared bibliography dependencies installed",
+  "tests": 298,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsed_seconds": "9.585",
+  "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 PYTHONPATH=src:. python -m pytest -q tests/research/test_academic_library.py tests/research/test_academic_editions.py tests/ui/test_academic_export_handler.py tests/ui/test_academic_library_dialog.py tests/e2e/test_academic_workflows.py tests/storage/test_academic_edition_backup.py --junitxml=independent-after.xml",
+  "source_binding": "All seven source/test SHA256 values in source-before.json were checked unchanged after the complete six-module execution. This is a new independent execution on published exact source, not a reconstruction of the earlier lost final JUnit.",
+  "scope": "Explicit selected bibliography input budget and existing full academic modules; no model, native Windows, manual accessibility, or whole-plan qualification.",
+  "files": {
+    "source-before.json": {
+      "sha256": "b3cee86baeb8fc79e521db15db38d521f18cb1fa6b758724114054fa56983e9e",
+      "bytes": 893
+    },
+    "independent-after.xml": {
+      "sha256": "c4fdaf678a065b9a0eaeec301bf69d7a8e214c2a53540ecddddda9f38ccf0686",
+      "bytes": 46439
+    },
+    "independent-after.log": {
+      "sha256": "64cc8c4b30968213c68a654cb9cbf1bf1abb07e37f9ffbbd798fd08bcc8e9dcd",
+      "bytes": 420
+    }
+  }
+}

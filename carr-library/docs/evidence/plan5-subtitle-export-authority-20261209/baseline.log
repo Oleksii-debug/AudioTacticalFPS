@@ -1,0 +1,46 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_export_never_publishes_a_saved_successor_selected_inside_native_choice[show] _
+
+export_dialog = namespace(project={'schema': 'carr-transcription-subtitle-project/1', 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'title...5a0b9'), successor_path=PosixPath('/tmp/ac2e-subtitle-export-baseline/test_export_never_publishes_a_0/successor.json'))
+phase = 'show'
+
+    @pytest.mark.parametrize('phase', ['show', 'name'])
+    def test_export_never_publishes_a_saved_successor_selected_inside_native_choice(export_dialog, phase):
+        h = export_dialog
+        h.hooks[phase] = h.replace_project
+        h.dialog.export()
+        if h.frame.pending is not None:
+            h.frame.finish()
+            h.pump()
+        actual = (json.loads((h.destination / 'subtitle-project.json').read_text(encoding='utf-8'))
+                  if h.destination.exists() else None)
+>       assert actual is None, actual
+E       AssertionError: {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'dddddddddddddddddddddddddddddddd', 'schema': 'carr-transcription-subtitle-project/1', ...}
+E       assert {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'dddddddddddddddddddddddddddddddd', 'schema': 'carr-transcription-subtitle-project/1', ...} is None
+
+carr-library/tests/ui/test_transcription_subtitle_editor.py:381: AssertionError
+_ test_export_never_publishes_a_saved_successor_selected_inside_native_choice[name] _
+
+export_dialog = namespace(project={'schema': 'carr-transcription-subtitle-project/1', 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'title...5a0b9'), successor_path=PosixPath('/tmp/ac2e-subtitle-export-baseline/test_export_never_publishes_a_1/successor.json'))
+phase = 'name'
+
+    @pytest.mark.parametrize('phase', ['show', 'name'])
+    def test_export_never_publishes_a_saved_successor_selected_inside_native_choice(export_dialog, phase):
+        h = export_dialog
+        h.hooks[phase] = h.replace_project
+        h.dialog.export()
+        if h.frame.pending is not None:
+            h.frame.finish()
+            h.pump()
+        actual = (json.loads((h.destination / 'subtitle-project.json').read_text(encoding='utf-8'))
+                  if h.destination.exists() else None)
+>       assert actual is None, actual
+E       AssertionError: {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'dddddddddddddddddddddddddddddddd', 'schema': 'carr-transcription-subtitle-project/1', ...}
+E       assert {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 3000, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'dddddddddddddddddddddddddddddddd', 'schema': 'carr-transcription-subtitle-project/1', ...} is None
+
+carr-library/tests/ui/test_transcription_subtitle_editor.py:381: AssertionError
+=========================== short test summary info ============================
+FAILED carr-library/tests/ui/test_transcription_subtitle_editor.py::test_export_never_publishes_a_saved_successor_selected_inside_native_choice[show]
+FAILED carr-library/tests/ui/test_transcription_subtitle_editor.py::test_export_never_publishes_a_saved_successor_selected_inside_native_choice[name]
+2 failed, 69 deselected in 0.52s

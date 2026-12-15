@@ -1,0 +1,149 @@
+RUN: required suite: tests/ui/test_res09_dialog_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-0wniricg/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d09-picker-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 46 items
+
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-done] PASSED [  2%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-failed] PASSED [  4%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[failed-done] PASSED [  6%]
+tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[failed-failed] PASSED [  8%]
+tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[done] PASSED [ 10%]
+tests/ui/test_res09_dialog_admission.py::test_previous_callback_does_not_release_next_worker[failed] PASSED [ 13%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[cancel] PASSED [ 15%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[close] PASSED [ 17%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[decline] PASSED [ 19%]
+tests/ui/test_res09_dialog_admission.py::test_deferred_operation_cannot_start_after_invalidated_admission[settled] PASSED [ 21%]
+tests/ui/test_res09_dialog_admission.py::test_submission_exception_releases_busy_and_reports PASSED [ 23%]
+tests/ui/test_res09_dialog_admission.py::test_normal_operation_and_completion PASSED [ 26%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_job_load_preserves_display_binding[None] PASSED [ 28%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_job_load_preserves_display_binding[previous-job] PASSED [ 30%]
+tests/ui/test_res09_dialog_admission.py::test_successful_saved_job_revokes_preview_and_stale_price PASSED [ 32%]
+tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[before] PASSED [ 34%]
+tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[during] PASSED [ 36%]
+tests/ui/test_res09_dialog_admission.py::test_busy_job_selection_is_ignored PASSED [ 39%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_derivative_render_preserves_entire_display[None] PASSED [ 41%]
+tests/ui/test_res09_dialog_admission.py::test_failed_saved_derivative_render_preserves_entire_display[previous-job] PASSED [ 43%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_without_language_inventory_does_not_select_empty_choice[False] PASSED [ 45%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_without_language_inventory_does_not_select_empty_choice[True] PASSED [ 47%]
+tests/ui/test_res09_dialog_admission.py::test_qwen_with_language_inventory_selects_valid_indices PASSED [ 50%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[identity] PASSED [ 52%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[root] PASSED [ 54%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_worker_admission[closed] PASSED [ 56%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[identity] PASSED [ 58%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[root] PASSED [ 60%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_deferred_worker[closed] PASSED [ 63%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-identity] PASSED [ 65%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-root] PASSED [ 67%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[done-closed] PASSED [ 69%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-identity] PASSED [ 71%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-root] PASSED [ 73%]
+tests/ui/test_res09_dialog_admission.py::test_stale_worker_terminal_does_not_render_old_workspace[failed-closed] PASSED [ 76%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[identity] PASSED [ 78%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[root] PASSED [ 80%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_saved_charge_read[closed] PASSED [ 82%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-identity] PASSED [ 84%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-root] PASSED [ 86%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[before-closed] PASSED [ 89%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-identity] FAILED [ 91%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-root] FAILED [ 93%]
+tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-closed] FAILED [ 95%]
+tests/ui/test_res09_dialog_admission.py::test_current_scope_can_read_charge_and_export PASSED [ 97%]
+tests/ui/test_res09_dialog_admission.py::test_changed_job_during_export_modal_is_not_admitted PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_scope_change_blocks_export[modal-identity] ________________
+
+scenario = (namespace(working=False, _closing=False, library=namespace(root=PosixPath('/tmp/carr-ci-0wniricg/pytest/test_scope_ch...(load=<Mock id='140238329427344'>), charge_report=<Mock id='140238329421824'>, export=<Mock id='140238329425664'>), [])
+kind = 'identity', when = 'modal'
+
+    @pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+    @pytest.mark.parametrize('when', ['before', 'modal'])
+    def test_scope_change_blocks_export(scenario, kind, when):
+        frame, service, captured = scenario
+        h = callbacks(frame, service, current_job='previous-job')
+        h.chooser.GetPath.return_value = str(service.root.parent)
+        if when == 'before':
+            switch_scope(frame, service, kind)
+        else:
+            def changed():
+                switch_scope(frame, service, kind)
+                return 1
+            h.chooser.ShowModal.side_effect = changed
+        h.export(None)
+        frame.run_job.assert_not_called()
+        service.export.assert_not_called()
+>       assert 'library changed' in h.report.call_args.args[0]
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_res09_dialog_admission.py:316: AttributeError
+_________________ test_scope_change_blocks_export[modal-root] __________________
+
+scenario = (namespace(working=False, _closing=False, library=namespace(root=PosixPath('/tmp/carr-ci-0wniricg/pytest/test_scope_ch...(load=<Mock id='140238328429408'>), charge_report=<Mock id='140238328428064'>, export=<Mock id='140238328428016'>), [])
+kind = 'root', when = 'modal'
+
+    @pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+    @pytest.mark.parametrize('when', ['before', 'modal'])
+    def test_scope_change_blocks_export(scenario, kind, when):
+        frame, service, captured = scenario
+        h = callbacks(frame, service, current_job='previous-job')
+        h.chooser.GetPath.return_value = str(service.root.parent)
+        if when == 'before':
+            switch_scope(frame, service, kind)
+        else:
+            def changed():
+                switch_scope(frame, service, kind)
+                return 1
+            h.chooser.ShowModal.side_effect = changed
+        h.export(None)
+        frame.run_job.assert_not_called()
+        service.export.assert_not_called()
+>       assert 'library changed' in h.report.call_args.args[0]
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_res09_dialog_admission.py:316: AttributeError
+________________ test_scope_change_blocks_export[modal-closed] _________________
+
+scenario = (namespace(working=False, _closing=False, library=None, run_job=<Mock id='140238327521712'>), namespace(root=PosixPath...(load=<Mock id='140238327522432'>), charge_report=<Mock id='140238327521904'>, export=<Mock id='140238327529344'>), [])
+kind = 'closed', when = 'modal'
+
+    @pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+    @pytest.mark.parametrize('when', ['before', 'modal'])
+    def test_scope_change_blocks_export(scenario, kind, when):
+        frame, service, captured = scenario
+        h = callbacks(frame, service, current_job='previous-job')
+        h.chooser.GetPath.return_value = str(service.root.parent)
+        if when == 'before':
+            switch_scope(frame, service, kind)
+        else:
+            def changed():
+                switch_scope(frame, service, kind)
+                return 1
+            h.chooser.ShowModal.side_effect = changed
+        h.export(None)
+        frame.run_job.assert_not_called()
+        service.export.assert_not_called()
+>       assert 'library changed' in h.report.call_args.args[0]
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'args'
+
+tests/ui/test_res09_dialog_admission.py:316: AttributeError
+------------- generated xml file: /tmp/carr-ci-0wniricg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/ui/test_res09_dialog_admission.py::test_terminal_callback_exactly_once[done-done]
+0.04s call     tests/ui/test_res09_dialog_admission.py::test_submission_exception_releases_busy_and_reports
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[before]
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_successful_saved_job_revokes_preview_and_stale_price
+0.02s call     tests/ui/test_res09_dialog_admission.py::test_changed_library_never_admits_old_saved_job[during]
+=========================== short test summary info ============================
+FAILED tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-identity] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-root] - AttributeError: 'NoneType' object has no attribute 'args'
+FAILED tests/ui/test_res09_dialog_admission.py::test_scope_change_blocks_export[modal-closed] - AttributeError: 'NoneType' object has no attribute 'args'
+========================= 3 failed, 43 passed in 1.02s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/ui/test_res09_dialog_admission.py: junit_passed=43, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=1.27
+Required suites complete: 1; passed=0; failed=1

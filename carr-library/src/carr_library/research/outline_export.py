@@ -4,10 +4,12 @@ The caller authorizes the workspace and owns one consistent SQLite snapshot.
 Existing saved-evidence authentication and Markdown formatting remain the
 authority for every quotation, historical locator and metadata snapshot.
 """
+from contextlib import contextmanager
 import re
 
-from .anchored_export import export_saved
-from .evidence_export import _block, _encoded
+from ..citations.anchors import format_citation
+from .anchored_export import SavedEvidence, _sources, export_saved
+from .evidence_export import _block, _encoded, _reference_fields, _source_label
 from .saved_evidence import SavedEvidenceStore
 from .topic_tree import Topic, TopicTree, _id, _name, _position
 
@@ -96,6 +98,24 @@ def _evidence_markdown(workspace, topic, row, number, load_page):
     return '\n'.join(lines).strip() + '\n'
 
 
+@contextmanager
+def _outline_resource(resource):
+    """Close once without replacing an active export error or Stop."""
+    primary = None
+    try:
+        yield resource
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        try:
+            resource.close()
+        except Exception as cleanup:
+            if primary is None:
+                raise
+            primary.add_note('Additional research outline cleanup failure: ' + type(cleanup).__name__)
+
+
 def _tags(db, workspace, topic, evidence, *, check=lambda: None):
     check()
     cursor = db.execute(
@@ -106,15 +126,13 @@ def _tags(db, workspace, topic, evidence, *, check=lambda: None):
         'ORDER BY t.name,t.id LIMIT ?',
         (workspace, topic, evidence, MAX_TAGS + 1))
     names = []
-    try:
+    with _outline_resource(cursor):
         for identity, name in cursor:
             check()
             if len(names) >= MAX_TAGS:
                 raise ValueError('Research outline evidence exceeds the tag limit.')
             _id(identity)
             names.append(_name(name))
-    finally:
-        cursor.close()
     check()
     if len(set(names)) != len(names):
         raise ValueError('Research outline contains duplicate evidence tags.')
@@ -165,7 +183,7 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
             'SELECT length(CAST(payload AS BLOB))+length(CAST(note AS BLOB)) '
             'FROM research_evidence WHERE workspace=? AND topic=? LIMIT ?',
             (workspace, topic.id, MAX_EVIDENCE - total + 1))
-        try:
+        with _outline_resource(sizes):
             for size, in sizes:
                 check()
                 total += 1
@@ -174,8 +192,6 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
                     raise ValueError('Research outline exceeds the evidence limit.')
                 if input_bytes > MAX_BYTES:
                     raise ValueError('Research outline source snapshots exceed the byte limit.')
-        finally:
-            sizes.close()
 
     parts, output_bytes = [], 0
 
@@ -204,13 +220,11 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
         append('**Topic ID**\n\n' + _block(topic.id))
         count = 0
         rows = store.iter_saved(topic.id, cancelled=check)
-        try:
+        with _outline_resource(rows):
             for count, row in enumerate(rows, 1):
                 check()
                 append(_evidence_markdown(workspace, topic.id, row, count, guarded_load))
                 append('**Research tags**\n\n' + _block(_tags(db, workspace, topic.id, row.evidence_id, check=check)))
-        finally:
-            rows.close()
         if not count:
             append('No saved evidence in this topic.')
     TopicTree(db, workspace)._ready()
@@ -268,17 +282,29 @@ def export_topic_outline(app, workspace, topic, *, format='markdown', include_de
             for index, item in enumerate(section.evidence, 1):
                 yield f'**Evidence {index}**\n\n' if format == 'markdown' else f'Evidence {index}\n\n'
                 yield field('Evidence ID', item.evidence_id)
-                identity = item.anchors[0].identity
-                yield field('Edition ID', identity.edition_id)
-                yield field('Revision ID', identity.revision)
-                yield field('Asset SHA-256', identity.asset_sha256)
-                for position, anchor in enumerate(item.anchors, 1):
-                    yield f'Source slice {position} of {len(item.anchors)}\n\n'
-                    yield field('Exact quotation', anchor.quote)
-                    yield field('Citation', item.citations[position - 1])
-                    yield field('Location', item.locations[position - 1])
-                    yield field('Raw text SHA-256', anchor.raw_sha256)
-                    yield field('Offsets (half-open Unicode)', f'{anchor.start}:{anchor.end}')
+                # The matrix was freshly authenticated in one read snapshot.
+                # Its primary source remains unchanged; references are separate
+                # complete spans with their original record membership.
+                saved = SavedEvidence(item.topic_id, item.evidence_id, item.anchors[0],
+                                      item.note, item.anchors, references=item.references)
+                groups = _sources(saved)
+                for source_index, (anchors, memberships) in enumerate(groups, 1):
+                    if len(groups) > 1:
+                        label = _source_label(source_index, len(groups))
+                        yield f'**{label}**\n\n' if format == 'markdown' else label + '\n\n'
+                    identity = anchors[0].identity
+                    yield field('Edition ID', identity.edition_id)
+                    yield field('Revision ID', identity.revision)
+                    yield field('Asset SHA-256', identity.asset_sha256)
+                    for label, value in _reference_fields(memberships):
+                        yield field(label, value)
+                    for position, anchor in enumerate(anchors, 1):
+                        yield f'Source slice {position} of {len(anchors)}\n\n'
+                        yield field('Exact quotation', anchor.quote)
+                        yield field('Citation', format_citation(anchor))
+                        yield field('Location', anchor.locator.display())
+                        yield field('Raw text SHA-256', anchor.raw_sha256)
+                        yield field('Offsets (half-open Unicode)', f'{anchor.start}:{anchor.end}')
                 yield field('Research note', item.note)
                 yield field('Researcher tags', item.tags)
         if not matrix.sources:

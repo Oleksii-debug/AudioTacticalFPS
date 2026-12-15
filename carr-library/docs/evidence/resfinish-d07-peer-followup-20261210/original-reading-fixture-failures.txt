@@ -1,0 +1,104 @@
+.FFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+__________________ test_reading_copy_cancellation[completion] __________________
+tests/test_res07_reading_copy_cancel.py:53: in test_reading_copy_cancellation
+    module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+_____________________ test_reading_copy_cancellation[open] _____________________
+tests/test_res07_reading_copy_cancel.py:53: in test_reading_copy_cancellation
+    module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+_____________________ test_reading_copy_cancellation[read] _____________________
+tests/test_res07_reading_copy_cancel.py:53: in test_reading_copy_cancellation
+    module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+__________________ test_reading_copy_cancellation[definition] __________________
+tests/test_res07_reading_copy_cancel.py:53: in test_reading_copy_cancellation
+    module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+___________________ test_reading_copy_cancellation[project] ____________________
+tests/test_res07_reading_copy_cancel.py:53: in test_reading_copy_cancellation
+    module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+_____ test_reading_copy_preserves_verified_bytes_and_forwards_cancel[txt] ______
+tests/test_res07_reading_copy_cancel.py:83: in test_reading_copy_preserves_verified_bytes_and_forwards_cancel
+    text, options = module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+_____ test_reading_copy_preserves_verified_bytes_and_forwards_cancel[srt] ______
+tests/test_res07_reading_copy_cancel.py:83: in test_reading_copy_preserves_verified_bytes_and_forwards_cancel
+    text, options = module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+_____ test_reading_copy_preserves_verified_bytes_and_forwards_cancel[vtt] ______
+tests/test_res07_reading_copy_cancel.py:83: in test_reading_copy_preserves_verified_bytes_and_forwards_cancel
+    text, options = module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+_____ test_reading_copy_preserves_verified_bytes_and_forwards_cancel[json] _____
+tests/test_res07_reading_copy_cancel.py:83: in test_reading_copy_preserves_verified_bytes_and_forwards_cancel
+    text, options = module.TranscriptionService.reading_copy(service, 'job', path.name, cancelled=cancelled)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+________________ test_reading_copy_rejects_bad_bytes[same-size] ________________
+tests/test_res07_reading_copy_cancel.py:104: in test_reading_copy_rejects_bad_bytes
+    module.TranscriptionService.reading_copy(service, 'job', path.name)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+________________ test_reading_copy_rejects_bad_bytes[truncated] ________________
+tests/test_res07_reading_copy_cancel.py:104: in test_reading_copy_rejects_bad_bytes
+    module.TranscriptionService.reading_copy(service, 'job', path.name)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+______________ test_reading_copy_rejects_bad_bytes[invalid-utf8] _______________
+tests/test_res07_reading_copy_cancel.py:104: in test_reading_copy_rejects_bad_bytes
+    module.TranscriptionService.reading_copy(service, 'job', path.name)
+src/carr_library/transcription_service.py:863: in reading_copy
+    job = self._job(identity)
+          ^^^^^^^^^
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_job'
+=========================== short test summary info ============================
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[completion]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[open]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[read]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[definition]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[project]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[txt]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[srt]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[vtt]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[json]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[same-size]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[truncated]
+FAILED tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[invalid-utf8]
+12 failed, 1 passed in 0.38s

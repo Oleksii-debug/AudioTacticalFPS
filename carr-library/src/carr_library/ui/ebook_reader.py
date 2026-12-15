@@ -25,6 +25,17 @@ def _authorized_scope(library, workspace, topic):
 
 _EPUB_UK = {
     'Read EPUB book': 'Читати книжку EPUB',
+    'An operation is already running. Wait or choose Cancel current operation.':
+        'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
+    'This library has no imported EPUB books. Choose Library, Import books first.':
+        'У цій бібліотеці немає імпортованих книжок EPUB. Спочатку виберіть «Бібліотека», «Імпортувати книжки».',
+    'Choose a book to read by section.': 'Виберіть книжку для читання за розділами.',
+    'Choose an EPUB book from the list.': 'Виберіть книжку EPUB зі списку.',
+    'The active library changed. Reopen the EPUB book.':
+        'Активна бібліотека змінилася. Відкрийте книжку EPUB знову.',
+    'Opening EPUB book': 'Відкриття книжки EPUB',
+    'Listing EPUB books': 'Список книжок EPUB',
+    'EPUB reader: {error}': 'Читалка EPUB: {error}',
     'EPUB section': 'Розділ EPUB',
     'Section information': 'Відомості про розділ',
     'Extracted section text — unverified': 'Вилучений текст розділу — не перевірено',
@@ -248,8 +259,9 @@ class EbookReaderActions:
 
     def read(self, event=None):
         frame = self.frame
+        tr = dialog_translator(frame, _EPUB_UK)
         if frame.working:
-            frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
             return
         try:
             workspace = frame._workspace()
@@ -265,20 +277,20 @@ class EbookReaderActions:
                 if not current_scope() or frame.cancel_event.is_set():
                     return
                 if not books:
-                    frame.report('This library has no imported EPUB books. Choose Library, Import books first.')
+                    frame.report(tr('This library has no imported EPUB books. Choose Library, Import books first.'))
                     return
-                index = self.dialogs.choose(frame, 'Read EPUB book', 'Choose a book to read by section.',
+                index = self.dialogs.choose(frame, tr('Read EPUB book'), tr('Choose a book to read by section.'),
                     [f'{i}. {book.title} — {book.author}' + (f' — {book.edition}' if book.edition else '')
                      for i, book in enumerate(books, 1)])
                 if index is None or not current_scope():
                     return
                 if type(index) is not int or not 0 <= index < len(books):
-                    raise ValueError('Choose an EPUB book from the list.')
+                    raise ValueError(tr('Choose an EPUB book from the list.'))
                 book = books[index]
 
                 def load(position):
                     if not current_scope():
-                        raise ValueError('The active library changed. Reopen the EPUB book.')
+                        raise ValueError(tr('The active library changed. Reopen the EPUB book.'))
                     return read_ebook_section(library, workspace, book.edition_id, book.revision, position,
                         authorized_topic=topic, cancelled=frame.cancel_event.is_set)
 
@@ -289,12 +301,12 @@ class EbookReaderActions:
                     if current_scope() and not frame.working and frame.choice.IsEnabled():
                         frame.choice.SetFocus()
 
-                frame.run_job('Opening EPUB book', lambda: load(1), opened)
+                frame.run_job(tr('Opening EPUB book'), lambda: load(1), opened)
 
-            frame.run_job('Listing EPUB books', lambda: list_ebooks(library, workspace,
+            frame.run_job(tr('Listing EPUB books'), lambda: list_ebooks(library, workspace,
                 authorized_topic=topic, cancelled=frame.cancel_event.is_set), chosen)
         except Exception as exc:
-            frame.report(f'EPUB reader: {exc}')
+            frame.report(tr('EPUB reader: {error}', error=str(exc)))
 
 
 def install_ebook_reader(frame):

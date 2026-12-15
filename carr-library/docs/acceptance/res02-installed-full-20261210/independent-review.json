@@ -1,0 +1,142 @@
+{
+  "schema": "resonance-installed-classifier-independent-review/1",
+  "status": "APPROVE_QUALIFICATION_SOURCE_NOT_NATIVE_ACCEPTANCE",
+  "reviewer": "/root/finish_d13_d18",
+  "recorded_utc": "2026-12-10",
+  "source_commit": "685521ed8a7afb89d0f65c459678b1ee07a15caa",
+  "remote_commit": "66409e2959bd75e3ee569023ee63b1129b14a33f",
+  "exact_tree": "676790a8ade96880c6f18dfb7f342cf3738ae1b9",
+  "postimages": [
+    {
+      "path": "carr-library/scripts/fixtures/res02-langid-clauses-20261207.json",
+      "git_blob": "c20a771d1d9c3ba8b6d433664324ac7495831165",
+      "sha256": "c779f7a60aeedea4737485ca2d37dcfc80f86381bd1490d873deefc69e89fa38"
+    },
+    {
+      "path": "carr-library/scripts/res02_full_classifier_probe.py",
+      "git_blob": "c425b14592f799a6de60584109799564ac5beef0",
+      "sha256": "178cc53b39a51e8ae54c6b18e93aba0f709933264efb3ce94fe62fd9ccb8a2bf"
+    },
+    {
+      "path": "carr-library/scripts/res02_full_reader_session_probe.py",
+      "git_blob": "381a46e2dedc2f804f903655a10ea4b8d748f0e8",
+      "sha256": "1cee8bc4b3eb517c5202083f4b2fe917f5cb35d813887c89aede54ab317f942d"
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_reader_classifier.py",
+      "git_blob": "b72b21268cfd608318e40184106c4032e2e02b0f",
+      "sha256": "2e977df5c81bdcf4a8c4a0aab87567ad0a93e4140ec12e1c96472601d5016e96"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_reader_classifier.py",
+      "git_blob": "43e7618d673ffc3799b4376cbb21ae3247ceda0c",
+      "sha256": "77ae7f508ef38d5d1ff8f3d85b020e06daca88be28d5c88bad426e2399886195"
+    }
+  ],
+  "blocking_findings": [],
+  "code_review": {
+    "dual_identity": "Exact 40-hex APP and PROBE commits; checkout HEAD must equal PROBE. Git diff against APP covers entire src/bootstrap/pyproject and FULL roots/lock/SBOM, while all nine qualifier/helper/fixture/dependency inputs are pinned to PROBE before and after. Bundle source_commit and source_tree must equal APP and its Git tree. Qualifier-only additions do not relabel changed application bytes.",
+    "installed_imports": "Native Windows CPython3.11 isolated -I -B without optimization; sys.executable and sys.prefix must resolve to this bundle .venv. Completion marker required. Exactly one wheel record must own imported carr_library outside checkout; actual root must equal this bundle site-packages. Every executed carr_library module is checked for its exact installed path and hash equality to the admitted source. Historical callable oracles contain no checkout sys.path insertion.",
+    "full_profile": "Runtime SBOM must equal both bundle manifest digest and reviewed FULL SBOM. Generated install.lock is bound to the manifest; selected py3langid0.4.0/numpy2.3.5/filelock3.29.0 versions and wheel hash pins must belong to reviewed FULL roots/lock/SBOM. Dependency module origins must match distribution paths within the selected installed site-packages. Legacy langid and external detector override are refused.",
+    "model_binding": "Installed detector inventory must equal exact source and contain the fixed f4f4a2c3 model digest. Actual py3langid model and implementation bytes are hashed against every pinned inventory entry before execution and rehashed after. Application/filelock/metadata snapshots and bundle manifest are also rechecked after.",
+    "historical_oracles": "Independently hashed both original raw Git blobs, compared all oracle AST statements and SyntheticEngine, and verified the complete original fixture byte hash plus all ten source digests. Exact returned classifier158 and reader365 receipts are required; abbreviated/extra/failed receipts are refused. No threshold, held-out sample, expected language/span, restart or cleanup assertion changed.",
+    "missing_component_control": "A separate -I -S -B child receives byte-verified copies of the installed app and filelock only, with links refused and bounded inventory. Real absence of langid/py3langid/numpy and py3langid distribution is checked. It exercises actionable failure, uncached missing classifier, no PCM request/cursor movement, then explicit voice success and PCM cleanup. Exactly16 ordered checks are required; no ranker mock and no original-install mutation.",
+    "network": "Parent and child Python audit guards prove DNS/socket blocking then require no subsequent attempted events. The native job still supplies its independently owned OS egress isolation; these Python guards are not represented as an OS network sandbox.",
+    "scope": "Actual classifier and actual SpeechSession control flow are qualified; PCM deliberately remains synthetic. Voice acoustics, native playback, physical keyboard and NVDA are explicitly NOT_RUN."
+  },
+  "independent_oracle_identity": [
+    {
+      "original": "res02-original-classifier.py",
+      "original_git_blob": "0503b8d6ca858c11f22c193fcc7a76835ff0e8a6",
+      "adapted": "res02_full_classifier_probe.py",
+      "oracle_ast_sha256": "c03eb96eb06327d267c2ceb504371aab835ebba6061e2b5331b6f2fe12627753",
+      "oracle_ast_exact": true
+    },
+    {
+      "original": "res02-original-session.py",
+      "original_git_blob": "cafa528a3b7d7e49f67811b5078688359f3fc091",
+      "adapted": "res02_full_reader_session_probe.py",
+      "oracle_ast_sha256": "08b9ac8f4f6f2aa8c4c29186115920c0242f4c9a229d2bb85d42d887f40afdd2",
+      "oracle_ast_exact": true,
+      "synthetic_engine_ast_sha256": "d48a28def44e6989716b06e96301a8e8efe59402e192f11d20c18b595187de4d"
+    }
+  ],
+  "fixture": {
+    "sha256": "c779f7a60aeedea4737485ca2d37dcfc80f86381bd1490d873deefc69e89fa38",
+    "records": 10,
+    "spans": 22
+  },
+  "existing_linux_preflight_independently_rehashed": {
+    "json_sha256": "3de1ad96e425fb67673bf198d520ee52fa0f4a769b1b13903df835469a39c861",
+    "log_sha256": "901899be0690317ac28bfddea52fd728c5f60e5683c926653455f54bbce0d787",
+    "application_commit": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e",
+    "wheel_sha256": "44b50d8a23c49308b12c51a389c846c4df7431855107a9928b2cfc50b95e22b9",
+    "rows": 523,
+    "unique_rows": 523,
+    "all_equal_and_true": true,
+    "classifier_checks": 158,
+    "reader_session_checks": 365,
+    "native_windows": "NOT_RUN",
+    "installed_full_profile": "NOT_RUN"
+  },
+  "source_contract_receipt_review": {
+    "res02-classifier-source-contracts.log": {
+      "bytes": 106,
+      "sha256": "8f2bd2a028b529b502560a5e5e8a9f14e7de3dde8733cc303a6293319d3d7229"
+    },
+    "res02-classifier-source-contracts.xml": {
+      "bytes": 2524,
+      "sha256": "3f7853044ee845d228ba94e66f59c61d47fe5c123e916d76ce8f293518337023"
+    },
+    "res02-classifier-source-negative.json": {
+      "bytes": 73638,
+      "sha256": "1c4f70da33901b5ef1e30a1937b88836005a6808019173b78e4d90297676921e"
+    },
+    "junit": {
+      "testcase_nodes": 13,
+      "suite_tests_attribute_including_subtests": 26,
+      "source_methods": 13,
+      "subtests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "counting": "Pytest JUnit emits 13 testcase nodes and tests=26 including 13 subtests; primary stdout confirms13+13, not26 distinct methods."
+    },
+    "negative": {
+      "source_only": true,
+      "status": "PASS",
+      "checks": 16,
+      "ranker_mocks": false,
+      "synthetic_pcm_only": true,
+      "copied_files": 610,
+      "executed_modules": 40
+    },
+    "provenance": "Separately captured source-only receipt rerun reported by owner after original primary-tool run; not a reconstruction of its first stdout and not Windows installed qualification. Reviewer performed no new test execution."
+  },
+  "bundle_layout_review": {
+    "compatible": true,
+    "actual_bundle": "Use setup_local_install result bundle, normally owner-output/bundle; not the outer first-party package or uninstalled assembled core.",
+    "required_paths": [
+      "bundle-manifest.json",
+      "runtime-sbom.cdx.json",
+      "install.lock",
+      ".venv/.installation-complete",
+      ".venv/Scripts/python.exe",
+      ".venv/Lib/site-packages/carr_library"
+    ],
+    "owner_base": "Reviewed res10_private_package assemble --owner-base selects the FULL55-pin windows-semantic lock/SBOM even without MiniLM model/audio. The minimal same-wheel owner-base installation is compatible with this classifier profile.",
+    "reuse_boundary": "If APP33d3 differs from donor runtime, compose the five unchanged qualifier additions onto exact APP33d3 and record new PROBE. Entire application/dependency byte equality is mandatory; do not broaden the diff allowlist.",
+    "native_owner": "/root/finish_d07_d12 owns one bounded exact-wheel Windows installation and native classifier run; reviewer did not repeat owner work."
+  },
+  "review_execution": {
+    "read_only_ast_hash_source_and_receipt_assertions": "PASS",
+    "new_product_test_runs": 0,
+    "new_model_inference_calls": 0,
+    "new_native_runs": 0
+  },
+  "remaining": [
+    "Run and review exact Windows installed FULL 158+365 and actual copied-installed negative16 under the chosen APP/PROBE identities.",
+    "Do not count Linux extracted-wheel preflight or source-copy negative control as native installed acceptance.",
+    "This qualifier alone does not close whole D16, D18, Plan6, Plan8 or final product acceptance."
+  ]
+}

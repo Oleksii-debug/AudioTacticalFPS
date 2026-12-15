@@ -177,4 +177,3 @@ def test_rehashed_html_language_change_is_rejected(exported, before, after):
     write_json(folder / 'translation-provenance.json', report)
     with pytest.raises(RuntimeError, match='Current structured HTML'):
         verify(folder, job, parts)
-

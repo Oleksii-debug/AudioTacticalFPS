@@ -32,6 +32,7 @@ from .ingest.source_profiles import (profile_from_value, profile_from_config,
                                     inspect_source, is_large, PdfProfile, MAX_TEXT_FRAGMENTS)
 from .backup_capacity import capacity, pending_capacity, LARGE_SOURCE_PROFILE
 from .audio.jobs import verified_reader, file_identity, _close_stage_resource
+from .audio.media_conversion import _cancellation_queries
 from .native_file_metadata import identity_timestamp_ns
 from .ingest.worker import FIELDS, MAX_REQUEST, MAX_REVIEWS
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
@@ -128,9 +129,11 @@ def _read(path, maximum, *, cancelled=lambda: False):
         _check(cancelled)
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('Pending import file changed during read.')
+        # Keep the final Stop probe inside the verified read lease. A
+        # non-cancelling callback can still replace or rewrite this record.
+        _check(cancelled)
     if len(raw) != before.st_size or _stamp(regular(path)) != _stamp(before):
         raise ValueError('Pending import file changed during read.')
-    _check(cancelled)
     return raw
 
 
@@ -195,7 +198,8 @@ def _verify_written(path, expected, cancelled):
     actual = _entry(path, path.name, cancelled)
     if (actual['size_bytes'], actual['sha256']) != (expected['size_bytes'], expected['sha256']):
         raise ValueError('Written pending import checksum mismatch.')
-    _check(cancelled)
+    # _entry already checked Stop inside its verified read lease. Do not
+    # dispatch another callback after accepting the actual stage digest.
 
 
 def _entry(path, name, cancelled):
@@ -215,9 +219,11 @@ def _entry(path, name, cancelled):
             if size > before.st_size:
                 raise ValueError('Pending import file grew during hashing.')
             hashed.update(block)
+        # Settle the final callback before the shared reader checks identity
+        # and native change time; never return a digest after a later probe.
+        _check(cancelled)
     if _stamp(regular(path)) != _stamp(before) or size != before.st_size:
         raise ValueError('Pending import file changed during hashing.')
-    _check(cancelled)
     return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}
 
 
@@ -297,7 +303,7 @@ def _metadata(value, db, workspace):
         raise ValueError('Pending edition/work identity differs from the catalog.')
 
 
-def _result(value, workspace, edition, db, *, complete=False, asset=None):
+def _result(value, workspace, edition, db, *, complete=False, asset=None, request_id=None):
     if value is None and not complete:
         return
     if not isinstance(value, dict) or len(canonical(value).encode('utf-8')) > MAX_REQUEST:
@@ -314,6 +320,13 @@ def _result(value, workspace, edition, db, *, complete=False, asset=None):
                       'WHERE revision.id=? AND workspace=? AND edition=? AND asset=?',
                       (revision, workspace, edition, asset)).fetchone() is None:
             raise ValueError('Import completion has no matching sealed source publication.')
+        # V3/V4 predate the immutable receipt table. Receiptless historical
+        # revisions are still admissible, but a recorded request owns its seal.
+        if db.execute('PRAGMA user_version').fetchone()[0] >= 5:
+            receipt = db.execute('SELECT request_id FROM import_publication WHERE revision=?',
+                                 (revision,)).fetchone()
+            if receipt is not None and receipt[0] != request_id:
+                raise ValueError('Import completion has a foreign publication receipt.')
 
 
 def _request(record, request_id, data_dir, db):
@@ -361,10 +374,11 @@ def _request(record, request_id, data_dir, db):
                 or (record.get('job') is not None and candidate['revision'] != record['job'])):
             raise ValueError('Pending publication candidate has a foreign source or journal identity.')
     _result(record.get('result'), record['workspace'], record['metadata']['edition_id'], db,
-            complete=record['state'] == 'complete', asset=record.get('asset_sha256'))
+            complete=record['state'] == 'complete', asset=record.get('asset_sha256'),
+             request_id=request_id)
 
 
-def _batch(record, batch_id, data_dir, db):
+def _batch(record, batch_id, data_dir, db, *, requests=None):
     if (not isinstance(record, dict)
             or set(record) != (_BATCH_KEYS if record.get('version') == 1 else _BATCH_V2_KEYS)
             or type(record['version']) is not int or record['version'] not in (1, 2)
@@ -407,9 +421,28 @@ def _batch(record, batch_id, data_dir, db):
         _metadata(dict(title=row['title'], authors=[], language=None, edition=None, volume=None,
                        collections=record['collections'], work_id=row['work_id'], edition_id=row['edition_id']),
                   db, record['workspace'])
-        _result(row['result'], record['workspace'], row['edition_id'], db,
+        result = row['result']
+        if row['state'] == 'complete' and isinstance(result, dict) and 'id' not in result:
+            # Older batch summaries may omit the revision. Do not select an
+            # arbitrary sealed publication or rewrite the historical row.
+            # Only the exact separately validated completed request, with its
+            # immutable receipt, can supply the missing revision authority.
+            request = (requests or {}).get(row['request_id'])
+            authority = request.get('result') if isinstance(request, dict) else None
+            if (not isinstance(authority, dict) or request.get('state') != 'complete'
+                    or authority.get('state') != 'complete' or not _hash(authority.get('id'))
+                    or request.get('workspace') != record['workspace']
+                    or request.get('metadata', {}).get('edition_id') != row['edition_id']
+                    or request.get('asset_sha256') != row['manifest']['sha256']
+                    or db.execute('PRAGMA user_version').fetchone()[0] < 5
+                    or db.execute('SELECT 1 FROM import_publication WHERE revision=? AND request_id=?',
+                                  (authority['id'], row['request_id'])).fetchone() is None):
+                raise ValueError('Minimal completed batch result has no exact request receipt.')
+            result = dict(result, id=authority['id'])
+        _result(result, record['workspace'], row['edition_id'], db,
                 complete=row['state'] == 'complete',
-                asset=row['manifest']['sha256'] if row['manifest'] is not None else None)
+                asset=row['manifest']['sha256'] if row['manifest'] is not None else None,
+                request_id=row['request_id'])
     for row in record['rows']:
         duplicate = row['duplicate_of']
         if duplicate is None:
@@ -600,28 +633,43 @@ def _checkpoint(checkpoint, job, ordinal, kind):
 
 
 def pending_roots(root, *, cancelled=lambda: False):
+    root = Path(root)
+    names = ('imports.sqlite', 'import-requests', 'import-batches')
     roots = []
-    for name in ('imports.sqlite', 'import-requests', 'import-batches'):
+    for name in names:
         _check(cancelled)
-        if optional_present(Path(root) / name):
+        if optional_present(root / name):
             roots.append(name)
+    # Stop can dispatch an import operation after an earlier root was checked.
+    _check(cancelled)
+    if tuple(name for name in names if optional_present(root / name)) != tuple(roots):
+        raise ValueError('Pending import roots changed during discovery; retry.')
     return tuple(roots)
 
 
 def _inventory(root, *, cancelled=lambda: False):
+    """Settle the bounded inventory after all caller Stop callbacks."""
+    found = _scan_inventory(root, cancelled=cancelled)
+    # The last probe can dispatch a writer after discovery. Reuse the same
+    # bounded scanner without dispatching callbacks in the settlement pass.
+    if _scan_inventory(root, cancelled=lambda: False) != found:
+        raise ValueError('Pending import inventory changed during discovery; retry.')
+    return found
+
+
+def _scan_inventory(root, *, cancelled):
     """Bound and cancel discovery, including names skipped as transient."""
     found = {}
     scanned = 0
 
-    def entries(directory):
+    def entries(directory, children):
         nonlocal scanned
-        with os.scandir(directory) as children:
-            for child in children:
-                _check(cancelled)
-                scanned += 1
-                if scanned > MAX_SCAN_ENTRIES:
-                    raise ValueError('Too many pending import directory entries.')
-                yield directory / child.name
+        for child in children:
+            _check(cancelled)
+            scanned += 1
+            if scanned > MAX_SCAN_ENTRIES:
+                raise ValueError('Too many pending import directory entries.')
+            yield directory / child.name
 
     for name in ('import-requests', 'import-batches'):
         _check(cancelled)
@@ -630,34 +678,38 @@ def _inventory(root, *, cancelled=lambda: False):
             continue
         local_path(directory, exists=True)
         regular(directory, directory=True)
-        for path in entries(directory):
-            if path.name == 'reviews' and name == 'import-requests':
-                regular(path, directory=True)
-                for review in entries(path):
-                    info = regular(review)
-                    if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
-                        continue
-                    if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
-                        raise ValueError('Unrecognized pending review journal file.')
-                    found[review.relative_to(root).as_posix()] = _stamp(info)
-                    if len(found) > MAX_FILES:
-                        raise ValueError('Too many pending import sidecars.')
-                continue
-            info = regular(path)
-            if re.fullmatch('[0-9a-f]{32}(?:-[0-9a-f]{32})?\\.tmp|[0-9a-f]{32}\\.lock', path.name):
-                continue
-            if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
-                raise ValueError('Unrecognized pending import journal file.')
-            found[path.relative_to(root).as_posix()] = _stamp(info)
-            if len(found) > MAX_FILES:
-                raise ValueError('Too many pending import sidecars.')
+        with _close_stage_resource(os.scandir(directory), label='Pending live inventory') as children:
+            for path in entries(directory, children):
+                if path.name == 'reviews' and name == 'import-requests':
+                    regular(path, directory=True)
+                    with _close_stage_resource(os.scandir(path), label='Pending live inventory') as reviews:
+                        for review in entries(path, reviews):
+                            info = regular(review)
+                            if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
+                                continue
+                            if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
+                                raise ValueError('Unrecognized pending review journal file.')
+                            found[review.relative_to(root).as_posix()] = _stamp(info)
+                            if len(found) > MAX_FILES:
+                                raise ValueError('Too many pending import sidecars.')
+                    continue
+                info = regular(path)
+                if re.fullmatch('[0-9a-f]{32}(?:-[0-9a-f]{32})?\\.tmp|[0-9a-f]{32}\\.lock', path.name):
+                    continue
+                if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
+                    raise ValueError('Unrecognized pending import journal file.')
+                found[path.relative_to(root).as_posix()] = _stamp(info)
+                if len(found) > MAX_FILES:
+                    raise ValueError('Too many pending import sidecars.')
     _check(cancelled)
     return found
 
 
 def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_files=None):
     requests, batches, reviews = {}, {}, {}
-    for name in sorted(names):
+    # Validate the request sidecars before their dependent batch summaries.
+    # All records still undergo the same manifest-bound read and validation.
+    for name in sorted(names, key=lambda item: (item.startswith('import-batches/'), item)):
         _check(cancelled)
         if name == 'imports.sqlite' or name.startswith('originals/'):
             continue
@@ -677,7 +729,7 @@ def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_fil
         value = _decode(raw)
         _check(cancelled)
         if batch:
-            _batch(value, path.stem, data_dir, db)
+            _batch(value, path.stem, data_dir, db, requests=requests)
             batches[path.stem] = value
         elif review:
             reviews[path.stem] = value
@@ -1178,7 +1230,7 @@ def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None
     while pending:
         _check(cancelled)
         directory = pending.pop()
-        with os.scandir(directory) as children:
+        with _close_stage_resource(os.scandir(directory), label='Pending component inventory') as children:
             for entry in children:
                 _check(cancelled)
                 count += 1
@@ -1223,8 +1275,10 @@ def _needs_final_pending_digest():
 
 
 @contextmanager
-def _admitted_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+def _admitted_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False,
+                                content_cancelled=None):
     """Retain the journal lease and settled inventory through an outer commit."""
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     actual = _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths)
     if set(actual) != {item['filename'] for item in records}:
         raise ValueError('Published pending import inventory mismatch.')
@@ -1236,6 +1290,7 @@ def _admitted_published_pending(root, records, *, restored_paths=None, cancelled
         # A Stop callback can dispatch a writer. Settle the inventory only after
         # the last such callback, without invoking it between individual members.
         def settle():
+            _check(content_cancelled)
             # NTFS change times can coincide even for different bytes. The
             # journal remains protected by its native lease; other members
             # need a final content check after the last external callback.
@@ -1243,18 +1298,22 @@ def _admitted_published_pending(root, records, *, restored_paths=None, cancelled
             if _needs_final_pending_digest():
                 for item in records:
                     name = item['filename']
-                    if name != 'imports.sqlite' and _entry(root / name, name, lambda: False) != item:
+                    if name != 'imports.sqlite' and _entry(root / name, name, content_cancelled) != item:
                         raise ValueError('Published pending import changed during verification.')
-            if _component_inventory(root, restored_paths=restored_paths) != actual:
+            if _component_inventory(root, restored_paths=restored_paths,
+                                    cancelled=content_cancelled) != actual:
                 raise ValueError('Published pending import changed during verification.')
+            _check(content_cancelled)
 
         _check(cancelled)
         yield settle
 
 
-def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False,
+                             content_cancelled=None):
     """Check exact final pending bytes before the enclosing commit marker."""
-    with _admitted_published_pending(root, records, restored_paths=restored_paths, cancelled=cancelled) as settle:
+    with _admitted_published_pending(root, records, restored_paths=restored_paths, cancelled=cancelled,
+                                    content_cancelled=content_cancelled) as settle:
         settle()
 
 

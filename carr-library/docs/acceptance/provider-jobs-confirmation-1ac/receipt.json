@@ -1,0 +1,83 @@
+{
+  "schema": "plan7-native-confirmation-source/1",
+  "status": "PASS_SOURCE_ONLY",
+  "parent": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+  "production_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+  "production_files": 570,
+  "production_unchanged": true,
+  "command": [
+    "/workspace/scratch/4785c6542793/plan7-venv/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "scripts/ci_check.py",
+    "--jobs",
+    "1",
+    "tests/ui/test_provider_jobs_native.py"
+  ],
+  "working_directory": "/workspace/scratch/4785c6542793/provider-confirmation-readiness/carr-library",
+  "suite": "tests/ui/test_provider_jobs_native.py",
+  "passed": 73,
+  "failed": 0,
+  "skipped": 0,
+  "source_log_sha256": "5cdd5991dcb85c429516d862b93e22bbdee54498ea08b0fb8043498fbeb51b70",
+  "files": {
+    "carr-library/tests/ui/native_api_connections_smoke.py": {
+      "git_blob": "09cc978c6dddd9dbae2ec8cce348438989a42659",
+      "sha256": "03c0228595838f4e964cf7cbf652699b09a76412709709fa1380cd380f2cb280"
+    },
+    "carr-library/tests/ui/test_provider_jobs_native.py": {
+      "git_blob": "6ed66b663a5c08df1d1d9b68e2d5a45d8647dff2",
+      "sha256": "69e6593850732ee3b6588c4de2c8b6b911de6a76073550d895528226a83b833b"
+    }
+  },
+  "original_title_only_reproductions": [
+    {
+      "title": "Approve the complete provider plan",
+      "original_admission_seconds": 12,
+      "old_title_predicate_accepts_before_button_observation": true
+    },
+    {
+      "title": "Погодити весь план запитів",
+      "original_admission_seconds": 12,
+      "old_title_predicate_accepts_before_button_observation": true
+    }
+  ],
+  "native_acceptance": "NOT_RUN",
+  "previous_native_run": 48354223180,
+  "previous_native_outcome": "FAIL",
+  "previous_first_checks": 101,
+  "previous_artifacts": {
+    "en": {
+      "id": 16309114545,
+      "sha256": "10872f02e0aff75d2762656c0c26877a08e5d66d8804b93beee74b292289946a"
+    },
+    "uk": {
+      "id": 16312261674,
+      "sha256": "884ebd528b232bdeec0450caebb035a5cb9302847da9a44c064bd932ebeeb5b0"
+    }
+  },
+  "boundaries": {
+    "title_pair_and_default_no_seconds": 12,
+    "actual_speech_seconds": 15,
+    "failure_only_backstop_seconds": 5,
+    "backstop_cancel": "only after complete failed cleanup and fsynced failed result",
+    "failure_cleanup": "existing exact owned semantic No helper, never affirmative or acceptance evidence"
+  },
+  "jobs_reader_unchanged": true,
+  "all_prior_contracts_ast_unchanged": true,
+  "prior_module_passed": 71,
+  "added_contract_cases": 2,
+  "source_inventory_sha256": "db5d53600d3884641ed55c628be24d3ef94ffec0992bcc3b13cda3dcc01f0355",
+  "source_inventory_files": 570,
+  "source_inventory_python_files": 500,
+  "production_and_workflows_equal_parent": true,
+  "original_1ac_contract_cases": 51,
+  "qualification_parent": "c95b45844914da18b089a87f9cff6fc227d3d2d7",
+  "all_prior_71_contracts_ast_unchanged": true,
+  "backstop_arm_regressions": [
+    "construction failure preserves checkpoint and exits1",
+    "start failure preserves checkpoint and exits1"
+  ]
+}

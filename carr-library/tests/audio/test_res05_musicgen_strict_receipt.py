@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import wave
 import pytest
 from carr_library.audio import music
+from tests.audio.musicgen_float_fixture import float_wave
 
 GOOD = b'{"engine":"musicgen","frames":8000,"sample_rate":8000,"channels":1}'
 
@@ -38,7 +39,7 @@ def test_valid_receipt(monkeypatch,tmp_path,reply):
     out,calls=run_chunk(monkeypatch,tmp_path,reply)
     with wave.open(str(out),'rb') as wav:
         assert (wav.getnframes(),wav.getframerate(),wav.getnchannels())==(8000,8000,1)
-    assert len(calls)==2
+    assert len(calls)==3  # worker, native true-peak measurement, conversion
     assert (tmp_path/'out.neural.wav').read_bytes()==b'untouched sibling'
     assert not list(tmp_path.glob('.musicgen-*'))
 
@@ -82,14 +83,13 @@ def run_chunk(monkeypatch,tmp_path,reply,case=None):
             assert all(env[key] != str(tmp_path / 'outside-cache') for key in aliases)
             assert __import__('os').environ['HF_HUB_CACHE'] == str(tmp_path / 'outside-cache')
             assert request['duration']==1.0 and request['seed']==17
-            with wave.open(str(raw),'wb') as stream:
-                stream.setparams((1,2,8000,0,'NONE','not compressed'))
-                stream.writeframes(b'\x00\x10'*(100 if case=='too_short' else 8000))
+            float_wave(raw, [.125] * (100 if case=='too_short' else 8000), 1)
             if case=='truncated':raw.write_bytes(raw.read_bytes()[:-2])
             stopped=case=='cancel'
             return reply
         assert not stopped
-        return subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=10).stdout
+        result = subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=10)
+        return result.stderr if kwargs.get('return_stderr') else result.stdout
     monkeypatch.setattr(music,'_run',run)
     music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
     return out,calls

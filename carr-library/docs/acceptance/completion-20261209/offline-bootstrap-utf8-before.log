@@ -1,0 +1,95 @@
+RUN: required suite: tests/packaging/test_install_bytecode.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_application_and_diagnostic_launchers_do_not_modify_runtime 
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_application_and_diagnostic_launchers_do_not_modify_runtime PASSED [  7%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_direct_installer_disables_bytecode_before_importing_venv PASSED [ 15%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime 
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime PASSED [ 23%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_native_dependency_failure_prevents_application_and_success_message PASSED [ 30%]
+tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy FAILED [ 38%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[None] PASSED [ 46%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[ensurepip] PASSED [ 53%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[pip] PASSED [ 61%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[pip-check] PASSED [ 69%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[carr_library.native_checks] PASSED [ 76%]
+tests/packaging/test_install_bytecode.py::test_install_completion_lifecycle[carr_library] PASSED [ 84%]
+tests/packaging/test_install_bytecode.py::test_launcher_requires_completion_before_python[ResearchLibrary.cmd] PASSED [ 92%]
+tests/packaging/test_install_bytecode.py::test_launcher_requires_completion_before_python[CheckInstallation.cmd] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ InstallBytecodeTests.test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy _
+
+self = <test_install_bytecode.InstallBytecodeTests testMethod=test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy>
+
+    def test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy(self):
+        original_builder = venv.EnvBuilder
+        with tempfile.TemporaryDirectory(prefix='real-bootstrap-') as temp:
+            root = Path(temp)
+            bundle = fixture(root / 'bundle')
+            completed = self.run_installer(bundle, launcher_flags('Install.cmd')[0],
+                python_settings={'PYTHONUTF8': '0', 'PYTHONIOENCODING': 'ascii:strict'})
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            operations = [json.loads(line) for line in
+                          (bundle / 'child-processes.jsonl').read_text().splitlines()]
+            bootstrap, = [row for row in operations if row['stage'] == 'bootstrap_runtime_probe']
+            log = root / 'bootstrap-processes.jsonl'
+    
+            class RecordingBuilder(original_builder):
+                def setup_python(self, context):
+                    super().setup_python(context)
+                    self.executable = context.env_exec_cmd
+                    site_packages = Path(self._venv_path(context.env_dir, 'purelib'))
+                    site_packages.mkdir(parents=True, exist_ok=True)
+                    (site_packages / 'bootstrap_probe.py').write_text('VALUE = 1\n')
+                    (site_packages / 'sitecustomize.py').write_text(
+                        'import json, os, sys, bootstrap_probe\n'
+                        'with open(' + repr(str(log)) + ', "a", encoding="utf-8") as stream:\n'
+                        '    stream.write(json.dumps({"dont_write": sys.dont_write_bytecode, '
+                        '"isolated": bool(sys.flags.isolated), "no_user_site": bool(sys.flags.no_user_site), '
+                        '"safe_path": bool(sys.flags.safe_path), "utf8_mode": sys.flags.utf8_mode, '
+                        '"stdout_encoding": sys.stdout.encoding, '
+                        '"python_utf8": os.environ.get("PYTHONUTF8"), '
+                        '"python_io_encoding": os.environ.get("PYTHONIOENCODING")}) + "\\n")\n')
+    
+            builder = RecordingBuilder(with_pip=False, clear=False, symlinks=False)
+            builder.create(root / 'venv')
+            environment = {k: v for k, v in os.environ.items()
+                           if not k.upper().startswith(('PYTHON', 'PIP_'))}
+            environment.update(bootstrap['variables'])
+            temporary = root / 'Тимчасові файли Резонанс Ω'
+            temporary.mkdir()
+            environment.update(TEMP=str(temporary), TMP=str(temporary), TMPDIR=str(temporary))
+            # These options and controlled variables came from executing the
+            # actual installer; now exercise real ensurepip and its nested pip.
+            subprocess.run([builder.executable, *bootstrap['flags'], *bootstrap['arguments']],
+                           check=True, capture_output=True, text=True, encoding='utf-8',
+                           env=environment, timeout=60)
+            records = [json.loads(line) for line in log.read_text().splitlines()]
+            self.assertGreaterEqual(len(records), 2, records)
+            self.assertTrue(all(row['dont_write'] and row['no_user_site'] and row['safe_path']
+                                for row in records), records)
+>           self.assertTrue(all(row['python_utf8'] == '1' and row['utf8_mode'] == 1
+                                and row['stdout_encoding'].lower().replace('-', '') == 'utf8'
+                                and row['python_io_encoding'] is None for row in records), records)
+E           AssertionError: False is not true : [{'dont_write': True, 'isolated': False, 'no_user_site': True, 'safe_path': True, 'utf8_mode': 1, 'stdout_encoding': 'utf-8', 'python_utf8': None, 'python_io_encoding': None}, {'dont_write': True, 'isolated': False, 'no_user_site': True, 'safe_path': True, 'utf8_mode': 0, 'stdout_encoding': 'utf-8', 'python_utf8': None, 'python_io_encoding': None}]
+
+tests/packaging/test_install_bytecode.py:292: AssertionError
+------------- generated xml file: /tmp/carr-ci-rmcvss57/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.26s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy
+0.52s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_installer_launcher_first_and_repeat_run_preserve_runtime
+0.28s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_direct_installer_disables_bytecode_before_importing_venv
+0.14s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_native_dependency_failure_prevents_application_and_success_message
+0.09s call     tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_application_and_diagnostic_launchers_do_not_modify_runtime
+=========================== short test summary info ============================
+FAILED tests/packaging/test_install_bytecode.py::InstallBytecodeTests::test_real_venv_ensurepip_and_nested_pip_inherit_bytecode_policy - AssertionError: False is not true : [{'dont_write': True, 'isolated': False, 'no_user_site': True, 'safe_path': True, 'utf8_mode': 1, 'stdout_encoding': 'utf-8', 'python_utf8': None, 'python_io_encoding': None}, {'dont_write': True, 'isolated': False, 'no_user_site': True, 'safe_path': True, 'utf8_mode': 0, 'stdout_encoding': 'utf-8', 'python_utf8': None, 'python_io_encoding': None}]
+=============== 1 failed, 12 passed, 6 subtests passed in 3.45s ================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/packaging/test_install_bytecode.py: junit_passed=12, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=3.81
+Required suites complete: 1; passed=0; failed=1

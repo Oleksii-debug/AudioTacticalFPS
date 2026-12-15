@@ -1,0 +1,339 @@
+name: Resonance reader, Studio and first-party wheel qualification
+
+on:
+  push:
+    branches: ['resfinish/usability-7d77-20261209']
+    paths:
+      - '.github/workflows/resfinish-usability-7d77.yml'
+      - '.gitattributes'
+      - 'carr-library/src/**'
+      - 'carr-library/tests/**'
+      - 'carr-library/scripts/**'
+      - 'carr-library/packaging/**'
+      - 'carr-library/bootstrap/**'
+      - 'carr-library/pyproject.toml'
+      - 'carr-library/MANIFEST.in'
+      - 'carr-library/.gitattributes'
+      - 'carr-library/docs/RUNNING.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resfinish-usability-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-and-native:
+    name: ${{ matrix.os }} / bounded source, reader handoff and Windows wheel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit source and create an isolated dependency environment
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, subprocess, venv
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == os.environ['EXPECTED_SOURCE']
+          results = root / 'usability-results'
+          results.mkdir(exist_ok=False)
+          paths = subprocess.check_output(['git', 'ls-files', '-z', '--', 'src', 'tests', 'scripts', 'packaging', 'bootstrap', 'pyproject.toml']).decode().split('\0')
+          inventory = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in paths if name}
+          assert inventory
+          (results / 'source-before.json').write_text(json.dumps({
+              'source_commit': actual,
+              'source_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),
+              'files': inventory,
+          }, indent=2) + '\n', encoding='utf-8')
+          runtime = Path(os.environ['RUNNER_TEMP']) / ('resfinish-usability-python-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          assert not runtime.exists()
+          venv.EnvBuilder(with_pip=True).create(runtime)
+          executable = runtime / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          with Path(os.environ['GITHUB_ENV']).open('a', encoding='utf-8') as env:
+              env.write('USABILITY_PYTHON=' + str(executable) + '\n')
+          PY
+      - name: Install only declared dependency wheels
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            "$USABILITY_PYTHON" -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes \
+              -r packaging/windows-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          else
+            "$USABILITY_PYTHON" -I -B -X utf8 - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install',
+              '--only-binary=:all:', *project['dependencies'], 'pytest==9.0.2'])
+          PY
+          fi
+          "$USABILITY_PYTHON" -I -B -X utf8 -m pip check
+          "$USABILITY_PYTHON" -I -B -X utf8 -m pip list --format=json > usability-results/dependencies.json
+          "$USABILITY_PYTHON" -I -B -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import json, os, platform, sys
+          from pathlib import Path
+          assert not list(metadata.distributions(name='universal-research-library'))
+          result = dict(source_commit=os.environ['EXPECTED_SOURCE'], phase='before_application_build', python=sys.version,
+              platform=platform.platform(), application_installed=False, application_build='NOT_RUN',
+              model_inference='NOT_RUN', speech_synthesis='NOT_RUN', nvda='NOT_RUN', physical_keyboard='NOT_RUN')
+          if os.name == 'nt':
+              import wx
+              assert metadata.version('wxPython') == '4.2.4'
+              result['wx'] = wx.version()
+          Path('usability-results/runtime.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require complete resource, reader and Studio regressions
+        id: source
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --jobs 1 \
+            tests/operations/test_resources.py \
+            tests/audio/test_sapi_inventory_deadline.py \
+            tests/ui/test_narration_editor.py tests/ui/test_live_reading.py \
+            tests/ui/test_res02_narration_editor_localization.py tests/reader/test_narration.py \
+            tests/test_reader_document_admission.py tests/reader/test_res02_document_native_freshness.py \
+            tests/ui/test_studio_voice_discovery_editing.py tests/ui/test_audio_studio.py \
+            tests/ui/test_audio_studio_entry_locale.py tests/ui/test_save_all_current_drafts.py \
+            tests/ui/test_audio_playback_controls.py tests/ui/test_managed_playback_queue.py \
+            tests/ui/test_res13_studio_progress_titles.py tests/ui/test_nvda_director_modal_cleanup.py \
+            tests/ui/test_nvda_owned_research.py \
+            tests/ui/test_audio_publication.py tests/ui/test_res13_studio_action_locale.py \
+            2>&1 | tee usability-results/source-tests.txt
+      - name: Require actual installed Windows SAPI voices and native fallback from source
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.source.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          SAPI_NATIVE_PHASE: source
+          SAPI_NATIVE_RECEIPT: ${{ github.workspace }}/carr-library/usability-results/sapi-native-source.json
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --jobs 1 \
+            tests/audio/test_sapi_inventory_native.py \
+            2>&1 | tee usability-results/sapi-native-source.txt
+      - name: Require actual Windows English source handoff
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.source.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 tests/ui/native_narration_source_handoff.py \
+            --native --source-commit "$EXPECTED_SOURCE" --language en --output usability-results/native-en.json \
+            2>&1 | tee usability-results/native-en.txt
+      - name: Require actual Windows Ukrainian source handoff
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.source.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 tests/ui/native_narration_source_handoff.py \
+            --native --source-commit "$EXPECTED_SOURCE" --language uk --output usability-results/native-uk.json \
+            2>&1 | tee usability-results/native-uk.txt
+      - name: Verify unchanged source and both required native receipts
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          root, results = Path.cwd(), Path('usability-results')
+          before = json.loads((results / 'source-before.json').read_text(encoding='utf-8'))
+          actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == before['source_commit'] == os.environ['EXPECTED_SOURCE']
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in before['files']}
+          assert after == before['files'], 'Tracked execution inputs changed.'
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'tests', 'scripts', 'packaging', 'bootstrap', 'pyproject.toml'])
+          (results / 'source-after.json').write_text(json.dumps({'source_commit': actual, 'unchanged': True, 'files': after}, indent=2) + '\n', encoding='utf-8')
+          if os.name == 'nt':
+              sapi = json.loads((results / 'sapi-native-source.json').read_text(encoding='utf-8'))
+              assert sapi['status'] == 'PASS' and sapi['phase'] == 'source'
+              assert sapi['source_commit'] == actual
+              assert sapi['engine_sha256'] == after['src/carr_library/audio/engines.py']
+              assert sapi['common_canonical_voice_ids'] and 'sapi5:default' not in sapi['common_canonical_voice_ids']
+              assert [row['case'] for row in sapi['cases']] == ['ordinary', 'primary-timeout-real-native-fallback']
+              assert all(row['voices'] and row['inventory_timeout_seconds'] == 10
+                         and row['synthesis_timeout_seconds'] == 300 for row in sapi['cases'])
+              assert sapi['cases'][1]['uses_native_worker'] is True
+              probe_hash = hashlib.sha256(Path('tests/ui/native_narration_source_handoff.py').read_bytes()).hexdigest()
+              for language in ('en', 'uk'):
+                  native = json.loads((results / ('native-' + language + '.json')).read_text(encoding='utf-8'))
+                  assert native['status'] == native['actual_native_wx'] == 'PASS'
+                  assert native['source_commit'] == actual and native['source_unchanged'] is True
+                  assert native['probe_sha256'] == probe_hash and native['language'] == language
+                  assert native['timeout_seconds'] == 30 and not native['failures']
+                  assert len(native['checks']) == len(set(native['checks'])) == 36
+                  assert native['owned_top_level_windows_remaining'] == 0
+                  assert [row['case'] for row in native['cases']] == ['unchanged', 'edited']
+                  assert all(row['status'] == 'PASS' and len(row['calls']) == len(row['button_events']) == 1 for row in native['cases'])
+          PY
+      - name: Build, verify and install only the exact first-party Windows wheel
+        id: wheel
+        if: ${{ success() && runner.os == 'Windows' }}
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 - <<'PY' 2>&1 | tee usability-results/wheel-install.txt
+          import hashlib, importlib.metadata, json, os, runpy, subprocess, sys
+          from pathlib import Path
+          root, results = Path.cwd().resolve(), Path('usability-results')
+          actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == os.environ['EXPECTED_SOURCE']
+          assert Path(sys.prefix).resolve().is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve())
+          assert not Path(sys.prefix).resolve().is_relative_to(root)
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          wheels = Path(os.environ['RUNNER_TEMP']) / ('resfinish-first-party-wheel-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          wheels.mkdir(exist_ok=False)
+          # The already hash-locked Windows test environment supplies the build
+          # tools. Do not fetch or include third-party wheels in this artifact.
+          subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', 'wheel', '--no-index',
+              '--no-deps', '--no-build-isolation', '--wheel-dir', str(wheels), '.'], check=True)
+          selected = list(wheels.iterdir())
+          assert len(selected) == 1 and selected[0].suffix == '.whl'
+          wheel = selected[0]
+          verify = runpy.run_path('packaging/source_wheel.py')['verify_application_wheel']
+          proof = verify(wheel, root.parent, actual)
+          assert proof['source_commit'] == actual
+          (results / 'wheel-source-proof.json').write_text(json.dumps(proof, indent=2) + '\n', encoding='utf-8')
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == proof['wheel_sha256']
+          subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', 'install', '--no-index',
+              '--no-deps', '--no-compile', str(wheel)], check=True)
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == proof['wheel_sha256']
+          subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', 'check'], check=True)
+          with (results / 'installed-packages.json').open('wb') as output:
+              subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', 'list', '--format=json'], stdout=output, check=True)
+          with Path(os.environ['GITHUB_ENV']).open('a', encoding='utf-8') as env:
+              env.write('USABILITY_WHEEL=' + str(wheel) + '\n')
+          PY
+      - name: Require the same contracts from isolated installed Windows packages
+        if: ${{ success() && runner.os == 'Windows' && steps.wheel.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 \
+            tests/operations/test_resources.py \
+            tests/audio/test_sapi_inventory_deadline.py \
+            tests/ui/test_narration_editor.py tests/ui/test_live_reading.py \
+            tests/ui/test_res02_narration_editor_localization.py tests/reader/test_narration.py \
+            tests/test_reader_document_admission.py tests/reader/test_res02_document_native_freshness.py \
+            tests/ui/test_studio_voice_discovery_editing.py tests/ui/test_audio_studio.py \
+            tests/ui/test_audio_studio_entry_locale.py tests/ui/test_save_all_current_drafts.py \
+            tests/ui/test_audio_playback_controls.py tests/ui/test_managed_playback_queue.py \
+            tests/ui/test_res13_studio_progress_titles.py tests/ui/test_nvda_director_modal_cleanup.py \
+            tests/ui/test_nvda_owned_research.py \
+            tests/ui/test_audio_publication.py tests/ui/test_res13_studio_action_locale.py \
+            2>&1 | tee usability-results/installed-tests.txt
+      - name: Require the installed package to enumerate actual Windows SAPI voices and fallback
+        if: ${{ success() && runner.os == 'Windows' && steps.wheel.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          SAPI_NATIVE_PHASE: installed
+          SAPI_NATIVE_RECEIPT: ${{ github.workspace }}/carr-library/usability-results/sapi-native-installed.json
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 \
+            tests/audio/test_sapi_inventory_native.py \
+            2>&1 | tee usability-results/sapi-native-installed.txt
+      - name: Admit the qualified first-party wheel and preserve its exact identity
+        id: admit_wheel
+        if: ${{ success() && runner.os == 'Windows' && steps.wheel.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$USABILITY_PYTHON" -I -B -X utf8 - <<'PY'
+          import hashlib, importlib, json, os, runpy, shutil, subprocess, sys
+          from pathlib import Path
+          root, results = Path.cwd().resolve(), Path('usability-results')
+          before = json.loads((results / 'source-before.json').read_text(encoding='utf-8'))
+          actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == before['source_commit'] == os.environ['EXPECTED_SOURCE']
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in before['files']}
+          assert after == before['files'], 'Tracked execution inputs changed after installed qualification.'
+          subprocess.check_call(['git', 'diff', '--exit-code', 'HEAD', '--', '.'])
+          packages = {name: Path(importlib.import_module(name).__file__).resolve().parent
+              for name in ('carr_library', 'bootstrap')}
+          assert all(path.is_relative_to(Path(sys.prefix).resolve()) and not path.is_relative_to(root)
+              for path in packages.values()), 'Installed qualification selected a package outside the isolated environment.'
+          identity = {}
+          exec(runpy.run_path('scripts/ci_check.py')['INSTALLED_IDENTITY'], identity)
+          files = identity['verify_packaged_python'](root, packages)
+          wheel = Path(os.environ['USABILITY_WHEEL'])
+          proof = json.loads((results / 'wheel-source-proof.json').read_text(encoding='utf-8'))
+          assert runpy.run_path('packaging/source_wheel.py')['verify_application_wheel'](wheel, root.parent, actual) == proof
+          sapi = json.loads((results / 'sapi-native-installed.json').read_text(encoding='utf-8'))
+          assert sapi['status'] == 'PASS' and sapi['phase'] == 'installed'
+          assert sapi['source_commit'] == actual
+          assert sapi['engine_sha256'] == after['src/carr_library/audio/engines.py']
+          assert Path(sapi['engine_path']).resolve() == packages['carr_library'] / 'audio/engines.py'
+          assert sapi['common_canonical_voice_ids'] and 'sapi5:default' not in sapi['common_canonical_voice_ids']
+          assert [row['case'] for row in sapi['cases']] == ['ordinary', 'primary-timeout-real-native-fallback']
+          assert all(row['voices'] and row['inventory_timeout_seconds'] == 10
+                     and row['synthesis_timeout_seconds'] == 300 for row in sapi['cases'])
+          assert sapi['cases'][1]['uses_native_worker'] is True
+          destination = results / 'wheels'
+          destination.mkdir(exist_ok=False)
+          copied = destination / wheel.name
+          shutil.copyfile(wheel, copied)
+          assert hashlib.sha256(copied.read_bytes()).hexdigest() == proof['wheel_sha256']
+          (results / 'wheel-qualification.json').write_text(json.dumps(dict(
+              status='PASS', scope='FIRST_PARTY_WHEEL_SELECTED_INSTALLED_CONTRACTS',
+              source_commit=actual, source_tree=proof['source_tree'],
+              application_version=proof['project_version'], wheel=wheel.name,
+              wheel_sha256=proof['wheel_sha256'], wheel_bytes=copied.stat().st_size,
+              installed_python_files=files, installed_package_roots={name: str(path) for name, path in packages.items()},
+              selected_contract_log='installed-tests.txt', source_unchanged=True,
+              source_native_handoff='PASS_EN_UK_SOURCE_ONLY',
+              source_native_sapi='PASS_REAL_INVENTORY_AND_NATIVE_FALLBACK',
+              installed_native='PASS_SAPI5_INVENTORY_AND_NATIVE_FALLBACK_ONLY',
+              nvda='NOT_RUN', physical_keyboard='NOT_RUN', model_inference='NOT_RUN',
+              speech_synthesis='NOT_RUN', third_party_dependency_payload='NOT_INCLUDED',
+              full_windows_bundle='NOT_BUILT', installed_product_release='NOT_CLAIMED'), indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Preserve qualification diagnostics without unadmitted wheels
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resfinish-usability-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/usability-results/
+            !carr-library/usability-results/wheels/**
+          if-no-files-found: error
+          retention-days: 7
+      - name: Deliver only the successfully admitted first-party wheel
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.admit_wheel.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-first-party-wheel-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/usability-results/wheels/*.whl
+            carr-library/usability-results/wheel-qualification.json
+            carr-library/usability-results/wheel-source-proof.json
+          if-no-files-found: error
+          retention-days: 7

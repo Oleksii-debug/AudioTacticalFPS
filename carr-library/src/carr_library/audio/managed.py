@@ -114,6 +114,11 @@ class ManagedProjects:
                 if previous is None:
                     publish_noreplace(temporary, selected, cancelled=check)
                 else:
+                    # The final cancellation callback may yield to other work.
+                    # Re-attest the saved bytes after it, without another caller
+                    # callback between this check and the replacement.
+                    if self._state(selected) != previous:
+                        raise ValueError('The saved project changed during Audio Studio save.')
                     os.replace(temporary, selected)
                 _sync_directory(selected.parent)
             finally:
@@ -121,16 +126,26 @@ class ManagedProjects:
                     temporary.unlink(missing_ok=True)
         return selected
 
-    def projects(self, *, metadata_budget=32 * 1024 ** 2):
+    def projects(self, *, metadata_budget=32 * 1024 ** 2, cancelled=lambda: False):
         """List owned documents for the keyboard chooser with a bounded metadata read."""
+        from .jobs import check_cancelled
+        check_cancelled(cancelled)
         if type(metadata_budget) is not int or metadata_budget <= 0:
             raise ValueError('A positive project metadata budget is required.')
         base = self.library / 'audio-projects'
         if not base.exists():
+            check_cancelled(cancelled)
             return ()
         checked_directory(base)
+        check_cancelled(cancelled)
+        directories = []
+        for directory in base.iterdir():
+            check_cancelled(cancelled)
+            directories.append(directory)
+        check_cancelled(cancelled)
         result, used = [], 0
-        for directory in sorted(base.iterdir()):
+        for directory in sorted(directories):
+            check_cancelled(cancelled)
             if not re.fullmatch('[0-9a-f]{32}', directory.name):
                 continue
             checked_directory(directory)
@@ -144,6 +159,7 @@ class ManagedProjects:
             if info.st_size == 0:
                 raise ValueError('A saved managed Audio Studio project is empty.')
             data = read_document(path, byte_budget=info.st_size)
+            check_cancelled(cancelled)
             if len(data) != info.st_size:
                 raise ValueError('A saved managed Audio Studio project changed during listing.')
             used += len(data)
@@ -152,4 +168,56 @@ class ManagedProjects:
                     or payload.get('project_id') != directory.name or not isinstance(payload.get('title'), str)):
                 raise ValueError('A saved managed Audio Studio project is invalid.')
             result.append((payload['title'], path))
+        check_cancelled(cancelled)
         return tuple(result)
+
+    def audio_favorites(self, *, metadata_budget=32 * 1024 ** 2, cancelled=lambda: False):
+        """Derive the library view from saved projects; no parallel catalog."""
+        from .asset_favorites import SavedFavorite, favorite_encoding, validate_favorites
+        from .jobs import check_cancelled
+        from .studio_document import document_output_settings, studio_plain
+        result, remaining = [], metadata_budget
+        check_cancelled(cancelled)
+        for title, path in self.projects(metadata_budget=metadata_budget, cancelled=cancelled):
+            check_cancelled(cancelled)
+            raw = read_document(path, byte_budget=remaining)
+            check_cancelled(cancelled)
+            remaining -= len(raw)
+            if remaining < 0:
+                raise ValueError('The audio favorites list exceeds its metadata budget.')
+            payload = decode_json(raw)
+            document_output_settings(payload, invalid_message='Invalid saved Audio Studio project.')
+            self.locate(path, payload['project_id'])
+            for value in validate_favorites(payload.get('asset_favorites', [])):
+                check_cancelled(cancelled)
+                result.append(SavedFavorite(payload['project_id'], studio_plain(payload['title'], 'project title', limit=256),
+                    hashlib.sha256(raw).hexdigest(), favorite_encoding(value)))
+            check_cancelled(cancelled)
+        check_cancelled(cancelled)
+        return tuple(result)
+
+    def resolve_audio_favorite(self, selected, *, cancelled=lambda: False):
+        """Re-read the exact saved metadata before using its retained local PCM."""
+        from .asset_favorites import SavedFavorite, favorite_encoding, validate_favorites
+        from .jobs import check_cancelled
+        from .studio_document import document_output_settings
+        if type(selected) is not SavedFavorite:
+            raise ValueError('Choose a saved favorite from the current library.')
+        _, document, audio = self.paths(selected.project_id)
+        check_cancelled(cancelled)
+        self.locate(document, selected.project_id)
+        raw = read_document(document, byte_budget=MAX_DOCUMENT_BYTES)
+        check_cancelled(cancelled)
+        if hashlib.sha256(raw).hexdigest() != selected.document_sha256:
+            raise ValueError('The saved favorite changed. Open the audio library again.')
+        payload = decode_json(raw)
+        document_output_settings(payload, invalid_message='Invalid saved Audio Studio project.')
+        if payload['project_id'] != selected.project_id or selected.encoded not in {
+                favorite_encoding(value) for value in validate_favorites(payload.get('asset_favorites', []))}:
+            raise ValueError('The selected favorite no longer belongs to this saved project.')
+        check_cancelled(cancelled)
+        # Ignore the old output_dir after a complete backup has been relocated.
+        value = selected.value
+        assets = checked_directory(audio / 'assets')
+        check_cancelled(cancelled)
+        return assets / value['clip']['asset'], value

@@ -113,11 +113,15 @@ def capture(library, source, kind, *, bookmark_ids=None, cancelled=lambda: False
             raise ValueError('Bookmark identities apply only to bookmark splitting.')
         contents = open_ebook(library, anchor['workspace'], anchor['edition'],
                               authorized_topic=source['source_topic'], cancelled=cancelled)
-        if (contents['revision'], contents['asset_sha256']) != (anchor['revision'], anchor['asset_sha256']):
+        check()
+        if (contents['workspace'], contents['edition_id'], contents['revision'], contents['asset_sha256']) != (
+                anchor['workspace'], anchor['edition'], anchor['revision'], anchor['asset_sha256']):
             raise ValueError('The retained EPUB heading inventory changed during review.')
         chapters = {}
         for row in contents['chapters']:
             _check(cancelled)
+            if row['ordinal'] in chapters:
+                raise ValueError('The retained EPUB heading inventory contains a duplicate position.')
             chapters[row['ordinal']] = row
         records = []
         for position in anchor['positions']:
@@ -169,7 +173,10 @@ def available_bookmarks(library, workspace, edition, *, topic=None, revision=Non
     from ..reader.reading_desk import ReadingDesk
     _check(cancelled)
     desk = ReadingDesk(library, workspace, edition, topic=topic, revision=revision, cancelled=cancelled)
-    rows = ReadingState(library.root).bookmarks(workspace, edition, cancelled=cancelled)
+    _check(cancelled)
+    state = ReadingState(library.root)
+    _check(cancelled)
+    rows = state.bookmarks(workspace, edition, cancelled=cancelled)
     # Stale entries remain visible as stale; they can never pass capture.
     result = []
     for bookmark in rows:

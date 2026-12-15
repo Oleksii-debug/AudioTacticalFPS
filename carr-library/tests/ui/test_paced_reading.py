@@ -44,11 +44,17 @@ def paced(view, monkeypatch, request):
     initial = (2, 7)
     current, ranges, restored = [source], [], []
     revoked = [False]
+    highlight_delay = [0.0]
+    highlight_hook = [None]
     def guard():
         if revoked[0]:
             raise ValueError('Source scope closed.')
     def highlight(first, last):
         ranges.append((first, last))
+        clock[0] += highlight_delay[0]
+        if highlight_hook[0] is not None:
+            callback, highlight_hook[0] = highlight_hook[0], None
+            callback()
         view.control.selection = (first, last)
     def restore():
         restored.append(True)
@@ -58,7 +64,7 @@ def paced(view, monkeypatch, request):
         guard=guard, wx_module=view.wx)
     result = SimpleNamespace(view=view, dialog=dialog, clock=clock, source=source,
         current=current, ranges=ranges, restored=restored, revoked=revoked, initial=initial,
-        focus=focus)
+        focus=focus, highlight_delay=highlight_delay, highlight_hook=highlight_hook)
     try:
         yield result
     finally:
@@ -347,3 +353,260 @@ def test_res13_paced_host_callback_status_uses_interface_locale(paced, english, 
     assert paced.focus[0] is dialog.buttons['close'] and not paced.restored
     dialog.report('RAW: name {literal}.txt')
     assert dialog.status.GetValue() == 'RAW: name {literal}.txt'
+
+
+@pytest.mark.parametrize('action', ['stop', 'replace', 'pause'])
+def test_due_tick_does_not_advance_changed_pacing_owner(paced, monkeypatch, action):
+    dialog = paced.dialog
+    dialog.on_start()
+    prior = dialog.model
+    before = list(paced.ranges)
+    original_check = dialog._check
+
+    def change():
+        monkeypatch.setattr(dialog, '_check', original_check)
+        original_check()
+        if action == 'stop':
+            dialog.on_stop()
+        elif action == 'replace':
+            dialog.on_stop()
+            dialog.on_start()
+        else:
+            dialog.on_pause()
+
+    monkeypatch.setattr(dialog, '_check', change)
+    paced.clock[0] = 100
+    dialog.on_tick()
+    if action == 'replace':
+        assert dialog.model is not prior and dialog.model.current.index == 0
+        assert paced.ranges == before + [before[0]]
+        assert dialog.timer.running
+    else:
+        assert paced.ranges == before and not dialog.timer.running
+        if action == 'stop':
+            assert dialog.model is None
+        else:
+            assert dialog.model is prior and prior.state == 'paused'
+
+
+@pytest.mark.parametrize('phase', ['start', 'tick'])
+def test_slow_highlight_does_not_consume_visible_group_duration(paced, phase):
+    dialog = paced.dialog
+    dialog.rate.SetValue(60)
+    if phase == 'tick':
+        dialog.on_start()
+        paced.clock[0] = 10
+    paced.highlight_delay[0] = 4
+    getattr(dialog, 'on_' + phase)()
+    assert dialog.model.deadline == paced.clock[0] + 1
+    current = dialog.model.current
+    dialog.on_tick()
+    assert dialog.model.current == current
+    paced.clock[0] = dialog.model.deadline
+    dialog.on_tick()
+    assert dialog.model.current.index == current.index + 1
+
+
+@pytest.mark.parametrize('action', ['stop', 'replace'])
+def test_pacing_highlight_rechecks_model_after_initial_source_check(paced, monkeypatch, action):
+    dialog = paced.dialog
+    dialog.on_start()
+    frame = dialog.model.current
+    before = list(paced.ranges)
+    original_check = dialog._check
+
+    def change():
+        monkeypatch.setattr(dialog, '_check', original_check)
+        original_check()
+        dialog.on_stop()
+        if action == 'replace':
+            dialog.on_start()
+
+    monkeypatch.setattr(dialog, '_check', change)
+    assert dialog._show(frame) is False
+    assert paced.ranges == before + ([before[0]] if action == 'replace' else [])
+
+
+@pytest.mark.parametrize('phase', ['start', 'tick'])
+def test_nested_timer_during_highlight_cannot_skip_unpublished_group(paced, phase):
+    dialog = paced.dialog
+    dialog.rate.SetValue(60)
+    if phase == 'tick':
+        dialog.on_start()
+        paced.clock[0] = 10
+    before = len(paced.ranges)
+    paced.highlight_delay[0] = 4
+    paced.highlight_hook[0] = dialog.on_tick
+    getattr(dialog, 'on_' + phase)()
+    assert dialog.model.current.index == (0 if phase == 'start' else 1)
+    assert len(paced.ranges) == before + 1
+    assert dialog.preview.GetValue() == ('first' if phase == 'start' else 'second')
+    assert dialog.model.deadline == paced.clock[0] + 1
+    assert dialog._timed_display_depth == 0 and dialog.timer.running
+
+
+@pytest.mark.parametrize('primary_kind', [None, 'modal', 'schedule'])
+@pytest.mark.parametrize('dispose_fails', [False, True])
+@pytest.mark.parametrize('destroy_fails', [False, True])
+def test_paced_modal_cleanup_keeps_first_failure_and_attempts_both(
+        monkeypatch, primary_kind, dispose_fails, destroy_fails):
+    primary = RuntimeError('primary') if primary_kind else None
+    disposal = OSError('dispose') if dispose_fails else None
+    destruction = ValueError('destroy') if destroy_fails else None
+    calls = []
+
+    def act(label, error):
+        calls.append(label)
+        if error is not None:
+            raise error
+
+    dialog = SimpleNamespace(
+        wx=SimpleNamespace(CallAfter=lambda *a: act(
+            'schedule', primary if primary_kind == 'schedule' else None)),
+        ShowModal=lambda: act('modal', primary if primary_kind == 'modal' else None),
+        dispose=lambda: act('dispose', disposal),
+        Destroy=lambda: act('destroy', destruction))
+    monkeypatch.setattr(ui, 'create_paced_reader', lambda *a, **k: dialog)
+    kwargs = {'on_ready': lambda _: None} if primary_kind == 'schedule' else {}
+    expected = primary or disposal or destruction
+    if expected is None:
+        ui.show_paced_reader(None, None, 'Текст', (0, 5), **kwargs)
+    else:
+        with pytest.raises(type(expected)) as caught:
+            ui.show_paced_reader(None, None, 'Текст', (0, 5), **kwargs)
+        assert caught.value is expected
+        if primary and disposal:
+            assert any('disposal also failed' in n for n in caught.value.__notes__)
+        if (primary or disposal) and destruction:
+            assert any('destruction also failed' in n for n in caught.value.__notes__)
+    assert calls[-2:] == ['dispose', 'destroy']
+
+
+def test_paced_dispose_latches_retirement_and_attempts_every_resource(paced, monkeypatch):
+    dialog = paced.dialog
+    dialog.on_start()
+    calls = []
+    error = OSError('timer stop failed')
+
+    def failed_timer():
+        assert not dialog.alive
+        calls.append('timer')
+        raise error
+
+    def failed_model():
+        assert not dialog.alive
+        calls.append('model')
+        raise ValueError('model stop failed')
+
+    def appearance_close():
+        assert not dialog.alive
+        calls.append('appearance')
+
+    monkeypatch.setattr(dialog.timer, 'Stop', failed_timer)
+    monkeypatch.setattr(dialog.model, 'stop', failed_model)
+    monkeypatch.setattr(dialog.appearance, 'close', appearance_close)
+    with pytest.raises(OSError) as caught:
+        dialog.dispose()
+    assert caught.value is error
+    assert any('model stop also failed' in n for n in error.__notes__)
+    assert calls == ['timer', 'model', 'appearance']
+    dialog.dispose()
+    assert calls == ['timer', 'model', 'appearance']
+
+
+def test_paced_destroy_attempts_native_destruction_when_dispose_fails(paced, monkeypatch):
+    dialog = paced.dialog
+    error = OSError('timer stop failed')
+    calls = []
+
+    def fail():
+        calls.append(True)
+        raise error
+
+    monkeypatch.setattr(dialog.timer, 'Stop', fail)
+    with pytest.raises(OSError) as caught:
+        dialog.Destroy()
+    assert caught.value is error
+    assert not dialog.alive and not dialog
+    assert calls == [True]
+    assert dialog.Destroy() is False
+    assert calls == [True]
+
+
+def test_paced_cleanup_same_exception_is_bounded():
+    failure = RuntimeError('same exception')
+    failure.add_note('original note')
+
+    def fail():
+        raise failure
+
+    with pytest.raises(RuntimeError) as caught:
+        ui._cleanup_paced_actions((('first', fail), ('second', fail)))
+    assert caught.value is failure
+    assert failure.__notes__ == [
+        'original note', 'Paced reading second also failed (RuntimeError).']
+
+
+@pytest.mark.parametrize('faults,reenter', [
+    ((), False), (('stop',), False), (('dispose',), False),
+    (('end',), False), (('stop', 'dispose', 'end'), False), ((), True),
+])
+def test_close_settles_all_owners_preserves_first_failure_and_allows_retry(
+        paced, monkeypatch, faults, reenter):
+    dialog = paced.dialog
+    dialog.on_start()
+    calls = []
+    errors = {name: OSError(name) for name in faults}
+    modal = [True]
+    nested = [reenter]
+    original_stop, original_dispose = dialog.on_stop, dialog.dispose
+
+    def stop():
+        calls.append('stop')
+        if nested[0]:
+            nested[0] = False
+            dialog.on_close()
+        if 'stop' in errors:
+            raise errors['stop']
+        original_stop()
+
+    def dispose():
+        if not dialog.alive:
+            return original_dispose()
+        calls.append('dispose')
+        original_dispose()
+        if 'dispose' in errors:
+            raise errors['dispose']
+
+    def end_modal(value):
+        assert value == dialog.wx.ID_CANCEL
+        calls.append('end')
+        if 'end' in errors:
+            raise errors['end']
+        modal[0] = False
+
+    # The shared nonmodal Widget double has no EndModal; install it only here.
+    # Restore fault injection before the paced fixture's independent teardown.
+    with monkeypatch.context() as patch:
+        patch.setattr(dialog, 'on_stop', stop)
+        patch.setattr(dialog, 'dispose', dispose)
+        patch.setattr(dialog, 'IsModal', lambda: modal[0])
+        patch.setattr(dialog, 'EndModal', end_modal, raising=False)
+        if faults:
+            with pytest.raises(OSError) as caught:
+                dialog.on_close()
+            assert caught.value is errors[faults[0]]
+            if len(faults) > 1:
+                assert len(caught.value.__notes__) == len(faults) - 1
+        else:
+            dialog.on_close()
+        assert calls == ['stop', 'dispose', 'end']
+        assert not dialog.alive and not dialog.timer.running
+        assert modal[0] == ('end' in faults)
+        assert paced.current == [paced.source]
+        if 'stop' not in faults:
+            assert paced.restored == [True]
+        errors.clear()
+        dialog.on_close()
+        assert not modal[0]
+        assert calls == ['stop', 'dispose', 'end'] + (['end'] if 'end' in faults else [])

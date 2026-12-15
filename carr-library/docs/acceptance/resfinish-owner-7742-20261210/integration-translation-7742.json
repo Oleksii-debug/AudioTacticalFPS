@@ -1,0 +1,57 @@
+{
+  "merged_tree": "4b89c8ab0fc313ca134b2a9f57cce31c9209b7e1",
+  "merge_base": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "parents": [
+    "bacefdb589afd4c545252bdc117e10324e61d577",
+    "f99b4e66fd918c36831285ad04a1ddb5654cf79e"
+  ],
+  "receiver_runtime_tree": "979d2366b465a52bb4cbcec12f06478ebe0062ed",
+  "merged_runtime_tree": "979d2366b465a52bb4cbcec12f06478ebe0062ed",
+  "native_application_tested_sha": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+  "native_application_run_id": 48501153890,
+  "native_combined_tree_execution": "NOT_RUN",
+  "unique_merge_tree_blobs_present": 6964,
+  "missing_merge_tree_blobs": 0,
+  "resolved_conflicts": [
+    "carr-library/src/carr_library/ui/translation_sources.py",
+    "carr-library/tests/ui/test_translation_structure.py",
+    "carr-library/tests/ui/test_translation_sources_locale.py"
+  ],
+  "resolution": "Use the receiver shared TranslationSourcesDialog self.t/translation_labels.UK and exact current structure/admission fixtures. Carry the application missing invariant checks in the receiver fixture without duplicating complete scenarios. Keep the full application package workflow and receiver bootstrap on this exact base. A newer receiver selector must be unioned separately if rebasing.",
+  "strict_suites": {
+    "tests/ui/test_translation_sources_locale.py": 13,
+    "tests/ui/test_res09_source_admission.py": 21,
+    "tests/ui/test_translation_structure.py": 9,
+    "tests/ui/test_translation_source_locale.py": 5,
+    "tests/ui/test_translation_locale.py": 25
+  },
+  "passed": 73,
+  "failed": 0,
+  "skipped": 0,
+  "first_archive_attempt": "Three modules failed collection because the temporary partial export omitted carr-library/bootstrap. Exported exact same-tree bootstrap and reran all five strict modules. No source change or skip.",
+  "first_attempt_log_sha256": "f02a799f9f6c4650a939abc5088b7347499d4456420771e5e594b0cf613fd89b",
+  "final_log_sha256": "b4ff21a2b6a0ffa6b9cf04ce663f3950720b2a107bde2152dbbef2f11b38e9b7",
+  "diff_check": "PASS",
+  "changed_blobs": [
+    {
+      "path": ".github/workflows/res14-owner-local-package.yml",
+      "old_blob": "0f6050c981765fdcba1bfa9bc3532e636c51adad",
+      "new_blob": "81c5ace06748949338f13b17826f4ac9ac0ccd9a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/resfinish-res01-05-7742-20261210/README_UK.md",
+      "old_blob": null,
+      "new_blob": "b285cc587bfe061e053e5c2ceb9db8a5466fd9aa"
+    },
+    {
+      "path": "carr-library/docs/acceptance/resfinish-res01-05-7742-20261210/review.json",
+      "old_blob": null,
+      "new_blob": "008bf60746c3b40f0814de0b4c644e83ac58b332"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_sources_locale.py",
+      "old_blob": "af940cbe1dac90db491fb5538ca17c82bcf8524b",
+      "new_blob": "3ad92b53432c8fd370a6a6a0439c00297676b048"
+    }
+  ]
+}

@@ -36,6 +36,13 @@ LOG_BYTES = 64 * 1024
 _TIME = re.compile(r'[0-9]{1,6}(?:\.[0-9]{1,3})?\Z')
 
 
+AUDIO_STREAM_ERROR = 'The recording has multiple audio tracks. Extract the intended track and transcribe it before speaker detection.'
+
+
+class AmbiguousDiarizationAudio(ValueError):
+    """A subtitle source without an unambiguous audio stream."""
+
+
 @dataclass(frozen=True)
 class ReviewedDiarizationRuntime:
     manifest: LocalModelManifest
@@ -187,8 +194,12 @@ def _pcm(source, stage, *, cancelled, budget, progress, ffmpeg=None):
     target = stage / 'decoded.wav'
     with media_worker.processors(selected=ffmpeg, cancelled=cancelled) as (binary, probe, _):
         container, _, streams = media_worker.probe_media(probe, source, cancelled=cancelled, budget=budget)
+        # The subtitle source binds the container hash, not an audio stream.
+        # Equal-duration tracks can contain different speakers; never guess one.
+        if len(streams) != 1:
+            raise AmbiguousDiarizationAudio(AUDIO_STREAM_ERROR)
         with verified_reader(source) as incoming:
-            media_worker.check_declared_extent(incoming, container)
+            media_worker.check_declared_extent(incoming, container, cancelled=cancelled)
             if container == 'ogg':
                 media_worker.check_ogg_extent(incoming, cancelled=cancelled)
             elif container == 'mp3':
@@ -321,6 +332,9 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                         readers.enter_context(verified_reader(runtime.manifest.asset(name)))
                     publish_new(media, captured, cancelled=running_cancelled,
                                 expected_identity=file_identity(source_info))
+                    # Bind the captured container before the decoding observer and
+                    # keep its identity through the decoder and native settlement.
+                    readers.enter_context(verified_reader(captured))
                     checksum = digest_file(captured, cancelled=running_cancelled, max_bytes=source_info.st_size)
                     if checksum != snapshot['source']['input_sha256']:
                         raise ValueError('The selected media differs from the subtitle project original recording.')
@@ -328,13 +342,19 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                     budget = AudioBudget(timeout=remaining, max_output_bytes=disk,
                         max_log_bytes=LOG_BYTES, max_staging_files=16,
                         threads=max(1, min(2, limits.cpu_slots)))
-                    pcm, info = _pcm(captured, stage, cancelled=running_cancelled, budget=budget,
-                                     progress=progress, ffmpeg=ffmpeg)
+                    try:
+                        pcm, info = _pcm(captured, stage, cancelled=running_cancelled, budget=budget,
+                                         progress=progress, ffmpeg=ffmpeg)
+                    except InterruptedError as error:
+                        if not running_cancelled():
+                            raise
+                        raise InterruptedError('Local speaker detection cancelled; the project was not changed.') from error
                     duration_ms = (info.frames * 1000 * 2 + info.rate) // (2 * info.rate)
                     if duration_ms != snapshot['duration_ms']:
                         raise ValueError('The decoded recording duration does not match the subtitle project.')
                     pcm_hash = digest_file(pcm, cancelled=running_cancelled, max_bytes=disk)
-                    readers.enter_context(verified_reader(pcm))
+                    if pcm != captured:
+                        readers.enter_context(verified_reader(pcm))
                     recording_id = 'recording_' + snapshot['source']['input_sha256'][:32]
                     native_stage = checked_directory(stage / 'native', create=True)
                     output = native_stage / 'speakers.rttm'
@@ -350,9 +370,12 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                         watch=(native_stage,), cwd=native_stage,
                         env=_environment(runtime, native_stage, budget.threads))
                     check_cancelled(running_cancelled)
+                    # Bind the actual child output before any synchronous progress
+                    # observer can change it. Retain its identity through settlement.
+                    readers.enter_context(verified_reader(output))
+                    raw = subtitles._read(output, running_cancelled)
                     if progress is not None:
                         progress('validating_speakers')
-                    raw = subtitles._read(output, running_cancelled)
                     observation = _observation(raw, snapshot, recording_id, cancelled=running_cancelled)
                     if digest_file(pcm, cancelled=running_cancelled, max_bytes=disk) != pcm_hash:
                         raise ValueError('The decoded recording changed during speaker detection.')

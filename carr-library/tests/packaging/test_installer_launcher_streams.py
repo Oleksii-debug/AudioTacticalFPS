@@ -33,12 +33,14 @@ def test_original_owned_input_guard_still_refuses_writable_file():
 
 @pytest.mark.skipif(os.name != 'nt', reason='Actual native CMD and JobProcess require Windows')
 @pytest.mark.parametrize('line_end', ['\n', '\r\n'], ids=['LF', 'CRLF'])
-@pytest.mark.parametrize('name,flag,exit_code', [
-    ('SetupLocalModel.cmd', '--interactive', 0),
-    ('StartLocalModel.cmd', '--start-interactive', 7),
-], ids=['original-setup-cmd', 'original-start-cmd'])
+@pytest.mark.parametrize('name,flag,exit_code,helper_path', [
+    ('SetupLocalModel.cmd', '--interactive', 0, 'qwen-setup/setup_local_model.py'),
+    ('StartLocalModel.cmd', '--start-interactive', 7, 'qwen-setup/setup_local_model.py'),
+    ('SetupLocalResearchModel.cmd', '--interactive', 0, 'research-model-setup/setup_local_research_model.py'),
+    ('StartLocalResearchModel.cmd', '--start-interactive', 7, 'research-model-setup/setup_local_research_model.py'),
+], ids=['original-setup-cmd', 'original-start-cmd', 'research-setup-cmd', 'research-start-cmd'])
 def test_launcher_helper_uses_readonly_input_through_real_owned_cleanup(
-        tmp_path, monkeypatch, name, flag, exit_code, line_end):
+        tmp_path, monkeypatch, name, flag, exit_code, helper_path, line_end):
     cmd = Path(os.environ['SystemRoot']) / 'System32/cmd.exe'
     assert cmd.is_file()
     folder = tmp_path / 'Native launcher input Україна'
@@ -52,7 +54,7 @@ def test_launcher_helper_uses_readonly_input_through_real_owned_cleanup(
     (environment / '.installation-complete').write_bytes(b'Synthetic test marker only.\n')
     script = folder / name
     script.write_bytes((ROOT / 'packaging' / name).read_bytes())
-    helper = folder / 'tools/qwen-setup/setup_local_model.py'
+    helper = folder / 'tools' / helper_path
     helper.parent.mkdir(parents=True)
     helper.write_text(
         'import json, sys\n'

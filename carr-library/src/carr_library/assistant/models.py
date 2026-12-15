@@ -6,6 +6,9 @@ import math
 import os
 from pathlib import Path
 import re
+import stat
+
+from ..audio.jobs import _windows_drive_type
 
 
 TOOLS = frozenset({
@@ -69,13 +72,25 @@ def local_path(value, *, must_exist=True):
     p = Path(value).expanduser().absolute()
     if is_nonlocal_path(p):
         raise ValueError('Choose a local filesystem path.')
-    for component in (p, *p.parents):
-        if component.is_symlink():
-            raise ValueError('Symbolic links are outside assistant path permissions.')
-        if os.name == 'nt' and component.exists():
-            # Reject junctions/reparse points as well as ordinary symlinks.
-            if getattr(component.lstat(), 'st_file_attributes', 0) & 0x400:
+    if os.name == 'nt' and _windows_drive_type(p.anchor) == 4:
+        raise ValueError('Choose a local filesystem path, not a mapped network drive.')
+    # Inspect ancestors before children: lstat of a descendant can already
+    # traverse a linked or reparse-point parent before that parent is refused.
+    for component in (*reversed(p.parents), p):
+        if os.name == 'nt':
+            # Inspect each spelling once without following a reparse target.
+            # Even a dangling reparse point must be rejected; exists() follows
+            # its target and can hide it. Never cache these admission checks.
+            try:
+                info = component.lstat()
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            if stat.S_ISLNK(info.st_mode):
+                raise ValueError('Symbolic links are outside assistant path permissions.')
+            if getattr(info, 'st_file_attributes', 0) & 0x400:
                 raise ValueError('Windows reparse points are outside assistant path permissions.')
+        elif component.is_symlink():
+            raise ValueError('Symbolic links are outside assistant path permissions.')
     p = p.resolve(strict=must_exist)
     if must_exist and not p.exists():
         raise ValueError('The selected path is unavailable.')

@@ -1,0 +1,877 @@
+{
+  "schema": "resonance-d07-d12-runtime-convergence-review/1",
+  "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "choice": "receiver",
+      "chosen_sha": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d",
+      "blobs": {
+        "base": "594d7acd342c585d031cd182703df827e4e5690f",
+        "canonical": "c472a223021140d56fb3b5d3f73be803b3f8c3ea",
+        "receiver": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "TranslationService.export",
+        "TranslationService.resume",
+        "TranslationService.submit"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical approval/catalog binding, exact accepted prefix, resume/export and chunk seams remain. Receiver adds decoded response evidence, exact rendered output accounting, explicit context/terminology options and richer source-bound HTML. Restored controller and seam-budget contracts pass."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "choice": "receiver",
+      "chosen_sha": "d5530f02a90647c83bfed809e021b03cb748e0ce",
+      "blobs": {
+        "base": "7660459bed43f87887fa943c085593459d0babb8",
+        "canonical": "abc389297a544ac9ba8001caae3aa80e6fb1022c",
+        "receiver": "d5530f02a90647c83bfed809e021b03cb748e0ce"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "inline_parts"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical identifier/code/URL literal admission; receiver extends protected adjacent punctuation and wrapped suffix policies while retaining historical source inventories. Restored Qwen tests verify both exact historical and current suffix receipt layouts."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "choice": "receiver",
+      "chosen_sha": "a7372d2e16d164909207a8f3fd34ebf92a2973d4",
+      "blobs": {
+        "base": "0ac6f4246ef9d76b69e996081132c2c942dcae8e",
+        "canonical": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+        "receiver": "a7372d2e16d164909207a8f3fd34ebf92a2973d4"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_exact_identifier_matches",
+        "_protected_spans",
+        "_split_text",
+        "_standalone_identifier_counts",
+        "_url_counts",
+        "_url_spans",
+        "legacy_split_text",
+        "response",
+        "split_text"
+      ],
+      "canonical_changed_methods_adapted": [
+        "identifier_split_text"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical historical identifier splitter is retained with explicit compatibility options; new URL-aware jobs remain separately versioned. Restored 200,000/200,001-character literal receipt tests preserve accepted bytes and no retransmission."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "choice": "receiver",
+      "chosen_sha": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+      "blobs": {
+        "base": "94bbe98a720db27e1b8432117eb4e416cc694881",
+        "canonical": "66cd0e123da15bc93542309098ecdc7130ff8322",
+        "receiver": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "_hymt_split_text",
+        "is_hymt_job",
+        "job_splitter",
+        "profile_splitter",
+        "rendered_translation",
+        "validate_state_tree",
+        "validate_translation_job"
+      ],
+      "renamed_or_missing_methods": [
+        "translation_chunk_boundaries"
+      ],
+      "rationale": "Historical Qwen/Hy schemas 6/7 stay provider/model-bound; approved partitions and receipts are never reinterpreted. translation_chunk_boundaries is intentionally replaced by job_section_boundaries (same boundaries, frozenset), with exact output seam accounting and optional context/terminology schemas."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "choice": "receiver",
+      "chosen_sha": "fd4619fdc47456144733e619e017afa50c5e4dbf",
+      "blobs": {
+        "base": "3a3c21e3292f86e894bf008297fdc46107cf3553",
+        "canonical": "80f9a9e7f5638bbf615488f47d70f378dafbb071",
+        "receiver": "fd4619fdc47456144733e619e017afa50c5e4dbf"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_heading_body",
+        "join_translation_chunks",
+        "missing_chunk_separator",
+        "section_results"
+      ],
+      "canonical_changed_methods_adapted": [
+        "_blocks",
+        "_html_edge_paragraph",
+        "_html_paragraph_ranges",
+        "_html_sections",
+        "export_structure"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical structural/source/paragraph/language invariants remain. Receiver adds source-proven semantic inline/fenced code and immutable grouping while preserving plain and JSON exports; restored multiline gateway contract is adapted only for <code> markup."
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/epub_metadata.py",
+      "choice": "receiver",
+      "chosen_sha": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+      "blobs": {
+        "base": "f006f38332eac1544345f0e384d684c0f0ea5257",
+        "canonical": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+        "receiver": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/metadata_preview.py",
+      "choice": "receiver",
+      "chosen_sha": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+      "blobs": {
+        "base": "300732fcc195d6a30dcc1c190eea3b5cc2eb2542",
+        "canonical": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+        "receiver": "083178609ba23cb6c548fc87adb97fddd7bd1d07"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/office_archive.py",
+      "choice": "receiver",
+      "chosen_sha": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "blobs": {
+        "base": "2de9ecd7cd04408cc508ac8033818f5a666b0062",
+        "canonical": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+        "receiver": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "choice": "receiver",
+      "chosen_sha": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "blobs": {
+        "base": "d15eaecb3e16ec637b8d82015741e0953d073814",
+        "canonical": "0104931f6825731415cc0ac55643ae7fac0d76e8",
+        "receiver": "471694070b7ad3a9b9ac0abbe9e0247bc202c298"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "format_help_translations"
+      ],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical changed extraction route remains AST-identical. Receiver additionally refines classification and supported textual formats while retaining existing extraction admission."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "choice": "receiver",
+      "chosen_sha": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "blobs": {
+        "base": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+        "canonical": "725e594d11edb440d003db82b50151b36d28122b",
+        "receiver": "b54b65e380b113be809da43b4ac5c147482aa551"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_HTMLPreview.handle_startendtag",
+        "_decode"
+      ],
+      "canonical_changed_methods_adapted": [
+        "_HTMLPreview.__init__",
+        "_HTMLPreview.handle_charref",
+        "_html",
+        "_mail",
+        "_mail_parts",
+        "extract_text_document"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Retain canonical text/MIME/HTML/mail extraction and encoding boundaries. Receiver adds bounded header/encoding handling, exact text/entity semantics and MIME admission cases; original bytes remain authoritative."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "choice": "receiver",
+      "chosen_sha": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "blobs": {
+        "base": "e36807e1d579535bc9aa92d934fa3090581f5893",
+        "canonical": "6ec380043080c61bc37f85ac81884d727523bac6",
+        "receiver": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_normalize_text_leaves",
+        "_require_element_only_character_data",
+        "_require_visible_text_paths"
+      ],
+      "canonical_changed_methods_adapted": [
+        "extract_docx"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical visible structural text and rectangular-table checks. Receiver retains authored page/column line boundaries and rejects malformed empty table-cell structure without inventing pagination."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/epub_ordered.py",
+      "choice": "receiver",
+      "chosen_sha": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "blobs": {
+        "base": "187cd1aff490215e2fb54fed688e4caca82ee400",
+        "canonical": "caad93aa285d10ad7edc801cacf27f2258224099",
+        "receiver": "caad93aa285d10ad7edc801cacf27f2258224099"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "choice": "receiver",
+      "chosen_sha": "15fd2580b676d4ce53c9fff6f934482043a766fc",
+      "blobs": {
+        "base": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+        "canonical": "dae7d4fa4b13fec81d350a03f36923f73296f56d",
+        "receiver": "15fd2580b676d4ce53c9fff6f934482043a766fc"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "choose_model"
+      ],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical changed language detection functions remain AST-identical; receiver separately refines the loaded-identifier lifecycle without dropping canonical detection boundaries."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "choice": "receiver",
+      "chosen_sha": "2611544bfb169c6a1fd04292ac491212bb82f970",
+      "blobs": {
+        "base": "9d2577bd48bd07fd5c8b320ffc289ea1d88882f6",
+        "canonical": "2611544bfb169c6a1fd04292ac491212bb82f970",
+        "receiver": "2611544bfb169c6a1fd04292ac491212bb82f970"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+      "choice": "receiver",
+      "chosen_sha": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+      "blobs": {
+        "base": "4570018cda3fcbf1f132fea6d560a8b2cb972938",
+        "canonical": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+        "receiver": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_page_coverage.py",
+      "choice": "receiver",
+      "chosen_sha": "6f63c02338e36e9b0db7bfb71044e0db21b409dd",
+      "blobs": {
+        "base": null,
+        "canonical": "6f63c02338e36e9b0db7bfb71044e0db21b409dd",
+        "receiver": "6f63c02338e36e9b0db7bfb71044e0db21b409dd"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "choice": "receiver",
+      "chosen_sha": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+      "blobs": {
+        "base": "070bf272d67ab87ff7f8ce8c0c1a34c723f208c9",
+        "canonical": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+        "receiver": "173a1c2d84c81337b5d5517673c7362e90e51c9b"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/orientation.py",
+      "choice": "receiver",
+      "chosen_sha": "7c74ac06511153ce254193f5bf4e54b3d70bad8a",
+      "blobs": {
+        "base": "9b669f1a1bdf885328aacb891245072d1a339aac",
+        "canonical": "7c74ac06511153ce254193f5bf4e54b3d70bad8a",
+        "receiver": "7c74ac06511153ce254193f5bf4e54b3d70bad8a"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "choice": "receiver",
+      "chosen_sha": "cbae8a3935a8f1144e46bddc42558189ccba44a6",
+      "blobs": {
+        "base": "361578ae3915ee798188128e48a954fd4ad7c951",
+        "canonical": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+        "receiver": "cbae8a3935a8f1144e46bddc42558189ccba44a6"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "Config.__post_init__",
+        "_manual_ocr_raster",
+        "_ocr_blocks",
+        "config_dict"
+      ],
+      "canonical_changed_methods_adapted": [
+        "_extract_page_document"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical render-size limits, page identity, native/blank handling, OCR language/rotation/timing. Receiver closes owned original and rotated PIL copies reliably on errors, without changing OCR quality thresholds."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+      "choice": "receiver",
+      "chosen_sha": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "blobs": {
+        "base": "13541a673d10fec4a9599879e7954ff90ec092e3",
+        "canonical": "b129bac6e85557e718e9ed694c57462f19c30b28",
+        "receiver": "b129bac6e85557e718e9ed694c57462f19c30b28"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "choice": "receiver",
+      "chosen_sha": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+      "blobs": {
+        "base": "7d3191efd8e6cf9b016d18a799be13a4bdb0ecc9",
+        "canonical": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+        "receiver": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "choice": "receiver",
+      "chosen_sha": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+      "blobs": {
+        "base": "e17a59e64b91a490611f1fabf12f1065459bed28",
+        "canonical": "0d396956ec6358b12522de43b0f28a3a00a70928",
+        "receiver": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_csl_authors",
+        "_csl_records"
+      ],
+      "canonical_changed_methods_adapted": [
+        "_export_ris"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical CSL/RIS metadata/date handling. Receiver folds bounded multiline RIS fields once, preserves interleaved note order and exact numeric-string date spelling, and refuses RIS CR normalization that would lose stored content."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "choice": "receiver",
+      "chosen_sha": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "blobs": {
+        "base": "8767ee77864383426ad5496e8b56c0bc7b72378b",
+        "canonical": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+        "receiver": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_bibliography_locator",
+        "_bibtex",
+        "_citation"
+      ],
+      "canonical_changed_methods_adapted": [
+        "export_topic"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical bibliography/source locator and note-separation contracts; receiver removes non-RIS numbered preambles so its output reopens through the actual strict RIS importer."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/notebook_search.py",
+      "choice": "receiver",
+      "chosen_sha": "eb72374269141c8f33f804df3e854909bd332cd0",
+      "blobs": {
+        "base": "65cfb661be704b50e507267451d482bb8fb78375",
+        "canonical": "eb72374269141c8f33f804df3e854909bd332cd0",
+        "receiver": "eb72374269141c8f33f804df3e854909bd332cd0"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "choice": "receiver",
+      "chosen_sha": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "blobs": {
+        "base": "40a8e3f381a264d2c5735c82501185d81127ec75",
+        "canonical": "2a3f2981e6400ab151d9497fa35e8c40cdd325e0",
+        "receiver": "390b8a128026fb350d34a7e8e743b6d12a975129"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_verify"
+      ],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical changed decode/restore functions remain AST-identical; receiver adds stricter snapshot/authority handling elsewhere while keeping historical source identities."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "choice": "receiver",
+      "chosen_sha": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "blobs": {
+        "base": "49e0dd2e29d77d0baaa2addb721fb15d2d810085",
+        "canonical": "947bf6cd8e83e418a49aef511506a1f4d911e860",
+        "receiver": "348351f41b5fb5f157486234ef6592f87a427a5e"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "search_catalog"
+      ],
+      "canonical_changed_methods_adapted": [
+        "search"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical typed/hash-verified scope checks. Receiver projects effective persisted locator authority into disposable snapshots and routes full catalog search through authorized bounded source selection rather than the explicit-ID cap."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "choice": "receiver",
+      "chosen_sha": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "blobs": {
+        "base": "7f3bc976dd7a3d9e70640d1c7d9937e2f819eb28",
+        "canonical": "c302c61e64818a4a7fed7afbec0590dffd610ce8",
+        "receiver": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "_read_source"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical active-source identity/hash checks remain. Receiver uses effective locator authority, explicit ranking and truthful lexical-fallback reasons on persisted result hits."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "choice": "receiver",
+      "chosen_sha": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+      "blobs": {
+        "base": "f0c2474971d96aae841a9dec822527424db7c491",
+        "canonical": "531678b47383a980bf7acff22451cd2310b6b918",
+        "receiver": "0bd656bc6a16cffb1568d0607d51896593ae0d91"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "search_windowed"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Retain bounded token windows, lexical/semantic parent deduplication and cancellation. Receiver extends Unicode joiner-safe cuts and requires corroboration in the returned semantic window, with explicit ranking. No actual-model quality PASS is inferred."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "choice": "receiver",
+      "chosen_sha": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "blobs": {
+        "base": "08085c9d2ed6838cba92e0bf19d1303cdacf2663",
+        "canonical": "c10c092dc5bca679ac08a24718f320a421aa3858",
+        "receiver": "49ea522ad94b878875e525577acb4b09a2a4da38"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "search",
+        "search_active"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical complete immutable scope admission before hashing/indexing, exact empty-page digests and cancellation. Receiver adds explicit question fallback, ranking and current locator authority without waiving existing quality failures."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_diarization.py",
+      "choice": "receiver",
+      "chosen_sha": "c7a5c5464777b06d83d5599e8d57098274c0bb5a",
+      "blobs": {
+        "base": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+        "canonical": "c7a5c5464777b06d83d5599e8d57098274c0bb5a",
+        "receiver": "c7a5c5464777b06d83d5599e8d57098274c0bb5a"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_quality.py",
+      "choice": "receiver",
+      "chosen_sha": "568b5169e63e176ec3c932b64890edcc29cc8d3a",
+      "blobs": {
+        "base": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3",
+        "canonical": "568b5169e63e176ec3c932b64890edcc29cc8d3a",
+        "receiver": "568b5169e63e176ec3c932b64890edcc29cc8d3a"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "choice": "receiver",
+      "chosen_sha": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+      "blobs": {
+        "base": "3660bf75ac484301672fc6ec3a76250a3b981750",
+        "canonical": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+        "receiver": "d99c6f3a88e644e1a404fe83115b931aa1741e4b"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "TranscriptionService.definition",
+        "_observed_progress"
+      ],
+      "canonical_changed_methods_adapted": [
+        "TranscriptionService._admission",
+        "TranscriptionService.prepare",
+        "TranscriptionService.run"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical metadata-only definition integrity, cancellation before preparation publication, monotonic typed progress and long-Windows-path worker launch. Receiver adds reviewed video provenance, preparation control handshake and current broker handling."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_setup.py",
+      "choice": "receiver",
+      "chosen_sha": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+      "blobs": {
+        "base": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+        "canonical": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+        "receiver": "c388e89d32d18d24eb94c08c69840c61a6ff3991"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "choice": "receiver",
+      "chosen_sha": "aaa33549bc6890105b1ecfcd4a1001d04720ca15",
+      "blobs": {
+        "base": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+        "canonical": "131a3d0b8b98e6729dcd77d6184bc283cb04281b",
+        "receiver": "aaa33549bc6890105b1ecfcd4a1001d04720ca15"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "find_cue",
+        "validate_project"
+      ],
+      "canonical_changed_methods_adapted": [
+        "export_project"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical project validation/find-cue changes remain; receiver adds current receipt/source revalidation and explicit SRT timing rejection while keeping exact JSON project data and immutable exports."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_timing.py",
+      "choice": "receiver",
+      "chosen_sha": "7156dba437c80900ddac424157d3a8ff4cb9bdc1",
+      "blobs": {
+        "base": "7737f50fef61948a851975988ed2e57c23439b47",
+        "canonical": "7156dba437c80900ddac424157d3a8ff4cb9bdc1",
+        "receiver": "7156dba437c80900ddac424157d3a8ff4cb9bdc1"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_labels.py",
+      "choice": "receiver",
+      "chosen_sha": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d",
+      "blobs": {
+        "base": "bd2319fb591279855faab5890b4db4af830768eb",
+        "canonical": "2c4b9b5d3f3ae696a7cd7c3d200fcaa4cc6e798a",
+        "receiver": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical localization entries remain alongside additional current academic/export labels; no executable canonical function is removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "choice": "receiver",
+      "chosen_sha": "90fdbea4358971651a350e7f26bb6679acbd1970",
+      "blobs": {
+        "base": "b56e05f0ea704cef20894fcc1b943998d854fd15",
+        "canonical": "90fdbea4358971651a350e7f26bb6679acbd1970",
+        "receiver": "90fdbea4358971651a350e7f26bb6679acbd1970"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "choice": "receiver",
+      "chosen_sha": "a690e212e174a4619cd92df7b9149c6a60298360",
+      "blobs": {
+        "base": "dbf2b9ef6413cd9ae897f81d0d4f60b5772719c8",
+        "canonical": "31e30733f6db71bf6e4c13f1fa251da35f925782",
+        "receiver": "a690e212e174a4619cd92df7b9149c6a60298360"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "formats_text",
+        "show_formats"
+      ],
+      "canonical_changed_methods_adapted": [
+        "choose_calibre",
+        "choose_office",
+        "choose_pandoc",
+        "convert_documents",
+        "export_braille",
+        "open_completed_documents"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve existing picker/converter/open/export actions. Receiver uses current shared worker/broker cancellation and immutable captured input/delivery context with localized completion/error text."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "choice": "receiver",
+      "chosen_sha": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+      "blobs": {
+        "base": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+        "canonical": "2f061233677f5b160e3ca772d1cd9d13dd74773e",
+        "receiver": "736ccb3e2f11be97b5e4dc44ed086697ef911f86"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical search scope/local-order wording while adding current ranking and fallback explanations; no model execution or global-rank claim is introduced."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "choice": "receiver",
+      "chosen_sha": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+      "blobs": {
+        "base": "39d0b4ef5b3139523373a289536638131f45fafc",
+        "canonical": "82d7046ff171544f7da0b587f01e507702b50571",
+        "receiver": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "TranscriptionDialog._progress"
+      ],
+      "canonical_changed_methods_adapted": [
+        "TranscriptionDialog._selected_text_for_comparison",
+        "TranscriptionDialog.compare_words",
+        "TranscriptionDialog.start"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical bounded settings, exact verified text selection and comparison. Receiver latches pause until controls_ready, guards current context/generation and binds reading/export to completion identity."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_diarization.py",
+      "choice": "receiver",
+      "chosen_sha": "d5a9879c2c7cd777f90603e8223abbd6107b33d3",
+      "blobs": {
+        "base": "69d38d3d4ad8ed4055812747e85b5e9e62579ef6",
+        "canonical": "d5a9879c2c7cd777f90603e8223abbd6107b33d3",
+        "receiver": "d5a9879c2c7cd777f90603e8223abbd6107b33d3"
+      },
+      "status": "EXACT_CANONICAL_BLOB",
+      "rationale": "Exact canonical runtime blob is retained; no canonical code or acceptance behavior is dropped."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "choice": "receiver",
+      "chosen_sha": "711a12de235fdd83466ddb8780b99318b024737c",
+      "blobs": {
+        "base": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+        "canonical": "3c9e3529a9d95cad11c7601c5c2fe222d668539a",
+        "receiver": "711a12de235fdd83466ddb8780b99318b024737c"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve original bilingual transcription settings/progress meanings; receiver adds current video, verified output and timing-repair labels."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "choice": "receiver",
+      "chosen_sha": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+      "blobs": {
+        "base": "8b42f0db6044870126e9563e05d1e4f024d15651",
+        "canonical": "a5180b97914e028ef064600c4142824daf77a031",
+        "receiver": "b010719605f1a28ac11896f0f5ba0630af96f7f4"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "SubtitleDialog._bind",
+        "SubtitleDialog._build",
+        "SubtitleDialog.apply",
+        "SubtitleDialog.find",
+        "SubtitleDialog.keyboard",
+        "SubtitleDialog.redo",
+        "SubtitleDialog.select",
+        "SubtitleDialog.undo"
+      ],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Canonical changed editor functions are retained; receiver adds source-bound verification and current timing/export UI safeguards."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "choice": "receiver",
+      "chosen_sha": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "blobs": {
+        "base": "4aec766ec4c7de4fdd33025fac0fa2ef71f082da",
+        "canonical": "eed56a0a1bb49b6418c6ed0e075f3e30b0a05d3c",
+        "receiver": "1f700a24e2aa65bbe143a80393b10e136cd82280"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "TranslationController.__init__",
+        "TranslationController.preview",
+        "TranslationController.submit",
+        "show_translation"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical review/catalog consent and stale-source lifecycle guards. Receiver adds explicit task policy, context and terminology approval controls; restored canonical catalog-consent tests pass."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "choice": "receiver",
+      "chosen_sha": "3de80ec88bb1cd67745f2b2cdf8e151a6b9ac13a",
+      "blobs": {
+        "base": "3266b67758e0f9d44588fc7def1bdd06d9e1546f",
+        "canonical": "88f4039088f8e5f8b92053b9262cba1680b06301",
+        "receiver": "3de80ec88bb1cd67745f2b2cdf8e151a6b9ac13a"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Retain canonical bilingual translation/approval vocabulary and add explicit context, terminology and current export/provenance labels."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "choice": "receiver",
+      "chosen_sha": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "blobs": {
+        "base": "861f926e10447ba59ae07b75954ee9b27028735f",
+        "canonical": "873d4e0f0649219055b1cf39bca116aa267b701f",
+        "receiver": "42cbff7b02190bca505e20ca24df4d61f5713b95"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "_validate_anchor",
+        "resolve",
+        "validate_span"
+      ],
+      "canonical_changed_methods_adapted": [
+        "Locator.__post_init__",
+        "format_citation"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve original locator/anchor/metadata authority. Receiver rejects non-visible/noncharacter-only new labels while rehydrating exact historical flags without granting current printed-page authority; display and citations use effective visible-label checks without rewriting metadata."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_records.py",
+      "choice": "receiver",
+      "chosen_sha": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+      "blobs": {
+        "base": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
+        "canonical": "b385ef93a257b2d9a117f50a6cad6a26f1b1bc7e",
+        "receiver": "934144aa940f2187c7f8834255f5668fe1c65b2d"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "validate_interchange"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Retain canonical Word interchange admission and explicit source verification. Receiver applies the same verified-page label rule plus passive-Word noncharacter rejection before accepting page locators."
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "choice": "receiver",
+      "chosen_sha": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "blobs": {
+        "base": "2a91f4a0587ff13b3a845497b3985b65e298571c",
+        "canonical": "c50d4ffed0c64a1c5125b70167e47f31ec2a9201",
+        "receiver": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "Storage.backup",
+        "migrate_v2_snapshot"
+      ],
+      "canonical_changed_methods_adapted": [],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical sealed snapshot/source/metadata checks. Receiver rehydrates historical locator flags safely and validates multi-source evidence references against same-workspace/topic membership, exact checksums and primary anchors; every contiguous span is validated independently."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "choice": "receiver",
+      "chosen_sha": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+      "blobs": {
+        "base": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+        "canonical": "7f3293aa9d203f4727cacfacaf90b41f56ff2efd",
+        "receiver": "a4d973f5481e41ad7d26f1df69dc34b900f83967"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [],
+      "canonical_changed_methods_adapted": [
+        "SearchCenter.search",
+        "result_summary"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve canonical selection, source-window continuation, current-context cancellation and bounded result semantics. Receiver adds explicit validated ranking through options/controller/native UI, truthful localized fallback reasons and ranking notices; inactive ranking modes use the unchanged diverse default."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/topic_panel.py",
+      "choice": "receiver",
+      "chosen_sha": "adc1380987e5d29e36a0d6675c9822e021903f58",
+      "blobs": {
+        "base": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+        "canonical": "95739b846ee857685fdd6a2c5a261bd488a15498",
+        "receiver": "adc1380987e5d29e36a0d6675c9822e021903f58"
+      },
+      "status": "REVIEWED_ADAPTATION",
+      "canonical_changed_methods_inherited": [
+        "TopicPanel._change",
+        "TopicPanel._on_topic_status_tab",
+        "TopicPanel._populate",
+        "TopicPanel._reorder",
+        "TopicPanel._set_topic_status",
+        "TopicPanel._topic_text",
+        "TopicPanel.apply_topic_language",
+        "TopicPanel.archive",
+        "TopicPanel.move",
+        "TopicPanel.refresh"
+      ],
+      "canonical_changed_methods_adapted": [
+        "TopicPanel.__init__"
+      ],
+      "renamed_or_missing_methods": [],
+      "rationale": "Preserve all canonical topic functions. Receiver adds bilingual archived-topic restore with exact row/ancestor identity, owning library/root/active-context revalidation after the modal choice and transaction-level expected-row checks; no selection by friendly name."
+    }
+  ],
+  "validation": {
+    "historical_observed_receiver_regressions": {
+      "passed": 659,
+      "seconds": 23.25,
+      "scope": "13 existing translation/OCR/academic/ASR timing/subtitle test modules; observed before host reset"
+    },
+    "restored_translation_contracts": {
+      "passed": 51,
+      "scope": "7 restored canonical definitions; current/historical suffix layouts and semantic code HTML represented exactly"
+    },
+    "actual_model_quality": "NOT_CERTIFIED",
+    "physical_windows_nvda": "NOT_RUN"
+  }
+}

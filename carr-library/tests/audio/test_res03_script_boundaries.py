@@ -78,3 +78,31 @@ def test_public_edit_rejects_unrepresentable_take_and_voice(separator):
         replace_line_take(source, 1, f'a{separator}b.wav')
     with pytest.raises(ValueError, match='one script line'):
         replace_role_voice(source, 'Alice', f'local:a{separator}b', 'en')
+
+
+@pytest.mark.parametrize('bad', ['\ud800', '\udfff', '\ud83d\ude00'])
+def test_public_script_admission_rejects_non_scalar_unicode(bad):
+    from carr_library.audio.production import parse_script
+    with pytest.raises(ValueError, match='valid Unicode'):
+        parse_script('Alice: Before ' + bad + ' after.')
+
+
+@pytest.mark.parametrize('bad', ['\ud800', '\udfff', '\ud83d\ude00'])
+def test_typed_project_admission_rejects_non_scalar_unicode(bad):
+    from carr_library.audio.models import ProductionPlan
+    from carr_library.audio.production import parse_script
+    stored = parse_script('Alice: Valid.').to_dict()
+    stored['scenes'][0]['events'][0]['text'] = 'Before ' + bad + ' after.'
+    with pytest.raises(ValueError, match='valid Unicode'):
+        ProductionPlan.from_dict(stored)
+
+
+def test_public_script_preserves_valid_non_bmp_and_combining_characters(tmp_path):
+    from carr_library.audio.production import load_plan, parse_script, save_plan
+    source = 'Alice: За\u0301мок \U0001f600.'
+    plan = parse_script(source)
+    path = tmp_path / 'project.json'
+    save_plan(plan, path)
+    assert load_plan(path).original_script == source
+    assert load_plan(path).scenes[0].events[0].text == 'За\u0301мок \U0001f600.'
+

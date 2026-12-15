@@ -1,0 +1,485 @@
+{
+  "schema": 1,
+  "decision": "ACCEPT_SCOPED_SOURCE_COMPATIBILITY",
+  "previous_carry_commit": "84049d6095d88f66717edb078380b759091ced09",
+  "from": {
+    "commit": "ba9f0e7d8aa2115efd4f289bf8fe98a0f663a5be",
+    "git_tree": "3799d12cefa2f3ca2d5c000dff7d24e0be4f170f",
+    "production_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+    "production_files": 576
+  },
+  "to": {
+    "commit": "d9c94d668eb1d4ceb49c8f62bb1e60e64f417c4a",
+    "git_tree": "a9e7313cb9830ac9efe30aedc15fe76e1b1ac569",
+    "production_tree": "859ce7dcfad945efae5f42f120bda85abd2cffed",
+    "production_files": 576
+  },
+  "method": "Direct exact-tree/blob comparison, full three-file diff, whole-file AST comparison and producer reference review. A diverged three-dot merge-base comparison was not used as the production delta.",
+  "unchanged_production_files": 573,
+  "changed_production_files": [
+    {
+      "path": "carr-library/src/carr_library/backup_merge.py",
+      "from_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+      "to_blob": "c9a246e007270b600f96483dcb42400f02c4a12c",
+      "effect": "Removes only three stale remote-transcription-jobs prefix clauses: component ownership, immutable definition and display kind.",
+      "preservation": "Canonical transcription-jobs, the coupled state/provider-jobs graph, immutable checks, typed previews, pure Stop, snapshot and merge publication remain unchanged.",
+      "basis": "Exact full diff and production-wide git-grep: the three removed clauses are the only production references to this alternate namespace. Current library_backup has no producer/admission for it. Earlier PR3690_GENUINE_GRAPH_CARRY explicitly excludes it; retained original graphs contain none.",
+      "outcome": "COMPATIBLE"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "from_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "to_blob": "d010a487ad4d890bc0cf1514ac9456a60125dcb5",
+      "effect": "Line wrapping only.",
+      "full_ast_equal": true,
+      "basis": "Both complete files parsed with ast.parse; ast.dump(include_attributes=False) is identical.",
+      "preservation": "Every canonical producer, sidecar admission, validator, Stop and restore implementation is unchanged.",
+      "outcome": "COMPATIBLE"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+      "from_blob": "0fbb074fe269915f9703e3fac32fda7b8973f85d",
+      "to_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+      "effect": "Adds five localized StaticText siblings immediately before the existing summary, inventory, details, choice and status controls and places the labels in the same vertical layout.",
+      "preservation": "Existing control identities/names, styles, choices, unresolved blocking, default Cancel, event bindings and decisions remain unchanged.",
+      "existing_source_scope": "Published PLAN7_ORIGINAL_SCOPE_COMMON_REVIEW.md maps the label composition through 14 bilingual UI-handler cases, the 98-case 022 composition, 143-case canonical composition and 170-case v2 composition.",
+      "actual_native_limit": "The exact additional label bytes have no separate Windows execution receipt. Original a5/022 native results retain their original source IDs and counts; no new model or native rerun is asserted by this source review.",
+      "outcome": "COMPATIBLE"
+    }
+  ],
+  "total_path_differences": 76,
+  "nonproduction_path_differences": 73,
+  "other_paths": [
+    {
+      "path": ".github/workflows/plan7-native-completion.yml",
+      "from_blob": "7762126983f15c812f41fc4497716a4f02a99e0b",
+      "to_blob": null
+    },
+    {
+      "path": ".github/workflows/plan7-provider-jobs-history.yml",
+      "from_blob": "aa026f6da211d59834618938693ad35077152b82",
+      "to_blob": null
+    },
+    {
+      "path": ".github/workflows/res12-merge-source.yml",
+      "from_blob": "3a2ab7e0d5a38e2678ebbcba47f7ad887e3c17b3",
+      "to_blob": "8d892a1b978e5cb4da286d2af50f16bb00baaa1c"
+    },
+    {
+      "path": ".github/workflows/res14-connections-native-source.yml",
+      "from_blob": "0dae2b2deaa81cae9b62ec0a956d57d56ec77c69",
+      "to_blob": "8931b7e3cc415bb081700b9ce186b47eefad8560"
+    },
+    {
+      "path": ".github/workflows/res14-provider-preferences-source.yml",
+      "from_blob": "ef0b4ad15f87fe57e8669e8681aa2266a51ec4f1",
+      "to_blob": "bc816cb6852d0b2f87f712a2bb4645742c506bab"
+    },
+    {
+      "path": ".github/workflows/res14-provider-receiver-source.yml",
+      "from_blob": "bfda116bdb8ced3a4e59f156f66940b535ff551e",
+      "to_blob": "cd509ad3e19ee3a813e26cd60fbdd03e82c03643"
+    },
+    {
+      "path": "carr-library/docs/PROVIDER_JOBS_HISTORY_20261209.md",
+      "from_blob": "6044052b611b3260f5841e1a5c7cc8fd42149b03",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D03_D15C_CARRY_REVIEW.md",
+      "from_blob": "ca87c46256828556fbf676868fc8775b99a4faf3",
+      "to_blob": "ccc776f1a473be93c35fb46299acdae9a51d712b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/D11_CURRENT_CARRY_REVIEW.md",
+      "from_blob": "657ef2fe792c2fd66c25a62335f142273e32d687",
+      "to_blob": "0568d47c0d42170a3ca7b2e59fd29ac57f034c4c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_CURRENT_SOURCE_BRIDGES.json",
+      "from_blob": null,
+      "to_blob": "6c8c0bcebfedf716ce42a1b181447e4e0efed932"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_D03_D11_FINAL_SOURCE_PROJECTION.json",
+      "from_blob": null,
+      "to_blob": "8089e910c82f39c9115d99086b2e07af051a2a34"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_D03_D11_FINAL_SOURCE_PROJECTION.md",
+      "from_blob": null,
+      "to_blob": "ee4180d56f32deafd189f7389237cb2f77929cbf"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_FINAL_PRODUCT_IDENTITY.json",
+      "from_blob": null,
+      "to_blob": "c7c389e95dae1e50ca9c80d967b8364a5453376c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_FINAL_RECEIVER_SOURCE_INPUTS.json",
+      "from_blob": null,
+      "to_blob": "d2b7e6c987cb0a4d361941e713880a2724c14db2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_FINAL_RECEIVER_SOURCE_RESULT.json",
+      "from_blob": null,
+      "to_blob": "a2b26e5a1353f3479db2a76f031de46ad2e21d11"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_NATIVE_COMPOSITION_SOURCE_REVIEW.json",
+      "from_blob": null,
+      "to_blob": "1d41e35fe3e113b9d3339594868612ea89e16145"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_NATIVE_FINAL_MANIFEST.json",
+      "from_blob": null,
+      "to_blob": "4d0b280e9bcfd88dcbcaa5478f5f5b0f8055c5a7"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_ORIGINAL_SCOPE_COMMON_REVIEW.md",
+      "from_blob": null,
+      "to_blob": "3dc2809460362c925c87d41b22f683b8be446bd2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_RECEIVER_V2_PRIMARY_REVIEW.json",
+      "from_blob": null,
+      "to_blob": "cb8c671793a24ca79c8723674883f322d0e94caa"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_RECEIVER_V2_SOURCE_RESULT.json",
+      "from_blob": null,
+      "to_blob": "29ffcba5064aa7282e7638156b9d4c50407c756d"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PR3650_FINAL_NATIVE_REVIEW.json",
+      "from_blob": "aa8f16ed52e34f81e7791e4b4bd0fcfda2d4c337",
+      "to_blob": "d4dbb1ca3e5386874b5522b76cf321b29f1862b3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PR3650_FINAL_NATIVE_REVIEW.md",
+      "from_blob": "8973fd8797de9c226779f54761cf0b9595b6083f",
+      "to_blob": "264c7fc5b383e5d8cba86148d79ce59986a54c80"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PR3692_SELECTED_TRANSLATION_067_REVIEW.md",
+      "from_blob": null,
+      "to_blob": "4dc78c486f29d05bff5bbadabec55050f1f272ae"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/FILES.json",
+      "from_blob": null,
+      "to_blob": "9f304825661122eedd8dddd80c070555fda36093"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/REVIEW.md",
+      "from_blob": null,
+      "to_blob": "b2222e0407fc7de18a906e34142d74fee1c3c50a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/existing-owner-primary.json",
+      "from_blob": null,
+      "to_blob": "942be374356873a8d22f28b338825f3c69ccb905"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/final-product-source-manifest.json",
+      "from_blob": null,
+      "to_blob": "28840bb2defa9bf02bcef8b91fe1aad64e055917"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/final-receiver-eight-inputs.json",
+      "from_blob": null,
+      "to_blob": "d2b7e6c987cb0a4d361941e713880a2724c14db2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/final-receiver-eight-result.json",
+      "from_blob": null,
+      "to_blob": "a2b26e5a1353f3479db2a76f031de46ad2e21d11"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/final-receiver-eight-strict.log",
+      "from_blob": null,
+      "to_blob": "f905f5a18a5f6cff6a0f3696a7714f51499a2ec8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/final-source-projection.json",
+      "from_blob": null,
+      "to_blob": "ebd0fc91ddb7774102d3807c4108bf09c0c585f8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/original-actual-graph-primary.json",
+      "from_blob": null,
+      "to_blob": "407f985f2d585adeec0ec81130d4bb2ee5877868"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/prior-accd-source-projection.json",
+      "from_blob": null,
+      "to_blob": "d49cb10f658e5d83d5fbae1c945618a12f2abfe3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/prior-accd27-receipt.json",
+      "from_blob": null,
+      "to_blob": "5c74271b84fbc05b1b72a7aa091fa9153aa60962"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/prior-accd27-strict.log",
+      "from_blob": null,
+      "to_blob": "a2f18e5db31df33d0efa972a44c0ea05c134aaf2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/receiver-six-projection.json",
+      "from_blob": null,
+      "to_blob": "060762fb854fa131523865e463a48f14d9d15d2b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/v2-projection.json",
+      "from_blob": null,
+      "to_blob": "b72d7b169acfbc2617ef4e73208fa96eea089653"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/pr3692-selected-translation-067-verification.json",
+      "from_blob": null,
+      "to_blob": "2208e587ec4979169c3c9bac98a4bc8a8f382f20"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/verify_pr3692_selected_translation_067.py",
+      "from_blob": null,
+      "to_blob": "c6ef453ac28c1986c489fc2decda390cf26bfadf"
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/COMMON_CANDIDATE_23B2.md",
+      "from_blob": "bbc98e80b121d93044377000a3b2adab450101a4",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/FULL_MERGE_NATIVE_A5D3.md",
+      "from_blob": "50476429f98e20ce7eab640025773983c7ad15d0",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/README.md",
+      "from_blob": "42d507b6bb14bf75de9f9bcbe54303594b372848",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/common-candidate-23b2.json",
+      "from_blob": "72e7caf59e7fc9fd353b192ed628c90665be032e",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/full-merge-common-d417.json",
+      "from_blob": "40897f011c88159b6fe974ce85af420ab8d19802",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/full-merge-native-a5d3.json",
+      "from_blob": "129830ef685a9ce30f0ca3e8177f0ac3d767590e",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/plan7-original-scope-20261209/original-clause-map.json",
+      "from_blob": "83e020b8edc4de109ae1dc21ac7cb4019d79000c",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "from_blob": "d58f16e9831863a553cf3bebe7f0e4d35349190c",
+      "to_blob": "933d543ba05dd9d483d15dde2a3b64816b216a0c"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res12/qualify_saved_asr_graph.py",
+      "from_blob": "31f241b5f555bd5346bf27efc12cc9ed814156da",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_gateway_loopback.py",
+      "from_blob": "84092e914ee340a2b255456069168d7741eac218",
+      "to_blob": "34b99215affc40f2a271400ed42e739206ffd35e"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_preferences.py",
+      "from_blob": "d9493f886d0c5482837f085b7cdf889451112b6c",
+      "to_blob": "f1386ceb368e11255be4d8d13436659e31544863"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res14_profile_restore.py",
+      "from_blob": "fefe310a8c26fde0c3874a1a85f04196c61be4b6",
+      "to_blob": "1386931c171a7ade2c89e713bd739b568ad4619a"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "from_blob": "95b026c6823a19234c2221b33d94af2d009edea1",
+      "to_blob": "dbc9b8fd3ecdcd025be871bba9d8c69e340adb66"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge.py",
+      "from_blob": "b34e6f19860ed9282efdc9ccecc50d72441f0b49",
+      "to_blob": "6fac456c39a1cb9f1887c41c78badd0678130108"
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_merge_provider_preferences.py",
+      "from_blob": "5831de1c58ef09861819df3687a2bf33d39b6b8f",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_saved_asr_graph_admission.py",
+      "from_blob": "4e7fa70be4b986d95c5d6602b6f864c3ca70b295",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/native_plan7_provider_route.py",
+      "from_blob": "4376e3683aac3c38cabcca7c1acfd96ea52a8587",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/native_plan7_ui_recovery.py",
+      "from_blob": "92e187192dfc9af5d5c0a11049e42e6766b8285e",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/native_provider_jobs_smoke.py",
+      "from_blob": "ec5112e8692ebdcdfdd747e69ff52d9baee0fb37",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/native_provider_preference_recovery_journey.py",
+      "from_blob": "7ca3cd51d8dd8e78da37077f120d47ea036eb49e",
+      "to_blob": "1457398d52b6990d65157c9fae9a39ea64e89554"
+    },
+    {
+      "path": "carr-library/tests/ui/native_res12_merge_journey.py",
+      "from_blob": "33109ed62e1fa884028d9ac16f47c59f577e5c8c",
+      "to_blob": "7e09f906e5f1f93b79cd6fd9876865ecf47c5b23"
+    },
+    {
+      "path": "carr-library/tests/ui/native_res14_connections_smoke.py",
+      "from_blob": "a6dc9c3883322b40d68d8795a6a06ac34e1b1849",
+      "to_blob": "1a962085a1bff006ba5a5216852ecf23e99e7134"
+    },
+    {
+      "path": "carr-library/tests/ui/native_res14_provider_translation_smoke.py",
+      "from_blob": "54ff6d6656d7444aa9865e6f122f6070b55770db",
+      "to_blob": "09e8de4d41f5c8787ce82e5b07afcb2f15792cc9"
+    },
+    {
+      "path": "carr-library/tests/ui/test_backup_merge_dialog.py",
+      "from_blob": "8d95da2aec0a425ef186ab84443dd77d8357af4d",
+      "to_blob": "85a88885c0e3639fc23df8f0bb808d1486be006d"
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_provider_preference_recovery_journey.py",
+      "from_blob": "43184b912dd8363a95f41d72151b59fd147d12b1",
+      "to_blob": "37d62b6410f564198b13e4acc8f6714e3040e1ce"
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_res12_merge_journey.py",
+      "from_blob": "c9e34e70ec523ff407471561f7759f1f9d1b880d",
+      "to_blob": "1b2f66ac40d8ba7d3beed93bb5078417ef99beae"
+    },
+    {
+      "path": "carr-library/tests/ui/test_plan7_provider_route.py",
+      "from_blob": "d7db1d2b2df996336e42dec6c241f9489cc8af61",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_plan7_ui_recovery.py",
+      "from_blob": "3584c129edf790fdbff8f3cf98ca099d5f7cea42",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_audio_tasks.py",
+      "from_blob": "ddaddcc1c8c47146d408a388cb06bbac83a2e9ca",
+      "to_blob": "d0c85f6aacb94a08860f2aeb4ae9535973e44150"
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_jobs_native.py",
+      "from_blob": "f6b0399d619f045a32d69535e9a36802b0a73380",
+      "to_blob": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+      "from_blob": "94ac3b14a5f7a631778a6327b36833fbd99ac891",
+      "to_blob": "c55a74ba3a9a9363f619996cb3e09285965f6aa1"
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_preference_saved_job_review.py",
+      "from_blob": "96ff7e0291450f0ee48ac2e114b15212fd1dc86e",
+      "to_blob": "2f1e44ddeadfba293a93b09ca14c432ebb8b00d0"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res14_connections_native_probe.py",
+      "from_blob": "d3b05df827a9625fae8a43eb45b5ece0f3413fc2",
+      "to_blob": "643a7e8d6e72f07084cf26f2c64172d291056522"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "from_blob": "5d0beabbfdfe360fe4ea9c9126478299877bfc00",
+      "to_blob": "532a7c52d935ac96cf7548ba7adab2b0beb6e22c"
+    }
+  ],
+  "accepted_scope_preserved": [
+    "D14-A",
+    "D14-B",
+    "D15-A",
+    "D15-B",
+    "D15-C",
+    "D03",
+    "D11",
+    "script_to_restored_scene",
+    "document_to_restored_citation"
+  ],
+  "existing_evidence": [
+    {
+      "path": "carr-library/docs/acceptance/plan7-20261209/PR3690_GENUINE_GRAPH_CARRY.md",
+      "scope": "Excluded alternate namespace; original retained model graph contains none."
+    },
+    {
+      "commit": "d9c94d668eb1d4ceb49c8f62bb1e60e64f417c4a",
+      "path": "carr-library/docs/acceptance/plan7-20261209/PLAN7_ORIGINAL_SCOPE_COMMON_REVIEW.md",
+      "scope": "Existing source and native attributions; additional visible labels explicitly remain source-qualified."
+    },
+    {
+      "commit": "d9c94d668eb1d4ceb49c8f62bb1e60e64f417c4a",
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/REVIEW.md",
+      "scope": "Exact859 graph carry; original actual model run 48331431133 remains at dada3e761fef7f0fa73fae8c2f82c6fbb6f00274."
+    },
+    {
+      "commit": "d9c94d668eb1d4ceb49c8f62bb1e60e64f417c4a",
+      "path": "carr-library/docs/acceptance/plan7-20261209/graph-final-859/final-receiver-eight-result.json",
+      "scope": "Published exact 859 source bridge: eight whole modules, 315 PASS/0 FAIL/0 SKIP, 516 unchanged inputs; no new execution in this review."
+    }
+  ],
+  "later_receiver_preservation": {
+    "baseline": "85fff374c3a62680d025a08f508fe9c1cd8fe873",
+    "later_receiver": "cd985ad0d619a52d4921c901309348ab784553b7",
+    "carry": "receiver-tail-cd985.json",
+    "requirement": "Preserve all four separately qualified catalog/presentation postimages during normal common receive; neither frozen candidate includes this later receiver tail."
+  },
+  "native_context": {
+    "independent_primary_receipt": "carr-library/docs/acceptance/plan7-20261209/selected-translation-speech/d9-primary-review.json",
+    "receipt_sha256": "dee0502cefceacbdc8f4d2e90a78344640d264adeaa9eea32806c1bd9e68b523",
+    "independent_auditor": "coordinator/root",
+    "run": 48354836537,
+    "execution_source": "d9c94d668eb1d4ceb49c8f62bb1e60e64f417c4a",
+    "jobs": {
+      "en": 148485046176,
+      "uk": 148485045435
+    },
+    "per_locale": {
+      "native_checks": 232,
+      "key_events": 154,
+      "consents": 4,
+      "generated_text_observations": 4,
+      "python_source_bindings": 299,
+      "namespace_bindings": 11
+    },
+    "scope": "GENERATED_TEXT_PASS",
+    "audible_speech": "NOT_PROVEN_SILENCE_SYNTH",
+    "preservation": "The unchanged independent primary audit verifies original archive hashes/CRCs, source bindings, exact observer, fresh owned generated-text observations, restored derivative/provenance, refusal and cleanup. This source bridge does not change original native attribution or replace other required audible native journeys."
+  },
+  "limits": [
+    "No tests, CI, models, native scenarios, vendor calls, application builds or installations executed for this review.",
+    "No blanket replacement of native helpers, workflows or selectors: the 73 nonproduction differences retain separate review and composition.",
+    "Current common preferences/Test/rebind/OCR and plans/history native acceptance, original failures, final common election and release control remain separately owned.",
+    "No expansion of installed-product, paid-vendor, language-quality, physical-power-cut, manual-listening or distribution claims."
+  ]
+}

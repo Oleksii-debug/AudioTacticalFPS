@@ -60,13 +60,33 @@ def same_metrics(actual, expected):
 
 def verify(raw, report):
     require(type(report) is dict, 'Invalid receipt object.')
-    docs, queries = load_gold(raw)
+    # Historical receipts were produced before ordering became selectable.
+    # Missing means the original work-diversity order, never relevance order.
+    ranking = report.get('ranking', 'diverse')
+    require(type(ranking) is str and ranking in ('diverse', 'relevance'),
+            'Invalid ranking identity.')
+    docs, queries, works = load_gold(raw, with_works=True)
     identities = tuple(docs)
     require(report.get('schema') == 'carr-retrieval-evaluation/1'
             and report.get('ranking_evidence') == 'FIXTURE_DOCUMENT_ORDINALS_V1',
             'Ranking evidence missing or unsupported.')
     require(report.get('fixture_sha256') == sha256(raw).hexdigest()
             and same(report.get('documents'), len(docs)), 'Fixture identity mismatch.')
+    # Historical V1 receipts predate grouping evidence. New receipts and all
+    # V2 receipts must bind the complete explicit group layout, not merely
+    # the number of documents or their texts.
+    grouping_fields = {'fixture_schema', 'fixture_work_count', 'document_work_ordinals'}
+    if works or grouping_fields.intersection(report):
+        groups, ordinals = {}, []
+        for identity in identities:
+            title = works.get(identity, (identity, None))[0]
+            groups.setdefault(title, len(groups) + 1)
+            ordinals.append(groups[title])
+        expected_schema = 'carr-retrieval-gold/2' if works else 'carr-retrieval-gold/1'
+        require(report.get('fixture_schema') == expected_schema
+                and same(report.get('fixture_work_count'), len(groups))
+                and same_execution_identity(report.get('document_work_ordinals'), ordinals),
+                'Fixture work grouping mismatch.')
     k = report.get('k')
     require(type(k) is int and 1 <= k <= 20, 'Invalid cutoff.')
     modes = report.get('executed_modes')
@@ -137,12 +157,15 @@ def same_execution_identity(a, b):
 
 
 def compare_axes(first_raw, first, second_raw, second):
-    docs_a, queries_a = load_gold(first_raw)
-    docs_b, queries_b = load_gold(second_raw)
+    docs_a, queries_a, works_a = load_gold(first_raw, with_works=True)
+    docs_b, queries_b, works_b = load_gold(second_raw, with_works=True)
     require(list(docs_a.items()) == list(docs_b.items())
+            and works_a == works_b
             and [(l, q) for l, q, _ in queries_a] == [(l, q) for l, q, _ in queries_b],
-            'Axes have different document or query order/content.')
+            'Axes have different document or query order/content or work/edition metadata.')
     a, b = verify(first_raw, first), verify(second_raw, second)
+    require(first.get('ranking', 'diverse') == second.get('ranking', 'diverse'),
+            'Axes have different execution identity: ranking')
     # Timing and cache observations are not identity or ranking invariants.
     for key in ('k', 'model_identity', 'model', 'harness_sha256', 'module_sha256',
                 'versions', 'runtime_profile', 'executed_modes'):
@@ -176,6 +199,7 @@ def main():
     raw, receipt = read(args.fixture, 1024 * 1024), report(args.report)
     ranks = verify(raw, receipt)
     result = {'ranking_metrics': 'MATCH', 'cases': {m: len(r) for m, r in ranks.items()},
+              'ranking': receipt.get('ranking', 'diverse'),
               'engine_execution': 'NOT_REVERIFIED', 'source_integrity': 'NOT_REVERIFIED'}
     if args.other_fixture is not None:
         differences = compare_axes(raw, receipt, read(args.other_fixture, 1024 * 1024),

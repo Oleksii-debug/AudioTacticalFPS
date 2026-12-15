@@ -1,0 +1,44 @@
+{
+  "schema": "resonance-typed-microphone-open-recovery/1",
+  "status": "DONE",
+  "scope": "Line-navigable bilingual recovery steps after typed Windows microphone open failure only. Preserve progress guidance without raw text, exact technical error in the status, active take and explicit input. No retry or permission change.",
+  "source_parent": "c9019299a2d94ec27a4755a5f506fd265c662cd2",
+  "source_commit": "f71030322e07895405535c67451cccae640397f2",
+  "source_manifest": [
+    {
+      "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+      "preimage": "fc7982565a20fa20fba3a3d14d3152f209bfbb0e",
+      "postimage": "f5df5dbbbe279a26ec5a25998cc061ff53f8609a",
+      "sha256": "56995030a9ac72513bb89d950d7f477930cdf6869601ff6f8a6e84f49b374fda"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/recording_labels.py",
+      "preimage": "1ddca24122c120f2a595984002949f2e0bf0e4dd",
+      "postimage": "dc57d5f12966a768e56654cc0b2bbaa50f58c216",
+      "sha256": "6527c54dadd1a42392a3708485f16c1fc4ca7649c2fda218e4808efcdac264c3"
+    },
+    {
+      "path": "carr-library/tests/ui/test_recording_dialog.py",
+      "preimage": "6d9d41f5980c253611f45af94942fc9d9276772d",
+      "postimage": "725489ebe18eb81f5f5eb3403a032f55fc6696c1",
+      "sha256": "cd978c213e135c16074cb09a1dee098ca08fc0cfd531c39c7f0d66ca5c6cc5d4"
+    }
+  ],
+  "receiver_parser_blob": "f23ff1af5ef91b59e613db525e5700f997f93fdb",
+  "prior_draft": "21aaec4dbd87fec7b405bdddf1e8559bed3008a1",
+  "prior_draft_adoption": "NOT_ADOPTED. The concurrent shared receiver added the more precise MicrophoneOpenError. Integrate only the compatible multiline extension and selection/negative controls against that exact typed interface.",
+  "baseline": "Two new EN/UK failures on single-line guidance, monitoring negative control PASS.",
+  "first_full_run": "76 PASS, 1 ResourceTimeout waiting for actual free disk during the unrelated backup fixture; original log retained.",
+  "final_run": "Same code and tests on a volume with adequate free space, unchanged resource thresholds. 77 PASS, 0 FAIL/ERROR/SKIP.",
+  "modules": [
+    "tests/ui/test_recording_dialog.py",
+    "tests/ui/test_recording_preview_lifecycle.py",
+    "tests/audio/test_recording_native_input.py"
+  ],
+  "native_capture": "NOT_ACCEPTED",
+  "physical_microphone": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "included_in_70a1_build": false,
+  "diagnostic_only": "dad9f59f7e63dc8d013cd64f99dafa0c20f6bf8b retains both read-only policy observations before unchanged gate. 14 complete source tests independently passed. Original missing after observation cannot be reconstructed.",
+  "whole_d04": "OPEN"
+}

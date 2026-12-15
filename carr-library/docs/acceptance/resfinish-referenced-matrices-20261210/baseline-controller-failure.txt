@@ -1,0 +1,25 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_same_saved_note_has_distinct_spoken_source_groups[uk-\u0412\u0435\u0440\u0441\u0456\u0439 \u0434\u0436\u0435\u0440\u0435\u043b: 2; \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0438\u0445 \u043c\u0430\u0442\u0435\u0440\u0456\u0430\u043b\u0456\u0432: 1.-\u041e\u0441\u043d\u043e\u0432\u043d\u0435 \u0434\u0436\u0435\u0440\u0435\u043b\u043e 1 \u0456\u0437 3-\u041f\u043e\u0432\u2019\u044f\u0437\u0430\u043d\u0435 \u0434\u0436\u0435\u0440\u0435\u043b\u043e 2 \u0456\u0437 3] _
+tests/ui/test_res13_literature_matrix_locale.py:189: in test_same_saved_note_has_distinct_spoken_source_groups
+    assert dlg.summary.value == summary
+E   AssertionError: assert 'Версій джере...атеріалів: 2.' == 'Версій джере...атеріалів: 1.'
+E     
+E     - Версій джерел: 2; збережених матеріалів: 1.
+E     ?                                          ^
+E     + Версій джерел: 2; збережених матеріалів: 2.
+E     ?                                          ^
+_ test_same_saved_note_has_distinct_spoken_source_groups[en-2 source versions; 1 saved evidence item.-Primary source 1 of 3-Referenced source 2 of 3] _
+tests/ui/test_res13_literature_matrix_locale.py:189: in test_same_saved_note_has_distinct_spoken_source_groups
+    assert dlg.summary.value == summary
+E   AssertionError: assert '2 source ver...idence items.' == '2 source ver...vidence item.'
+E     
+E     - 2 source versions; 1 saved evidence item.
+E     ?                    ^
+E     + 2 source versions; 2 saved evidence items.
+E     ?                    ^                    +
+=========================== short test summary info ============================
+FAILED tests/ui/test_res13_literature_matrix_locale.py::test_same_saved_note_has_distinct_spoken_source_groups[uk-\u0412\u0435\u0440\u0441\u0456\u0439 \u0434\u0436\u0435\u0440\u0435\u043b: 2; \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0438\u0445 \u043c\u0430\u0442\u0435\u0440\u0456\u0430\u043b\u0456\u0432: 1.-\u041e\u0441\u043d\u043e\u0432\u043d\u0435 \u0434\u0436\u0435\u0440\u0435\u043b\u043e 1 \u0456\u0437 3-\u041f\u043e\u0432\u2019\u044f\u0437\u0430\u043d\u0435 \u0434\u0436\u0435\u0440\u0435\u043b\u043e 2 \u0456\u0437 3]
+FAILED tests/ui/test_res13_literature_matrix_locale.py::test_same_saved_note_has_distinct_spoken_source_groups[en-2 source versions; 1 saved evidence item.-Primary source 1 of 3-Referenced source 2 of 3]
+2 failed, 19 deselected in 0.13s
+

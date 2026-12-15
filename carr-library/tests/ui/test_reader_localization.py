@@ -11,6 +11,7 @@ from carr_library.ui.reading_shortcuts import ReaderKeyboardAdapter
 from carr_library.ui.studio_dialog_language import accessible_caption
 from tests.ui.test_live_reading import window as live_window, drain
 from tests.ui.test_reader_command_dispatch import reader
+from tests.ui.test_reading_desk_actions import source, Frame, Dialogs
 
 
 @pytest.mark.parametrize('language, expected', [('en', 'Read aloud'), ('uk', 'Читати вголос')])
@@ -36,6 +37,50 @@ def test_translations_preserve_all_format_fields_and_numeric_precision():
                 if name is not None]
     for source, translated in UK.items():
         assert fields(source) == fields(translated), source
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('message, translated', [
+    ('Choose a regular local file without links.',
+     'Виберіть звичайний локальний файл без посилань.'),
+    ('This document exceeds the configured loading memory budget.',
+     'Цей документ перевищує встановлений ліміт пам’яті для завантаження.'),
+    ('The selected document could not be opened safely.',
+     'Не вдалося безпечно відкрити вибраний документ.'),
+    ('The selected document changed while opening.',
+     'Вибраний документ змінився під час відкриття.'),
+    ('The selected document changed while reading.',
+     'Вибраний документ змінився під час читання.'),
+])
+def test_reading_state_import_worker_uses_captured_language_for_snapshot_errors(
+        source, tmp_path, monkeypatch, language, message, translated):
+    from carr_library.reader import narration_text
+    from carr_library.reader.reading_state import ReadingState
+    from carr_library.ui.reading_desk import ReadingActions
+
+    app, workspace, _, desk, _ = source
+    state = ReadingState(app.root)
+    state.remember(desk.page(2).location)
+    before = state.path.read_bytes()
+    target = tmp_path / 'reading-state.json'
+    target.write_text(state.export_state(workspace), encoding='utf-8')
+    frame = Frame(app, workspace)
+    frame.ui_language = language
+    pending = []
+    frame.run_job = lambda title, operation, done: pending.append(operation)
+
+    def rejected_snapshot(*args, **kwargs):
+        raise ValueError(message) from OSError('Private local cause must not become the status.')
+
+    monkeypatch.setattr(narration_text, 'read_document', rejected_snapshot)
+    ReadingActions(frame, dialogs=Dialogs(path=target)).import_state()
+    assert len(pending) == 1
+    frame.ui_language = 'uk' if language == 'en' else 'en'
+    with pytest.raises(ValueError) as failed:
+        pending[0]()
+    assert str(failed.value) == (translated if language == 'uk' else message)
+    assert failed.value.__cause__ is None and failed.value.__suppress_context__
+    assert state.path.read_bytes() == before
 
 
 def test_ukrainian_page_display_keeps_exact_source_navigation_resume_and_guard(reader):

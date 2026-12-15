@@ -109,18 +109,18 @@ def test_injected_transport_cannot_bypass_local_llm_budget(tmp_path, size, monke
     assert calls == [ROUTE]
 
 
-@pytest.mark.parametrize('provider,local,route,expected', [
-    ('openai-compatible', True, ROUTE, LIMIT),
-    ('openai-compatible', False, ROUTE, 128 * 1024 * 1024),
-    ('elevenlabs', False, '/music', 128 * 1024 * 1024),
-    ('elevenlabs', False, '/text-to-speech/id', 128 * 1024 * 1024),
-    ('elevenlabs', False, '/sound-generation', 128 * 1024 * 1024),
-    ('libretranslate-local', True, '/translate', 1024 * 1024),
-    ('google-translation-v2', False, '', 1024 * 1024),
-    ('google-translation-v3', False, ':translateText', 1024 * 1024),
+@pytest.mark.parametrize('provider,local,route,expected,capability', [
+    ('openai-compatible', True, ROUTE, LIMIT, 'llm'),
+    ('openai-compatible', False, ROUTE, 128 * 1024 * 1024, 'llm'),
+    ('elevenlabs', False, '/music', 128 * 1024 * 1024, 'music'),
+    ('elevenlabs', False, '/text-to-speech/id', 128 * 1024 * 1024, 'tts'),
+    ('elevenlabs', False, '/sound-generation', 128 * 1024 * 1024, 'sound_effects'),
+    ('libretranslate-local', True, '/translate', 1024 * 1024, 'translation'),
+    ('google-translation-v2', False, '', 1024 * 1024, 'translation'),
+    ('google-translation-v3', False, ':translateText', 1024 * 1024, 'translation'),
 ])
-def test_shared_limit_does_not_reduce_other_capability_budgets(provider, local, route, expected):
-    selected = SimpleNamespace(provider=provider, local=local)
+def test_shared_limit_does_not_reduce_other_capability_budgets(provider, local, route, expected, capability):
+    selected = SimpleNamespace(provider=provider, local=local, capabilities=(capability,))
     assert providers._response_budget(selected, route) == expected
 
 

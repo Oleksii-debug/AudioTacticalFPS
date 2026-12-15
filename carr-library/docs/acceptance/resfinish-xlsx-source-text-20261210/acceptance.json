@@ -1,0 +1,72 @@
+{
+  "scope": "DONE: XLSX escaped text source qualification on Linux; original Plan 5 remains open",
+  "source_commit": "be99bb4d326a3f46a705d2baf04ed613b8f0eccd",
+  "baseline_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "control_snapshot": "59c2d6f74e06cf0259ff23b5d18c2b2d05b944ef",
+  "full_module_selectors": [
+    "tests/extract/test_document_formats_xml.py",
+    "tests/e2e/test_extended_document_workflows.py"
+  ],
+  "test_counts": {
+    "tests": 185,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "previous_cases": 159,
+  "added_cases": 26,
+  "files": {
+    "carr-library/src/carr_library/extract/document_formats_xml.py": {
+      "sha256": "c9659ba927f60ef7442e74f4ae8266baed15e497ab6912e7aeeedb3de1ac2ce6",
+      "git_blob": "6d987357c489373aa798311111de6ef2205777b6"
+    },
+    "carr-library/tests/extract/test_document_formats_xml.py": {
+      "sha256": "dd955bf605a61c863f457d03b28ef30819c9f4bb656ff3052d7e0ae7cb26033f",
+      "git_blob": "6863276e3fef25beb473f1d712d366ecd4f3c145"
+    },
+    "carr-library/tests/e2e/test_extended_document_workflows.py": {
+      "sha256": "04c544a2f5c5d7e98bdb2d5777539115ba42db97ad8d1b0ff2322ea1ca5df3d3",
+      "git_blob": "6f590e11f44a2e682546e641f6c2ea91c5dae1a1"
+    }
+  },
+  "evidence": {
+    "original-synthetic.xlsx": {
+      "bytes": 5420,
+      "sha256": "93667712fd285821bf6a2a47db541cc90f61f9e188129f2abb70d2b22d9803ab"
+    },
+    "paired-writer.json": {
+      "bytes": 1621,
+      "sha256": "7292ae8fd2dc694a4c0c648433bf192c1e0bacb4e5da14f45ab96c07ef986cc9"
+    },
+    "reproduce.py": {
+      "bytes": 3060,
+      "sha256": "4ee9067b8b39c639dd21d29160491f41024ee119bc2e01442b52133564bfd487"
+    },
+    "linux-source.xml": {
+      "bytes": 33369,
+      "sha256": "db2e7b34634b710ac697e90c997eaee121c144e3b2474d1b4f95893338547090"
+    },
+    "linux-source.log": {
+      "bytes": 261,
+      "sha256": "5b4ac2c9ac0cab0e33fb8933eea20cf6a65571e6b2adef5a8cfe316656d0b713"
+    }
+  },
+  "preserved": [
+    "exact original XLSX bytes and SHA-256",
+    "unverified logical text and quotation refusal",
+    "literal escape text and Unicode",
+    "separate immutable v1/v2 extraction revisions",
+    "ordinary isolated import, search, reader, reopen, backup and restore",
+    "existing formula/hidden-content exclusions, resource and cancellation limits"
+  ],
+  "not_run": [
+    "Windows Python 3.11 qualification of this new change",
+    "native GUI/NVDA or physical input/audio",
+    "OCR/ASR/translation model quality",
+    "signed final Windows package acceptance"
+  ],
+  "infrastructure_notes": [
+    "An initial combined run lost stdout and JUnit on ENOSPC; it is not counted as accepted.",
+    "The accepted repeat retained primary outputs under the owned /tmp path before copying them here."
+  ]
+}

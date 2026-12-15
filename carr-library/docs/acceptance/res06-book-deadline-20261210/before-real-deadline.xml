@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="20.450" timestamp="2026-12-10T07:52:46.124556+00:00" hostname="406030158929"><testcase classname="tests.audio.test_res06_book_deadline" name="test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[book]" time="10.497"><failure message="AssertionError: assert (4 == 1)&#10; +  where 4 = len([{'destination': '/tmp/pytest-of-agent/pytest-66/test_real_elapsed_allowance_st0/confirmed-exports/0001 - Книжка ü - P...164060bd8', 'index': 4, 'job': 'a09164060bd8e98a3f741de68ca568e9', 'project': 'a09164060bd8e98a3f741de68ca568e9', ...}])">library = (&lt;carr_library.application.LibraryApp object at 0x7f5a7aa67e60&gt;, '7abf510f7dd1488a8a6240fa4d6fbfea', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'f952de51d74b420890813f0846a184a1', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-66/test_real_elapsed_allowance_st0')
+route = 'book'
+
+    @pytest.mark.parametrize('route', ['book', 'batch'])
+    def test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export(
+            library, tmp_path, route):
+        s = prepare(library, tmp_path, chapters=route == 'book', books=2 if route == 'batch' else 1)
+        broker = budget(library, 6)
+        first = s.plans[0]
+        started = time.monotonic()
+        waited = []
+    
+        def progress(message):
+            selected = ('Part 2/' if route == 'book' else 'Book 2/2: Part 1/')
+            if message.startswith(selected) and not waited:
+                # A real slow observer after the first durable export consumes the
+                # SAME invocation's allowance; no synthetic clock/renderer/lease.
+                waited.append(message)
+                time.sleep(max(0, 6.1 - (time.monotonic() - started)))
+    
+        if route == 'book':
+            rows = s.books.run(first.id, s.output, approval=s.ready.books[0].fingerprint,
+                               progress=progress)
+            items = list(rows)
+        else:
+            result = s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint,
+                                   progress=progress)
+            assert result['status'] == 'paused'
+            items = [item for row in result['books'] for item in row['items']]
+        elapsed = time.monotonic() - started
+        print({'route': route, 'budget_seconds': 6, 'elapsed_seconds': elapsed,
+               'accepted_parts': len(items), 'synthetic_speech_calls': len(s.engine.calls)})
+        assert waited and 6 &lt;= elapsed &lt; 20
+&gt;       assert len(items) == 1 and items[0]['index'] == 1
+E       AssertionError: assert (4 == 1)
+E        +  where 4 = len([{'destination': '/tmp/pytest-of-agent/pytest-66/test_real_elapsed_allowance_st0/confirmed-exports/0001 - Книжка ü - P...164060bd8', 'index': 4, 'job': 'a09164060bd8e98a3f741de68ca568e9', 'project': 'a09164060bd8e98a3f741de68ca568e9', ...}])
+
+tests/audio/test_res06_book_deadline.py:54: AssertionError</failure></testcase><testcase classname="tests.audio.test_res06_book_deadline" name="test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[batch]" time="9.221"><failure message="AssertionError: assert 'complete' == 'paused'&#10;  &#10;  - paused&#10;  + complete">library = (&lt;carr_library.application.LibraryApp object at 0x7f5a7a8ddeb0&gt;, 'dbe72daaadda4cca8ed0053ebbc29479', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'b049c85033a6485883b4cfbce92b2975', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-66/test_real_elapsed_allowance_st1')
+route = 'batch'
+
+    @pytest.mark.parametrize('route', ['book', 'batch'])
+    def test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export(
+            library, tmp_path, route):
+        s = prepare(library, tmp_path, chapters=route == 'book', books=2 if route == 'batch' else 1)
+        broker = budget(library, 6)
+        first = s.plans[0]
+        started = time.monotonic()
+        waited = []
+    
+        def progress(message):
+            selected = ('Part 2/' if route == 'book' else 'Book 2/2: Part 1/')
+            if message.startswith(selected) and not waited:
+                # A real slow observer after the first durable export consumes the
+                # SAME invocation's allowance; no synthetic clock/renderer/lease.
+                waited.append(message)
+                time.sleep(max(0, 6.1 - (time.monotonic() - started)))
+    
+        if route == 'book':
+            rows = s.books.run(first.id, s.output, approval=s.ready.books[0].fingerprint,
+                               progress=progress)
+            items = list(rows)
+        else:
+            result = s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint,
+                                   progress=progress)
+&gt;           assert result['status'] == 'paused'
+E           AssertionError: assert 'complete' == 'paused'
+E             
+E             - paused
+E             + complete
+
+tests/audio/test_res06_book_deadline.py:48: AssertionError</failure></testcase></testsuite></testsuites>

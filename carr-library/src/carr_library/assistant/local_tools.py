@@ -149,18 +149,37 @@ def _conversion(scope):
     return ConversionService(local_path(scope.output_root), input_roots=scope.input_roots, budget=budget)
 
 
+def _studio_planner(production):
+    planner = getattr(production, 'editable_plan', None)
+    if not callable(planner):
+        planner = getattr(production, 'plan_for_studio', None)
+    return planner if callable(planner) else None
+
+
 def plan_production(service, arguments, scope, *, cancelled, studio=False):
     """Use the same bounded planner for preview and execution, including older adapters."""
     from functools import partial
     from ..audio.engines import _invoke
-    planner = getattr(service.production, 'editable_plan', None) if studio else None
-    if studio and not callable(planner):
-        planner = getattr(service.production, 'plan_for_studio', None)
+    planner = _studio_planner(service.production) if studio else None
     if callable(planner):
         return _invoke(partial(planner, max_bytes=scope.max_bytes), arguments, cancelled=cancelled)
     plan = _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
                    arguments, cancelled=cancelled)
     return (plan, None) if studio else plan
+
+
+def _audio_plan_result(plan, defaults):
+    result = dict(production_plan=plan.to_dict(), rendered=False)
+    if defaults is not None:
+        result['studio_defaults'] = defaults
+    return result
+
+
+def _audio_effect_result(args, *, cancelled):
+    script, plan, defaults = _editable_effects(args, cancelled=cancelled)
+    return dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
+                original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
+                target=args['target'], draft_modified=False, rendered=False)
 
 
 def validate_admission(service, step, scope, *, cancelled=lambda: False):
@@ -180,12 +199,29 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
     if tool == 'audio.effects':
         # Keep pure backup/schema validation compatible with older journals,
         # but do not approve a new effect result the Studio cannot open.
-        _editable_effects(args, cancelled=cancelled)
+        result = _audio_effect_result(args, cancelled=cancelled)
+        _check(cancelled)
+        bounded_result(result, scope)
+        _check(cancelled)
     if tool == 'audio.plan':
-        # Real local production shares the Studio's exact reconstruction gate.
-        # Older adapters retain their original validation contract.
-        editable = callable(getattr(service.production, 'editable_plan', None))
-        plan_production(service, args, scope, cancelled=cancelled, studio=editable)
+        # Use the same Studio adapter selection as execution, including the
+        # older plan_for_studio contract and serializable plan-only adapters.
+        studio = _studio_planner(service.production) is not None
+        planned = plan_production(service, args, scope, cancelled=cancelled, studio=studio)
+        if studio:
+            plan, defaults = planned
+        elif callable(getattr(planned, 'to_dict', None)):
+            # Plan-only adapters that return an executable plan also expose
+            # exactly the envelope execution will serialize. Validation-only
+            # custom adapters (no plan result) retain their legacy contract.
+            plan, defaults = planned, None
+        else:
+            return
+        _check(cancelled)
+        result = _audio_plan_result(plan, defaults)
+        _check(cancelled)
+        bounded_result(result, scope)
+        _check(cancelled)
 
 
 def execute(service, step, scope, *, workspace, cancelled):
@@ -271,15 +307,10 @@ def execute(service, step, scope, *, workspace, cancelled):
             authority(args, cancelled=cancelled)
         plan, defaults = plan_production(service, args, scope, cancelled=cancelled, studio=True)
         _check(cancelled)
-        result = dict(production_plan=plan.to_dict(), rendered=False)
-        if defaults is not None:
-            result['studio_defaults'] = defaults
+        result = _audio_plan_result(plan, defaults)
     elif tool == 'audio.effects':
         # Also revalidate pending legacy jobs that predate the review gate.
-        script, plan, defaults = _editable_effects(args, cancelled=cancelled)
-        result = dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
-                      original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
-                      target=args['target'], draft_modified=False, rendered=False)
+        result = _audio_effect_result(args, cancelled=cancelled)
     elif tool == 'player.inspect':
         from ..audio.ffmpeg import wav_info
         from ..audio.jobs import regular_file, file_identity, verified_reader
@@ -316,4 +347,9 @@ def execute(service, step, scope, *, workspace, cancelled):
         current = regular_file(path)
         if current.st_nlink != 1 or file_identity(current) != identity:
             raise RuntimeError('The selected PCM source changed before acceptance.')
-    return bounded_result(result, scope)
+    checked = bounded_result(result, scope)
+    if tool in ('audio.plan', 'audio.effects'):
+        # Pure draft results have no external artifacts to preserve. Stop
+        # during result serialization must not publish a completed draft.
+        _check(cancelled)
+    return checked

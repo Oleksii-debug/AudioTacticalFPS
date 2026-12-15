@@ -8,6 +8,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
@@ -62,7 +63,65 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
-def test_native_transfer_refusal_preserves_exact_staging_and_inputs(prepared, monkeypatch):
+def test_native_transfer_refuses_before_reading_or_copying_local_payload(prepared, monkeypatch):
+    bundle, evidence, commit, output = prepared
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+    load = package.module
+    delivery, verifier = load("create_delivery"), load("install_windows")
+    read = verifier._read_metadata
+    metadata_reads = []
+
+    def evidence_only(root, path, *args, **kwargs):
+        metadata_reads.append(path)
+        assert root == evidence, "A non-transferable profile must not read its local payload."
+        return read(root, path, *args, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("A non-transferable profile must not verify, stage, or publish its payload.")
+
+    monkeypatch.setattr(verifier, "_read_metadata", evidence_only)
+    monkeypatch.setattr(verifier, "verify", forbidden)
+    monkeypatch.setattr(package.tempfile, "TemporaryDirectory", forbidden)
+    monkeypatch.setattr(delivery, "create_delivery", forbidden)
+    monkeypatch.setattr(package, "module", lambda name: {
+        "create_delivery": delivery, "install_windows": verifier,
+    }[name])
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert metadata_reads == [evidence / "qualification.json", evidence / "bundle-manifest.json"]
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
+    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))
+    assert not list(output.parent.rglob("*.zip"))
+
+
+@pytest.fixture
+def downstream_integrity_only(monkeypatch):
+    """Reach old reconstruction checks with synthetic first-admission approval.
+
+    This fixture isolates downstream integrity; it grants no production rights.
+    The unchanged publisher's second transfer gate must still refuse the stage.
+    """
+    load = package.module
+    delivery = load("create_delivery")
+    transfer_gate = delivery._require_transferable_runtime_inventory
+    admissions = []
+
+    def admit_first_synthetic_call(manifest):
+        admissions.append(manifest)
+        if len(admissions) > 1:
+            transfer_gate(manifest)
+
+    monkeypatch.setattr(delivery, "_require_transferable_runtime_inventory", admit_first_synthetic_call)
+    monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
+    yield admissions
+    assert admissions, "The reconstruction path must first pass transfer admission."
+
+
+def test_native_transfer_refusal_preserves_exact_staging_and_inputs(
+        prepared, monkeypatch, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
     observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
@@ -88,6 +147,7 @@ def test_native_transfer_refusal_preserves_exact_staging_and_inputs(prepared, mo
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
     assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
     assert len(stages) == 1 and not stages[0].exists()
+    assert len(downstream_integrity_only) == 2
     assert not output.exists()
     assert not list(output.parent.rglob("*.zip"))
     assert not list(output.parent.glob("res10-qualified-*"))
@@ -121,7 +181,7 @@ def test_manifest_paths_rejected_before_payload_access(prepared, name):
     assert not output.exists()
 
 
-def test_symlinked_metadata_parent_refuses_without_writing_outside(prepared):
+def test_symlinked_metadata_parent_refuses_without_writing_outside(prepared, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     outside = bundle.parent / "outside-ocr"
     (bundle / "ocr").rename(outside)
@@ -133,7 +193,7 @@ def test_symlinked_metadata_parent_refuses_without_writing_outside(prepared):
     assert not output.exists()
 
 
-def test_changed_executable_is_not_adapted_or_published(prepared):
+def test_changed_executable_is_not_adapted_or_published(prepared, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     manifest = json.loads((evidence / "bundle-manifest.json").read_bytes())
     manifest["files"]["runtime/python.exe"] = hashlib.sha256(b"different bytes").hexdigest()
@@ -197,7 +257,8 @@ def test_qualified_native_profile_refuses_transfer_without_mutating_inputs(prepa
 
 
 
-def test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, monkeypatch):
+def test_late_receipt_change_cannot_publish_qualified_native_profile(
+        prepared, monkeypatch, downstream_integrity_only):
     bundle, evidence, commit, output = prepared
     original = (evidence / "qualification.json").read_bytes()
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
@@ -222,6 +283,7 @@ def test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, m
     with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
         package.deliver(*prepared)
     assert len(calls) == 1
+    assert len(downstream_integrity_only) == 2
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
     observed[Path("qualification.json")] = b'{"status":"FAIL"}'
     assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
@@ -229,4 +291,70 @@ def test_late_receipt_change_cannot_publish_qualified_native_profile(prepared, m
     assert not list(output.parent.glob("res10-qualified-*"))
     assert not list(output.parent.glob(".carr-delivery-*"))
     assert not list(output.parent.rglob("*.zip"))
+
+
+@pytest.mark.parametrize("owner_base", [False, True])
+def test_owner_base_keeps_full_lock_and_defers_native_install_to_sealed_helper(tmp_path, monkeypatch, capsys, owner_base):
+    """Use the real lock/source checks; instrument downloads and binary builders."""
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    wheel = tmp_path / "universal_research_library-1.0-py3-none-any.whl"
+    wheel.write_bytes(b"Inert first-party fixture: no wheel or native execution.")
+    work = tmp_path / "assembly"
+    processes, builders, downloads = [], [], []
+
+    def observe_download(record, target):
+        downloads.append(target.name)
+        target.write_bytes(b"Inert download placeholder; never executed.")
+
+    def observe_builder(name, *arguments):
+        builders.append((name, arguments))
+        if name in {"build_windows_bundle.py", "add_native_runtime.py"}:
+            target = Path(arguments[arguments.index("--output") + 1])
+            target.mkdir()
+            for relative in ("bundle-manifest.json", "application-source.json", *package.METADATA):
+                path = target / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(encoded({"synthetic": relative}))
+
+    monkeypatch.setattr(package, "run", lambda *arguments: processes.append(arguments))
+    monkeypatch.setattr(package, "tool", observe_builder)
+    monkeypatch.setattr(package, "download", observe_download)
+    package.assemble(work, commit, wheel, owner_base=owner_base)
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_commit"] == commit and report["distribution"] == "PROHIBITED_LOCAL_ONLY"
+    assert report["status"] == ("OWNER_LOCAL_BASE_NOT_QUALIFIED" if owner_base else "ASSEMBLED_NOT_QUALIFIED")
+    assert len(processes) == 1 and "--require-hashes" in processes[0]
+    lock = processes[0][processes[0].index("-r") + 1]
+    pins = package.module("build_windows_bundle").read_lock(lock)
+    assert lock == ROOT / "packaging/windows-semantic-cp311.lock"
+    assert len(pins) == 55 and pins["numpy"][0] == "2.3.5"
+    assert pins["py3langid"][0] == "0.4.0"
+    assert processes[0][processes[0].index("--platform") + 1] == "win_amd64"
+    native_builders = [name for name, _ in builders if name in {"prepare_native_runtime.py", "add_native_runtime.py"}]
+    assert native_builders == ([] if owner_base else ["prepare_native_runtime.py", "add_native_runtime.py"])
+    assert downloads == (["windows-python.tar.gz"] if owner_base else ["windows-python.tar.gz", "native-runtime.conda"])
+    assert (work / "public-evidence" / wheel.name).read_bytes() == wheel.read_bytes()
+    assert (work / "public-evidence/native-runtime/native-manifest.json").exists() is (not owner_base)
+    assert (work / "bundle").is_dir() and not (work / "bundle/.venv").exists()
+
+
+@pytest.mark.parametrize("value", [None, "yes", 0, 1])
+def test_owner_base_is_explicit_before_any_acquisition(tmp_path, monkeypatch, value):
+    monkeypatch.setattr(package, "source", lambda *a: pytest.fail("Selection must precede source or download access."))
+    with pytest.raises(ValueError, match="explicit boolean"):
+        package.assemble(tmp_path / "new", "a" * 40, owner_base=value)
+    assert not list(tmp_path.iterdir())
+
+
+def test_bind_core_cli_requires_actual_windows_before_touching_inputs(tmp_path, monkeypatch):
+    core = package.module("res10_core_delivery")
+    monkeypatch.setattr(core, "os", SimpleNamespace(name="posix"))
+    load = package.module
+    monkeypatch.setattr(package, "module", lambda name: core if name == "res10_core_delivery" else load(name))
+    with pytest.raises(RuntimeError, match="actual Windows"):
+        package.main(["bind-core", "--core", str(tmp_path / "absent-core"),
+                      "--installed-bundle", str(tmp_path / "absent-install"),
+                      "--qualification", str(tmp_path / "absent-receipt.json"),
+                      "--source-commit", "a" * 40, "--output", str(tmp_path / "absent-output")])
+    assert not list(tmp_path.iterdir())
 

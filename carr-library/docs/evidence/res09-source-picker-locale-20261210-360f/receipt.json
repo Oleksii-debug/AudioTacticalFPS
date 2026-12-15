@@ -1,0 +1,148 @@
+{
+  "schema": "carr-scoped-source-receipt/1",
+  "recorded_date_utc": "2026-12-10",
+  "scope": "D09 TranslationSourcesDialog English/Ukrainian labels, accessible names and owned feedback",
+  "status": "SOURCE_SCOPE_DONE",
+  "base_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "regression_test_sha": "7a79410d62e371c27363222da8734cd2246b6f48",
+  "tested_source_sha": "e132f23ef0e1b05fd339ee15038c349a83e63fab",
+  "after_test_change": "Only clarified the new test-module docstring: no machine-translation provider is exercised. No executable change after the strict gate.",
+  "behavior": [
+    "The source picker follows the frame English or Ukrainian UI language, including accessible names and owned validation/cancellation messages.",
+    "Titles, identifiers, stored selection kind, range boundaries, source text and external backend exception payloads stay literal.",
+    "Malformed numeric positions receive actionable fixed feedback.",
+    "The existing Windows/Linux res09 context UI workflow retains its previous nine strict modules and adds the eight new source-picker cases."
+  ],
+  "regression": {
+    "before": {
+      "passed": 3,
+      "failed": 5,
+      "errors": 0,
+      "skipped": 0
+    },
+    "after": {
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "strict_gate": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "command": "python scripts/ci_check.py --jobs 1 tests/ui/test_res09_dialog_admission.py tests/ui/test_res15_translation_lifecycle.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_dialog.py tests/ui/test_res09_source_admission.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_sources_locale.py",
+    "exit_code": 0,
+    "required_suites": 10,
+    "passed_suites": 10,
+    "passed": 217,
+    "failed": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "module": "tests/ui/test_res09_dialog_admission.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_res15_translation_lifecycle.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_translation_advanced.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_translation_locale.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_translation_structure.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_res09_source_admission.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_api_connections.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_api_connections_locale.py",
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      },
+      {
+        "module": "tests/ui/test_translation_sources_locale.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0
+      }
+    ]
+  },
+  "source_review": {
+    "reviewer": "separate parent integration agent",
+    "reviewed_source_sha": "e132f23ef0e1b05fd339ee15038c349a83e63fab",
+    "verdict": "ACCEPT_SCOPED",
+    "basis": "Reviewed frame UI language, owned versus external strings, literal source selection/capture, enabled controls, escape ID and existing fixture assertions."
+  },
+  "primary_evidence": {
+    "before.log": {
+      "sha256": "43b055faf466962b6dde9b8a81411c28003fe31cba25092ff1b5c6c99410c3c9",
+      "bytes": 6897
+    },
+    "before.xml": {
+      "sha256": "ecc550d510adc2f7f41ce29732bd4b9083e5a11a6175296c9b1077a6b19ab33a",
+      "bytes": 8762
+    },
+    "after.log": {
+      "sha256": "3bca8e32d7d7b2730b47b0f16d327a62be421c31406aa1f5b4a3a93381660d17",
+      "bytes": 98
+    },
+    "after.xml": {
+      "sha256": "ab21ee18f02e2e52775ea675d7848ff03f353f860bfb9f20be076a5291d12014",
+      "bytes": 1516
+    },
+    "strict.log": {
+      "sha256": "f1cc1acd6cf0070360979b509c87d396be9851a9b0d0660111917befb8f0f583",
+      "bytes": 45934
+    }
+  },
+  "boundaries": {
+    "native_windows_and_linux_ci": "PENDING_RECEIVER_PUBLICATION",
+    "physical_keyboard_or_nvda": "NOT_RUN",
+    "machine_translation_quality": "NOT_MEASURED",
+    "whole_D09_or_whole_product_done": false
+  }
+}

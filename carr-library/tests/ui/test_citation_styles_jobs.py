@@ -40,6 +40,7 @@ class Control:
     def SetFocus(self): self.focused = True
     def Destroy(self): self.destroyed = True
     def IsModal(self): return True
+    def IsShown(self): return not self.hidden
     def EndModal(self, result): self.modal_result = result
     def Hide(self): self.hidden = True
     def SetReturnCode(self, result): self.modal_result = result
@@ -615,3 +616,210 @@ def test_native_label_has_preceding_static_sibling(form, field):
     kind, label = siblings[index - 1]
     assert kind == 'StaticText'
     assert label.label == control.name
+
+
+@pytest.mark.parametrize('point', ('name', 'focus'))
+@pytest.mark.parametrize('owned', (False, True))
+def test_constructor_failure_releases_dialog_and_only_owned_executor(form, monkeypatch, point, owned):
+    destroyed = []
+    executor = DeferredExecutor()
+    monkeypatch.setattr(style_dialog, 'ThreadPoolExecutor', lambda **kwargs: executor)
+    monkeypatch.setattr(Control, 'Destroy', lambda self: destroyed.append(self))
+    def fail(*args):
+        raise RuntimeError('construction failed')
+    monkeypatch.setattr(Control, 'SetName' if point == 'name' else 'SetFocus', fail)
+    with pytest.raises(RuntimeError, match='construction failed'):
+        create_citation_styles_dialog(N(ui_language='en'),
+            N(workspace='selected-library', library=N(root=form.private)),
+            executor=None if owned else executor)
+    assert len(destroyed) == 1
+    assert not destroyed[0].alive
+    if owned:
+        executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+    else:
+        executor.shutdown.assert_not_called()
+
+
+def test_close_is_single_settlement_and_rejects_all_late_commands(form):
+    dialog = form.dialog
+    dialog.EndModal = Mock()
+    dialog.preview = preview('Previously reviewed')
+    before = dialog.status.value
+    dialog.on_close()
+    original_event = dialog.cancelled
+    dialog.on_close()
+    dialog.on_options_changed()
+    dialog.on_preview()
+    dialog.on_load_style()
+    dialog.on_copy('bibliography')
+    dialog.on_export()
+    dialog.on_regenerate()
+    dialog.on_word()
+    assert dialog.cancelled is original_event and original_event.is_set()
+    dialog.EndModal.assert_called_once_with(form.wx.ID_CANCEL)
+    assert not dialog.alive and dialog.pending is None
+    assert not form.executor.calls
+    assert dialog.status.value == before
+    form.wx.TheClipboard.Open.assert_not_called()
+    form.wx.FileDialog.assert_not_called()
+    form.wx.SingleChoiceDialog.assert_not_called()
+    form.wx.MessageDialog.assert_not_called()
+
+
+@pytest.mark.parametrize('stage', ('format', 'destination', 'overwrite'))
+@pytest.mark.parametrize('change', ('close', 'preview'))
+def test_export_rejects_nested_modal_scope_change(form, stage, change):
+    dialog = form.dialog
+    dialog.preview = preview('Approved original')
+    if stage == 'overwrite':
+        form.destination.write_bytes(b'Keep original')
+    picker = {'format': form.wx.SingleChoiceDialog, 'destination': form.wx.FileDialog,
+              'overwrite': form.wx.MessageDialog}[stage].return_value
+    def accept():
+        if change == 'close':
+            dialog.on_close()
+        else:
+            dialog.preview = preview('Unreviewed replacement')
+        return form.wx.ID_YES if stage == 'overwrite' else form.wx.ID_OK
+    picker.ShowModal = accept
+    dialog.on_export()
+    picker.Destroy.assert_called_once_with()
+    assert not form.executor.calls
+    if stage == 'overwrite':
+        assert form.destination.read_bytes() == b'Keep original'
+
+
+def test_close_during_custom_picker_does_not_read_file(form, monkeypatch):
+    loader = Mock()
+    monkeypatch.setattr(style_dialog, 'load_style_file', loader)
+    def accept():
+        form.dialog.on_close()
+        return form.wx.ID_OK
+    form.wx.FileDialog.return_value.ShowModal = accept
+    form.dialog.on_load_style()
+    loader.assert_not_called()
+    assert form.dialog.custom_style is None
+    form.wx.FileDialog.return_value.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('stage', ('consent', 'source', 'destination'))
+def test_close_during_regeneration_never_submits(form, stage):
+    dialog = form.dialog
+    dialog.workbench.regenerate_document = Mock()
+    calls = []
+    def file_picker(*args, **kwargs):
+        picker = N(GetPath=lambda: str(form.destination), Destroy=Mock())
+        calls.append(picker)
+        def accept():
+            if (stage == 'source' and len(calls) == 1) or (stage == 'destination' and len(calls) == 2):
+                dialog.on_close()
+            return form.wx.ID_OK
+        picker.ShowModal = accept
+        return picker
+    form.wx.FileDialog.side_effect = file_picker
+    def consent():
+        if stage == 'consent':
+            dialog.on_close()
+        return form.wx.ID_YES
+    form.wx.MessageDialog.return_value.ShowModal = consent
+    dialog.on_regenerate()
+    assert not form.executor.calls
+    assert len(calls) == {'consent': 0, 'source': 1, 'destination': 2}[stage]
+    for picker in calls:
+        picker.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('stage', ['consent', 'source', 'destination'])
+@pytest.mark.parametrize('change', ['different', 'restored'])
+def test_superseded_regeneration_requires_new_consent(form, tmp_path, stage, change):
+    from zipfile import ZipFile
+    from carr_library.application import LibraryApp
+    from carr_library.citations.bibliography_workbench import BibliographyWorkbench
+    from carr_library.citations.documents import read_citation_docx
+    from tests.citations.test_regeneration import make_document
+
+    style = 'harvard' if change == 'different' else 'chicago-note'
+    source, _ = make_document(tmp_path, style=style, locator='12')
+    before, snapshot = source.read_bytes(), read_citation_docx(source)
+    target = tmp_path / 'regenerated.docx'
+    app = LibraryApp(form.private)
+    workspace = app.create_workspace('Retained citation library')
+    dialog = form.dialog
+    dialog.workbench.regenerate_document = BibliographyWorkbench(
+        N(workspace=workspace, library=app)).regenerate_document
+    old_selection = dialog.style_choice.GetSelection()
+    stale, pickers = True, []
+
+    def mutate(name):
+        if stale and name == stage:
+            dialog.style_choice.SetSelection((old_selection + 1) % len(dialog.styles))
+            dialog.on_options_changed()
+            if change == 'restored':
+                dialog.style_choice.SetSelection(old_selection)
+                dialog.on_options_changed()
+
+    def question(*args, **kwargs):
+        def accept():
+            mutate('consent')
+            return form.wx.ID_YES
+        picker = N(ShowModal=accept, Destroy=Mock())
+        pickers.append(picker)
+        return picker
+
+    def file_picker(*args, **kwargs):
+        name = 'source' if kwargs['style'] == (form.wx.FD_OPEN | form.wx.FD_FILE_MUST_EXIST) else 'destination'
+        def accept():
+            mutate(name)
+            return form.wx.ID_OK
+        picker = N(ShowModal=accept, GetPath=lambda: str(source if name == 'source' else target),
+                   Destroy=Mock())
+        pickers.append(picker)
+        return picker
+
+    form.wx.MessageDialog.side_effect = question
+    form.wx.FileDialog.side_effect = file_picker
+    dialog.on_regenerate()
+    for picker in pickers:
+        picker.Destroy.assert_called_once_with()
+    # Observe the real consumer if the obsolete request was incorrectly queued.
+    if form.executor.calls:
+        form.executor.finish(0)
+        form.drain()
+    assert not target.exists(), 'superseded modal actually published DOCX'
+    assert not form.executor.calls and dialog.pending is None and dialog.regenerate_button.enabled
+    assert source.read_bytes() == before
+
+    stale = False
+    pickers.clear()
+    dialog.on_regenerate()
+    assert len(form.executor.calls) == 1
+    form.executor.finish(0)
+    form.drain()
+    assert target.exists() and dialog.pending is None and dialog.regenerate_button.enabled
+    assert source.read_bytes() == before and read_citation_docx(target) == snapshot
+    with ZipFile(source) as old, ZipFile(target) as new:
+        assert old.read('word/document.xml') == new.read('word/document.xml')
+        if style == 'chicago-note':
+            assert old.read('word/endnotes.xml') == new.read('word/endnotes.xml')
+    for picker in pickers:
+        picker.Destroy.assert_called_once_with()
+
+
+def test_old_regeneration_picker_failure_preserves_new_preview(form):
+    dialog = form.dialog
+    accepted = N(ShowModal=lambda: form.wx.ID_YES, Destroy=Mock())
+    form.wx.MessageDialog.return_value = accepted
+
+    def fail():
+        dialog.style_choice.SetSelection(1)
+        dialog.on_options_changed()
+        dialog.on_preview()
+        raise RuntimeError('Old native picker failed')
+
+    picker = N(ShowModal=fail, Destroy=Mock())
+    form.wx.FileDialog.return_value = picker
+    dialog.on_regenerate()
+    assert len(form.executor.calls) == 1 and dialog.pending is form.executor.calls[0][3]
+    assert not dialog.generate.enabled and 'Old native picker failed' not in dialog.status.value
+    picker.Destroy.assert_called_once_with()
+    accepted.Destroy.assert_called_once_with()

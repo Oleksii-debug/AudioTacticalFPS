@@ -1,0 +1,72 @@
+{
+  "status": "DONE",
+  "scope": "complete full-composition controller modules; not whole-product acceptance",
+  "python": "CPython3.11.18",
+  "pytest": "9.0.2",
+  "receipts": [
+    [
+      "PASS",
+      "tests/packaging/test_ci_check.py",
+      "64",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "PASS",
+      "tests/packaging/test_ci_check_spawn_origins.py",
+      "3",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "PASS",
+      "tests/packaging/test_res15_nested_outcome_receipts.py",
+      "16",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "PASS",
+      "tests/packaging/test_res15_runner_receipt_structure.py",
+      "25",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "PASS",
+      "tests/packaging/test_res15_strict_lifecycle.py",
+      "11",
+      "0",
+      "0",
+      "0"
+    ]
+  ],
+  "distinct_cases": 119,
+  "separate_subtest_reports": 82,
+  "blobs": {
+    "carr-library/scripts/ci_check.py": "10c7e0591d7abb2ff480feb75d45c93319dcd870",
+    "carr-library/tests/packaging/test_ci_check.py": "62baae35d2fef49b709d844549999e82e5493c33",
+    "carr-library/tests/packaging/test_ci_check_spawn_origins.py": "b75ec9a731cf71532be96d6a1aac5113bc2b05c7"
+  },
+  "exact_donor_hunk": "250212382a174f7e40a4f658c4f16d0ee71ff59f",
+  "full_preimage_sha256": "f07c43c13ca04ce2d6452d119ff226a8788d2c07b03b52b665fced305da12025",
+  "exact_reverse_hunk_restores_full_preimage": true,
+  "strong_phase_junit_selector_policy_preserved": true,
+  "existing_test_methods": 64,
+  "changed_test_definitions": [
+    "_run_report_cleanup_fixture",
+    "test_empty_not_green",
+    "test_missing_explicit_function_does_not_fall_back_to_whole_module",
+    "test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates"
+  ],
+  "independent_test_review": "ACCEPT /root/project_discovery; no edits",
+  "original_failures_preserved": [
+    "controller67-baseline.log",
+    "controller67-fixture-only.log"
+  ],
+  "production_changes_by_this_scope": []
+}

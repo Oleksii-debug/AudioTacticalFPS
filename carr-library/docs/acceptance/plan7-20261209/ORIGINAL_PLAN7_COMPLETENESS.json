@@ -1,0 +1,213 @@
+{
+  "schema": "resonance-original-plan7-completeness-audit/1",
+  "reviewer": "independent plan7_completion_audit",
+  "decision": "NO_ADDITIONAL_UNOWNED_REQUIREMENT_GAP_IDENTIFIED",
+  "whole_plan_status": "IN_PROGRESS",
+  "scope": [
+    "V3-06",
+    "V3-11"
+  ],
+  "original_sources": [
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "commit": "802546aad246890a0d3d6b47a56c9253715f8af0",
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "sha256": "9f44d48c0b75bdd1f202f6c86055ea5349e3bce8d7c664c261880e8221438177"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "commit": "802546aad246890a0d3d6b47a56c9253715f8af0",
+      "git_blob": "ed1cbbd711414d88bf9e33ba92af520679ef706b",
+      "sha256": "c00bb46cf0f25178bf225ab6645560fa60dab7b7250cf342066bee1ff84fa359"
+    }
+  ],
+  "control_snapshot": "fe8ae70732922b322e1f727277c5aba3da4c1717",
+  "recorded_candidate": "5c5e8d0d9b4227ea77c395d55e2741ccd22704c5",
+  "recorded_done_ceu": [
+    "D14-A",
+    "D14-B",
+    "D15-A",
+    "D15-B",
+    "D15-C"
+  ],
+  "recorded_pending_ceu": [
+    "D14-C"
+  ],
+  "recorded_accepted_directions": [
+    3,
+    11
+  ],
+  "recorded_done_routes": [
+    "script_to_restored_scene",
+    "document_to_restored_citation"
+  ],
+  "grouping_is_new_requirement_or_gate": false,
+  "requirement_groups": [
+    {
+      "audit_group": 1,
+      "original_requirement": "V3-06: contextual Save, Save As, app-wide Save All, valid/invalid drafts, dirty state, autosave, atomic publication and clear failure/cancel status",
+      "existing_evidence": "Canonical save coordinator, narration and Studio editors; accepted D15-A/C; qualified Save All source/native and later full crash/recovery receipts",
+      "completion_boundary": "Accepted component; preserve the exact qualified save and recovery routes"
+    },
+    {
+      "audit_group": 2,
+      "original_requirement": "V3-06 plus finalization §7: full versioned library/project/settings graph, originals and derived provenance, pending work/required inputs, manifests and explicit excluded credentials/assets",
+      "existing_evidence": "Existing typed backup producers; accepted D15-B real Windows/Linux graph; canonical recording/import identity correction 022; physical preferences 531; canonical provider history 192",
+      "completion_boundary": "Accepted components; final common graph must retain the tested typed union"
+    },
+    {
+      "audit_group": 3,
+      "original_requirement": "V3-06: checksum/schema/reference verification, separate restore destination, incremental/protected/portable/selective backup, migration/rollback and failure cases",
+      "existing_evidence": "Accepted D15-A/B source/native/fault-injection and actual graph receipts; existing incremental and protected backup services and canonical approved `library.backup` operation",
+      "completion_boundary": "Accepted component; physical power loss is not promoted from process-death evidence"
+    },
+    {
+      "audit_group": 4,
+      "original_requirement": "V3-06: conflict preview and non-destructive merge without evidence retargeting",
+      "existing_evidence": "One elected backup_merge/catalog/pending/history engine; 022 source 285 per OS; a5 actual EN/UK native 586 per locale; final cc618 × 192 × 531 primary receipt 84f gives nine exact integration cases",
+      "completion_boundary": "Source and base native accepted; carry the closed complete-graph owner, authenticated losing bytes and later qualified catalog corrections"
+    },
+    {
+      "audit_group": 5,
+      "original_requirement": "V3-11: multiple named accounts, endpoint/model/capability, add/edit/remove, non-secret profile import/export, reconnect on restore and no-key local profile",
+      "existing_evidence": "Existing ProfileStore and ordinary Settings; accepted #3640/928 import and current actual-destruction selected-account handoff; canonical source and Vault qualification",
+      "completion_boundary": "Accepted component; current shared Settings run supplies the remaining ordinary preferences/Test/rebind evidence"
+    },
+    {
+      "audit_group": 6,
+      "original_requirement": "V3-11: masked secrets, opaque references, OS vault, no plaintext fallback or default secret export/log/backup/agent exposure",
+      "existing_evidence": "Existing Windows Credential Manager/Vault and credential/transport guards; recorded D14-A/B native Vault and controlled contracts, plus later accepted source/native scopes",
+      "completion_boundary": "Accepted component; no new credential store, copied key or inherited restored authority is permitted"
+    },
+    {
+      "audit_group": 7,
+      "original_requirement": "V3-11: documented optional modality adapters, local versus external services, versioned truthful capabilities and limitations",
+      "existing_evidence": "Existing TTS/music/SFX/LLM/translation adapters; accepted canonical transcription/voice-cloning dc07; selected-image OCR 9c; truthful registry 5e784",
+      "completion_boundary": "Source/accepted modality components; OCR ordinary native remains in condition C1. No universal vendor availability, language quality or free commercial access claim"
+    },
+    {
+      "audit_group": 8,
+      "original_requirement": "V3-11: TLS/host/redirect/credential boundaries, bounded schemas/requests/responses/timeouts, offline/no fallback, retry/cancel/budget/response tests",
+      "existing_evidence": "Existing gateway, ledger and controlled server tests accepted under D14-A/B and current source gates; actual local offline alternatives retain their separate evidence",
+      "completion_boundary": "Accepted component; reviewed final provider changes must carry those boundaries"
+    },
+    {
+      "audit_group": 9,
+      "original_requirement": "V3-11: persistent library/workspace/job modes, LOCAL_ONLY default, exact account allowlist/defaults and explicit task overrides",
+      "existing_evidence": "Single physical-root-bound ProviderPreferenceStore/TaskPolicy at 531; both OS 608 source cases; saved-job account correction; passive restored scopes and explicit all-scope rebind",
+      "completion_boundary": "Source and receiver integration accepted; current native modes/default/override/rebind proof remains C1"
+    },
+    {
+      "audit_group": 10,
+      "original_requirement": "V3-11: explicit credential Test with exact disclosed data, possible charge and user decision",
+      "existing_evidence": "Same ordinary reviewed task/controller and canonical history; current controlled Test source contracts; existing owner adds the ordinary native Test action to the same preferences phase",
+      "completion_boundary": "Implementation/source accepted; native Test remains C1 and must not be inferred from merely saving a profile"
+    },
+    {
+      "audit_group": 11,
+      "original_requirement": "V3-11: one bounded production-plan authorization, budgets/rights, exact calls and no authority from model/document content",
+      "existing_evidence": "Existing finite ProviderJobs with one gateway/ledger and current TaskPolicy checks; public 810/fdb/192 plus composed d4 source review",
+      "completion_boundary": "Source accepted; actual bounded-plan No/Yes, progress and Stop journey remains C2"
+    },
+    {
+      "audit_group": 12,
+      "original_requirement": "V3-11: operation/request/artifact identities, usage versus estimate/unknown billing, partial completed-output recovery and explicit uncertain-charge reconciliation",
+      "existing_evidence": "One ProviderHistory/provider_job_backup; media14 source receipt and explicit carry; real exit77 RESERVED full-backup chain; passive/atomic192 source122; final B9 source composition",
+      "completion_boundary": "Source accepted; current native history, uncertainty/reconciliation and restored-output proof remains C2"
+    },
+    {
+      "audit_group": 13,
+      "original_requirement": "V3-11 acceptance and finalization §§1/9: actual Windows keyboard/NVDA recovery, honest scoped evidence and one compatible candidate",
+      "existing_evidence": "Existing accepted bilingual native routes plus the two already-owned current native hosts; af9095 preserves D03/D11 and both existing functional routes through fa7; later exact carry reports are prepared",
+      "completion_boundary": "Conditions C1–C3. This audit does not turn a source test, generated text or workflow conclusion into actual native acceptance"
+    }
+  ],
+  "remaining_conditions": [
+    {
+      "id": "C1",
+      "name": "Existing EN/UK ordinary Settings native continuation",
+      "owner_pr": 3635,
+      "required": [
+        "modes/defaults and LOCAL_ONLY refusal",
+        "explicit one-task override",
+        "disclosed Test native decisions",
+        "passive restored choices and explicit all-scope rebind/reopen",
+        "selected-image rights-No/output-Cancel/final-data-No/nonempty-Yes/empty-Yes",
+        "accepted selected-account handoff retained",
+        "actual owned NVDA speech/audio, source binding and ordinary cleanup within existing bounds"
+      ],
+      "source_ready_ocr_donor": "580a709e4ed88838aefd904a76534290330e9077",
+      "ocr_source_contracts": 52,
+      "actual_native_acceptance_at_read": "PENDING"
+    },
+    {
+      "id": "C2",
+      "name": "Existing EN/UK finite plans/history native continuation",
+      "owner_pr": 3707,
+      "required": [
+        "whole-plan No/Yes and exact HYBRID results",
+        "in-flight Stop and retained partial/uncertain state",
+        "no-charge reconciliation No/Yes",
+        "fresh restored pre-consent refusal without transferred authority or requests",
+        "readable history and retained offline export",
+        "actual owned NVDA speech/audio, exact source and normal cleanup"
+      ],
+      "source_ready_restored_donor": "409dd529170162b1c297efbddcb64e4a1a1f9a0a",
+      "restored_source_contracts": 43,
+      "native_fixture_limit": "A diagnostic fresh empty ledger may exist; zero transferred operations/profiles/requests is the native assertion. No-created-ledger passive reads are separately qualified at192.",
+      "actual_native_acceptance_at_read": "PENDING"
+    },
+    {
+      "id": "C3",
+      "name": "Compatible common receive, carry and truthful control election",
+      "required": [
+        "exact qualified provider/policy/OCR/history/B union postimages",
+        "preserve all seven B history hooks plus provider/preference backup hooks",
+        "preserve later qualified catalog/receiver fixes with explicit carry",
+        "retain established complete source-selector union and strict results",
+        "carry D03/D11, both existing routes and D15 actual graph to exact elected SHA",
+        "fresh expected-head control update and readback after existing validator"
+      ],
+      "control_mutations": [
+        "D14-C DONE with exact source/native evidence",
+        "accept D14 and D15 at common candidate",
+        "preserve D03/D11 and both DONE routes with exact candidate/carry",
+        "original V3-06/V3-11 and original Plan7 DONE, remaining=[]",
+        "preserve all earlier failures/source identities",
+        "do not mark whole product or unrelated plans DONE"
+      ]
+    }
+  ],
+  "final_B_primary_read": {
+    "receipt": "84f58b0463e19e6278993391cc96ffb95c70299f",
+    "source_assembly": "dba2a4c6fcffe41933566cf05fdf3d97019b96b6",
+    "whole_modules": 3,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "independent_existing_review_source_files": 497,
+    "backup_union_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+    "different_576_file_assembly_not_substituted": true
+  },
+  "existing_common_carry": {
+    "receipt": "af9095d6629855fa566d858125b61f31f973c661",
+    "bound_receiver": "fa7db4bff38ffa492e49738c36277eccc7745158",
+    "scopes": [
+      "D03",
+      "D11",
+      "script_to_restored_scene",
+      "document_to_restored_citation"
+    ],
+    "later_common_candidate_requires_explicit_delta": true
+  },
+  "resolved_scope_points": [
+    "Contextual Save As exists in modal narration/Studio/voice-copy editors despite main-window Ctrl+Shift+S Save All.",
+    "Real vendor smoke is conditional on explicit user-authorized credentials; paid CI is not required by default.",
+    "Final application installation/distribution and universal model/language quality are distinct from this Plan7 implementation acceptance."
+  ],
+  "new_product_edits": false,
+  "new_tests_or_native_or_model_runs": false,
+  "remote_writes": false,
+  "extra_gates_introduced": false,
+  "report_sha256": "af27e716f7ec1d0d1d152dbdfa89b320b115d38a8b3f2dd964817c610e611b14"
+}

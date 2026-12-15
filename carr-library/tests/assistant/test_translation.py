@@ -19,7 +19,7 @@ from carr_library.assistant.translation_state import (
 from carr_library.ingest.writer_guard import exclusive_writer
 from carr_library.providers import (
     BudgetLedger, ProfileStore, ProviderError, ProviderGateway, ProviderProfile,
-    GOOGLE_TRANSLATION_ENDPOINT)
+    GOOGLE_TRANSLATION_ENDPOINT, decoded_translation_sha256)
 from carr_library.reader.narration_text import NarrationDraft
 
 SECRET = 'synthetic-account-key-do-not-send'
@@ -313,6 +313,76 @@ def test_complete_restored_derivative_exports_offline_without_rebinding(ready, t
     assert len(text_calls(transport)) == 1
 
 
+@pytest.mark.parametrize('mutation', ['text', 'detected', 'remove-marker', 'remove-ledger-proof'])
+@pytest.mark.parametrize('complete', [False, True])
+def test_decoded_receipts_block_rehashed_semantics_without_rebilling(ready, tmp_path, mutation, complete):
+    service, selected, _, transport = ready
+    identity = submit(service, selected, 'Original source. ' * 600)
+    stop = Event()
+    service.resume(identity, cancelled=stop.is_set,
+                   progress=lambda *args: None if complete else stop.set())
+    value = service.jobs.load(identity)
+    assert value['status'] == ('complete' if complete else 'paused')
+    row = next(r for r in value['receipts'] if r['operation_id'] is not None)
+    ledger = service.gateway.ledger
+    assert ledger.translation_receipts(identity)[row['operation_id']] == row['decoded_sha256']
+    if mutation == 'text':
+        row['text'] = 'Rehashed substituted translation'
+        row['translation_sha256'] = sha256(row['text'].encode()).hexdigest()
+    elif mutation == 'detected':
+        row['detected_source'] = 'sl'
+    elif mutation == 'remove-marker':
+        del row['decoded_sha256']
+    else:
+        with ledger._db() as db:
+            db.execute('DELETE FROM translation_receipt WHERE id=?', (row['operation_id'],))
+    if mutation in ('text', 'detected'):
+        row['decoded_sha256'] = decoded_translation_sha256(row['text'], row['detected_source'])
+    # Pure validation cannot attest the original response independently.
+    validate_translation_job(value)
+    atomic_json(service.jobs.path(identity), value)
+    before = len(transport.calls)
+    with pytest.raises(PermissionError, match='Decoded translation receipt'):
+        service.resume(identity)
+    if complete:
+        output = tmp_path / 'rejected-export'
+        with pytest.raises(PermissionError, match='Decoded translation receipt'):
+            service.export(identity, output)
+        assert not output.exists()
+    assert len(transport.calls) == before
+
+
+def test_decoded_receipts_keep_historical_checkpoint_and_offline_export(ready, tmp_path):
+    service, selected, _, transport = ready
+    identity = submit(service, selected)
+    service.resume(identity)
+    job = service.jobs.load(identity)
+    row = next(r for r in job['receipts'] if r['operation_id'] is not None)
+    ledger = service.gateway.ledger
+    assert ledger.translation_receipts(identity)[row['operation_id']] == row['decoded_sha256']
+    live = tmp_path / 'live-export'
+    service.export(identity, live)
+    assert json.loads((live / 'translation-provenance.json').read_text())['decoded_receipt_evidence'] == ['ledger-bound']
+    moved = tmp_path / 'copied-proof-library'
+    shutil.copytree(service.root, moved)
+    restored = TranslationService(moved)
+    offline = tmp_path / 'offline-export'
+    restored.export(identity, offline)
+    assert json.loads((offline / 'translation-provenance.json').read_text())['decoded_receipt_evidence'] == ['checkpoint-only']
+    # Simulate the genuine older wire-only format, without manufacturing a proof.
+    del row['decoded_sha256']
+    with ledger._db() as db:
+        db.execute('DELETE FROM translation_receipt WHERE id=?', (row['operation_id'],))
+    atomic_json(service.jobs.path(identity), job)
+    before = service.jobs.path(identity).read_bytes()
+    assert service.resume(identity)['status'] == 'complete'
+    historical = tmp_path / 'historical-export'
+    service.export(identity, historical)
+    assert json.loads((historical / 'translation-provenance.json').read_text())['decoded_receipt_evidence'] == ['legacy-wire-only']
+    assert service.jobs.path(identity).read_bytes() == before
+    assert len(text_calls(transport)) == 1
+
+
 def test_pure_snapshot_validation_and_same_owner_lock_reuse(ready):
     service, selected, _, _ = ready
     identity = submit(service, selected)
@@ -467,6 +537,108 @@ def test_res12_settlement_failure_preserves_primary_error_and_inert_receipt(read
         with pytest.raises(ProviderError, match='not retried'):
             service.resume(identity)
         assert len(text_calls(transport)) == before
+
+@pytest.mark.parametrize('version', ['6', '7', '8'])
+def test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts(tmp_path, version):
+    """Published schemas must preserve their exact approved Qwen wire."""
+    from copy import deepcopy
+    from dataclasses import asdict
+    from carr_library.assistant import translation_qwen as qwen
+    from carr_library.assistant import translation_state as state
+    from carr_library.assistant.translation_structure import capture_text
+
+    profile = ProviderProfile('qwen-compat', 'Synthetic checkpoint',
+        qwen.ADAPTER, 'http://127.0.0.1:18089', qwen.MODEL,
+        ('translation',), local=True)
+    source = 'Preserve QX-17.\r\n\r\nAnother synthetic paragraph.'
+    structure = capture_text(source, markdown=True)
+    approval = translation_approval(profile, source, 'en', 'uk', 0, structure=structure)
+    job = {
+        'schema': 'carr-translation-job/6', 'id': approval.job_id,
+        'library_root': str(tmp_path), 'ledger_identity': [1, 2],
+        'created': '2026-12-03T00:00:00+00:00', 'updated': '2026-12-03T00:00:00+00:00',
+        'status': 'complete', 'profile': json.loads(json.dumps(asdict(profile))),
+        'title': 'Synthetic checkpoint', 'source_text': source,
+        'source_sha256': state.text_hash(source), 'source_language': 'en',
+        'target_language': 'uk', 'language_catalog_sha256': 'c' * 64,
+        'approval': json.loads(json.dumps(asdict(approval))), 'glossary': '',
+        'structure': structure, 'pending': None,
+    }
+    parts, mask = state.job_parts(job)
+    job['allocations'] = state.allocations(parts, 0, mask=mask)
+    job['receipts'] = [
+        {'index': index, 'source_sha256': state.text_hash(part), 'text': part,
+         'translation_sha256': state.text_hash(part), 'detected_source': None,
+         'operation_id': approval.job_id + '_' + str(index) if remote else None,
+         'request_hash': state.translation_request(profile, part, 'en', 'uk').fingerprint(profile)
+                         if remote else None,
+         'response_sha256': state.text_hash('synthetic reply: ' + part) if remote else None}
+        for index, (part, remote) in enumerate(zip(parts, mask))
+    ]
+    assert state.validate_translation_job(job) is job
+    job['schema'] = 'carr-translation-job/' + version
+    before = deepcopy(job)
+    assert not state.is_hymt_job(job)
+    expected_splitter = qwen.split_text if version == '8' else qwen.identifier_split_text
+    assert state.job_splitter(job) is expected_splitter
+    assert state.job_parts(job) == (parts, mask)
+    assert state.validate_translation_job(job) is job
+    assert job == before
+    corrupt = deepcopy(job)
+    first = next(index for index, remote in enumerate(mask) if remote)
+    corrupt['receipts'][first]['request_hash'] = 'f' * 64
+    with pytest.raises(ValueError):
+        state.validate_translation_job(corrupt)
+
+
+@pytest.mark.parametrize('version', ['6', '7'])
+def test_shared_translation_schema_discriminates_exact_hymt_model(version):
+    from carr_library.assistant import translation_state as state
+    from carr_library.assistant import translation_qwen as qwen
+
+    job = {'schema': 'carr-translation-job/' + version, 'profile': {
+        'provider': state.LOCAL_TRANSLATION_PROVIDER, 'model': state.HYMT_MODEL}}
+    assert state.is_hymt_job(job)
+    assert state.job_splitter(job) is state._hymt_split_text
+    job['profile']['model'] = 'unreviewed-model'
+    assert not state.is_hymt_job(job)
+    job['profile'] = {'provider': qwen.ADAPTER, 'model': qwen.MODEL}
+    assert not state.is_hymt_job(job)
+    assert state.job_splitter(job) is qwen.identifier_split_text
+
+
+
+
+@pytest.mark.parametrize('limit', [2, 3])
+def test_rendered_seam_counts_toward_durable_output_budget(ready, monkeypatch, limit):
+    from carr_library.assistant import translation, translation_state
+    service, selected, _, transport = ready
+    source = 'a' * 4499 + ' b'
+    assert split_text(source) == ('a' * 4499 + ' ', 'b')
+    identity = submit(service, selected, source)
+    def post(profile, route, payload, headers, **kwargs):
+        transport.calls.append(('text', profile.id, json.loads(payload), dict(headers)))
+        return json.dumps({'data': {'translations': [{
+            'translatedText': 'x', 'detectedSourceLanguage': 'en', 'model': 'nmt'}]}}).encode()
+    monkeypatch.setattr(transport, 'post', post)
+    monkeypatch.setattr(translation, 'MAX_OUTPUT_CHARACTERS', limit)
+    monkeypatch.setattr(translation_state, 'MAX_OUTPUT_CHARACTERS', limit)
+    if limit == 2:
+        with pytest.raises(ValueError, match='storage budget'):
+            service.resume(identity)
+        saved = service.jobs.load(identity)
+        assert saved['status'] == 'attention'
+        assert len(saved['receipts']) == 1 and saved['pending']['index'] == 1
+        with pytest.raises(ProviderError, match='paid output is missing'):
+            service.resume(identity)
+    else:
+        assert service.resume(identity)['status'] == 'complete'
+        saved = service.jobs.load(identity)
+        assert translation_state.rendered_translation(saved) == 'x x'
+        monkeypatch.setattr(translation_state, 'MAX_OUTPUT_CHARACTERS', 2)
+        with pytest.raises(ValueError, match='storage budget'):
+            validate_translation_job(saved)
+    assert len(text_calls(transport)) == 2
 
 
 @pytest.mark.parametrize('change', ['rename', 'reorder', 'add', 'remove', 'same'])

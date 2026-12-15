@@ -3,13 +3,30 @@ on:
   push:
     branches:
       - 'resonance/res10-publish-*'
+      - 'resonance/res11-receiver-scale-20261209'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: ${{ matrix.job_minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: smoke
+            per_format: 12
+            suite_seconds: 600
+            job_minutes: 20
+          - profile: boundary
+            per_format: 256
+            suite_seconds: 3600
+            job_minutes: 75
+          - profile: full
+            per_format: 1248
+            suite_seconds: 12600
+            job_minutes: 240
     defaults:
       run:
         shell: bash
@@ -61,37 +78,58 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
           tesseract --version | tee res10-publication-results/tesseract.txt
-      - name: Require smoke then actual 5000-file publication
+      - name: Require actual publication and complete collection search
+        env:
+          RES10_PUBLICATION_PER_FORMAT: '${{ matrix.per_format }}'
+          RES10_SUITE_TIMEOUT: '${{ matrix.suite_seconds }}'
         run: |
           set -euo pipefail
-          export RES10_PUBLICATION_PER_FORMAT=12
-          export RES10_PUBLICATION_REPORT="$PWD/res10-publication-results/smoke"
-          python -B scripts/ci_check.py --jobs 1 scripts/qualification/res10/test_scale_publication.py \
-            2>&1 | tee res10-publication-results/smoke-source.txt
-          test -s "$RES10_PUBLICATION_REPORT/final.json"
-          export RES10_PUBLICATION_PER_FORMAT=1248
-          export RES10_PUBLICATION_REPORT="$PWD/res10-publication-results/full"
-          # The canonical strict runner defaults to 600s per suite. Keep all
-          # its offline, cleanup, JUnit and no-skip gates, but scope a finite
-          # longer deadline to this opt-in qualification only.
-          python -B -c 'from scripts import ci_check; ci_check.SUITE_TIMEOUT_SECONDS = 5700; raise SystemExit(ci_check.main())' \
+          export RES10_PUBLICATION_REPORT="$PWD/res10-publication-results"
+          # The canonical strict runner retains its offline, cleanup, JUnit
+          # and no-skip gates. Only this opt-in profile gets a longer deadline.
+          python -B -c 'import os; from scripts import ci_check; ci_check.SUITE_TIMEOUT_SECONDS = int(os.environ["RES10_SUITE_TIMEOUT"]); raise SystemExit(ci_check.main())' \
             --jobs 1 scripts/qualification/res10/test_scale_publication.py \
-            2>&1 | tee res10-publication-results/full-source.txt
+            2>&1 | tee res10-publication-results/strict-source.txt
           python - <<'PY'
           import json, os
           from pathlib import Path
+          n = int(os.environ['RES10_PUBLICATION_PER_FORMAT'])
           r = json.loads((Path(os.environ['RES10_PUBLICATION_REPORT']) / 'final.json').read_text(encoding='utf-8'))
-          assert r['phase'] == 'PASS' and r['source_files'] == 5000
-          assert r['totals']['complete'] == 4994
+          assert r['phase'] == 'PASS' and r['source_files'] == 4*n+8
+          assert r['totals']['complete'] == 4*n+2
           assert len(r['workspaces']) == 2
-          assert all(w['unbounded_search_guard'] == 'PASS' and w['verified_source_markers'] == 2497 for w in r['workspaces'])
+          for w in r['workspaces']:
+              assert w['phase'] == 'PASS'
+              assert w['verified_source_markers'] == 2*n+1
+              assert w['whole_collection_search_editions'] == 2*n+1
+              assert w['whole_collection_search_collections'] == 2
+              assert all(w[key] == 'PASS' for key in ('whole_collection_search',
+                  'whole_workspace_search', 'foreign_workspace_search', 'replay', 'sqlite_integrity'))
           assert r['totals']['duplicate'] == 4 and r['totals']['rejected'] == 2
+          assert r['originals_unchanged'] and r['independent_editions'] and r['independent_revisions']
+          disk = r['disk']
+          for name in ('source_before', 'source_after', 'library_initial', 'library_final'):
+              m = disk[name]
+              assert all(type(m[k]) is int and m[k] >= 0 for k in ('regular_files', 'logical_bytes', 'allocated_path_bytes'))
+          assert disk['source_before']['regular_files'] == disk['source_after']['regular_files'] == r['source_files']
+          assert disk['source_before']['logical_bytes'] == disk['source_after']['logical_bytes'] > 0
+          assert disk['library_final']['regular_files'] > 0 and disk['library_final']['logical_bytes'] > 0
+          samples = disk['volume_samples']
+          phases = ['before_corpus', 'after_corpus', 'before_import']
+          phases += [f'workspace_{i}_batch_{j}_complete' for i, w in enumerate(r['workspaces']) for j, _ in enumerate(w['batches'])]
+          phases.append('after_final_verification')
+          assert [s['phase'] for s in samples] == phases
+          assert all(type(s[k]) is int and s[k] >= 0 for s in samples for k in ('total_bytes', 'used_bytes', 'free_bytes'))
+          assert all(s['total_bytes'] > 0 and s['used_bytes'] + s['free_bytes'] <= s['total_bytes'] for s in samples)
+          assert disk['minimum_sampled_free_bytes'] == min(s['free_bytes'] for s in samples)
+          assert type(r['parent_peak_rss_bytes']) is int and r['parent_peak_rss_bytes'] > 0
+          assert type(r['reaped_child_peak_rss_bytes']) is int and r['reaped_child_peak_rss_bytes'] > 0
           PY
       - name: Preserve exact qualification receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res10-publication-${{ github.sha }}
+          name: res10-publication-${{ matrix.profile }}-${{ github.sha }}
           path: |
             carr-library/res10-publication-results/
             carr-library/ci-results/

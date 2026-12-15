@@ -401,3 +401,203 @@ def test_res04_duration_edit_follows_parser_grammar(tmp_path, directive, separat
         assert left.duration == right.duration == .5
     assert source.read_bytes() == original_bytes
     assert editor.original == script
+
+
+@pytest.mark.parametrize('sample_rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('offset', [-.25, 0, .25])
+def test_split_refuses_fractional_source_sample(tmp_path, sample_rate, offset):
+    """No silent rounding of a requested split to a different source sample."""
+    root, source, clip, info, prefix, editor = editing_fixture(tmp_path, sample_rate=sample_rate)
+    original = source.read_bytes()
+    retained = root / 'assets' / clip.asset
+    before = clip_window(clip, info, sample_rate)
+    request = {'action': 'split', 'clip_id': clip.id,
+               'split_at': 1 + offset / info.rate}
+    if offset:
+        with pytest.raises(ValueError, match='whole source sample'):
+            editor.apply(request)
+        assert editor.plan.scenes[0].clips == (clip,)
+    else:
+        result = editor.apply(request)
+        changed = ClipEditor(result['script'], root)
+        first, second = changed.plan.scenes[0].clips
+        a, b = clip_window(first, info, sample_rate), clip_window(second, info, sample_rate)
+        assert a.source_end == b.source_start == before.source_start + info.rate
+        assert a.frames + b.frames == before.frames
+        assert a.start_frame + a.frames == b.start_frame
+        assert result['script'].startswith(prefix)
+    assert source.read_bytes() == retained.read_bytes() == original
+
+
+def _settlement_fixture(tmp_path, sample_rate, warm):
+    root, source = tmp_path / 'project', tmp_path / 'source.wav'
+    root.mkdir()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, sample_rate, 257, 'NONE', 'not compressed'))
+        stream.writeframes(struct.pack('<h', 8721) * 257)
+    original = source.read_bytes()
+    target = root / 'assets' / (sha256(original).hexdigest() + '.wav')
+    if warm:
+        retain_pcm_asset(source, root)
+    return source, root, target, original
+
+
+@pytest.mark.parametrize('sample_rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('warm', [False, True], ids=['new', 'reuse'])
+def test_res04_retention_stop_at_final_directory_settlement(tmp_path, monkeypatch, sample_rate, warm):
+    from carr_library.audio import clips
+    source, root, target, original = _settlement_fixture(tmp_path, sample_rate, warm)
+    stopped = False
+    actual_sync = clips._sync_directory
+
+    def sync(directory):
+        nonlocal stopped
+        actual_sync(directory)
+        assert Path(directory) == target.parent
+        assert target.read_bytes() == original
+        stopped = True
+
+    # Only the final settlement alias is injected, not the publisher's flush.
+    with monkeypatch.context() as patch:
+        patch.setattr(clips, '_sync_directory', sync)
+        with pytest.raises(RenderCancelled):
+            retain_pcm_asset(source, root, cancelled=lambda: stopped)
+    assert stopped
+    assert source.read_bytes() == target.read_bytes() == original
+    identity = target.stat().st_ino
+    name, info = retain_pcm_asset(source, root)
+    assert name == target.name and info.frames == 257 and info.rate == sample_rate
+    assert target.stat().st_ino == identity
+    assert list(target.parent.iterdir()) == [target]
+
+
+@pytest.mark.parametrize('warm', [False, True], ids=['new', 'reuse'])
+@pytest.mark.parametrize('which', ['source', 'target'])
+def test_res04_retention_keeps_pcm_admitted_during_final_directory_settlement(tmp_path, monkeypatch, warm, which):
+    import os
+    from carr_library.audio import clips
+    source, root, target, original = _settlement_fixture(tmp_path, 8000, warm)
+    victim = source if which == 'source' else target
+    actual_sync = clips._sync_directory
+    outcome = []
+
+    def sync(directory):
+        actual_sync(directory)
+        stamp = victim.stat()
+        try:
+            stream = victim.open('r+b')
+        except PermissionError:
+            # The Windows native read lease should deny opening for writes.
+            outcome.append('denied')
+            return
+        with stream:
+            stream.seek(-1, 2)
+            stream.write(b'\x33')
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.utime(victim, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 1000000000))
+        outcome.append('changed')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(clips, '_sync_directory', sync)
+        try:
+            name, info = retain_pcm_asset(source, root)
+        except RuntimeError as error:
+            assert 'changed' in str(error)
+            assert outcome == ['changed']
+        else:
+            assert outcome == ['denied'], 'Late PCM mutation was acknowledged'
+            assert name == target.name and info.frames == 257
+            assert victim.read_bytes() == original
+    assert outcome == (['denied'] if os.name == 'nt' else ['changed'])
+    # Restore the deliberately modified synthetic file after the lease exits.
+    if outcome == ['changed']:
+        victim.write_bytes(original)
+    assert source.read_bytes() == target.read_bytes() == original
+    assert retain_pcm_asset(source, root)[0] == target.name
+
+
+@pytest.mark.parametrize('warm', [False, True], ids=['new', 'reuse'])
+def test_res04_retention_settlement_normal_receipt(tmp_path, warm):
+    source, root, target, original = _settlement_fixture(tmp_path, 8000, warm)
+    name, info = retain_pcm_asset(source, root)
+    assert name == target.name and info.frames == 257
+    assert source.read_bytes() == target.read_bytes() == original
+    assert list(target.parent.iterdir()) == [target]
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('hit', [False, True], ids=['seal', 'get'])
+@pytest.mark.parametrize('mode', ['unchanged', 'replace', 'rewrite-restored-mtime'])
+def test_res04_preview_cache_settlement(tmp_path, monkeypatch, rate, hit, mode):
+    """Reuse the preview receipt and verify it after cache get/seal returns."""
+    import os
+    from types import SimpleNamespace
+    from carr_library.audio import clips, jobs
+    from carr_library.audio.runtime import resolve_ffmpeg
+
+    binary = resolve_ffmpeg()
+    assert binary is not None, 'Actual FFmpeg required for this PCM preview test'
+    assets = tmp_path / 'assets'
+    assets.mkdir()
+    source = assets / 'source.wav'
+    frames = rate // 5
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, frames, 'NONE', 'PCM'))
+        stream.writeframes(struct.pack('<hh', 771, -209) * frames)
+    original = source.read_bytes()
+    clip = Clip('original', source.name, trim_start=.04, duration=.08)
+    editor = object.__new__(clips.ClipEditor)
+    editor.root = tmp_path
+    editor.plan = SimpleNamespace(sample_rate=rate, disk_budget_bytes=1024**3)
+    editor._clip = lambda identity: (0, None, clip)
+    monkeypatch.setattr(clips.audio, 'ffmpeg_identity',
+                        lambda path, *, cancelled: {'fixture_identity': 'local-ffmpeg'})
+
+    def preview():
+        return editor.preview('original', ffmpeg=binary)
+
+    first = preview() if hit else None
+    if hit:
+        def no_render(*args, **kwargs):
+            pytest.fail('A valid warm preview must not invoke the renderer')
+        monkeypatch.setattr(clips, 'process_clip', no_render)
+    member = 'get' if hit else 'seal'
+    real = getattr(jobs.ChunkCache, member)
+    returned = []
+
+    def boundary(self, *args, **kwargs):
+        ready = real(self, *args, **kwargs)
+        assert ready is not None
+        path, receipt = ready
+        before = path.read_bytes()
+        assert sha256(before).hexdigest() == receipt['sha256']
+        returned.append(path)
+        if mode != 'unchanged':
+            changed = before[:-2] + b'\x00\x00'
+            assert changed != before
+            if mode == 'replace':
+                stage = path.with_suffix('.stage')
+                stage.write_bytes(changed)
+                os.replace(stage, path)
+            else:
+                st = path.stat()
+                path.write_bytes(changed)
+                os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns))
+        return ready
+
+    monkeypatch.setattr(jobs.ChunkCache, member, boundary)
+    if mode == 'unchanged':
+        result = preview()
+        assert result == returned[-1]
+        if hit:
+            assert result == first
+        # FFmpeg uses WAVE_FORMAT_EXTENSIBLE at 96 kHz; Python 3.11's
+        # wave reader rejects it. Use the same strict PCM parser as Studio.
+        from carr_library.audio.ffmpeg import wav_info
+        info = wav_info(result)
+        assert (info.frames, info.rate, info.channels) == (rate * 2 // 25, rate, 2)
+    else:
+        with pytest.raises(ValueError, match='preview changed'):
+            preview()
+    assert returned and source.read_bytes() == original

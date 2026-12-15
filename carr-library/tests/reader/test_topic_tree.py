@@ -71,6 +71,58 @@ class TopicTreeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 operation()
 
+    def test_restore_keeps_descendants_own_archives_and_order(self):
+        self.a.create('r', 'Root', position=7)
+        self.a.create('c', 'Child', parent='r', position=11)
+        self.a.create('g', 'Grandchild', parent='c', position=23)
+        self.a.create('hidden', 'Previously archived', parent='r', position=19)
+        self.a.archive('hidden')
+        self.a.archive('r')
+        before = self.a.list_topics(include_archived=True)
+        self.assertEqual(self.a.list_topics(), ())
+        self.a.restore('r', expected=before[0])
+        self.assertEqual({row.id for row in self.a.list_topics()}, {'r', 'c', 'g'})
+        after = self.a.list_topics(include_archived=True)
+        self.assertEqual(tuple(row for row in after if row.id != 'r'),
+                         tuple(row for row in before if row.id != 'r'))
+        self.assertEqual((after[0].name, after[0].position, after[0].parent),
+                         ('Root', 7, None))
+
+    def test_restore_rejects_hidden_parent_stale_selection_and_foreign_id(self):
+        self.a.create('r', 'Root')
+        self.a.create('c', 'Child', parent='r')
+        self.a.archive('c')
+        selected = next(row for row in self.a.list_topics(include_archived=True) if row.id == 'c')
+        self.a.archive('r')
+        before = self.a.list_topics(include_archived=True)
+        with self.assertRaisesRegex(ValueError, 'parent'):
+            self.a.restore('c', expected=selected)
+        self.assertEqual(self.a.list_topics(include_archived=True), before)
+        self.a.restore('r')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            self.a.restore('c', expected=before[0])
+        self.b.create('private', 'Foreign')
+        self.b.archive('private')
+        with self.assertRaises(ValueError):
+            self.a.restore('private')
+        self.assertTrue(self.b.list_topics(include_archived=True)[0].archived)
+        self.a.restore('c', expected=selected)
+        with self.assertRaisesRegex(ValueError, 'not archived'):
+            self.a.restore('c')
+
+    def test_restore_preserves_same_id_in_other_workspace_and_rolls_back(self):
+        for tree in (self.a, self.b):
+            tree.create('same', tree.workspace)
+            tree.archive('same')
+        self.db.commit()
+        self.db.execute('BEGIN IMMEDIATE')
+        self.a.restore('same')
+        self.assertFalse(self.a.list_topics(include_archived=True)[0].archived)
+        self.assertTrue(self.b.list_topics(include_archived=True)[0].archived)
+        self.db.rollback()
+        self.db.execute('BEGIN')
+        self.assertTrue(self.a.list_topics(include_archived=True)[0].archived)
+
     def test_rollback_and_no_implicit_commit(self):
         self.a.create('r','Root')
         self.assertTrue(self.db.in_transaction)

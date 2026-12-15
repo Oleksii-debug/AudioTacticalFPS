@@ -38,6 +38,7 @@ def _regular(path, profile):
 
 
 def _hash(stream, size, cancelled):
+    check_cancelled(cancelled)
     hashed, copied = sha256(), 0
     stream.seek(0)
     while copied < size:
@@ -49,6 +50,7 @@ def _hash(stream, size, cancelled):
             raise ValueError('The selected PDF has no PDF format header.')
         copied += len(block)
         hashed.update(block)
+    check_cancelled(cancelled)
     if stream.read(1):
         raise ValueError('The retained PDF grew beyond its original size.')
     check_cancelled(cancelled)
@@ -57,10 +59,12 @@ def _hash(stream, size, cancelled):
 
 def inspect_pdf(path, profile, *, expected_digest=None, expected_size=None,
                 expected_identity=None, cancelled=lambda: False):
+    check_cancelled(cancelled)
     profile = profile_from_value(profile)
     if not isinstance(profile, PdfProfile):
         raise ValueError('Use the explicit PDF source profile.')
     info = _regular(path, profile)
+    check_cancelled(cancelled)
     identity = file_identity(info)
     if ((expected_identity is not None and tuple(expected_identity) != identity)
             or (expected_size is not None and expected_size != info.st_size)):
@@ -69,6 +73,7 @@ def inspect_pdf(path, profile, *, expected_digest=None, expected_size=None,
         digest = _hash(stream, info.st_size, cancelled)
         if os.fstat(stream.fileno()).st_nlink != 1:
             raise ValueError('The PDF source became an alias.')
+    check_cancelled(cancelled)
     if expected_digest is not None and digest != expected_digest:
         raise ValueError('The complete PDF original checksum changed.')
     return PdfSnapshot(digest, info.st_size, profile, identity)
@@ -129,10 +134,12 @@ class _BoundedReader:
 def open_pdf(path, profile, *, expected_digest=None, expected_size=None,
              expected_identity=None, cancelled=lambda: False):
     """Separate seekable native readers stay held until both parsers are closed."""
+    check_cancelled(cancelled)
     profile = profile_from_value(profile)
     if not isinstance(profile, PdfProfile):
         raise ValueError('Use the explicit PDF source profile.')
     info = _regular(path, profile)
+    check_cancelled(cancelled)
     identity = file_identity(info)
     if ((expected_identity is not None and tuple(expected_identity) != identity)
             or (expected_size is not None and expected_size != info.st_size)):
@@ -143,16 +150,22 @@ def open_pdf(path, profile, *, expected_digest=None, expected_size=None,
         digest = _hash(first, info.st_size, cancelled)
         if expected_digest is not None and digest != expected_digest:
             raise ValueError('The complete PDF original checksum changed.')
+        check_cancelled(cancelled)
         first.seek(0)
         reader = PdfReader(_BoundedReader(first, cancelled))
         try:
+            check_cancelled(cancelled)
             if reader.is_encrypted or not 1 <= len(reader.pages) <= profile.maximum_records:
                 raise ValueError('Encrypted PDF or selected page allowance exceeded.')
+            check_cancelled(cancelled)
             with verified_reader(path, expected_identity=identity) as second:
+                check_cancelled(cancelled)
                 with pdfium.PdfDocument(_BoundedReader(second, cancelled)) as document:
                     if len(document) != len(reader.pages):
                         raise ValueError('The current PDF parsers disagree about page count.')
+                    check_cancelled(cancelled)
                     yield reader, document, PdfSnapshot(digest, info.st_size, profile, identity)
                     check_cancelled(cancelled)
         finally:
             reader.close()
+    check_cancelled(cancelled)

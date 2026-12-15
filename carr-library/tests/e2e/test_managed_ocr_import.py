@@ -204,8 +204,8 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
     asset = sha256(original).hexdigest()
     backup = tmp_path / 'quarantined backup'
     digest = create_backup(app, backup)
+    # The V5 backup format and current SQLite schema are independent contracts.
     backup_manifest = verify_backup(backup, digest)
-    # Backup format V5 retains pending-import state; its SQLite schema is current.
     assert backup_manifest['version'] == 5
     assert backup_manifest['schema_version'] == CURRENT_SCHEMA_VERSION
 

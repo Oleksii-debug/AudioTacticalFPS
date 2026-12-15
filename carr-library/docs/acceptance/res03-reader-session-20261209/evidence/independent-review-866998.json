@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "reviewer": "independent plan6_closure agent",
+  "decision": "ACCEPT_SCOPED_SOURCE_AND_NATIVE_PROBE_READINESS",
+  "blocking_findings": [],
+  "scope": "Original Plan 2 V3-04 bullet 4: explicit clipboard import and current reader tray/global controls; native execution is a later required gate.",
+  "commit": "866998f631b783f3d31c54b9a7fdaba1c435a1a0",
+  "tree": "e0c6d4161feb592f818de4ada90bf1d60b22bbb8",
+  "parent": "34a75d83ccba8037bb561078485613889b5c62fb",
+  "source_tree": "a44baef059ddda548382d6e22c6a656e1a10fb9b",
+  "test_tree": "f4904bd58f02dc2bcbb652765d21b5d5fcbc1108",
+  "script_tree": "b899c4584b9a1c48c2aedf6e0845950e8d447ff9",
+  "workflow_blob": "cb93b95ee16551425b089f60b88101f701366eb0",
+  "native_probe_blob": "102d87b63a55de021df5349d028578be2ad6d4b5",
+  "author_receipt": {
+    "path": "carr-library/docs/acceptance/res03-reader-session-20261209/local-acceptance.json",
+    "sha256": "08a0b471396cbb740b136e11fc1fd22ec65bdb73492bb7d16a56ba8dcaca5de6",
+    "independently_verified_input_hashes": 42,
+    "independently_verified_evidence_files": 8
+  },
+  "source_review": [
+    "Clipboard is captured once only after the current library/scope is admitted, released in finally, and passed through current narration Unicode/NUL/8 MiB validators. The same scope is checked again after capture and guards the unsaved copy; no verified source authority is borrowed.",
+    "The File menu exposes one stable reading.clipboard command through the existing canonical keyboard manager, with no automatic shortcut or clipboard monitoring.",
+    "Session configuration is explicit and transient. Shared local keymap collisions are refused without rewriting preferences; one app slot retains the exact reader/player/executor/native receiver.",
+    "Registration uses positive never-reused bounded IDs and the existing HWND. Partial native failure revokes callbacks first and releases only owned keys; uncertain release retains the exact slot and blocks replacement.",
+    "Queued callbacks require the current epoch and reader identity. Tray menu actions also require the original session/source/location/ordinal. Show raises the current reader without starting speech.",
+    "The shared can_pause preserves the old current-reader formula, including preparation and between-utterance sequence intent; Pause/Resume and Stop use the existing reader methods and source checks.",
+    "Forced native deletion cancels the exact current SpeechSession and retains its real future/player/PCM through the existing serialized CleanupOwner. It waits for the worker and output closure before removing files; late callbacks touch no dead widgets or saved cursor.",
+    "Normal native key-cleanup refusal leaves the reader available for an explicit close retry and retains the uncertain owner. Source tests cover already-completed and pending worker callbacks, output refusal, and key cleanup refusal.",
+    "Native probe explicitly uses authored clipboard and PCM plus a controlled file-holding device. It covers the actual clipboard/menu/narration/live Unicode range, actual wx tray, User32 registration/collision/unregistration, posted WM_HOTKEY dispatch, same player/executor, and normal/forced reader close.",
+    "Native failure teardown reuses the already accepted owned-modal helper and its nested-loop negative control; it unwinds the active child before its parent. The hidden reader is restored before abort, and cleanup refusal remains a failure.",
+    "Native script binds 12 immediate imported product modules to committed Git blobs and SHA256 before/after; workflow records full source/test/script identities, provisions the current FFmpeg runtime, requires both locales and unchanged source, and retains artifacts even on failure."
+  ],
+  "source_validation": {
+    "status": "PASS_ORIGINAL_RECEIPT_WITH_VERIFIED_WHITESPACE_ONLY_CARRY",
+    "receipt": "carr-library/docs/acceptance/res03-reader-session-20261209/evidence/source-tests.xml",
+    "sha256": "ab164b7307f907b64cce16e02f7cff614c556783b419f43dfa9b59308423e828",
+    "unique_testcase_elements": 539,
+    "junit_reported_tests": 539,
+    "complete_modules": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 4.759,
+    "executed_source_tree": "3cb9166a04cf960db43dc12736a883f813aa4ddb",
+    "executed_test_tree": "6c2d762cc1ddeeef37fc1751a266ecfd6a1681df",
+    "independent_test_rerun": "NOT_RUN; all final source/test changes after the original gate remove exactly one extra EOF newline, with identical parsed ASTs.",
+    "earlier_platform_audit": "567 cases: 566 PASS and one existing Windows-only SKIP, preserved separately and not claimed as the strict 539-case gate."
+  },
+  "final_normalization": {
+    "prior_full_review_commit": "9f5b5c36e09aa3617ad9457741814f7f5f0e8289",
+    "changed_source_test_script_files": [
+      {
+        "path": "carr-library/scripts/windows_reader_session_smoke.py",
+        "prior_sha256": "10e6c086661f0abbd7ebf894d17a7a463221e53241fb0119abae7c5205b8a00f",
+        "final_sha256": "287bbab04725abc9d611eb3549c46234b5d69477ac4b9b38f7b483ff23e53b60",
+        "same_ast_sha256": "cf6a1f219d24f77e2b9d466552d0ba664d97cf98b2afc1959656866bc4ece567"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/clipboard_reading.py",
+        "prior_sha256": "c73d8e59a6df863844d93491e1ea14c431b9ceb8d8fdcf4088b185f47fead07e",
+        "final_sha256": "0df42d4135cb50b21b7a426ba90c8df9d880ba7ff7db84a0206fd9a8804c56fd",
+        "same_ast_sha256": "4d3c36dbec99f321385696d75735b94287f62323e6dec06ffa079f7f31b542cf"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reader_background.py",
+        "prior_sha256": "dcce7d1c23b860e203a0fcf519730498609f56e11b7d0ce8aa451865a0075dee",
+        "final_sha256": "0d11787f3f21f4296240c55debfd041469c7f4cbc8221d69faacdbd5292cd26e",
+        "same_ast_sha256": "a362f14c5642065d63f905d4423d2cc194342fa9addf99951b745a0e703a23aa"
+      },
+      {
+        "path": "carr-library/tests/ui/test_clipboard_reading.py",
+        "prior_sha256": "adb6463ee3082dda7882558adba42684528fba7bcb9a79a8ee4276eb60d60ba2",
+        "final_sha256": "7d3eea42188a30b8ee6daaf6537a68360e3517730104618480484c5250452d36",
+        "same_ast_sha256": "7f7f86c70a022680cad79fda1de84c53e4189cd08f0a40ec62a34bc82479a4d0"
+      },
+      {
+        "path": "carr-library/tests/ui/test_reader_background.py",
+        "prior_sha256": "73199cef7f2ab64a3f14c90a0acefc46151201b1ec88ebb28f601f9c9b4b14da",
+        "final_sha256": "1685da1b534b8f0e5c6f33d1f6f9e6708c1e816e4a7f239cb148c38687cbc914",
+        "same_ast_sha256": "3857624d331ecfe9c5f09c100c6adab69d58b436def9c088a505eaff43172ba0"
+      }
+    ],
+    "git_diff_check": "PASS",
+    "original_test_receipts_unchanged": true
+  },
+  "native_windows": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "sapi": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_installation": "NOT_RUN",
+  "acceptance_limits": [
+    "This accepts source/probe readiness only, not a successful Windows qualification.",
+    "No claim of physical keyboard/audio, installed application, SAPI/model output, or NVDA observation.",
+    "Whole Plan 2 and its D04-B/D04-C acceptance remain open.",
+    "Root owns publication, execution, integration, and truthful scoped DONE records."
+  ],
+  "review_actions": {
+    "authored_product_edits": false,
+    "remote_writes": false,
+    "ci_launches": false,
+    "model_calls": false
+  }
+}

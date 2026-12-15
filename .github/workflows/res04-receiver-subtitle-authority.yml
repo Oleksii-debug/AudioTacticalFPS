@@ -1,0 +1,106 @@
+name: RES-04 subtitle editor publication authority
+on:
+  push:
+    branches: [resonance/res04-receiver-subtitle-authority-20261209]
+permissions:
+  contents: read
+jobs:
+  graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RETAINED_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p subtitle-authority-results
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git rev-parse HEAD > subtitle-authority-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > subtitle-authority-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > subtitle-authority-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('subtitle-authority-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'subtitle search, queued editor command ownership and exact export publication',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > subtitle-authority-results/dependencies.json
+      - name: Require exact donor blobs and complete subtitle regressions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/transcription_subtitles.py)" = "131a3d0b8b98e6729dcd77d6184bc283cb04281b"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ui/transcription_subtitle_editor.py)" = "a5180b97914e028ef064600c4142824daf77a031"
+          test "$(git rev-parse HEAD:carr-library/tests/test_transcription_subtitle_safety.py)" = "4a04bc40ddaf3b6f6684fc9181663d1e1b2f72da"
+          test "$(git rev-parse HEAD:carr-library/tests/test_transcription_subtitles.py)" = "1a8b854b7e6a85cfcdecfa1194baf2ee84fd40b0"
+          test "$(git rev-parse HEAD:carr-library/tests/ui/test_transcription_subtitle_editor.py)" = "54828818cbb6756408ee51cc850ae74da96691ad"
+          python -B scripts/ci_check.py --jobs 2 tests/test_transcription_subtitle_safety.py tests/test_transcription_subtitles.py tests/ui/test_transcription_subtitle_editor.py 2>&1 | tee subtitle-authority-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: subtitle-authority-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/subtitle-authority-results/
+          if-no-files-found: error
+          retention-days: 7

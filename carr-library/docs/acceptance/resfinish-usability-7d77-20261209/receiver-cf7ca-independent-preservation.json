@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "ACCEPT_SCOPED_MERGE_COMPATIBILITY",
+  "observed_at_utc": "2026-12-09T23:25:58.138798+00:00",
+  "ref_observation": "Actual git ls-remote returned cf7ca2115f5483c4ba2a45ae7a5c95e481291597; exact object fetched without updating a local branch or FETCH_HEAD.",
+  "previous_reviewed_receiver": "6a846d047a1673fd9f29f5b320f49ed96879c6d8",
+  "actual_receiver": "cf7ca2115f5483c4ba2a45ae7a5c95e481291597",
+  "published_head": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785",
+  "read_only_clean_merge_tree": "6c568fbdcba340a2a28c927b5d73d41fe96c95db",
+  "incoming_delta_paths": [
+    "carr-library/docs/evidence/canonical-completion-bfef-20261209/CI_QUALIFICATION.json",
+    "carr-library/docs/evidence/canonical-completion-bfef-20261209/CLOSEOUT_UK.md"
+  ],
+  "changed_paths_between_previous_and_current_merge_trees": [
+    "carr-library/docs/evidence/canonical-completion-bfef-20261209/CI_QUALIFICATION.json",
+    "carr-library/docs/evidence/canonical-completion-bfef-20261209/CLOSEOUT_UK.md"
+  ],
+  "identical_runtime_and_gate_scopes": {
+    ".github/workflows": "57647c97541ebc4c43b51ac48054b2b4daf479ed",
+    "carr-library/src": "024e92aab612d9319ac9df305cfd385065304b49",
+    "carr-library/tests": "c0fe2e7543fb501d3848755057e6838a11016af9",
+    "carr-library/scripts": "5030688396a5364d91fc19ec54cb87c52c926223",
+    "carr-library/packaging": "24ee05654ac365eac4da30f0d511c812e1f524c1",
+    "carr-library/bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+  },
+  "prior_full_scope_review": {
+    "file": "receiver-6a846-independent-preservation.json",
+    "sha256": "fd7456e0db90cad8d83ba7656fee699978c47d3985e10138a575c6c58ab85f3c",
+    "result": "All 15 of our non-documentation paths and 27 incoming non-documentation paths are exactly preserved, with no overlapping source/test/workflow edit."
+  },
+  "finding": "This latest receiver advance changes only two qualification/closeout documents. No source, dependency, packaging, test, workflow, Studio/favorites/narration, engine or worker-runner delta is introduced. The prior 6a preservation proof carries to the exact current receiver.",
+  "limits": [
+    "This is a scoped merge-compatibility verdict. It does not relabel the actual 43d execution or its wheel as a run/build of the merged head.",
+    "Receiver ref may advance again; expected-head merge must use the observed current target.",
+    "No product edit, commit, test, CI restart or publication was performed."
+  ],
+  "blockers_within_reviewed_scope": []
+}

@@ -592,6 +592,26 @@ class AcademicLibrary:
             if (not isinstance(ids, (tuple, list)) or len(ids) > MAX_REFERENCES
                     or len(set(ids)) != len(ids)):
                 raise ValueError('Invalid reference export selection.')
+            ids = tuple(_identity(identity) for identity in ids)
+            # Explicit selections share the full-export input budget. Check
+            # every selected row in the same authorized snapshot before any
+            # metadata is decoded, including notes omitted from the output.
+            # Bounded batches avoid SQLite's host-parameter ceiling; they do
+            # not truncate the selection or change its caller-supplied order.
+            size_expr = '+'.join(f'COALESCE(length(CAST({name} AS BLOB)),0)' for name in _COLUMNS)
+            size = 0
+            for start in range(0, len(ids), 256):
+                batch = ids[start:start + 256]
+                count, batch_size = self.db.execute(
+                    f'SELECT COUNT(*),COALESCE(SUM({size_expr}),0) FROM academic_reference '
+                    'WHERE workspace=? AND id IN (' + ','.join('?' for _ in batch) + ')',
+                    (self.workspace, *batch)).fetchone()
+                if count != len(batch):
+                    raise ValueError('The reference is unavailable in this library.')
+                size += batch_size
+                if size > MAX_REFERENCE_SCAN_BYTES:
+                    raise ValueError('Academic reference metadata exceeds the operation limit. '
+                                     'Select fewer references.')
             rows = tuple(self.get(identity) for identity in ids)
         return _export(rows, format, include_notes)
 
@@ -675,10 +695,20 @@ def _parse_ris(text):
     from ..catalog._rispy_parser import RisParser
 
     lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
-    if len(lines) > 100000 or any(len(line) > 100000 for line in lines):
+    # A full 100,000-code-point value also needs its six-character RIS
+    # tag or continuation prefix. Keep the payload and line-count bounds.
+    if len(lines) > 100000 or any(len(line) > 100006 for line in lines):
         raise ValueError('RIS line or line-count limit exceeded.')
     active, prior, tags, tag_sets = False, None, set(), []
+    # Fold continuations once per field before invoking the pinned parser.
+    # Appending to the accumulated string for every physical line copies the
+    # whole prefix repeatedly (particularly costly for list-valued notes).
+    folded_lines, continuations = [], []
+    field_length = 0
     for number, line in enumerate(lines, 1):
+        if len(line) > 100000 and not (_RIS_TAG.fullmatch(line) or (
+                active and prior in ('AB', 'N2', 'N1', 'RN') and line.startswith('      '))):
+            raise ValueError('RIS line or line-count limit exceeded.')
         if not line.strip() and not active:
             continue
         if not active and re.fullmatch(r'[0-9]+\.', line.strip()):
@@ -686,6 +716,11 @@ def _parse_ris(text):
         match = _RIS_TAG.fullmatch(line)
         if match is None:
             if active and prior in ('AB', 'N2', 'N1', 'RN'):
+                content = line[6:] if line.startswith('      ') else line
+                field_length += 1 + len(content)
+                if field_length > 100000:
+                    raise ValueError(f'RIS multiline field exceeds 100,000 characters on line {number}.')
+                continuations.append(content)
                 continue
             raise ValueError(f'Malformed RIS line {number}.')
         tag, value = match.groups()
@@ -705,31 +740,34 @@ def _parse_ris(text):
             raise ValueError(f'RIS field outside a record on line {number}.')
         else:
             tags.add(tag)
+        if continuations:
+            folded_lines[-1] += '\n' + '\n'.join(continuations)
+            continuations.clear()
+        folded_lines.append(line)
+        field_length = len(value)
         prior = tag
     if active or not tag_sets:
         raise ValueError('The RIS file contains an incomplete or empty reference batch.')
     class AcademicRisParser(RisParser):
         def parse_line(self, line):
-            match = _RIS_TAG.fullmatch(line)
-            if match:
-                tag, content = match.groups()
-                return tag, content or ''
-            return None, line[6:] if line.startswith('      ') else line
+            header, separator, continuation = line.partition('\n')
+            match = _RIS_TAG.fullmatch(header)
+            if match is None:
+                raise ValueError('Invalid preflighted RIS field.')
+            tag, content = match.groups()
+            return tag, (content or '') + separator + continuation
 
-        def _add_tag(self, record, tag, content, extend_multiline=False):
-            if extend_multiline:
-                name = self.mapping[tag]
-                previous = record[name]
-                if isinstance(previous, list):
-                    previous[-1] += '\n' + content
-                else:
-                    record[name] = previous + '\n' + content
-                return
-            super()._add_tag(record, tag, content)
-
-    mapping = {**RisParser.DEFAULT_MAPPING, 'A1': 'authors'}
+    # N1 and RN are both imported into one notes field. Map them before
+    # parsing so interleaved notes retain the source order, not tag order.
+    # Preflight already records unsupported tag names for the review warning.
+    # Do not feed their values into the vendor's unknown_tag accumulator: a
+    # literal UK tag collides with that internal dictionary and can crash.
+    mapping = {tag: name for tag, name in RisParser.DEFAULT_MAPPING.items()
+               if tag in _RIS_HANDLED}
+    mapping.update(A1='authors', RN='notes')
     records = AcademicRisParser(mapping=mapping, enforce_list_tags=False,
-        delimiter_tags_mapping={}, skip_unknown_tags=False).parse_lines(iter(lines))
+        list_tags=[*RisParser.DEFAULT_LIST_TAGS, 'RN'],
+        delimiter_tags_mapping={}, skip_unknown_tags=True).parse_lines(iter(folded_lines))
     if len(records) != len(tag_sets):
         raise ValueError('RIS parser record count mismatch.')
     result = []
@@ -777,7 +815,7 @@ def _parse_ris(text):
                 volume=_one(record, 'volume'),
                 issue=_one(record, 'number'), pages=pages, doi=_one(record, 'doi'), isbn=isbn,
                 url=urls[0] if urls else '', abstract=_one(record, 'abstract', 'notes_abstract'),
-                notes='\n\n'.join(_values(record, 'notes', 'research_notes')),
+                notes='\n\n'.join(_values(record, 'notes')),
                 tags=tuple(dict.fromkeys(_values(record, 'keywords')))), warnings))
         except (ValueError, UnicodeError) as exc:
             raise ValueError(f'RIS reference {number}: {exc}') from exc
@@ -839,9 +877,17 @@ def _csl_year(value, warnings):
         raise ValueError('Invalid CSL publication date.')
     if 'date-parts' in value:
         parts = value['date-parts']
+        # CSL-JSON permits numeric strings as date parts; the actual Zotero
+        # exporter emits years such as "2002". Keep their exact spelling,
+        # including a leading zero or BCE sign, instead of coercing through
+        # int/float. Other strings and bool pseudo-integers remain invalid.
+        def date_part(number):
+            return (type(number) is int or
+                    (type(number) is str and len(number) <= 32
+                     and re.fullmatch(r'-?[0-9]+', number) is not None))
         if (type(parts) is not list or not 1 <= len(parts) <= 2
                 or any(type(part) is not list or not 1 <= len(part) <= 3
-                    or any(type(number) is not int for number in part) for part in parts)):
+                    or any(not date_part(number) for number in part) for part in parts)):
             raise ValueError('Invalid CSL date-parts.')
         if len(parts) > 1 or len(parts[0]) > 1 or set(value) != {'date-parts'}:
             warnings.append('The publication date is imported as the first year only.')
@@ -951,8 +997,13 @@ def _export_ris(rows, include_notes):
         # Metadata-only exports may contain a multiline abstract or an explicitly
         # requested note. Continuation indentation prevents embedded RIS tags
         # from escaping their field and creating a forged reference record.
+        # RIS has no distinction between CR, CRLF and LF as field separators;
+        # our importer normalizes all three. Do not silently change a stored
+        # abstract or an explicitly selected note. CSL JSON preserves them.
         def continued(text):
-            return text.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '\n      ')
+            if '\r' in text:
+                raise ValueError('RIS cannot preserve these line endings exactly; choose CSL JSON instead.')
+            return text.replace('\n', '\n      ')
         if row.abstract:
             record['abstract'] = continued(row.abstract)
         if include_notes and row.notes:

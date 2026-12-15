@@ -138,14 +138,18 @@ class KeymapStore:
         self.path = Path(path).absolute()
         self._observed = _UNOBSERVED
 
-    def load(self):
+    def load(self, *, require_existing=False):
         """Read without modifying any file; malformed settings remain intact.
 
         Command availability and contextual conflicts are checked separately by
         CommandRegistry.validate, after all installed commands are registered.
+        An explicit import requires a real file; only startup may use defaults
+        when no settings file exists.
         """
         try:
             raw = _read(self.path)
+            if raw is None and require_existing:
+                raise KeymapError('The selected keyboard settings file no longer exists. Choose it again.')
             # Even malformed, bounded JSON has an observed identity: an
             # explicit later repair must not erase another window's changes.
             self._observed = _digest(raw)

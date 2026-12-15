@@ -1,0 +1,122 @@
+{
+  "scope": "Independent source reception of PR3837 and PR3839 over already merged selected-span voices PR3821; no full-product acceptance",
+  "status": "DONE_SOURCE_RECEPTION",
+  "base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "product_commits": [
+    "ac2c11e3abc4333a865029b87749ab82b03e3e32",
+    "8fc19932efb7daca153da921e366c47686d62f9d"
+  ],
+  "tested_runtime_tree": "dcfa260e2b5debab5b97edf8dd8ddc2429074d04",
+  "runtime_and_test_blobs": {
+    "carr-library/src/carr_library/audio/dialogue_suggestions.py": "2af2f9da1eeadf97d33005edf26a5cb6ba72547e",
+    "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py": "1245b7e4db79eec0d66c1ac40ef6c532d642479d",
+    "carr-library/src/carr_library/reader/live_speech.py": "83863cbecbfcd75290c995ab26c56357f2cf3791",
+    "carr-library/tests/reader/test_res02_long_language_route.py": "c5f6c73501660446028ac4ba7b669f0841088bda"
+  },
+  "donors": [
+    {
+      "pr": 3837,
+      "source": "d611309127df9a7ec84417d4237e963a1baa275b",
+      "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497318160",
+      "jobs": [
+        148982703034,
+        148982703555
+      ],
+      "per_os_full_modules": 6,
+      "per_os_passed": 144,
+      "fail": 0,
+      "skipped_tests": 0,
+      "review": "ACCEPT, exact two permanent file blobs; branch-only workflow not imported"
+    },
+    {
+      "pr": 3839,
+      "source": "65824166f248f21041c2ae5d246342d95517730b",
+      "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497837365",
+      "jobs": [
+        148984431000,
+        148984431340
+      ],
+      "per_os_full_modules": 4,
+      "per_os_passed": 353,
+      "fail": 0,
+      "skipped_tests": 0,
+      "review": "ACCEPT, exact two permanent file blobs; source baseline failure required on both OS; temporary workflow not imported",
+      "historical_failed_run": 48497483006,
+      "historical_failure": "Shallow checkout lacked baseline0e7dcb; git show exited128 before tests. Preserved as FAIL; corrected source was independently run."
+    }
+  ],
+  "local": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "interpreter": "CPython3.12.16; pytest9.0.2",
+    "ffmpeg_sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983",
+    "baseline": {
+      "runtime_blob": "ea2067287ad123fd2419ad8479fae7cfa90f4fe5",
+      "selected": "tests/reader/test_res02_long_language_route.py::test_long_mixed_clause_after_cap",
+      "failed": 12,
+      "passed": 0,
+      "skipped": 0,
+      "controller_exit": 1
+    },
+    "composition_modules": {
+      "tests/audio/test_res03_dialogue_document_context.py": 6,
+      "tests/audio/test_res03_dialogue_explicit_prose.py": 7,
+      "tests/audio/test_res03_source_dialogue_suggestions.py": 7,
+      "tests/ui/test_audio_studio.py": 66,
+      "tests/ui/test_res13_studio_action_locale.py": 23,
+      "tests/audio/test_span_voices.py": 11,
+      "tests/reader/test_res02_long_language_route.py": 43,
+      "tests/reader/test_utterance_boundaries.py": 133,
+      "tests/reader/test_res02_language_ranking.py": 106,
+      "tests/reader/test_live_speech.py": 71
+    },
+    "unique_passed": 473,
+    "failed": 0,
+    "skipped": 0,
+    "runner": "python scripts/ci_check.py --jobs 2 with exact complete modules listed in composition_modules",
+    "logs": {
+      "res01_05-baseline.log": {
+        "bytes": 107200,
+        "sha256": "17692cac7263adbd4eb7a06f6181d0a83fca059101f4136fc24c2bd9a40c8d71"
+      },
+      "res01_05-composed.log": {
+        "bytes": 136919,
+        "sha256": "f3b67ab3c5884fb384fce62efa9f8855567585f051db508b1ee2c68cba05d106"
+      },
+      "res01_05-reader-regressions.log": {
+        "bytes": 58991,
+        "sha256": "6383cdd5a7c973f794cfa6370c1eb381ad23e653851e3c3827631d3257981cb6"
+      }
+    }
+  },
+  "source_review": [
+    "Attributed single EN/UK quotation preserves separate narrator segments, immutable source, CRLF ordering, rejection, forged-review refusal and normal undo/reopen.",
+    "Continued language routing reuses existing confidence classifier, at most one bounded overlapping same-utterance window, no inferred language from script alone, no cross-line borrow, no source omission or reclassification of the first unacknowledged PCM.",
+    "Current source-bound selected-span voice implementation, saved project version5, backup restore, explicit removal before text/mode edits and synthetic voice/actual FFmpeg reuse remain intact."
+  ],
+  "boundaries": {
+    "windows_installed_composed_candidate": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard_and_listening": "NOT_RUN",
+    "professional_voice_or_language_quality": "NOT_CLAIMED",
+    "full_original_plans": "NOT_CLAIMED",
+    "RES01_RES04_RES05_new_implementation": "NONE; existing current receiver code retained"
+  },
+  "independently_read_primary_logs": {
+    "primary-job-148982703034": {
+      "decoded_bytes": 98456,
+      "decoded_sha256": "7224efb9306c12769823e398841e7e509846c21ed9c6907803c41e0551fd45a9"
+    },
+    "primary-job-148982703555": {
+      "decoded_bytes": 147664,
+      "decoded_sha256": "d60eb5059a823cf073ceb9e329cbf8406fe93a083ff08820d207a154176ab1d7"
+    },
+    "primary-job-148984431000": {
+      "decoded_bytes": 308078,
+      "decoded_sha256": "78543c38e8b52bcbfaf99ea236d746330a602852ddb7f363b91d23b50249ce4a"
+    },
+    "primary-job-148984431340": {
+      "decoded_bytes": 355099,
+      "decoded_sha256": "79217f7952b937922e2ed36dccf3e0070a8a3ff23d4cc7b709673b4c62894770"
+    }
+  }
+}

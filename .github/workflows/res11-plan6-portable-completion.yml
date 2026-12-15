@@ -1,0 +1,275 @@
+name: RES-11 Plan 6 portable snapshots source and native qualification
+
+on:
+  push:
+    branches: ['res11/plan6-portable-completion-20261209']
+    paths:
+      - '.github/workflows/res11-plan6-portable-completion.yml'
+      - 'carr-library/src/carr_library/ui/portable_sync.py'
+      - 'carr-library/tests/sync/test_res12_portable_component_graph.py'
+      - 'carr-library/tests/ui/test_portable_sync.py'
+      - 'carr-library/tests/ui/probe_portable_sync_native.py'
+      - 'carr-library/tests/ui/test_res13_portable_window_locale.py'
+      - 'carr-library/tests/ui/probe_res13_portable_window_locale.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-plan6-portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} / portable source and native evidence
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and create an owned dependency environment
+        id: prepare
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, subprocess, venv
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          source = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          assert source == os.environ['EXPECTED_SOURCE']
+          results = root / 'portable-completion-results'
+          results.mkdir(exist_ok=False)
+          paths = subprocess.check_output(['git', 'ls-files', '-z', '--', 'src', 'tests', 'scripts', 'packaging', 'bootstrap', 'pyproject.toml']).decode('utf-8').split('\0')
+          inventory = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in paths if name}
+          assert inventory
+          (results / 'source-before.json').write_text(json.dumps({
+              'source_commit': source,
+              'source_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),
+              'files': inventory,
+          }, indent=2) + '\n', encoding='utf-8')
+          runtime = Path(os.environ['RUNNER_TEMP']) / ('res11-portable-python-' + os.environ['GITHUB_RUN_ID'])
+          assert not runtime.exists()
+          venv.EnvBuilder(with_pip=True).create(runtime)
+          executable = runtime / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          assert executable.is_file()
+          with Path(os.environ['GITHUB_ENV']).open('a', encoding='utf-8') as env:
+              env.write('PORTABLE_PYTHON=' + str(executable) + '\n')
+          PY
+      - name: Install only declared test and encryption dependencies
+        id: dependencies
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            "$PORTABLE_PYTHON" -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes \
+              -r packaging/windows-cp311.lock \
+              -r packaging/windows-sync-cp311.lock \
+              -r packaging/windows-sync-test-cp311.lock
+            "$PORTABLE_PYTHON" -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          else
+            "$PORTABLE_PYTHON" -I -B -X utf8 - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9', 'charset-normalizer==3.5.3'])
+          PY
+          fi
+          "$PORTABLE_PYTHON" -I -B -X utf8 -m pip check
+          "$PORTABLE_PYTHON" -I -B -X utf8 -m pip list --format=json > portable-completion-results/dependencies.json
+      - name: Require uninstalled source and record its actual runtime
+        id: admission
+        run: |
+          set -euo pipefail
+          "$PORTABLE_PYTHON" -I -B -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import json, os, platform, sys
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          assert sys.flags.isolated and sys.flags.utf8_mode and sys.dont_write_bytecode
+          assert not list(metadata.distributions(name='universal-research-library'))
+          sys.path[:0] = [str(root / 'src'), str(root)]
+          import bootstrap, carr_library, cryptography
+          from carr_library.ui import portable_sync
+          assert Path(bootstrap.__file__).resolve() == root / 'bootstrap/__init__.py'
+          assert Path(carr_library.__file__).resolve() == root / 'src/carr_library/__init__.py'
+          assert Path(portable_sync.__file__).resolve() == root / 'src/carr_library/ui/portable_sync.py'
+          result = dict(source_commit=os.environ['EXPECTED_SOURCE'], python=sys.version,
+              executable=sys.executable, platform=platform.platform(), cryptography=cryptography.__version__,
+              application_installed=False, application_build='NOT_RUN', model_inference='NOT_RUN',
+              actual_nvda='NOT_RUN', physical_keyboard='NOT_RUN', private_data='NOT_USED')
+          if os.name == 'nt':
+              import wx
+              result['wx'] = wx.version()
+          Path('portable-completion-results/runtime.json').write_text(
+              json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result), flush=True)
+          PY
+      - name: Require complete portable and locale suites with unchanged platform policy
+        id: source
+        if: ${{ !cancelled() && steps.admission.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          "$PORTABLE_PYTHON" -I -B -X utf8 scripts/sync_platform_policy.py \
+            --sync-platform-report=portable-completion-results/platform-selection.json \
+            -q -rs --junitxml=portable-completion-results/source.xml \
+            tests/sync tests/ui/test_portable_sync.py \
+            tests/ui/test_res13_portable_window_locale.py \
+            tests/ui/test_res13_sync_dialog_locale.py \
+            2>&1 | tee portable-completion-results/source.txt
+      - name: Require actual Windows plain publication and separate-root restoration
+        id: plain
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.admission.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$PORTABLE_PYTHON" -I -B -X utf8 tests/ui/probe_portable_sync_native.py \
+            --native --source "$PWD" 2>&1 | tee portable-completion-results/native-plain.txt
+      - name: Require actual Windows encrypted publication and separate-root restoration
+        id: encrypted
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.admission.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$PORTABLE_PYTHON" -I -B -X utf8 tests/ui/probe_portable_sync_native.py \
+            --native --source "$PWD" --encrypted 2>&1 | tee portable-completion-results/native-encrypted.txt
+      - name: Require actual Windows control properties in both interface languages
+        id: locales
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.admission.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$PORTABLE_PYTHON" -I -B -X utf8 - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          bootstrap = (
+              "import runpy,sys;from pathlib import Path;"
+              "root=Path.cwd().resolve();sys.path[:0]=[str(root/'src'),str(root)];"
+              "from carr_library.ui import portable_sync;"
+              "assert Path(portable_sync.__file__).resolve()==root/'src/carr_library/ui/portable_sync.py';"
+              "sys.argv=['tests/ui/probe_res13_portable_window_locale.py',*sys.argv[1:]];"
+              "runpy.run_path(sys.argv[0],run_name='__main__')"
+          )
+          outcomes = []
+          for language in ('en', 'uk'):
+              result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', bootstrap,
+                  '--language', language], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                  timeout=90, check=False)
+              Path('portable-completion-results/native-locale-' + language + '.txt').write_bytes(result.stdout)
+              print(result.stdout.decode('utf-8'), end='', flush=True)
+              rows = []
+              for line in result.stdout.decode('utf-8').splitlines():
+                  try:
+                      row = json.loads(line)
+                  except ValueError:
+                      continue
+                  if isinstance(row, dict) and row.get('status') == 'PASS':
+                      rows.append(row)
+              passed = (result.returncode == 0 and len(rows) == 1
+                  and rows[0].get('language') == language and len(rows[0].get('checks', [])) == 17)
+              outcomes.append(dict(language=language, returncode=result.returncode, passed=passed, reports=rows))
+          Path('portable-completion-results/locale-outcomes.json').write_text(
+              json.dumps(outcomes, indent=2) + '\n', encoding='utf-8')
+          assert all(row['passed'] for row in outcomes), 'Both actual native locale probes must pass.'
+          PY
+      - name: Preserve all outcomes and require exact native receipts and unchanged source
+        if: always()
+        env:
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          ADMISSION_OUTCOME: ${{ steps.admission.outcome }}
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          PLAIN_OUTCOME: ${{ steps.plain.outcome }}
+          ENCRYPTED_OUTCOME: ${{ steps.encrypted.outcome }}
+          LOCALES_OUTCOME: ${{ steps.locales.outcome }}
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          results = root / 'portable-completion-results'
+          results.mkdir(exist_ok=True)
+          windows = os.name == 'nt'
+          outcomes = dict(source_commit=os.environ['EXPECTED_SOURCE'],
+              prepare=os.environ['PREPARE_OUTCOME'], dependencies=os.environ['DEPENDENCIES_OUTCOME'],
+              admission=os.environ['ADMISSION_OUTCOME'], source=os.environ['SOURCE_OUTCOME'],
+              native_plain=os.environ['PLAIN_OUTCOME'] if windows else 'NOT_APPLICABLE',
+              native_encrypted=os.environ['ENCRYPTED_OUTCOME'] if windows else 'NOT_APPLICABLE',
+              native_locale_properties=os.environ['LOCALES_OUTCOME'] if windows else 'NOT_APPLICABLE',
+              application_build='NOT_RUN', application_installation='NOT_RUN', actual_nvda='NOT_RUN',
+              model_inference='NOT_RUN')
+          (results / 'outcomes.json').write_text(json.dumps(outcomes, indent=2) + '\n', encoding='utf-8')
+          for field in ('prepare', 'dependencies', 'admission', 'source'):
+              assert outcomes[field] == 'success', (field, outcomes[field])
+          policy = json.loads((results / 'platform-selection.json').read_text(encoding='utf-8'))
+          assert policy['status'] == 'PASS' and policy['unexpected_skips'] == []
+          assert len(policy['deselected']) == (15 if windows else 0)
+          if windows:
+              for mode, encrypted, count in (('plain', False, 41), ('encrypted', True, 43)):
+                  assert outcomes['native_' + mode] == 'success'
+                  reports = []
+                  for line in (results / ('native-' + mode + '.txt')).read_text(encoding='utf-8').splitlines():
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and value.get('status') == 'PASS':
+                          reports.append(value)
+                  assert len(reports) == 1
+                  report = reports[0]
+                  assert report['encrypted'] is encrypted and len(report['checks']) == count
+                  assert report['nvda'] == 'NOT_RUN'
+                  expected = {
+                      'carr_library.ui.portable_sync': root / 'src/carr_library/ui/portable_sync.py',
+                      'carr_library.sync.service': root / 'src/carr_library/sync/service.py',
+                  }
+                  assert set(report['modules']) == set(expected)
+                  assert all(Path(report['modules'][name]).resolve() == path for name, path in expected.items())
+                  (results / ('native-' + mode + '-receipt.json')).write_text(json.dumps({
+                      'source_commit': os.environ['EXPECTED_SOURCE'], 'report': report,
+                  }, indent=2) + '\n', encoding='utf-8')
+              assert outcomes['native_locale_properties'] == 'success'
+          before = json.loads((results / 'source-before.json').read_text(encoding='utf-8'))
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in before['files']}
+          assert after == before['files'], 'Tracked source/test/runtime bytes changed during qualification.'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == before['source_commit']
+          subprocess.check_call(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--', 'src', 'tests', 'scripts', 'packaging', 'bootstrap', 'pyproject.toml'])
+          (results / 'source-after.json').write_text(json.dumps({
+              'source_commit': before['source_commit'], 'unchanged': True, 'files': after,
+          }, indent=2) + '\n', encoding='utf-8')
+          print('PORTABLE_SOURCE_AND_NATIVE_SCOPE_PASS', before['source_commit'])
+          PY
+      - name: Retain original source and native evidence for every outcome
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-plan6-portable-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/portable-completion-results/
+          if-no-files-found: error

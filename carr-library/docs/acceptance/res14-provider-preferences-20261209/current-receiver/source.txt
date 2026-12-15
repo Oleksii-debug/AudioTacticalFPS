@@ -1,0 +1,974 @@
+RUN: required suite: tests/e2e/test_provider_preferences.py
+RUN: required suite: tests/e2e/test_provider_capabilities.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 57 items
+
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[openai-compatible-selected-model-remote] PASSED [  1%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[openai-compatible-selected-model-local] PASSED [  3%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[elevenlabs-selected-model-remote0] PASSED [  5%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[elevenlabs-selected-model-remote1] PASSED [  7%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[elevenlabs-selected-model-remote2] PASSED [  8%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[google-translation-v2-nmt-remote] PASSED [ 10%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[google-translation-v3-general/nmt-remote] PASSED [ 12%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[libretranslate-local-selected-model-local] PASSED [ 14%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[qwen-local-translation-qwen2.5-7b-instruct-q4_k_m-local] PASSED [ 15%]
+tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[libretranslate-local-hy-mt3-7b-q8_0-llama-cpu-1-local] PASSED [ 17%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[False] PASSED [ 19%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[True] PASSED [ 21%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[0] PASSED [ 22%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[2] PASSED [ 24%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[1] PASSED [ 26%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[1.0] PASSED [ 28%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[None] PASSED [ 29%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[version7] PASSED [ 31%]
+tests/e2e/test_provider_capabilities.py::test_unknown_or_ambiguous_manifest_versions_are_refused[version8] PASSED [ 33%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[translation] PASSED [ 35%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[tts] PASSED [ 36%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[stt] PASSED [ 38%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[voice_cloning] PASSED [ 40%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[] PASSED [ 42%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[None] PASSED [ 43%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[capability6] PASSED [ 45%]
+tests/e2e/test_provider_capabilities.py::test_capability_cannot_be_added_to_a_saved_profile_by_metadata_lookup[capability7] PASSED [ 47%]
+tests/e2e/test_provider_capabilities.py::test_profile_is_revalidated_and_compatibility_names_share_one_registry PASSED [ 49%]
+tests/e2e/test_provider_capabilities.py::test_lookup_does_not_open_state_vault_transport_or_model_discovery PASSED [ 50%]
+tests/e2e/test_provider_capabilities.py::test_general_inventory_lists_admitted_routes_without_user_accounts_or_unknown_aliases PASSED [ 52%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[openai-compatible-generate-remote] PASSED [ 54%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[openai-compatible-generate-local] PASSED [ 56%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[openai-compatible-plan-json-local] PASSED [ 57%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[elevenlabs-generate-remote0] PASSED [ 59%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[elevenlabs-generate-remote1] PASSED [ 61%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[elevenlabs-generate-remote2] PASSED [ 63%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[google-translation-v2-languages-remote] PASSED [ 64%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[google-translation-v2-text-remote] PASSED [ 66%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[google-translation-v3-languages-remote] PASSED [ 68%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[google-translation-v3-text-remote] PASSED [ 70%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[libretranslate-local-languages-local0] PASSED [ 71%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[libretranslate-local-text-local0] PASSED [ 73%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[qwen-local-translation-languages-local] PASSED [ 75%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[qwen-local-translation-text-local] PASSED [ 77%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[libretranslate-local-languages-local1] PASSED [ 78%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[libretranslate-local-text-local1] PASSED [ 80%]
+tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[libretranslate-local-text-with-background-local] PASSED [ 82%]
+tests/e2e/test_provider_capabilities.py::test_duration_declarations_match_real_request_admission[music-3-600] PASSED [ 84%]
+tests/e2e/test_provider_capabilities.py::test_duration_declarations_match_real_request_admission[sound_effects-1-30] PASSED [ 85%]
+tests/e2e/test_provider_capabilities.py::test_text_limits_use_actual_utf8_music_and_translation_boundaries PASSED [ 87%]
+tests/e2e/test_provider_capabilities.py::test_qwen_budget_is_rendered_prompt_not_a_false_5000_character_promise PASSED [ 89%]
+tests/e2e/test_provider_capabilities.py::test_hymt_background_is_exposed_only_for_the_exact_model_and_bound_bytes PASSED [ 91%]
+tests/e2e/test_provider_capabilities.py::test_manifest_modes_do_not_remove_local_only_or_exact_task_guards PASSED [ 92%]
+tests/e2e/test_provider_capabilities.py::test_existing_local_voice_records_preserve_only_declared_engine_controls PASSED [ 94%]
+tests/e2e/test_provider_capabilities.py::test_local_voice_ranges_match_the_existing_engine_request_validator PASSED [ 96%]
+tests/e2e/test_provider_capabilities.py::test_optional_audio_record_requires_the_actual_gateway_registration[transcription-openai-compatible] PASSED [ 98%]
+tests/e2e/test_provider_capabilities.py::test_optional_audio_record_requires_the_actual_gateway_registration[voice_cloning-elevenlabs] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-w48s9jdc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/e2e/test_provider_capabilities.py::test_lookup_does_not_open_state_vault_transport_or_model_discovery
+0.00s call     tests/e2e/test_provider_capabilities.py::test_general_inventory_lists_admitted_routes_without_user_accounts_or_unknown_aliases
+0.00s call     tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[google-translation-v2-nmt-remote]
+0.00s call     tests/e2e/test_provider_capabilities.py::test_current_adapter_records_are_json_private_fresh_and_not_authority[libretranslate-local-selected-model-local]
+0.00s setup    tests/e2e/test_provider_capabilities.py::test_declared_route_matches_real_typed_gateway_before_reservation[google-translation-v2-text-remote]
+============================== 57 passed in 0.44s ==============================
+PASS: tests/e2e/test_provider_capabilities.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.83
+RUN: required suite: tests/ui/test_provider_preferences_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_provider_preferences_dialog.py::test_mode_preferences_save_without_approval_or_transmission[en] PASSED [  6%]
+tests/ui/test_provider_preferences_dialog.py::test_mode_preferences_save_without_approval_or_transmission[uk] PASSED [ 12%]
+tests/ui/test_provider_preferences_dialog.py::test_default_task_preserves_exact_nonfirst_account_and_explicit_consent[False-en] PASSED [ 18%]
+tests/ui/test_provider_preferences_dialog.py::test_default_task_preserves_exact_nonfirst_account_and_explicit_consent[False-uk] PASSED [ 25%]
+tests/ui/test_provider_preferences_dialog.py::test_default_task_preserves_exact_nonfirst_account_and_explicit_consent[True-en] PASSED [ 31%]
+tests/ui/test_provider_preferences_dialog.py::test_default_task_preserves_exact_nonfirst_account_and_explicit_consent[True-uk] PASSED [ 37%]
+tests/ui/test_provider_preferences_dialog.py::test_allowed_picker_keeps_only_exact_saved_account[en] PASSED [ 43%]
+tests/ui/test_provider_preferences_dialog.py::test_allowed_picker_keeps_only_exact_saved_account[uk] PASSED [ 50%]
+tests/ui/test_provider_preferences_dialog.py::test_cancelled_preferences_preserve_bytes_and_selected_account[en] PASSED [ 56%]
+tests/ui/test_provider_preferences_dialog.py::test_cancelled_preferences_preserve_bytes_and_selected_account[uk] PASSED [ 62%]
+tests/ui/test_provider_preferences_dialog.py::test_changed_default_reports_reselection_without_fallback[en] PASSED [ 68%]
+tests/ui/test_provider_preferences_dialog.py::test_changed_default_reports_reselection_without_fallback[uk] PASSED [ 75%]
+tests/ui/test_provider_preferences_dialog.py::test_capability_view_is_passive_and_focuses_actual_contract[en] PASSED [ 81%]
+tests/ui/test_provider_preferences_dialog.py::test_capability_view_is_passive_and_focuses_actual_contract[uk] PASSED [ 87%]
+tests/ui/test_provider_preferences_dialog.py::test_reopened_active_workspace_can_explicitly_choose_library_defaults[en] PASSED [ 93%]
+tests/ui/test_provider_preferences_dialog.py::test_reopened_active_workspace_can_explicitly_choose_library_defaults[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-b9lfedxc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_provider_preferences_dialog.py::test_mode_preferences_save_without_approval_or_transmission[en]
+0.03s call     tests/ui/test_provider_preferences_dialog.py::test_default_task_preserves_exact_nonfirst_account_and_explicit_consent[True-uk]
+0.02s call     tests/ui/test_provider_preferences_dialog.py::test_default_task_preserves_exact_nonfirst_account_and_explicit_consent[True-en]
+0.02s setup    tests/ui/test_provider_preferences_dialog.py::test_mode_preferences_save_without_approval_or_transmission[en]
+0.02s call     tests/ui/test_provider_preferences_dialog.py::test_changed_default_reports_reselection_without_fallback[en]
+============================== 16 passed in 0.72s ==============================
+PASS: tests/ui/test_provider_preferences_dialog.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.04
+RUN: required suite: tests/ui/test_provider_preference_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/e2e/test_provider_preferences.py::test_saving_remote_defaults_does_not_authorize_or_contact_an_account PASSED [  7%]
+tests/e2e/test_provider_preferences.py::test_explicit_job_override_persists_exact_mode_without_changing_project_defaults[APPROVED_REMOTE] PASSED [ 14%]
+tests/e2e/test_provider_preferences.py::test_explicit_job_override_persists_exact_mode_without_changing_project_defaults[HYBRID] PASSED [ 21%]
+tests/e2e/test_provider_preferences.py::test_hybrid_project_uses_explicit_accounts_without_fallback PASSED [ 28%]
+tests/e2e/test_provider_preferences.py::test_default_survives_reordering_and_reopen_but_never_selects_replacement PASSED [ 35%]
+tests/e2e/test_provider_preferences.py::test_changed_review_refuses_transmission[profile] PASSED [ 42%]
+tests/e2e/test_provider_preferences.py::test_changed_review_refuses_transmission[preferences] PASSED [ 50%]
+tests/e2e/test_provider_preferences.py::test_changed_review_refuses_transmission[other-library] PASSED [ 57%]
+tests/e2e/test_provider_preferences.py::test_project_isolation_and_stale_save_preserve_exact_bytes PASSED [ 64%]
+tests/e2e/test_provider_preferences.py::test_default_capability_and_allowed_accounts_are_rechecked PASSED [ 71%]
+tests/e2e/test_provider_preferences.py::test_copied_preferences_cannot_rebind_another_library PASSED [ 78%]
+tests/e2e/test_provider_preferences.py::test_real_backup_retains_inert_preferences_without_provider_authority PASSED [ 85%]
+tests/e2e/test_provider_preferences.py::test_concurrent_review_publication_retains_one_exact_record PASSED [ 92%]
+tests/e2e/test_provider_preferences.py::test_review_refuses_approval_for_other_request PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fa4szny5/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.10s call     tests/e2e/test_provider_preferences.py::test_real_backup_retains_inert_preferences_without_provider_authority
+0.06s call     tests/e2e/test_provider_preferences.py::test_concurrent_review_publication_retains_one_exact_record
+0.03s call     tests/e2e/test_provider_preferences.py::test_hybrid_project_uses_explicit_accounts_without_fallback
+0.03s setup    tests/e2e/test_provider_preferences.py::test_saving_remote_defaults_does_not_authorize_or_contact_an_account
+0.01s call     tests/e2e/test_provider_preferences.py::test_default_survives_reordering_and_reopen_but_never_selects_replacement
+============================== 14 passed in 1.56s ==============================
+PASS: tests/e2e/test_provider_preferences.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.04
+RUN: required suite: tests/ui/test_provider_preference_dispatch_review.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_provider_preference_recovery.py::test_each_scope_rebinds_only_explicit_current_mode_and_accounts[en] PASSED [  6%]
+tests/ui/test_provider_preference_recovery.py::test_each_scope_rebinds_only_explicit_current_mode_and_accounts[uk] PASSED [ 12%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[initial_no-en] PASSED [ 18%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[initial_no-uk] PASSED [ 25%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[mode_cancel-en] PASSED [ 31%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[mode_cancel-uk] PASSED [ 37%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[accounts_cancel-en] PASSED [ 43%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[accounts_cancel-uk] PASSED [ 50%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[keep_original-en] PASSED [ 56%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[keep_original-uk] PASSED [ 62%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[final_no-en] PASSED [ 68%]
+tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[final_no-uk] PASSED [ 75%]
+tests/ui/test_provider_preference_recovery.py::test_recovery_rechecks_exact_file_library_and_accounts_after_final_confirmation[library] PASSED [ 81%]
+tests/ui/test_provider_preference_recovery.py::test_recovery_rechecks_exact_file_library_and_accounts_after_final_confirmation[preferences] PASSED [ 87%]
+tests/ui/test_provider_preference_recovery.py::test_recovery_rechecks_exact_file_library_and_accounts_after_final_confirmation[profile] PASSED [ 93%]
+tests/ui/test_provider_preference_recovery.py::test_clearing_retained_defaults_requires_explicit_choices_and_final_yes PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-lktid_8s/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_provider_preference_recovery.py::test_each_scope_rebinds_only_explicit_current_mode_and_accounts[en]
+0.02s call     tests/ui/test_provider_preference_recovery.py::test_any_no_or_cancel_keeps_entire_retained_document[keep_original-en]
+0.02s call     tests/ui/test_provider_preference_recovery.py::test_each_scope_rebinds_only_explicit_current_mode_and_accounts[uk]
+0.02s call     tests/ui/test_provider_preference_recovery.py::test_clearing_retained_defaults_requires_explicit_choices_and_final_yes
+0.02s call     tests/ui/test_provider_preference_recovery.py::test_recovery_rechecks_exact_file_library_and_accounts_after_final_confirmation[profile]
+============================== 16 passed in 0.63s ==============================
+PASS: tests/ui/test_provider_preference_recovery.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.91
+RUN: required suite: tests/ui/test_translation_provider_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_entry_respects_persisted_local_only PASSED [ 14%]
+tests/ui/test_provider_preference_dispatch_review.py::test_mode_change_after_review_is_checked_before_dispatch PASSED [ 28%]
+tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_requires_explicit_mode_override_then_exact_data_consent[APPROVED_REMOTE-1] PASSED [ 42%]
+tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_requires_explicit_mode_override_then_exact_data_consent[HYBRID-2] PASSED [ 57%]
+tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_uses_exact_workspace_default_over_library_and_first_account PASSED [ 71%]
+tests/ui/test_provider_preference_dispatch_review.py::test_rejected_default_stays_rejected_on_new_translation_until_explicit_override[APPROVED_REMOTE-1] PASSED [ 85%]
+tests/ui/test_provider_preference_dispatch_review.py::test_rejected_default_stays_rejected_on_new_translation_until_explicit_override[HYBRID-2] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zgdmcemi/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_uses_exact_workspace_default_over_library_and_first_account
+0.07s call     tests/ui/test_provider_preference_dispatch_review.py::test_rejected_default_stays_rejected_on_new_translation_until_explicit_override[HYBRID-2]
+0.07s call     tests/ui/test_provider_preference_dispatch_review.py::test_rejected_default_stays_rejected_on_new_translation_until_explicit_override[APPROVED_REMOTE-1]
+0.06s call     tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_requires_explicit_mode_override_then_exact_data_consent[APPROVED_REMOTE-1]
+0.06s call     tests/ui/test_provider_preference_dispatch_review.py::test_ordinary_translation_requires_explicit_mode_override_then_exact_data_consent[HYBRID-2]
+============================== 7 passed in 0.83s ===============================
+PASS: tests/ui/test_provider_preference_dispatch_review.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.14
+RUN: required suite: tests/ui/test_api_connections_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ui/test_translation_provider_preferences.py::test_policy_is_retained_without_changing_typed_call_approval_schema[APPROVED_REMOTE] PASSED [ 20%]
+tests/ui/test_translation_provider_preferences.py::test_policy_is_retained_without_changing_typed_call_approval_schema[HYBRID] PASSED [ 40%]
+tests/ui/test_translation_provider_preferences.py::test_changed_policy_after_preview_cannot_create_or_send_a_job[preferences] PASSED [ 60%]
+tests/ui/test_translation_provider_preferences.py::test_changed_policy_after_preview_cannot_create_or_send_a_job[profile] PASSED [ 80%]
+tests/ui/test_translation_provider_preferences.py::test_new_account_needs_new_exact_policy PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-m1bosfzr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_translation_provider_preferences.py::test_policy_is_retained_without_changing_typed_call_approval_schema[HYBRID]
+0.04s call     tests/ui/test_translation_provider_preferences.py::test_policy_is_retained_without_changing_typed_call_approval_schema[APPROVED_REMOTE]
+0.01s setup    tests/ui/test_translation_provider_preferences.py::test_policy_is_retained_without_changing_typed_call_approval_schema[APPROVED_REMOTE]
+0.01s setup    tests/ui/test_translation_provider_preferences.py::test_new_account_needs_new_exact_policy
+0.01s setup    tests/ui/test_translation_provider_preferences.py::test_policy_is_retained_without_changing_typed_call_approval_schema[HYBRID]
+============================== 5 passed in 0.50s ===============================
+PASS: tests/ui/test_translation_provider_preferences.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81
+RUN: required suite: tests/ui/test_api_connections.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation PASSED [ 14%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_does_not_round_or_underflow_in_ambient_context 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_does_not_round_or_underflow_in_ambient_context PASSED [ 28%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_is_exact PASSED [ 42%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request 
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_output_is_checked_before_any_billable_request PASSED [ 57%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling PASSED [ 71%]
+tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites PASSED [ 85%]
+tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fj9l7scq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_profile_does_not_enable_remote_calls_and_output_never_overwrites
+0.01s call     tests/ui/test_api_connections.py::MenuMnemonicTests::test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch
+0.01s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_cleanup_failure_preserves_uncertain_charge_or_unsent_cancellation
+0.01s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_decimal_budget_does_not_round_or_underflow_in_ambient_context
+0.00s call     tests/ui/test_api_connections.py::ConnectionControllerTests::test_post_generation_disk_failure_warns_against_rebilling
+==================== 7 passed, 50 subtests passed in 0.32s =====================
+PASS: tests/ui/test_api_connections.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+RUN: required suite: tests/ui/test_res14_connections_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 55 items
+
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en] PASSED [  1%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-uk] PASSED [  3%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-6-http://127.0.0.1:18090-hy-mt3-7b-q8_0-llama-cpu-1-extra_choices1-extra_answers1-en] PASSED [  5%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-6-http://127.0.0.1:18090-hy-mt3-7b-q8_0-llama-cpu-1-extra_choices1-extra_answers1-uk] PASSED [  7%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-en] PASSED [  9%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[libretranslate-local-4-http://127.0.0.1:5000-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices2-extra_answers2-uk] PASSED [ 10%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-en] PASSED [ 12%]
+tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[openai-compatible-0-http://127.0.0.1:8080/v1-\u041c\u043e\u0434\u0435\u043b\u044c {model} & original-extra_choices3-extra_answers3-uk] PASSED [ 14%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[adapter-choices0-answers0] PASSED [ 16%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[name-choices1-answers1] PASSED [ 18%]
+tests/ui/test_api_connections_locale.py::test_cancelled_local_form_preserves_existing_profile_bytes[endpoint-choices2-answers2] PASSED [ 20%]
+tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[False] PASSED [ 21%]
+tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True] PASSED [ 23%]
+tests/ui/test_api_connections_locale.py::test_unknown_diagnostic_remains_literal PASSED [ 25%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_preserves_exact_selected_translation_profile[local] PASSED [ 27%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_preserves_exact_selected_translation_profile[remote] PASSED [ 29%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close[en] PASSED [ 30%]
+tests/ui/test_api_connections_locale.py::test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close[uk] PASSED [ 32%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_cannot_reenter_the_exiting_connections_modal[en] PASSED [ 34%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_cannot_reenter_the_exiting_connections_modal[uk] PASSED [ 36%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[False-en] PASSED [ 38%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[False-uk] PASSED [ 40%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[True-en] PASSED [ 41%]
+tests/ui/test_api_connections_locale.py::test_translation_handoff_waits_for_actual_top_level_destruction[True-uk] PASSED [ 43%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[endpoint-en] PASSED [ 45%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[endpoint-uk] PASSED [ 47%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[model-en] PASSED [ 49%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[model-uk] PASSED [ 50%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[name-en] PASSED [ 52%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[name-uk] PASSED [ 54%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[removed-en] PASSED [ 56%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[removed-uk] PASSED [ 58%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[library-en] PASSED [ 60%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[library-uk] PASSED [ 61%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[same-root-library-en] PASSED [ 63%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[same-root-library-uk] PASSED [ 65%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[closing-en] PASSED [ 67%]
+tests/ui/test_api_connections_locale.py::test_deferred_translation_handoff_refuses_stale_selection[closing-uk] PASSED [ 69%]
+tests/ui/test_api_connections_locale.py::test_caption_templates_preserve_all_dynamic_fields PASSED [ 70%]
+tests/ui/test_api_connections_locale.py::test_profile_list_has_its_own_preceding_visible_label[en-Saved provider accounts-Default: LOCAL ONLY. Profiles do not enable automatic external requests.-Close] PASSED [ 72%]
+tests/ui/test_api_connections_locale.py::test_profile_list_has_its_own_preceding_visible_label[uk-\u0417\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0456 \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f \u0434\u043e \u043f\u043e\u0441\u0442\u0430\u0447\u0430\u043b\u044c\u043d\u0438\u043a\u0456\u0432-\u0422\u0438\u043f\u043e\u0432\u043e \u2014 \u043b\u0438\u0448\u0435 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0430 \u0440\u043e\u0431\u043e\u0442\u0430. \u041f\u0440\u043e\u0444\u0456\u043b\u0456 \u043d\u0435 \u0432\u043c\u0438\u043a\u0430\u044e\u0442\u044c \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u043d\u0456 \u0437\u043e\u0432\u043d\u0456\u0448\u043d\u0456 \u0437\u0430\u043f\u0438\u0442\u0438.-\u0417\u0430\u043a\u0440\u0438\u0442\u0438] PASSED [ 74%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-False-en] PASSED [ 76%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-False-uk] PASSED [ 78%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-True-en] PASSED [ 80%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[False-True-uk] PASSED [ 81%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-False-en] PASSED [ 83%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-False-uk] PASSED [ 85%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-True-en] PASSED [ 87%]
+tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-True-uk] PASSED [ 89%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[False-en] PASSED [ 90%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[False-uk] PASSED [ 92%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[True-en] PASSED [ 94%]
+tests/ui/test_api_connections_locale.py::test_import_form_reviews_exact_profiles_and_never_activates_provider[True-uk] PASSED [ 96%]
+tests/ui/test_api_connections_locale.py::test_import_rejection_is_localized_and_keeps_settings[en] PASSED [ 98%]
+tests/ui/test_api_connections_locale.py::test_import_rejection_is_localized_and_keeps_settings[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wyeblb19/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/ui/test_api_connections_locale.py::test_settings_handoff_preserves_exact_selected_translation_profile[local]
+0.06s call     tests/ui/test_api_connections_locale.py::test_real_profile_form_localizes_controls_and_keeps_literal_values[qwen-local-translation-5-http://127.0.0.1:18089-qwen2.5-7b-instruct-q4_k_m-extra_choices0-extra_answers0-en]
+0.02s call     tests/ui/test_api_connections_locale.py::test_localized_task_consent_keeps_source_model_and_budget_exact[True]
+0.01s call     tests/ui/test_api_connections_locale.py::test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close[uk]
+0.01s call     tests/ui/test_api_connections_locale.py::test_local_runtime_edit_defaults_match_selected_runtime[True-False-uk]
+============================== 55 passed in 0.88s ==============================
+PASS: tests/ui/test_api_connections_locale.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16
+RUN: required suite: tests/ui/test_translation_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  6%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 12%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 18%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 25%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 31%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 37%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 43%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 50%]
+tests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 56%]
+tests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 62%]
+tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 68%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 75%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 81%]
+tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 87%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 93%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3e1u72xf/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]
+0.02s call     tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True]
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False]
+0.01s call     tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls
+============================== 16 passed in 0.55s ==============================
+PASS: tests/ui/test_translation_dialog.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.91
+RUN: required suite: tests/ui/test_translation_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[False-en] PASSED [  3%]
+tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[False-uk] PASSED [  6%]
+tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[True-en] PASSED [  9%]
+tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[True-uk] PASSED [ 12%]
+tests/ui/test_res14_connections_lifecycle.py::test_refresh_preserves_account_identity_after_store_order_changes[en] PASSED [ 15%]
+tests/ui/test_res14_connections_lifecycle.py::test_refresh_preserves_account_identity_after_store_order_changes[uk] PASSED [ 18%]
+tests/ui/test_res14_connections_lifecycle.py::test_remove_keeps_nearest_remaining_account_or_leaves_cancelled_selection[False-en] PASSED [ 21%]
+tests/ui/test_res14_connections_lifecycle.py::test_remove_keeps_nearest_remaining_account_or_leaves_cancelled_selection[False-uk] PASSED [ 25%]
+tests/ui/test_res14_connections_lifecycle.py::test_remove_keeps_nearest_remaining_account_or_leaves_cancelled_selection[True-en] PASSED [ 28%]
+tests/ui/test_res14_connections_lifecycle.py::test_remove_keeps_nearest_remaining_account_or_leaves_cancelled_selection[True-uk] PASSED [ 31%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[add-en] PASSED [ 34%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[add-uk] PASSED [ 37%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[edit-en] PASSED [ 40%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[edit-uk] PASSED [ 43%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[remove-en] PASSED [ 46%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[remove-uk] PASSED [ 50%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[export-en] PASSED [ 53%]
+tests/ui/test_res14_connections_lifecycle.py::test_failed_settings_actions_focus_readable_status_without_sending_requests[export-uk] PASSED [ 56%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_success_focuses_confirmation_and_preserves_selection[en] PASSED [ 59%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_success_focuses_confirmation_and_preserves_selection[uk] PASSED [ 62%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_prepublication_failure_leaves_no_target_or_stage[serialization-en] PASSED [ 65%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_prepublication_failure_leaves_no_target_or_stage[serialization-uk] PASSED [ 68%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_prepublication_failure_leaves_no_target_or_stage[write-en] PASSED [ 71%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_prepublication_failure_leaves_no_target_or_stage[write-uk] PASSED [ 75%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_prepublication_failure_leaves_no_target_or_stage[flush-en] PASSED [ 78%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_prepublication_failure_leaves_no_target_or_stage[flush-uk] PASSED [ 81%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_keeps_existing_files_and_private_library_unchanged[existing-en] PASSED [ 84%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_keeps_existing_files_and_private_library_unchanged[existing-uk] PASSED [ 87%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_keeps_existing_files_and_private_library_unchanged[private-en] PASSED [ 90%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_keeps_existing_files_and_private_library_unchanged[private-uk] PASSED [ 93%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_success_keeps_the_shared_publisher_cleanup_notice[en] PASSED [ 96%]
+tests/ui/test_res14_connections_lifecycle.py::test_export_success_keeps_the_shared_publisher_cleanup_notice[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-olig7hj9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[False-en]
+0.02s call     tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[True-en]
+0.02s call     tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[True-uk]
+0.02s call     tests/ui/test_res14_connections_lifecycle.py::test_saved_account_remains_selected_for_the_next_explicit_task[False-uk]
+0.02s call     tests/ui/test_res14_connections_lifecycle.py::test_remove_keeps_nearest_remaining_account_or_leaves_cancelled_selection[True-en]
+============================== 32 passed in 0.78s ==============================
+PASS: tests/ui/test_res14_connections_lifecycle.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.14
+RUN: required suite: tests/ui/test_translation_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[local-en] PASSED [  4%]
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[local-uk] PASSED [  8%]
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[remote-en] PASSED [ 12%]
+tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[remote-uk] PASSED [ 16%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[missing] PASSED [ 20%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[endpoint] PASSED [ 24%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[model] PASSED [ 28%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[name] PASSED [ 32%]
+tests/ui/test_translation_locale.py::test_changed_handoff_never_falls_back_to_first_account[credential] PASSED [ 36%]
+tests/ui/test_translation_locale.py::test_explicit_new_choice_replaces_handoff_and_survives_reordered_refresh PASSED [ 40%]
+tests/ui/test_translation_locale.py::test_new_translation_refuses_changed_current_account_then_allows_explicit_choice[removed] PASSED [ 44%]
+tests/ui/test_translation_locale.py::test_new_translation_refuses_changed_current_account_then_allows_explicit_choice[modified] PASSED [ 48%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [ 52%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 56%]
+tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 60%]
+tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 64%]
+tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 68%]
+tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [ 72%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status] PASSED [ 76%]
+tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[uk-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0433\u043e\u0434\u0436\u0435\u043d\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u0443\u0432\u0430\u043d\u043d\u044f \u0432 \u0434\u043e\u043b\u0430\u0440\u0430\u0445 \u0421\u0428\u0410; \u0431\u0435\u0437 \u0446\u0456\u043d\u0438 \u0437\u0430 \u0437\u0430\u043c\u043e\u0432\u0447\u0443\u0432\u0430\u043d\u043d\u044f\u043c-\u041e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434, \u043f\u0435\u0440\u0435\u043b\u0456\u043a \u043c\u043e\u0432 \u0456 \u0441\u0442\u0430\u043d \u043e\u043f\u043b\u0430\u0442\u0438] PASSED [ 80%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-en-Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes-Source language-Preview-Translate / resume] PASSED [ 84%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-uk-\u041d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443 \u0434\u043b\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e Hy-MT3; \u0434\u043e 2048 \u0431\u0430\u0439\u0442\u0456\u0432 UTF-8-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0442\u0438 / \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438] PASSED [ 88%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[True-en-Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes-Source language-Preview-Translate / resume] PASSED [ 92%]
+tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[True-uk-\u041d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443 \u0434\u043b\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e Hy-MT3; \u0434\u043e 2048 \u0431\u0430\u0439\u0442\u0456\u0432 UTF-8-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0442\u0438 / \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438] PASSED [ 96%]
+tests/ui/test_translation_locale.py::test_ordinary_local_profile_never_enables_context PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-04gc3wec/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+0.01s call     tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-uk-\u041d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0443 \u0434\u043b\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0433\u043e Hy-MT3; \u0434\u043e 2048 \u0431\u0430\u0439\u0442\u0456\u0432 UTF-8-\u041c\u043e\u0432\u0430 \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0443-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0442\u0438 / \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438]
+0.01s call     tests/ui/test_translation_locale.py::test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness[en-Source language-Maximum approved reservation in USD; no default price-Fetch languages-Preview, language inventory and charge status]
+0.01s call     tests/ui/test_translation_locale.py::test_explicit_background_is_readable_approved_and_revalidated[False-en-Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes-Source language-Preview-Translate / resume]
+0.01s call     tests/ui/test_translation_locale.py::test_handoff_opens_exact_second_account_and_still_requires_approval[local-en]
+============================== 25 passed in 0.62s ==============================
+PASS: tests/ui/test_translation_locale.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+RUN: required suite: tests/e2e/test_provider_audio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 55 items
+
+tests/e2e/test_provider_audio.py::test_actual_profile_consent_ledger_exact_wire_and_separate_accounts[voice_cloning] PASSED [  1%]
+tests/e2e/test_provider_audio.py::test_actual_profile_consent_ledger_exact_wire_and_separate_accounts[transcription] PASSED [  3%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-bytes] PASSED [  5%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-file-name] PASSED [  7%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-task-fields] PASSED [  9%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-model] PASSED [ 10%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-account] PASSED [ 12%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-local-only] PASSED [ 14%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[voice_cloning-unknown-cost] PASSED [ 16%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-bytes] PASSED [ 18%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-file-name] PASSED [ 20%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-task-fields] PASSED [ 21%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-model] PASSED [ 23%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-account] PASSED [ 25%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-local-only] PASSED [ 27%]
+tests/e2e/test_provider_audio.py::test_changed_upload_or_authority_refuses_before_vault_or_transport[transcription-unknown-cost] PASSED [ 29%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[voice_cloning-timeout] PASSED [ 30%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[voice_cloning-credential-echo] PASSED [ 32%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[voice_cloning-html-credential-echo] PASSED [ 34%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[voice_cloning-duplicate-json] PASSED [ 36%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[voice_cloning-utf16] PASSED [ 38%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[voice_cloning-wrong-schema] PASSED [ 40%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-timeout] PASSED [ 41%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-credential-echo] PASSED [ 43%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-html-credential-echo] PASSED [ 45%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-duplicate-json] PASSED [ 47%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-utf16] PASSED [ 49%]
+tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-wrong-schema] PASSED [ 50%]
+tests/e2e/test_provider_audio.py::test_cancellation_before_send_never_reads_audio_credentials[voice_cloning] PASSED [ 52%]
+tests/e2e/test_provider_audio.py::test_cancellation_before_send_never_reads_audio_credentials[transcription] PASSED [ 54%]
+tests/e2e/test_provider_audio.py::test_typed_audio_requires_literal_rights_confirmation[False] PASSED [ 56%]
+tests/e2e/test_provider_audio.py::test_typed_audio_requires_literal_rights_confirmation[None] PASSED [ 58%]
+tests/e2e/test_provider_audio.py::test_typed_audio_requires_literal_rights_confirmation[1] PASSED [ 60%]
+tests/e2e/test_provider_audio.py::test_typed_audio_requires_literal_rights_confirmation[yes] PASSED [ 61%]
+tests/e2e/test_provider_audio.py::test_invalid_wav_never_becomes_an_upload[not-wav] PASSED [ 63%]
+tests/e2e/test_provider_audio.py::test_invalid_wav_never_becomes_an_upload[RIFF$\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data\x00\x00\x00\x00] PASSED [ 65%]
+tests/e2e/test_provider_audio.py::test_invalid_wav_never_becomes_an_upload[RIFFd\x01\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data@\x01\x00\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11] PASSED [ 67%]
+tests/e2e/test_provider_audio.py::test_invalid_wav_never_becomes_an_upload[RIFFd\x01\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00\x80>\x00\x00\x00}\x00\x00\x02\x00\x10\x00data@\x01\x00\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00x] PASSED [ 69%]
+tests/e2e/test_provider_audio.py::test_invalid_wav_never_becomes_an_upload[RIFF\xe4\x03\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x03\x00\x80>\x00\x00\x00w\x01\x00\x06\x00\x10\x00data\xc0\x03\x00\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00] PASSED [ 70%]
+tests/e2e/test_provider_audio.py::test_invalid_wav_never_becomes_an_upload[RIFFd\x01\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00?\x1f\x00\x00~>\x00\x00\x02\x00\x10\x00data@\x01\x00\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00\x11\x00] PASSED [ 72%]
+tests/e2e/test_provider_audio.py::test_selected_file_snapshot_is_immutable_generic_and_path_free PASSED [ 74%]
+tests/e2e/test_provider_audio.py::test_loader_refuses_changed_file_and_cancel_before_any_read PASSED [ 76%]
+tests/e2e/test_provider_audio.py::test_total_byte_and_file_limits_and_wrong_typed_request_refuse PASSED [ 78%]
+tests/e2e/test_provider_audio.py::test_registration_cannot_hide_missing_verification_or_substitute_a_voice[value0] PASSED [ 80%]
+tests/e2e/test_provider_audio.py::test_registration_cannot_hide_missing_verification_or_substitute_a_voice[value1] PASSED [ 81%]
+tests/e2e/test_provider_audio.py::test_registration_cannot_hide_missing_verification_or_substitute_a_voice[value2] PASSED [ 83%]
+tests/e2e/test_provider_audio.py::test_registration_cannot_hide_missing_verification_or_substitute_a_voice[value3] PASSED [ 85%]
+tests/e2e/test_provider_audio.py::test_registration_cannot_hide_missing_verification_or_substitute_a_voice[value4] PASSED [ 87%]
+tests/e2e/test_provider_audio.py::test_completed_empty_transcript_and_current_language_usage_schema PASSED [ 89%]
+tests/e2e/test_provider_audio.py::test_official_transcription_wire_requires_two_letter_language_hint[eng] PASSED [ 90%]
+tests/e2e/test_provider_audio.py::test_official_transcription_wire_requires_two_letter_language_hint[en-US] PASSED [ 92%]
+tests/e2e/test_provider_audio.py::test_direct_transport_refuses_untyped_media_before_dns[application/json] PASSED [ 94%]
+tests/e2e/test_provider_audio.py::test_direct_transport_refuses_untyped_media_before_dns[multipart/form-data; boundary=arbitrary] PASSED [ 96%]
+tests/e2e/test_provider_audio.py::test_direct_transport_refuses_untyped_media_before_dns[multipart/form-data; boundary=carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nX: injected] PASSED [ 98%]
+tests/e2e/test_provider_audio.py::test_versioned_manifest_retains_local_default_and_no_automatic_authority PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-oahd2p16/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s setup    tests/e2e/test_provider_audio.py::test_actual_profile_consent_ledger_exact_wire_and_separate_accounts[voice_cloning]
+0.01s call     tests/e2e/test_provider_audio.py::test_selected_file_snapshot_is_immutable_generic_and_path_free
+0.01s call     tests/e2e/test_provider_audio.py::test_actual_profile_consent_ledger_exact_wire_and_separate_accounts[voice_cloning]
+0.01s call     tests/e2e/test_provider_audio.py::test_actual_profile_consent_ledger_exact_wire_and_separate_accounts[transcription]
+0.00s call     tests/e2e/test_provider_audio.py::test_unaccepted_audio_result_remains_uncertain_and_never_replays[transcription-credential-echo]
+============================== 55 passed in 0.37s ==============================
+PASS: tests/e2e/test_provider_audio.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/ui/test_provider_audio_tasks.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]
+tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]
+tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]
+tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]
+tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]
+tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6x1wq3il/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.89s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+0.16s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]
+0.11s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]
+0.07s call     tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices
+0.06s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]
+============================== 9 passed in 1.97s ===============================
+PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.51
+RUN: required suite: tests/storage/test_provider_preference_transfer.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 78 items
+
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[rights-en-voice_cloning] PASSED [  1%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[rights-en-transcription] PASSED [  2%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[rights-uk-voice_cloning] PASSED [  3%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[rights-uk-transcription] PASSED [  5%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[transmission-en-voice_cloning] PASSED [  6%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[transmission-en-transcription] PASSED [  7%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[transmission-uk-voice_cloning] PASSED [  8%]
+tests/ui/test_provider_audio_tasks.py::test_each_default_no_prevents_credentials_network_and_ledger[transmission-uk-transcription] PASSED [ 10%]
+tests/ui/test_provider_audio_tasks.py::test_approved_ui_uses_exact_snapshot_and_account_and_saves_real_gateway_result[en-voice_cloning] PASSED [ 11%]
+tests/ui/test_provider_audio_tasks.py::test_approved_ui_uses_exact_snapshot_and_account_and_saves_real_gateway_result[en-transcription] PASSED [ 12%]
+tests/ui/test_provider_audio_tasks.py::test_approved_ui_uses_exact_snapshot_and_account_and_saves_real_gateway_result[uk-voice_cloning] PASSED [ 14%]
+tests/ui/test_provider_audio_tasks.py::test_approved_ui_uses_exact_snapshot_and_account_and_saves_real_gateway_result[uk-transcription] PASSED [ 15%]
+tests/ui/test_provider_audio_tasks.py::test_file_dialog_cancel_leaves_no_task_and_destroys_native_dialog[0] PASSED [ 16%]
+tests/ui/test_provider_audio_tasks.py::test_file_dialog_cancel_leaves_no_task_and_destroys_native_dialog[1] PASSED [ 17%]
+tests/ui/test_provider_audio_tasks.py::test_name_prompt_cancel_preserves_original_and_performs_no_work PASSED [ 19%]
+tests/ui/test_provider_audio_tasks.py::test_unknown_cost_or_wrong_result_extension_never_dispatches PASSED [ 20%]
+tests/ui/test_provider_audio_tasks.py::test_result_extension_is_explicit_before_final_transmission_consent PASSED [ 21%]
+tests/ui/test_provider_audio_tasks.py::test_existing_output_refuses_before_charging_and_keeps_old_bytes PASSED [ 23%]
+tests/ui/test_provider_audio_tasks.py::test_stop_before_dispatch_does_not_read_key_or_send_recording PASSED [ 24%]
+tests/ui/test_provider_audio_tasks.py::test_empty_transcript_is_truthfully_reported_as_completed_silence[en] PASSED [ 25%]
+tests/ui/test_provider_audio_tasks.py::test_empty_transcript_is_truthfully_reported_as_completed_silence[uk] PASSED [ 26%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[fsync-en-voice_cloning] PASSED [ 28%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[fsync-en-transcription] PASSED [ 29%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[fsync-uk-voice_cloning] PASSED [ 30%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[fsync-uk-transcription] PASSED [ 32%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[publish-en-voice_cloning] PASSED [ 33%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[publish-en-transcription] PASSED [ 34%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[publish-uk-voice_cloning] PASSED [ 35%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[publish-uk-transcription] PASSED [ 37%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[after_publish-en-voice_cloning] PASSED [ 38%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[after_publish-en-transcription] PASSED [ 39%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[after_publish-uk-voice_cloning] PASSED [ 41%]
+tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[after_publish-uk-transcription] PASSED [ 42%]
+tests/ui/test_provider_audio_tasks.py::test_uncertain_transmission_has_localized_first_worker_error_and_no_retry[en-voice_cloning] PASSED [ 43%]
+tests/ui/test_provider_audio_tasks.py::test_uncertain_transmission_has_localized_first_worker_error_and_no_retry[en-transcription] PASSED [ 44%]
+tests/ui/test_provider_audio_tasks.py::test_uncertain_transmission_has_localized_first_worker_error_and_no_retry[uk-voice_cloning] PASSED [ 46%]
+tests/ui/test_provider_audio_tasks.py::test_uncertain_transmission_has_localized_first_worker_error_and_no_retry[uk-transcription] PASSED [ 47%]
+tests/ui/test_provider_audio_tasks.py::test_audio_capabilities_and_all_fixed_admission_errors_have_ukrainian_labels PASSED [ 48%]
+tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[APPROVED_REMOTE-voice_cloning] PASSED [ 50%]
+tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[APPROVED_REMOTE-transcription] PASSED [ 51%]
+tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[HYBRID-voice_cloning] PASSED [ 52%]
+tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[HYBRID-transcription] PASSED [ 53%]
+tests/ui/test_provider_audio_tasks.py::test_audio_requires_typed_task_policy_before_asking_for_recordings[None-voice_cloning] PASSED [ 55%]
+tests/ui/test_provider_audio_tasks.py::test_audio_requires_typed_task_policy_before_asking_for_recordings[None-transcription] PASSED [ 56%]
+tests/ui/test_provider_audio_tasks.py::test_audio_requires_typed_task_policy_before_asking_for_recordings[APPROVED_REMOTE-voice_cloning] PASSED [ 57%]
+tests/ui/test_provider_audio_tasks.py::test_audio_requires_typed_task_policy_before_asking_for_recordings[APPROVED_REMOTE-transcription] PASSED [ 58%]
+tests/ui/test_provider_audio_tasks.py::test_remote_audio_local_only_policy_refuses_before_permissions_or_file_selection[voice_cloning] PASSED [ 60%]
+tests/ui/test_provider_audio_tasks.py::test_remote_audio_local_only_policy_refuses_before_permissions_or_file_selection[transcription] PASSED [ 61%]
+tests/ui/test_provider_audio_tasks.py::test_audio_refuses_stale_policy_before_review_without_using_another_account[preferences-voice_cloning] PASSED [ 62%]
+tests/ui/test_provider_audio_tasks.py::test_audio_refuses_stale_policy_before_review_without_using_another_account[preferences-transcription] PASSED [ 64%]
+tests/ui/test_provider_audio_tasks.py::test_audio_refuses_stale_policy_before_review_without_using_another_account[profile-voice_cloning] PASSED [ 65%]
+tests/ui/test_provider_audio_tasks.py::test_audio_refuses_stale_policy_before_review_without_using_another_account[profile-transcription] PASSED [ 66%]
+tests/ui/test_provider_audio_tasks.py::test_audio_refuses_stale_policy_before_review_without_using_another_account[remove-voice_cloning] PASSED [ 67%]
+tests/ui/test_provider_audio_tasks.py::test_audio_refuses_stale_policy_before_review_without_using_another_account[remove-transcription] PASSED [ 69%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[library-before_review-voice_cloning] PASSED [ 70%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[library-before_review-transcription] PASSED [ 71%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[library-after_review-voice_cloning] PASSED [ 73%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[library-after_review-transcription] PASSED [ 74%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[library-queued_worker-voice_cloning] PASSED [ 75%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[library-queued_worker-transcription] PASSED [ 76%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[preferences-before_review-voice_cloning] PASSED [ 78%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[preferences-before_review-transcription] PASSED [ 79%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[preferences-after_review-voice_cloning] PASSED [ 80%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[preferences-after_review-transcription] PASSED [ 82%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[preferences-queued_worker-voice_cloning] PASSED [ 83%]
+tests/ui/test_provider_audio_tasks.py::test_audio_rechecks_exact_library_and_policy_after_modal_review_and_in_worker[preferences-queued_worker-transcription] PASSED [ 84%]
+tests/ui/test_provider_audio_tasks.py::test_local_transcription_uses_local_only_without_reading_any_vault_key PASSED [ 85%]
+tests/ui/test_provider_audio_tasks.py::test_preferences_refuse_unregistered_stt_alias PASSED [ 87%]
+tests/ui/test_provider_audio_tasks.py::test_audio_policy_change_at_gateway_cancellation_observation_stops_dispatch[voice_cloning] PASSED [ 88%]
+tests/ui/test_provider_audio_tasks.py::test_audio_policy_change_at_gateway_cancellation_observation_stops_dispatch[transcription] PASSED [ 89%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[False-en-voice_cloning] PASSED [ 91%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[False-en-transcription] PASSED [ 92%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[False-uk-voice_cloning] PASSED [ 93%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[False-uk-transcription] PASSED [ 94%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[True-en-voice_cloning] PASSED [ 96%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[True-en-transcription] PASSED [ 97%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[True-uk-voice_cloning] PASSED [ 98%]
+tests/ui/test_provider_audio_tasks.py::test_ordinary_settings_audio_route_forwards_exact_selected_or_default_policy[True-uk-transcription] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-_rbwedi5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[publish-en-transcription]
+0.04s call     tests/ui/test_provider_audio_tasks.py::test_completed_response_failure_keeps_exact_result_and_localized_recovery_identity[publish-en-voice_cloning]
+0.04s call     tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[APPROVED_REMOTE-voice_cloning]
+0.04s call     tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[APPROVED_REMOTE-transcription]
+0.03s call     tests/ui/test_provider_audio_tasks.py::test_audio_workspace_default_persists_exact_account_and_records_reviewed_mode[HYBRID-voice_cloning]
+============================== 78 passed in 1.40s ==============================
+PASS: tests/ui/test_provider_audio_tasks.py: junit_passed=78, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.75
+RUN: required suite: tests/storage/test_library_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+tests/storage/test_provider_preference_transfer.py::test_complete_backup_retains_exact_choices_without_profiles_or_task_grants PASSED [  3%]
+tests/storage/test_provider_preference_transfer.py::test_restored_review_reads_no_profile_secret_or_foreign_directory PASSED [  6%]
+tests/storage/test_provider_preference_transfer.py::test_explicit_rebind_uses_current_accounts_preserves_source_and_creates_no_grant PASSED [ 10%]
+tests/storage/test_provider_preference_transfer.py::test_old_profile_bindings_refuse_after_reconnect_without_mutating_restore PASSED [ 13%]
+tests/storage/test_provider_preference_transfer.py::test_restored_local_only_blocks_remote_until_exact_task_override PASSED [ 17%]
+tests/storage/test_provider_preference_transfer.py::test_changed_restored_review_is_rejected_without_overwrite[bytes] PASSED [ 20%]
+tests/storage/test_provider_preference_transfer.py::test_changed_restored_review_is_rejected_without_overwrite[scope] PASSED [ 24%]
+tests/storage/test_provider_preference_transfer.py::test_changed_restored_review_is_rejected_without_overwrite[origin] PASSED [ 27%]
+tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[missing] PASSED [ 31%]
+tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[extra] PASSED [ 34%]
+tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[duplicate] PASSED [ 37%]
+tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[mutable] PASSED [ 41%]
+tests/storage/test_provider_preference_transfer.py::test_selected_current_profile_must_implement_the_requested_default PASSED [ 44%]
+tests/storage/test_provider_preference_transfer.py::test_replaced_library_identity_refuses_the_retained_review PASSED [ 48%]
+tests/storage/test_provider_preference_transfer.py::test_apply_shares_the_existing_library_writer_without_partial_publication PASSED [ 51%]
+tests/storage/test_provider_preference_transfer.py::test_linked_restored_preferences_refuse_without_changing_original PASSED [ 55%]
+tests/storage/test_provider_preference_transfer.py::test_cross_platform_origin_is_a_label_and_is_never_opened[/old/library] PASSED [ 58%]
+tests/storage/test_provider_preference_transfer.py::test_cross_platform_origin_is_a_label_and_is_never_opened[C:\\Users\\Synthetic\\Library] PASSED [ 62%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[empty] PASSED [ 65%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[truncated] PASSED [ 68%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[utf8] PASSED [ 72%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[schema] PASSED [ 75%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[credential] PASSED [ 79%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[duplicate] PASSED [ 82%]
+tests/storage/test_provider_preference_transfer.py::test_invalid_preference_bytes_block_backup_instead_of_being_omitted[relative-origin] PASSED [ 86%]
+tests/storage/test_provider_preference_transfer.py::test_resealed_outer_manifest_cannot_admit_secret_fields PASSED [ 89%]
+tests/storage/test_provider_preference_transfer.py::test_restore_to_vacated_original_path_still_requires_reconnected_accounts PASSED [ 93%]
+tests/storage/test_provider_preference_transfer.py::test_unpublished_save_failure_retains_the_exact_inert_record PASSED [ 96%]
+tests/storage/test_provider_preference_transfer.py::test_published_but_unsynchronized_choices_return_a_visible_warning PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-634e1hwf/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.20s setup    tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[missing]
+0.16s call     tests/storage/test_provider_preference_transfer.py::test_complete_backup_retains_exact_choices_without_profiles_or_task_grants
+0.15s setup    tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[extra]
+0.14s setup    tests/storage/test_provider_preference_transfer.py::test_every_restored_scope_requires_one_explicit_typed_choice[mutable]
+0.12s setup    tests/storage/test_provider_preference_transfer.py::test_replaced_library_identity_refuses_the_retained_review
+============================== 29 passed in 3.67s ==============================
+PASS: tests/storage/test_provider_preference_transfer.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.07
+RUN: required suite: tests/storage/test_library_backup_reading_state.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/storage/test_library_backup.py::test_full_backup_restores_independent_libraries_and_immutable_research PASSED [  2%]
+tests/storage/test_library_backup.py::test_backup_copies_only_registered_assets PASSED [  4%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[database] PASSED [  7%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[asset] PASSED [  9%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[manifest] PASSED [ 11%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[extra] PASSED [ 14%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[missing] PASSED [ 16%]
+tests/storage/test_library_backup.py::test_no_overwrite_and_no_nested_destination PASSED [ 19%]
+tests/storage/test_library_backup.py::test_interrupted_publication_is_explicitly_unopenable PASSED [ 21%]
+tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip PASSED [ 23%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[.draft.lock] PASSED [ 26%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[render] PASSED [ 28%]
+tests/storage/test_library_backup.py::test_copy_holds_draft_narration_and_renderer_locks PASSED [ 30%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[replace] PASSED [ 33%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_file] PASSED [ 35%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_project] PASSED [ 38%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget0] PASSED [ 40%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget1] PASSED [ 42%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[bytes] PASSED [ 45%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[size] PASSED [ 47%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[missing] PASSED [ 50%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[extra] PASSED [ 52%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[hardlink] PASSED [ 54%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[../outside.wav] PASSED [ 57%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[/tmp/outside.wav] PASSED [ 59%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/../outside.wav] PASSED [ 61%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/profiles/private.wav] PASSED [ 64%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/CON.wav] PASSED [ 66%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/a\\b.wav] PASSED [ 69%]
+tests/storage/test_library_backup.py::test_windows_path_aliases_rejected_before_publication PASSED [ 71%]
+tests/storage/test_library_backup.py::test_external_hardlinked_audio_never_enters_backup PASSED [ 73%]
+tests/storage/test_library_backup.py::test_unicode_audio_aliases_cannot_merge_on_restore PASSED [ 76%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[False] PASSED [ 78%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[True] PASSED [ 80%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[False] PASSED [ 83%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True] PASSED [ 85%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[False] PASSED [ 88%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True] PASSED [ 90%]
+tests/storage/test_library_backup.py::test_database_snapshot_receives_live_stop_before_copy[None] PASSED [ 92%]
+tests/storage/test_library_backup.py::test_database_snapshot_receives_live_stop_before_copy[large-source-v1] PASSED [ 95%]
+tests/storage/test_library_backup.py::test_database_size_budget_reaches_sqlite_before_snapshot_publication[None] PASSED [ 97%]
+tests/storage/test_library_backup.py::test_database_size_budget_reaches_sqlite_before_snapshot_publication[large-source-v1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6vfmtbyu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip
+0.25s call     tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True]
+0.21s call     tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/a\\b.wav]
+0.21s call     tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True]
+0.21s call     tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_project]
+============================== 42 passed in 8.61s ==============================
+PASS: tests/storage/test_library_backup.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.96
+RUN: required suite: tests/storage/test_backup_content_revalidation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup PASSED [ 33%]
+tests/storage/test_backup_content_revalidation.py::test_final_byte_verification_obeys_cancellation_before_publication PASSED [ 66%]
+tests/storage/test_backup_content_revalidation.py::test_unchanged_preferences_roundtrip_and_read_only_verify PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-olyswvqh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/storage/test_backup_content_revalidation.py::test_unchanged_preferences_roundtrip_and_read_only_verify
+0.10s call     tests/storage/test_backup_content_revalidation.py::test_final_byte_verification_obeys_cancellation_before_publication
+0.08s call     tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup
+0.00s setup    tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup
+0.00s setup    tests/storage/test_backup_content_revalidation.py::test_final_byte_verification_obeys_cancellation_before_publication
+============================== 3 passed in 1.14s ===============================
+PASS: tests/storage/test_backup_content_revalidation.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.53
+RUN: required suite: tests/assistant/test_translation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 54 items
+
+tests/storage/test_library_backup_reading_state.py::test_application_backup_restores_exact_bookmarks_and_resume_for_both_libraries PASSED [  1%]
+tests/storage/test_library_backup_reading_state.py::test_unverified_physical_pdf_bookmark_keeps_location_and_review_status PASSED [  3%]
+tests/storage/test_library_backup_reading_state.py::test_historical_and_archived_bindings_are_preserved_without_retargeting PASSED [  5%]
+tests/storage/test_library_backup_reading_state.py::test_absent_state_is_explicit_and_unrelated_sidecars_are_not_copied PASSED [  7%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[workspace-another-workspace-backup] PASSED [  9%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[workspace-another-workspace-restore] PASSED [ 11%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[edition-another-edition-backup] PASSED [ 12%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[edition-another-edition-restore] PASSED [ 14%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[revision-another-revision-backup] PASSED [ 16%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[revision-another-revision-restore] PASSED [ 18%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[kind-physical_page-backup] PASSED [ 20%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[kind-physical_page-restore] PASSED [ 22%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[index-999-backup] PASSED [ 24%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[index-999-restore] PASSED [ 25%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[text_sha256-0000000000000000000000000000000000000000000000000000000000000000-backup] PASSED [ 27%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[text_sha256-0000000000000000000000000000000000000000000000000000000000000000-restore] PASSED [ 29%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[asset_sha256-0000000000000000000000000000000000000000000000000000000000000000-backup] PASSED [ 31%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[asset_sha256-0000000000000000000000000000000000000000000000000000000000000000-restore] PASSED [ 33%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[empty] PASSED [ 35%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[truncated] PASSED [ 37%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[invalid_utf8] PASSED [ 38%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[unknown_field] PASSED [ 40%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[changed_bytes] PASSED [ 42%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[missing] PASSED [ 44%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[unexpected_file] PASSED [ 46%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[invalid_json] PASSED [ 48%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[duplicate_key] PASSED [ 50%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[unknown_state_field] PASSED [ 51%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[oversized] PASSED [ 53%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[wrong_size] PASSED [ 55%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[wrong_digest] PASSED [ 57%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-../reading-state.json] PASSED [ 59%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-/reading-state.json] PASSED [ 61%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-reading-state.json:secret] PASSED [ 62%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-api-keys.json] PASSED [ 64%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[size_bytes-True] PASSED [ 66%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[size_bytes-0] PASSED [ 68%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[sha256-not-a-digest] PASSED [ 70%]
+tests/storage/test_library_backup_reading_state.py::test_v3_reading_presence_must_be_explicit[missing_descriptor] PASSED [ 72%]
+tests/storage/test_library_backup_reading_state.py::test_v3_reading_presence_must_be_explicit[undeclared_file] PASSED [ 74%]
+tests/storage/test_library_backup_reading_state.py::test_v3_reading_presence_must_be_explicit[invalid_descriptor] PASSED [ 75%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[hardlink-backup] PASSED [ 77%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[hardlink-restore] PASSED [ 79%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[symlink-backup] PASSED [ 81%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[symlink-restore] PASSED [ 83%]
+tests/storage/test_library_backup_reading_state.py::test_reading_snapshot_and_database_share_the_existing_writer_guard PASSED [ 85%]
+tests/storage/test_library_backup_reading_state.py::test_publication_uses_captured_bytes_after_source_path_changes PASSED [ 87%]
+tests/storage/test_library_backup_reading_state.py::test_staging_disk_failure_does_not_publish_a_partial_destination[backup] PASSED [ 88%]
+tests/storage/test_library_backup_reading_state.py::test_staging_disk_failure_does_not_publish_a_partial_destination[restore] PASSED [ 90%]
+tests/storage/test_library_backup_reading_state.py::test_interruption_while_publishing_reading_state_keeps_restore_unopenable PASSED [ 92%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_backup_restores_without_fabricating_reading_state[1] PASSED [ 94%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_backup_restores_without_fabricating_reading_state[2] PASSED [ 96%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_manifest_cannot_smuggle_an_unbound_reading_file[1] PASSED [ 98%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_manifest_cannot_smuggle_an_unbound_reading_file[2] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zb_u4wb2/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.23s call     tests/storage/test_library_backup_reading_state.py::test_unverified_physical_pdf_bookmark_keeps_location_and_review_status
+0.19s setup    tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-reading-state.json:secret]
+0.17s call     tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[text_sha256-0000000000000000000000000000000000000000000000000000000000000000-restore]
+0.15s call     tests/storage/test_library_backup_reading_state.py::test_application_backup_restores_exact_bookmarks_and_resume_for_both_libraries
+0.14s call     tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[workspace-another-workspace-restore]
+============================== 54 passed in 8.93s ==============================
+PASS: tests/storage/test_library_backup_reading_state.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.37
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/assistant/test_translation.py::test_opening_preview_and_submit_never_send_selected_text PASSED [  2%]
+tests/assistant/test_translation.py::test_typed_translation_never_writes_generic_assistant_checkpoint PASSED [  4%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[xx-uk] PASSED [  6%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-xx] PASSED [  8%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-en] PASSED [ 10%]
+tests/assistant/test_translation.py::test_preview_requires_exact_profile_language_inventory PASSED [ 12%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[text] PASSED [ 14%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[target] PASSED [ 16%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[profile] PASSED [ 18%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[calls] PASSED [ 20%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[mode] PASSED [ 22%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[currency] PASSED [ 24%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[loopback] PASSED [ 26%]
+tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill PASSED [ 28%]
+tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests PASSED [ 30%]
+tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call PASSED [ 32%]
+tests/assistant/test_translation.py::test_uncertain_charge_survives_restart_without_automatic_retry PASSED [ 34%]
+tests/assistant/test_translation.py::test_lost_paid_output_checkpoint_blocks_rebilling PASSED [ 36%]
+tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 38%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-renamed] PASSED [ 40%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-removed] PASSED [ 42%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[ledger-replaced] PASSED [ 44%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[root-moved] PASSED [ 46%]
+tests/assistant/test_translation.py::test_unknown_pending_intent_without_ledger_never_restarts_silently PASSED [ 48%]
+tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative PASSED [ 50%]
+tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding PASSED [ 52%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-text] PASSED [ 54%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-detected] PASSED [ 56%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-remove-marker] PASSED [ 58%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-remove-ledger-proof] PASSED [ 60%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-text] PASSED [ 62%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-detected] PASSED [ 64%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-remove-marker] PASSED [ 66%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-remove-ledger-proof] PASSED [ 68%]
+tests/assistant/test_translation.py::test_decoded_receipts_keep_historical_checkpoint_and_offline_export PASSED [ 70%]
+tests/assistant/test_translation.py::test_pure_snapshot_validation_and_same_owner_lock_reuse PASSED [ 72%]
+tests/assistant/test_translation.py::test_snapshot_cannot_borrow_another_threads_live_job_guard PASSED [ 74%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[extra-field] PASSED [ 76%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[source] PASSED [ 78%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash] PASSED [ 80%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[budget-type] PASSED [ 82%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[pending-index] PASSED [ 84%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early] PASSED [ 86%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret] PASSED [ 88%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order] PASSED [ 90%]
+tests/assistant/test_translation.py::test_snapshot_rejects_unknown_files_and_traversal PASSED [ 92%]
+tests/assistant/test_translation.py::test_chunking_and_integer_allocations_preserve_all_unicode PASSED [ 94%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent] PASSED [ 96%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[accepted-output] PASSED [ 98%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[ledger-read] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-d9hbibsb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill
+0.08s call     tests/assistant/test_translation.py::test_decoded_receipts_keep_historical_checkpoint_and_offline_export
+0.08s call     tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-text]
+0.06s call     tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-detected]
+0.06s call     tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-remove-marker]
+============================== 50 passed in 2.20s ==============================
+PASS: tests/assistant/test_translation.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.46
+Required suites complete: 19; passed=19; failed=0
+
+RUN: required suite: tests/e2e/test_res14_profile_restore.py
+RUN: required suite: tests/loopback/test_provider_audio_upload.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/loopback/test_provider_audio_upload.py::test_real_numeric_loopback_transmits_exact_multipart_and_settles_once PASSED [ 25%]
+tests/loopback/test_provider_audio_upload.py::test_actual_sent_upload_cancels_waiting_reply_and_retains_uncertain_reservation PASSED [ 50%]
+tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[wrong-content-type] PASSED [ 75%]
+tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[quota-refusal] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ufr8j4ny/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.21s call     tests/loopback/test_provider_audio_upload.py::test_actual_sent_upload_cancels_waiting_reply_and_retains_uncertain_reservation
+0.01s call     tests/loopback/test_provider_audio_upload.py::test_real_numeric_loopback_transmits_exact_multipart_and_settles_once
+0.01s teardown tests/loopback/test_provider_audio_upload.py::test_actual_sent_upload_cancels_waiting_reply_and_retains_uncertain_reservation
+0.01s teardown tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[wrong-content-type]
+0.01s teardown tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[quota-refusal]
+============================== 4 passed in 0.39s ===============================
+PASS: tests/loopback/test_provider_audio_upload.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/e2e/test_res14_profile_restore.py::test_export_restore_keeps_accounts_but_requires_fresh_task_approval PASSED [  6%]
+tests/e2e/test_res14_profile_restore.py::test_unconfirmed_import_leaves_destination_unchanged[False] PASSED [ 13%]
+tests/e2e/test_res14_profile_restore.py::test_unconfirmed_import_leaves_destination_unchanged[None] PASSED [ 20%]
+tests/e2e/test_res14_profile_restore.py::test_unconfirmed_import_leaves_destination_unchanged[1] PASSED [ 26%]
+tests/e2e/test_res14_profile_restore.py::test_unconfirmed_import_leaves_destination_unchanged[yes] PASSED [ 33%]
+tests/e2e/test_res14_profile_restore.py::test_invalid_export_is_rejected_without_partial_profile_import[credential] PASSED [ 40%]
+tests/e2e/test_res14_profile_restore.py::test_invalid_export_is_rejected_without_partial_profile_import[duplicate] PASSED [ 46%]
+tests/e2e/test_res14_profile_restore.py::test_invalid_export_is_rejected_without_partial_profile_import[unknown-field] PASSED [ 53%]
+tests/e2e/test_res14_profile_restore.py::test_invalid_export_is_rejected_without_partial_profile_import[invalid-second] PASSED [ 60%]
+tests/e2e/test_res14_profile_restore.py::test_invalid_export_is_rejected_without_partial_profile_import[empty] PASSED [ 66%]
+tests/e2e/test_res14_profile_restore.py::test_invalid_export_is_rejected_without_partial_profile_import[version] PASSED [ 73%]
+tests/e2e/test_res14_profile_restore.py::test_profile_import_uses_one_atomic_publication_and_keeps_vault_on_failure PASSED [ 80%]
+tests/e2e/test_res14_profile_restore.py::test_repeated_import_adds_new_unapproved_copies_without_replacing_existing PASSED [ 86%]
+tests/e2e/test_res14_profile_restore.py::test_postpublication_sync_failure_retains_the_visible_import_for_review PASSED [ 93%]
+tests/e2e/test_res14_profile_restore.py::test_profile_import_size_budget_applies_before_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0nsk294v/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s call     tests/e2e/test_res14_profile_restore.py::test_profile_import_size_budget_applies_before_publication
+0.05s call     tests/e2e/test_res14_profile_restore.py::test_export_restore_keeps_accounts_but_requires_fresh_task_approval
+0.01s teardown tests/e2e/test_res14_profile_restore.py::test_export_restore_keeps_accounts_but_requires_fresh_task_approval
+0.01s call     tests/e2e/test_res14_profile_restore.py::test_repeated_import_adds_new_unapproved_copies_without_replacing_existing
+0.01s call     tests/e2e/test_res14_profile_restore.py::test_postpublication_sync_failure_retains_the_visible_import_for_review
+============================== 15 passed in 0.42s ==============================
+PASS: tests/e2e/test_res14_profile_restore.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+Required suites complete: 2; passed=2; failed=0

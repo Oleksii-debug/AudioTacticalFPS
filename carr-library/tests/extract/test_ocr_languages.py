@@ -527,3 +527,308 @@ def test_automatic_preset_survives_real_backup_without_enabling_execution(tmp_pa
     assert models.load_presets(target)[0]['automatic_languages'] is True
     assert models.load_presets(target)[0]['languages'] == 'eng+ukr+slk'
     assert app.assets.resolve(source['asset']).read_bytes() == original
+
+
+@pytest.mark.parametrize('fault', [InterruptedError, TimeoutError])
+def test_inventory_child_observes_stop_after_capture_files_close(monkeypatch, fault):
+    # Use a real child and file-backed capture, not a Popen double. Deliver the
+    # failure from the observer after the capture descriptor actually closes.
+    raw = report('eng', 'ukr')
+    native = SimpleNamespace(executable=sys.executable, root=None,
+        command=lambda args: [sys.executable, '-B', '-c', f'import sys; sys.stdout.buffer.write({raw.encode()!r})'])
+    real_temporary = models.tempfile.TemporaryFile
+    closed = []
+    failure = fault('late inventory observation')
+    stopped = True
+
+    class CaptureFile:
+        def __init__(self, *args, **kwargs):
+            self.file = real_temporary(*args, **kwargs)
+        def __getattr__(self, name):
+            return getattr(self.file, name)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.close()
+        def close(self):
+            self.file.close()
+            closed.append(self.file.closed)
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', CaptureFile)
+    def remaining():
+        if stopped and closed:
+            raise failure
+        return 2
+
+    with pytest.raises(fault) as caught:
+        models._capture(native, '--list-langs', remaining)
+    assert caught.value is failure and closed == [True, True]
+    stopped = False
+    assert models._capture(native, '--list-langs', remaining) == raw
+    assert closed == [True, True, True, True]
+
+
+@pytest.mark.parametrize('option', ['--version', '--list-langs'])
+@pytest.mark.parametrize('malformed', [False, True])
+def test_discovery_settles_returned_capture_before_classification(monkeypatch, option, malformed):
+    native = SimpleNamespace(executable='selected local engine', root=None,
+        portable=False, languages=('eng', 'ukr'), manifest_sha256=None,
+        assert_unchanged=Mock(), command=lambda args: args)
+    monkeypatch.setattr(ocr_runtime, 'discover_ocr_runtime', Mock(return_value=native))
+    stopped = False
+    armed = True
+    calls = []
+
+    def capture(runtime, selected, remaining):
+        nonlocal stopped
+        calls.append(selected)
+        if armed and selected == option:
+            stopped = True
+            if malformed:
+                return 'invalid native report'
+        return 'tesseract 5.5.0\n' if selected == '--version' else report('eng', 'ukr')
+
+    monkeypatch.setattr(models, '_capture', capture)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        models.discover_languages(cancelled=lambda: stopped)
+    assert calls == (['--version'] if option == '--version' else ['--version', '--list-langs'])
+    native.assert_unchanged.assert_not_called()
+    stopped, armed = False, False
+    result = models.discover_languages(cancelled=lambda: stopped)
+    assert result.codes == ('eng', 'ukr') and result.engine_version == 'tesseract 5.5.0'
+    native.assert_unchanged.assert_called_once()
+
+@pytest.mark.parametrize('stream_index', [0, 1], ids=['stdout', 'stderr'])
+@pytest.mark.parametrize('exit_code', [0, 7], ids=['child-success', 'child-failure'])
+@pytest.mark.parametrize('fault_type', [OSError, KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('newline', ['\n', '\r\n'], ids=['lf', 'crlf'])
+def test_inventory_capture_close_failure_preserves_primary_child_outcome(
+        monkeypatch, stream_index, exit_code, fault_type, newline):
+    # Exercise exact LF and CRLF bytes independent of the child OS text translation.
+    raw = report('eng', 'ukr').replace('\n', newline)
+    real_temporary = models.tempfile.TemporaryFile
+    streams, closed = [], []
+    fault = fault_type('injected capture close fault')
+    armed = True
+
+    class CaptureFile:
+        def __init__(self):
+            self.file = real_temporary()
+            self.index = len(streams)
+            streams.append(self)
+        def __getattr__(self, name):
+            return getattr(self.file, name)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.close()
+        def close(self):
+            self.file.close()
+            closed.append(self.index)
+            if armed and self.index == stream_index:
+                raise fault
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', CaptureFile)
+    def command(args):
+        code = f'import sys; sys.stdout.buffer.write({raw.encode("utf-8")!r}); sys.exit({exit_code if armed else 0})'
+        return [sys.executable, '-S', '-B', '-c', code]
+
+    native = SimpleNamespace(executable=sys.executable, root=None, command=command)
+    if exit_code and fault_type is OSError:
+        with pytest.raises(subprocess.CalledProcessError) as caught:
+            models._capture(native, '--list-langs', lambda: 2)
+        assert caught.value.returncode == 7
+        assert any('close also failed' in note for note in caught.value.__notes__)
+    else:
+        with pytest.raises(fault_type) as caught:
+            models._capture(native, '--list-langs', lambda: 2)
+        assert caught.value is fault
+    assert closed == [1, 0] and all(stream.file.closed for stream in streams)
+
+    # A fresh attempt on the same runtime must not carry the cleanup fault.
+    armed = False
+    assert models._capture(native, '--list-langs', lambda: 2) == raw
+    assert closed == [1, 0, 3, 2] and all(stream.file.closed for stream in streams)
+
+def test_inventory_second_capture_file_creation_failure_closes_first(monkeypatch):
+    real_temporary = models.tempfile.TemporaryFile
+    streams = []
+    calls = 0
+
+    def temporary(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError('second OCR inventory capture creation failed')
+        stream = real_temporary(*args, **kwargs)
+        streams.append(stream)
+        return stream
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', temporary)
+    native = SimpleNamespace(
+        executable=sys.executable,
+        root=None,
+        command=lambda args: [sys.executable, '-S', '-B', '-c', 'pass'],
+    )
+    with pytest.raises(OSError, match='second OCR inventory capture creation failed'):
+        models._capture(native, '--list-langs', lambda: 2)
+
+    assert calls == 2
+    assert len(streams) == 1
+    assert streams[0].closed
+
+
+def test_discover_languages_close_failure_preserves_saved_preset_and_allows_retry(
+        monkeypatch, tmp_path):
+    # Exercise the public inventory consumer with real children and file-backed
+    # captures; the saved user choice must survive failure and explicit retry.
+    native = SimpleNamespace(
+        executable=sys.executable, root=None, portable=False,
+        languages=('eng', 'ukr'), manifest_sha256=None, assert_unchanged=Mock())
+    monkeypatch.setattr(ocr_runtime, 'discover_ocr_runtime', Mock(return_value=native))
+    monkeypatch.setattr(ocr_runtime, 'bind_model_pack', lambda selected, *args, **kwargs: selected)
+
+    models.store_preset(tmp_path, 'Existing OCR choice',
+        Config(languages='eng+ukr', automatic_languages=True))
+    preset_path = tmp_path / models.PRESET_FILE
+    preset_before = preset_path.read_bytes()
+    preset_digest = sha256(preset_before).hexdigest()
+
+    real_temporary = models.tempfile.TemporaryFile
+    streams, closed = [], []
+    armed = True
+    fault = OSError('inventory stdout close failed')
+
+    class CaptureFile:
+        def __init__(self, *args, **kwargs):
+            self.file = real_temporary(*args, **kwargs)
+            self.index = len(streams)
+            streams.append(self)
+        def __getattr__(self, name):
+            return getattr(self.file, name)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.close()
+        def close(self):
+            self.file.close()
+            closed.append(self.index)
+            if armed and self.index == 2:
+                raise fault
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', CaptureFile)
+
+    def command(args):
+        option = args[-1]
+        if option == '--version':
+            output, exit_code = 'tesseract 5.5.0\n', 0
+        else:
+            output, exit_code = report('eng', 'ukr'), 7 if armed else 0
+        code = f'import sys; sys.stdout.write({output!r}); sys.exit({exit_code})'
+        return [sys.executable, '-S', '-B', '-c', code]
+
+    native.command = command
+    with pytest.raises(models.OcrLanguageError, match='could not be read') as caught:
+        models.discover_languages()
+    primary = caught.value.__cause__
+    assert isinstance(primary, subprocess.CalledProcessError)
+    assert primary.returncode == 7
+    assert any('close also failed' in note for note in primary.__notes__)
+    assert closed == [1, 0, 3, 2]
+    assert all(stream.file.closed for stream in streams)
+    assert preset_path.read_bytes() == preset_before
+    assert sha256(preset_path.read_bytes()).hexdigest() == preset_digest
+    native.assert_unchanged.assert_not_called()
+
+    # A fresh public discovery succeeds against the same selected runtime.
+    armed = False
+    catalog = models.discover_languages()
+    assert catalog.codes == ('eng', 'ukr')
+    assert catalog.engine_version == 'tesseract 5.5.0'
+    assert closed == [1, 0, 3, 2, 5, 4, 7, 6]
+    assert all(stream.file.closed for stream in streams)
+    assert preset_path.read_bytes() == preset_before
+    assert sha256(preset_path.read_bytes()).hexdigest() == preset_digest
+    native.assert_unchanged.assert_called_once()
+
+
+def test_discover_languages_second_capture_allocation_failure_preserves_preset_and_allows_retry(
+        monkeypatch, tmp_path):
+    # The public consumer runs two captures: version first, inventory second.
+    # If the second TemporaryFile allocation fails, the context manager must close the
+    # already-entered inventory stdout owner and leave the saved choice intact.
+    native = SimpleNamespace(
+        executable=sys.executable, root=None, portable=False,
+        languages=('eng', 'ukr'), manifest_sha256=None, assert_unchanged=Mock())
+    monkeypatch.setattr(ocr_runtime, 'discover_ocr_runtime', Mock(return_value=native))
+    monkeypatch.setattr(ocr_runtime, 'bind_model_pack', lambda selected, *args, **kwargs: selected)
+
+    models.store_preset(tmp_path, 'Existing OCR choice',
+        Config(languages='eng+ukr', automatic_languages=True))
+    preset_path = tmp_path / models.PRESET_FILE
+    preset_before = preset_path.read_bytes()
+    preset_digest = sha256(preset_before).hexdigest()
+
+    real_temporary = models.tempfile.TemporaryFile
+    streams, closed = [], []
+    calls = 0
+    armed = True
+    fault = OSError('second public OCR inventory capture allocation failed')
+
+    class CaptureFile:
+        def __init__(self, *args, **kwargs):
+            self.file = real_temporary(*args, **kwargs)
+            self.index = len(streams)
+            streams.append(self)
+        def __getattr__(self, name):
+            return getattr(self.file, name)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.close()
+        def close(self):
+            self.file.close()
+            closed.append(self.index)
+
+    def temporary(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        # Calls 1-2 belong to --version; call 3 allocates inventory stdout;
+        # call 4 must fail while allocating inventory stderr.
+        if armed and calls == 4:
+            raise fault
+        return CaptureFile(*args, **kwargs)
+
+    monkeypatch.setattr(models.tempfile, 'TemporaryFile', temporary)
+
+    def command(args):
+        if args[-1] == '--version':
+            output = 'tesseract 5.5.0\n'
+        else:
+            output = report('eng', 'ukr')
+        code = f'import sys; sys.stdout.write({output!r})'
+        return [sys.executable, '-S', '-B', '-c', code]
+
+    native.command = command
+    with pytest.raises(models.OcrLanguageError, match='could not be read') as caught:
+        models.discover_languages()
+    assert caught.value.__cause__ is fault
+    assert calls == 4
+    assert len(streams) == 3
+    assert closed == [1, 0, 2]
+    assert all(stream.file.closed for stream in streams)
+    assert preset_path.read_bytes() == preset_before
+    assert sha256(preset_path.read_bytes()).hexdigest() == preset_digest
+    native.assert_unchanged.assert_not_called()
+
+    # A fresh public discovery succeeds against the same selected runtime.
+    armed = False
+    catalog = models.discover_languages()
+    assert catalog.codes == ('eng', 'ukr')
+    assert catalog.engine_version == 'tesseract 5.5.0'
+    assert calls == 8
+    assert closed == [1, 0, 2, 4, 3, 6, 5]
+    assert all(stream.file.closed for stream in streams)
+    assert preset_path.read_bytes() == preset_before
+    assert sha256(preset_path.read_bytes()).hexdigest() == preset_digest
+    native.assert_unchanged.assert_called_once()

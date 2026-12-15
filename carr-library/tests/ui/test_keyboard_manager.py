@@ -163,7 +163,10 @@ def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch
     view.tr = lambda message: dialog_text(view.language, message)
     view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
                               FileDialog=Mock(return_value=chooser))
-    view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+    view.dialog = SimpleNamespace(IsModal=lambda: True, IsShown=lambda: True)
+    view.manager, view.draft = manager, {'library.import': 'Ctrl+K'}
+    view.original_store = manager.store
+    view.original_overrides = dict(manager.overrides)
     messages = []
     view._message = messages.append
     before = snapshot(manager)
@@ -353,12 +356,60 @@ def dialog_double(manager):
     dialog.language = interface_language(manager)
     dialog.tr = lambda message: dialog_text(dialog.language, message)
     dialog.original_store = manager.store
+    dialog.original_overrides = dict(manager.overrides)
     dialog.draft = dict(manager.overrides)
-    dialog.dialog = SimpleNamespace(EndModal=lambda result: None)
+    dialog.dialog = SimpleNamespace(EndModal=lambda result: None,
+                                    IsModal=lambda: True, IsShown=lambda: True)
     dialog.messages = []
     dialog._message = dialog.messages.append
     dialog.rebuild = lambda **kwargs: None
     return dialog
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    dialog = dialog_double(manager)
+    dialog.draft['library.import'] = 'Ctrl+J'
+    dialog.contexts = ['main']
+    dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+    dialog.rows = []
+    dialog.wx = SimpleNamespace(ID_OK=1)
+    ended = []
+    dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                    IsModal=lambda: modal, IsShown=lambda: shown)
+    dialog.save()
+    assert snapshot(manager) == before
+    assert not ended and not dialog.messages
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_import_return_after_parent_cancel_keeps_existing_draft(manager, tmp_path, language):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    original = dialog.wx.FileDialog
+
+    class ParentCanceled(original):
+        def ShowModal(self):
+            dialog.dialog.IsShown = lambda: False
+            return super().ShowModal()
+
+    dialog.wx.FileDialog = ParentCanceled
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not dialog.messages
+    assert dialog._nested is False
 
 
 def file_dialog_wx(path):
@@ -408,6 +459,37 @@ def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
     dialog.import_map()
     assert dialog.draft == {'library.import': 'Ctrl+J'}
     assert snapshot(manager) == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('removed_after_selection', [False, True])
+def test_missing_import_keeps_unsaved_draft_and_saved_shortcuts(
+        manager, tmp_path, language, removed_after_selection):
+    manager.frame.ui_language = language
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'selected-keymap.json'
+    dialog = dialog_double(manager)
+    dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+    draft = dict(dialog.draft)
+    dialog.wx = file_dialog_wx(path)
+    if removed_after_selection:
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        original = dialog.wx.FileDialog
+        class RemovedSelection(original):
+            def GetPath(self):
+                result = super().GetPath()
+                path.unlink()
+                return result
+        dialog.wx.FileDialog = RemovedSelection
+    dialog.import_map()
+    assert dialog.draft == draft
+    assert snapshot(manager) == before
+    assert not path.exists()
+    assert dialog._nested is False
+    prefix = dialog_text(language, 'Keymap not imported; the current draft was kept. ')
+    detail = dialog_text(language, 'The selected keyboard settings file no longer exists. Choose it again.')
+    assert dialog.messages == [prefix + detail]
 
 
 def _shipping_audio_map(path, bindings):
@@ -772,3 +854,181 @@ def test_change_library_migrates_canonical_map_and_keeps_original(manager, tmp_p
     manager.change_root(another)
     assert manager.overrides == {'library.import': 'F24'}
     assert path.read_bytes() == raw
+
+
+# Retained from the qualified bilingual #3016/#3080 handoff; use the live
+# diagnostic presentation boundary, not a direct translation-table lookup.
+@pytest.mark.parametrize("value, english, ukrainian", [
+    ("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "A shortcut must be text of at most 64 characters.", "Скорочення має бути текстом завдовжки не більше 64 символів."),
+    ("Ctrl+\tK", "A shortcut cannot contain control characters.", "Скорочення не може містити керівних символів."),
+    ("Ctrl++K", "Use a shortcut such as Ctrl+Shift+K, or leave it empty.", "Введіть скорочення, наприклад Ctrl+Shift+K, або залиште поле порожнім."),
+    ("Win+K", "Only Ctrl, Alt and Shift modifiers are supported.", "Підтримуються лише модифікатори Ctrl, Alt і Shift."),
+    ("Ctrl+Ctrl+K", "A shortcut cannot repeat a modifier.", "У скороченні не можна повторювати модифікатор."),
+    ("Ctrl+F25", "Unsupported key. Use a letter, digit, F1–F24 or a named navigation key.", "Непідтримувана клавіша. Використайте літеру, цифру, F1–F24 або названу клавішу навігації."),
+    ("Ctrl+C", "This key combination is reserved for native editing, navigation, screen-reader or operating-system controls.", "Цю комбінацію зарезервовано для редагування, навігації, програми екранного доступу або системного керування."),
+])
+def test_shortcut_error_localization(value, english, ukrainian):
+    from carr_library.ui.command_registry import normalize_shortcut
+    from carr_library.ui.keyboard_labels import diagnostic_argument
+    with pytest.raises(ShortcutError) as error:
+        normalize_shortcut(value)
+    assert str(error.value) == english
+    assert dialog_text("en", diagnostic_argument(error.value)) == english
+    assert dialog_text("uk", diagnostic_argument(error.value)) == ukrainian
+
+
+@pytest.mark.parametrize("raw, english, ukrainian", [
+    (b"not-json", "The keyboard settings are not valid UTF-8 JSON.", "Налаштування клавіатури не є коректним JSON у кодуванні UTF-8."),
+    (b"{}", "The keyboard settings format is unsupported.", "Формат налаштувань клавіатури не підтримується."),
+    (b'{"version":1,"version":1,"bindings":{}}', "The keyboard settings contain a duplicate JSON key.", "Налаштування клавіатури містять повторюваний ключ JSON."),
+])
+def test_keymap_error_localization(raw, english, ukrainian):
+    from carr_library.keyboard_preferences import validate_keymap
+    from carr_library.ui.keyboard_labels import diagnostic_argument
+    with pytest.raises(KeymapError) as error:
+        validate_keymap(raw)
+    assert str(error.value) == english
+    assert dialog_text("en", diagnostic_argument(error.value)) == english
+    assert dialog_text("uk", diagnostic_argument(error.value)) == ukrainian
+
+
+def _install_broken_keymap_picker(dialog, *, primary, cleanup, stage='ShowModal'):
+    destroyed = []
+
+    class BrokenChooser:
+        def ShowModal(self):
+            if stage == 'ShowModal':
+                raise primary
+            return dialog.wx.ID_OK
+
+        def GetPath(self):
+            if stage == 'GetPath':
+                raise primary
+            return '/unused-keymap.json'
+
+        def Destroy(self):
+            destroyed.append(True)
+            raise cleanup
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=lambda *args, **kwargs: BrokenChooser(),
+        ID_OK=1, ID_CANCEL=0, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_SAVE=8,
+    )
+    return destroyed
+
+
+@pytest.mark.parametrize('operation', ['import_map', 'export_map'])
+@pytest.mark.parametrize('stage', ['ShowModal', 'GetPath'])
+def test_keymap_picker_failure_keeps_primary_user_diagnostic_when_destroy_fails(
+        manager, operation, stage):
+    dialog = dialog_double(manager)
+    primary = RuntimeError('Synthetic picker failure')
+    cleanup = OSError('Synthetic picker cleanup failure')
+    destroyed = _install_broken_keymap_picker(
+        dialog, primary=primary, cleanup=cleanup, stage=stage)
+
+    getattr(dialog, operation)()
+
+    assert destroyed == [True]
+    assert dialog.messages and 'Synthetic picker failure' in dialog.messages[-1]
+    assert 'Synthetic picker cleanup failure' not in dialog.messages[-1]
+    assert dialog._nested is False
+
+
+@pytest.mark.parametrize('operation', ['import_map', 'export_map'])
+def test_keymap_picker_keyboard_interrupt_survives_cleanup_failure(manager, operation):
+    dialog = dialog_double(manager)
+    primary = KeyboardInterrupt('Synthetic picker interrupt')
+    cleanup = OSError('Synthetic picker cleanup failure')
+    destroyed = _install_broken_keymap_picker(dialog, primary=primary, cleanup=cleanup)
+
+    with pytest.raises(KeyboardInterrupt) as caught:
+        getattr(dialog, operation)()
+
+    assert caught.value is primary
+    assert destroyed == [True]
+    assert any('Keyboard dialog cleanup also failed: OSError' in note
+               for note in caught.value.__notes__)
+    assert dialog._nested is False
+
+
+@pytest.mark.parametrize('operation', ['import_map', 'export_map'])
+def test_keymap_picker_cleanup_only_failure_is_visible_and_normal_retry_works(
+        manager, tmp_path, monkeypatch, operation):
+    dialog = dialog_double(manager)
+    cleanup = OSError('Synthetic cleanup-only failure')
+    destroyed = []
+
+    class CancelChooser:
+        def ShowModal(self):
+            return dialog.wx.ID_CANCEL
+
+        def Destroy(self):
+            destroyed.append('failed')
+            raise cleanup
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=lambda *args, **kwargs: CancelChooser(),
+        ID_OK=1, ID_CANCEL=0, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_SAVE=8,
+    )
+    if operation == 'import_map':
+        path = tmp_path / 'valid-keymap.json'
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+    else:
+        path = tmp_path / 'exported-keymap.json'
+        writes = []
+        monkeypatch.setattr(
+            'carr_library.ui.keyboard_settings.approve_export_destination',
+            lambda *args, **kwargs: object())
+        monkeypatch.setattr(
+            'carr_library.ui.keyboard_settings.write_export',
+            lambda *args, **kwargs: writes.append((args, kwargs)))
+
+    getattr(dialog, operation)()
+    assert any('Synthetic cleanup-only failure' in message for message in dialog.messages)
+    assert dialog._nested is False
+
+    class WorkingChooser:
+        def ShowModal(self):
+            return dialog.wx.ID_OK
+
+        def GetPath(self):
+            return str(path)
+
+        def Destroy(self):
+            destroyed.append('retry')
+
+    dialog.wx.FileDialog = lambda *args, **kwargs: WorkingChooser()
+    getattr(dialog, operation)()
+
+    assert destroyed == ['failed', 'retry']
+    assert dialog._nested is False
+    if operation == 'import_map':
+        assert dialog.draft == {'library.import': 'Ctrl+J'}
+        assert 'Keymap imported into the draft.' in dialog.messages[-1]
+    else:
+        assert len(writes) == 1
+        assert 'The draft keymap was exported.' in dialog.messages[-1]
+
+
+def test_keymap_picker_does_not_suppress_process_control_from_destroy(manager):
+    dialog = dialog_double(manager)
+    primary = RuntimeError('Synthetic picker failure')
+    interrupt = KeyboardInterrupt('Synthetic picker cleanup interrupt')
+
+    class InterruptedChooser:
+        def ShowModal(self):
+            raise primary
+
+        def Destroy(self):
+            raise interrupt
+
+    dialog.wx = SimpleNamespace(
+        FileDialog=lambda *args, **kwargs: InterruptedChooser(),
+        FD_OPEN=2, FD_FILE_MUST_EXIST=4, ID_OK=1,
+    )
+    with pytest.raises(KeyboardInterrupt) as caught:
+        dialog._choose_keymap_path(importing=True)
+
+    assert caught.value is interrupt
+    assert caught.value.__context__ is primary

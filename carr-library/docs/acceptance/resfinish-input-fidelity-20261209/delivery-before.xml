@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.147" timestamp="2026-12-09T21:53:28.039160+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.packaging.test_res10_private_package" name="test_native_transfer_refuses_before_reading_or_copying_local_payload" time="0.051"><failure message="AssertionError: A non-transferable profile must not read its local payload.&#10;assert PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle') == PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/evidence')">prepared = (PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle'), PosixPath('/tmp/pytest-of-agent/py...cdef3f376c1a6c3690c7669b7ee241c1', PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/delivery'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f27e2c78c80&gt;
+
+    def test_native_transfer_refuses_before_reading_or_copying_local_payload(prepared, monkeypatch):
+        bundle, evidence, commit, output = prepared
+        before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+        observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+        load = package.module
+        delivery, verifier = load("create_delivery"), load("install_windows")
+        read = verifier._read_metadata
+        metadata_reads = []
+    
+        def evidence_only(root, path, *args, **kwargs):
+            metadata_reads.append(path)
+            assert root == evidence, "A non-transferable profile must not read its local payload."
+            return read(root, path, *args, **kwargs)
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("A non-transferable profile must not verify, stage, or publish its payload.")
+    
+        monkeypatch.setattr(verifier, "_read_metadata", evidence_only)
+        monkeypatch.setattr(verifier, "verify", forbidden)
+        monkeypatch.setattr(package.tempfile, "TemporaryDirectory", forbidden)
+        monkeypatch.setattr(delivery, "create_delivery", forbidden)
+        monkeypatch.setattr(package, "module", lambda name: {
+            "create_delivery": delivery, "install_windows": verifier,
+        }[name])
+        with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
+&gt;           package.deliver(*prepared)
+
+tests/packaging/test_res10_private_package.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+packaging/res10_private_package.py:160: in deliver
+    local_raw = verifier._read_metadata(bundle, bundle / "bundle-manifest.json", verifier.MAX_MANIFEST)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle')
+path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle/bundle-manifest.json')
+args = (8388608,), kwargs = {}, @py_assert1 = False
+@py_format3 = "PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle') == PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/evidence')"
+@py_format5 = "A non-transferable profile must not read its local payload.\n&gt;assert PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle') == PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/evidence')"
+
+    def evidence_only(root, path, *args, **kwargs):
+        metadata_reads.append(path)
+&gt;       assert root == evidence, "A non-transferable profile must not read its local payload."
+E       AssertionError: A non-transferable profile must not read its local payload.
+E       assert PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/bundle') == PosixPath('/tmp/pytest-of-agent/pytest-5/test_native_transfer_refuses_b0/evidence')
+
+tests/packaging/test_res10_private_package.py:76: AssertionError</failure></testcase></testsuite></testsuites>

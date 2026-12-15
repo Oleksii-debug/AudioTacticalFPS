@@ -10,8 +10,7 @@ import pytest
 from scripts import supplied_asr_v43_bridge as bridge
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Windows open-destination replacement semantics')
-def test_worker_progress_replaces_the_snapshot_after_a_reader_releases_it(tmp_path, monkeypatch):
+def test_worker_progress_replaces_the_snapshot_with_an_open_reader(tmp_path, monkeypatch):
     target = tmp_path / 'job_status.json'
     target.write_bytes(b'{"done":0}')
     with target.open('rb') as reader:
@@ -21,7 +20,14 @@ def test_worker_progress_replaces_the_snapshot_after_a_reader_releases_it(tmp_pa
 
         monkeypatch.setattr(bridge, 'sleep', release)
         digest = bridge.publish_json(target, {'done': 1})
-        assert reader.closed
+        if os.name == 'nt':
+            # Windows denies replacement until the old reader releases it.
+            assert reader.closed
+        else:
+            # POSIX replacement is atomic even with the original inode open.
+            assert not reader.closed
+            assert reader.read() == b'{"done":0}'
+            assert json.loads(target.read_bytes()) == {'done': 1}
     raw = target.read_bytes()
     assert json.loads(raw) == {'done': 1}
     assert digest == sha256(raw).hexdigest()

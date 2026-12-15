@@ -286,10 +286,13 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
     import itertools
     import sys
     from hashlib import sha256
+    from carr_library.application import LibraryApp
+    from carr_library.reader.reading_desk import ReadingDesk
+    from carr_library.ui import live_reading
     from carr_library.ui.narration_editor import open_narration_editor
 
     identifiers, queue = itertools.count(1), []
-    original = 'Exact original.\r\nДругий рядок.\r\n'
+    original = 'Exact 🙂 original.\r\nДругий рядок.\r\n'
     displayed = original.replace('\r\n', '\n')
 
     class Window:
@@ -297,6 +300,7 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
             self.value, self.style = value.replace('\r\n', '\n'), style
             self.handlers, self.identity = {}, next(identifiers)
             self.enabled = True
+            self.selection, self.insertion_point = (0, 0), 0
         def Bind(self, event, callback, *args, **kwargs):
             self.handlers[event] = callback
         def Enable(self, value=True):
@@ -307,6 +311,18 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
             return self.identity
         def GetValue(self):
             return self.value
+        def GetLastPosition(self):
+            return len(self.value.encode('utf-16-le')) // 2
+        def GetRange(self, start, end):
+            return self.value.encode('utf-16-le')[2 * start:2 * end].decode('utf-16-le')
+        def GetSelection(self):
+            return self.selection
+        def SetSelection(self, start, end):
+            self.selection, self.insertion_point = (start, end), end
+        def GetInsertionPoint(self):
+            return self.insertion_point
+        def SetInsertionPoint(self, position):
+            self.insertion_point = position
         def ChangeValue(self, value):
             self.value = value.replace('\r\n', '\n')
         def SetValue(self, value):
@@ -321,7 +337,7 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
                 queue.pop(0)()
             return 1
         def __getattr__(self, name):
-            if name in ('SetName', 'SetMinSize', 'SetInsertionPoint', 'SetFocus', 'SetTitle',
+            if name in ('SetName', 'SetMinSize', 'SetFocus', 'SetTitle',
                         'SetAcceleratorTable', 'SetSizer', 'SetEscapeId', 'EndModal', 'Destroy'):
                 return lambda *args: None
             raise AttributeError(name)
@@ -351,10 +367,21 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
         EVT_WINDOW_DESTROY='destroy', EVT_SYS_COLOUR_CHANGED='system-colour',
         AcceleratorTable=lambda rows: rows, CallAfter=lambda fn, *args: queue.append(lambda: fn(*args)))
     monkeypatch.setitem(sys.modules, 'wx', wx)
-    root = tmp_path / 'library'
-    root.mkdir()
-    store, project = NarrationStore(root), new_project(original)
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Reading source')
+    book = app.add_text(workspace, 'Exact source', original)
+    page = ReadingDesk(app, workspace, book['edition']).page(1)
+    store = NarrationStore(app.root)
+    project = new_project(page.raw_text, source_location=page.location)
     captured = []
+    spoken = []
+
+    def show_live_reader(parent, root, text, **options):
+        live_reading.validate_input(text, options['cursor'], options['selection'],
+                                    options['location'], None, 1, 1)
+        spoken.append((text, options))
+
+    monkeypatch.setattr(live_reading, 'show_live_reader', show_live_reader)
 
     def studio_factory(parent, studio):
         captured.append(studio)
@@ -373,6 +400,22 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
         assert len(controller.project.revisions) == 1
         if edited:
             controls['editor'].SetValue(displayed + 'Explicit editor change.')
+        first = displayed.index('Другий')
+        last = first + len('Другий')
+        controls['editor'].SetSelection(
+            len(displayed[:first].encode('utf-16-le')) // 2,
+            len(displayed[:last].encode('utf-16-le')) // 2)
+        controls['live_reading'].handlers['button']()
+        expected = displayed + 'Explicit editor change.' if edited else original
+        assert len(spoken) == 1
+        speech, options = spoken[0]
+        assert speech == expected
+        exact_first = expected.index('Другий')
+        assert options['selection'] == (exact_first, exact_first + len('Другий'))
+        assert options['cursor'] == exact_first + len('Другий')
+        assert options['location'] == (None if edited else page.location)
+        # Entering speech does not save edits or replace the immutable source.
+        assert store.load(project.id)[0].current_text == original
         controls['audio_studio'].handlers['button']()
         assert len(captured) == 1
         controls['close'].handlers['button']()
@@ -384,3 +427,4 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
     assert store.load(project.id)[0] == result
     assert captured[0].draft.source_text == original
     assert captured[0].source_reference['reading_sha256'] == sha256(expected.encode()).hexdigest()
+    assert ReadingDesk(app, workspace, book['edition']).page(1).raw_text == original

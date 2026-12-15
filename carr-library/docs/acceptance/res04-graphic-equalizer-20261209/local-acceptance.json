@@ -1,0 +1,197 @@
+{
+  "schema": "resonance-graphic-equalizer-local-acceptance/1",
+  "date": "2026-12-09",
+  "original_requirement": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+    "ref": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+    "section": "V3-05",
+    "original_bullet": 2,
+    "clause": "graphic multi-band EQ; accessible numeric edit/spinbox, units and range/step, keyboard adjustments/reset"
+  },
+  "base_commit": "e8ae843f9c51860c4526519817eebb9859ed3898",
+  "source_tree": "4c177967bcd0feda1b6c2f56da124902943b483f",
+  "test_tree": "64a4a9b39cbe9d00e9cbe0bf0bb2b9d8828ee5bd",
+  "script_tree": "0b43eb59aaf63458d6bac9a5777167ec0ccc9cca",
+  "postimages": [
+    {
+      "path": ".github/workflows/res04-receiver-graphic-equalizer.yml",
+      "git_blob": "9617e9217352f4513491298213446b5622a3efba",
+      "sha256": "0c97131d7d1886963e73557ad55f5b23f4b48d5ad182e1cbc05bff5c5d458952",
+      "bytes": 8248
+    },
+    {
+      "path": "carr-library/scripts/windows_graphic_equalizer_smoke.py",
+      "git_blob": "189538a5faf974df4e9ac00f92b15635319c26ff",
+      "sha256": "1456224a3c746d8c0d92a75942fe8b291aed8549284c3888b325aaf0460e244b",
+      "bytes": 8799
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/graphic_equalizer.py",
+      "git_blob": "685f370c527f7a90a2720dfad818e85b20a67044",
+      "sha256": "bd3ffe027b70403f1863a77a993e36d9b70c885c311c8cf65481442a4c9690f8",
+      "bytes": 2797
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "git_blob": "89607705374d03a2f43c8b93ee8ea54a0b710aa7",
+      "sha256": "4e2caa3ea29caca280d022a6accfd8b7fbd9a0c86404ed81224075b5c4278ac3",
+      "bytes": 28077
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "git_blob": "7b05b308811e1f5bb6810dd13bdec94c26c5f43a",
+      "sha256": "fdf8a22b63a7e1398e3fd71ead6b4d1a10094edde7cba927b337c47246f88eac",
+      "bytes": 71612
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_graphic_equalizer.py",
+      "git_blob": "e7ca95f71b55456a9ea91b8ab1a4a86768dcc68b",
+      "sha256": "da1c7db05ebb8bf5e09f6b3df3e37159310fd89653215da02682e17a035d9e07",
+      "bytes": 12254
+    },
+    {
+      "path": "carr-library/tests/ui/test_res04_graphic_equalizer_ui.py",
+      "git_blob": "606992404bcb92c58f6bad4c2ab560a298eff60a",
+      "sha256": "0ebeeb1f3a855811ca0e69a4d4516189657f17734242ffe93e32436971bd42c8",
+      "bytes": 11881
+    }
+  ],
+  "execution": {
+    "status": "PASS",
+    "collected_test_cases": 161,
+    "subtests": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "by_module": {
+      "tests.audio.test_res04_graphic_equalizer": 60,
+      "tests.ui.test_res04_graphic_equalizer_ui": 16,
+      "tests.audio.test_effect_editing": 34,
+      "tests.audio.test_res04_builtin_presets": 9,
+      "tests.ui.test_res04_effect_editor_admission": 23,
+      "tests.ui.test_audio_effect_editing": 19
+    },
+    "command": "PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -rs tests/audio/test_res04_graphic_equalizer.py tests/ui/test_res04_graphic_equalizer_ui.py tests/audio/test_effect_editing.py tests/audio/test_res04_builtin_presets.py tests/ui/test_res04_effect_editor_admission.py tests/ui/test_audio_effect_editing.py --junitxml=graphic-final-v2.xml",
+    "working_directory": "carr-library",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pytest": "9.0.2",
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "sha256": "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983",
+      "version": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+    }
+  },
+  "static_checks": {
+    "python_ast": "PASS",
+    "workflow_yaml_and_matrix": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "ci": {
+    "status": "NOT_RUN_HERE",
+    "workflow": ".github/workflows/res04-receiver-graphic-equalizer.yml",
+    "branch": "resonance/res04-graphic-equalizer-20261209",
+    "required": [
+      "Windows 2022 and Ubuntu 24.04 complete six-module source suites",
+      "Windows pinned FFmpeg identity",
+      "Windows native wx EN/UK numeric and preset probe",
+      "unchanged exact source/test/script trees"
+    ]
+  },
+  "boundaries": {
+    "new_dsp": false,
+    "new_preset_or_project_schema": false,
+    "models_or_voices_called": false,
+    "application_installation": "NOT_RUN",
+    "native_windows_controls": "NOT_RUN_LOCAL_LINUX",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "physical_microphone_and_output": "NOT_RUN",
+    "independent_listening": "NOT_RUN",
+    "D04_B_and_C": "UNCHANGED",
+    "whole_plan_2": "OPEN"
+  },
+  "receipts": [
+    {
+      "path": "evidence/graphic-audio-initial.txt",
+      "verdict": "PASS_COMPONENT_PREDECESSOR",
+      "detail": "59 real-PCM/data cases before the additional combined-band case.",
+      "sha256": "7cd2cf0fd5f9660cd06e1c1d3310ce5d5d04a9189bb8f1825ac8643bc7d81b92",
+      "bytes": 99,
+      "raw_sha256": "7cd2cf0fd5f9660cd06e1c1d3310ce5d5d04a9189bb8f1825ac8643bc7d81b92",
+      "raw_bytes": 99,
+      "encoding": "utf-8"
+    },
+    {
+      "path": "evidence/graphic-audio-initial.xml",
+      "verdict": "PASS_COMPONENT_PREDECESSOR",
+      "detail": "59 real-PCM/data cases before the additional combined-band case.",
+      "sha256": "a6b4460e46fdd09b1a3b19f4dca3ae02f9982404d29f80c40af3d3ca008aba17",
+      "bytes": 9713,
+      "raw_sha256": "a6b4460e46fdd09b1a3b19f4dca3ae02f9982404d29f80c40af3d3ca008aba17",
+      "raw_bytes": 9713,
+      "encoding": "utf-8"
+    },
+    {
+      "path": "evidence/graphic-controls-initial.txt.gz",
+      "verdict": "FAIL",
+      "detail": "90 passed; 2 failures in the controlled widget label fixture. The peer ignored positional Button labels; corrected without loosening the assertion.",
+      "sha256": "e32b62593645a959c4ddec85d0bdb6f8f472bcb486ad5e4d02b53427c4005958",
+      "bytes": 1242,
+      "raw_sha256": "3956f0f3305440dd9c0c951039201d36405df3e9354e8c0ff08dfc6d93f3ca86",
+      "raw_bytes": 7908,
+      "encoding": "gzip"
+    },
+    {
+      "path": "evidence/graphic-controls-initial.xml.gz",
+      "verdict": "FAIL",
+      "detail": "90 passed; 2 failures in the controlled widget label fixture. The peer ignored positional Button labels; corrected without loosening the assertion.",
+      "sha256": "6420b96ccda79af058fb4670d456ff3626be965c4d95cf2f6229d7b451dfde77",
+      "bytes": 3126,
+      "raw_sha256": "c310db988f24f57aace657d211d46a08aee3074737b7dd6a60f47d375fac68b9",
+      "raw_bytes": 22687,
+      "encoding": "gzip"
+    },
+    {
+      "path": "evidence/graphic-final.txt.gz",
+      "verdict": "COLLECTION_ERROR",
+      "detail": "The audio/UI test modules shared a basename under pytest default import mode. The UI module was renamed before final qualification.",
+      "sha256": "d8f9a3a9ed645746b37a6ad940aa2463fed1bb95d648ef22891a99c769ab8c0c",
+      "bytes": 340,
+      "raw_sha256": "efe4836b0bf78058e28fd3d7d18e49949161f6b7adf6f231e24218e4dbbf8c21",
+      "raw_bytes": 743,
+      "encoding": "gzip"
+    },
+    {
+      "path": "evidence/graphic-final.xml.gz",
+      "verdict": "COLLECTION_ERROR",
+      "detail": "The audio/UI test modules shared a basename under pytest default import mode. The UI module was renamed before final qualification.",
+      "sha256": "f8458c5b7e940f960f125732d9d49c970466ade755785ee62e5950742b06cbdd",
+      "bytes": 462,
+      "raw_sha256": "981c708faf9cff9b2dff2616b2dd42690a592fdf7b9c4ffad17e9e51153c0dca",
+      "raw_bytes": 865,
+      "encoding": "gzip"
+    },
+    {
+      "path": "evidence/graphic-final-v2.txt",
+      "verdict": "PASS_FINAL",
+      "detail": "All six complete modules; exact final product, test and script postimages are bound below.",
+      "sha256": "f15b5c40e609d263144bbf38592264071e94a60831341d005230ca9dcf9af9a7",
+      "bytes": 260,
+      "raw_sha256": "f15b5c40e609d263144bbf38592264071e94a60831341d005230ca9dcf9af9a7",
+      "raw_bytes": 260,
+      "encoding": "utf-8"
+    },
+    {
+      "path": "evidence/graphic-final-v2.xml",
+      "verdict": "PASS_FINAL",
+      "detail": "All six complete modules; exact final product, test and script postimages are bound below.",
+      "sha256": "db3af7bf6295ecb5c4530b0758083d637fd6a71f76694501f8122304ebf0f7fd",
+      "bytes": 25489,
+      "raw_sha256": "db3af7bf6295ecb5c4530b0758083d637fd6a71f76694501f8122304ebf0f7fd",
+      "raw_bytes": 25489,
+      "encoding": "utf-8"
+    }
+  ]
+}

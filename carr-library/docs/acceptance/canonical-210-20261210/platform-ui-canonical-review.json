@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "0a27535ed3462455407383178e911982316f3bf9"
+  },
+  "scope": "Read-only canonical UI delta retention; no new-feature qualification or physical/native evidence is claimed by this review.",
+  "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+  "verified_git_blobs": 42,
+  "canonical_import_bindings_changed": 0,
+  "product_code_changes": 0,
+  "method": "Exact-source AST comparison, reviewed changed callables/diffs and traced wrapper/helper implementations; verified existing caption dictionary pairs.",
+  "rows": [
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "base_blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "canonical_blob": "ca73769b5992c9a229a0fbd28539e0df3173c250",
+      "receiver_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Three canonical audio-draft translation/summary/settings helpers are AST-exact and all prior _UK captions are preserved. Existing preview/review/explicit Run and local-model consent paths remain; receiver adds modal ownership/reentrancy checks, selected-script proposal as a separate action, translated restored-plan guidance and Escape routed through the existing guarded close."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "base_blob": "a12048ea40683a4d1ce4927e36f67f848a0ab506",
+      "canonical_blob": "239bb2fad424d83d5b544a8ad08ea15e5b0da4ed",
+      "receiver_blob": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical filename-component admission and cancellation before model/broker/resource/render work remain. Receiver additionally pins the selected manifest, binds every native picker to the current session, includes whole-attempt deadline in the cancellation predicate and admits resumable resource credit before the same reserve/render paths."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "base_blob": "6246121223afe92f178f824ce96d1e5f6e5224d3",
+      "canonical_blob": "c5bdd91df8abe73af56c222128878c83bd51cb31",
+      "receiver_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical settled flag, one-shot acceptance, guarded scene/selection callbacks, on_ready and final destruction remain. Receiver factors them through live_modal = not settled AND IsModal AND IsShown to reject hidden MSW windows after EndModal; no canonical acceptance check removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "base_blob": "bd2254bfb6dcfcbe978ee9cfe037a4a990824cad",
+      "canonical_blob": "9b39c50978409b493b9bb634cc7ce122d5b9f845",
+      "receiver_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical mandatory nonblank DAISY publisher and its exact Ukrainian diagnostic remain. Dialog build is now inside cleanup scope; settled/modal checks are strengthened by IsShown and revalidated around error/focus delivery. Original metadata controls, validation, acceptance and final destroy are retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "base_blob": "f5c106adaf8f611d8b29463928571a86dd806955",
+      "canonical_blob": "324e9778abb12464b3aa5832b442ed6fa44e6692",
+      "receiver_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical changed OCR/advanced-query/run_job/library lifecycle/tag/close methods are AST-exact (including owned library context and focus helpers). The three nonexact import/review methods preserve retained originals, cancellation, OCR options, independent full-page review, explicit consent and reviewer recording; they localize display templates and add bounded selection validation. Raw document paths/text remain literal."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "base_blob": "dbf2b9ef6413cd9ae897f81d0d4f60b5772719c8",
+      "canonical_blob": "31e30733f6db71bf6e4c13f1fa251da35f925782",
+      "receiver_blob": "a690e212e174a4619cd92df7b9149c6a60298360",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical localized formats and notices are retained; all existing HANDOFF/CONVERSION/BRAILLE dictionary pairs are exact subsets (12/32/15 entries). Renamed _convert_documents/_export_braille implementations were traced from public wrappers: original executable selection, OCR choices, source/library separation, original protection, export approval, worker ownership and cancellation remain. Added scope/modal guards and optional BRF leave the Unicode route available. Shared executable picker retains original captions, flags and explicit selected path."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "base_blob": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+      "canonical_blob": "7f3293aa9d203f4727cacfacaf90b41f56ff2efd",
+      "receiver_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical mode propagation and exhausted-empty-page-only guidance guard remain, including exact semantic warning that no excerpt is not proof of absence. Receiver adds explicit ranking. The thematic sentence is revised to preserve fewer-keyword/semantic-search guidance while avoiding an answer claim; this is a wording change, not loss of continuation or empty-page behavior."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "base_blob": "9ef4544b83f512f22a500a9018848dd482413f6b",
+      "canonical_blob": "ab346b7f50b80ef1fd204e775e673740a75ca055",
+      "receiver_blob": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical renamed-command map and _canonical_bindings are AST-exact, and both _load and validate still apply normalization. Receiver changes load diagnostic composition and uses ShortcutConflictError, verified to subclass ShortcutError(ValueError) and preserve the original conflict meaning. No renamed-binding compatibility or validation removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "base_blob": "08ba7bea568f1bcaad11a45a86bb287c3e526ec0",
+      "canonical_blob": "022af4aedd0bf71ad1745213a504207d268f62d3",
+      "receiver_blob": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All canonical changed leaf methods except export are AST-exact. Export retains translated pickers, filename validation, admitted parent identity, cancellation and service.export arguments; receiver additionally freezes the exact completed review/session generation, guards nested modals and restores focus only to the same completed export."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "base_blob": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+      "canonical_blob": "d6a23ab21512587653f9ed4e5975dc72b95f8f81",
+      "receiver_blob": "c1556ea38d91305e868bbb5d833e29386566fd59",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Entire canonical ReaderKeyboardAdapter is AST-exact. The only canonical-to-receiver text change removes one duplicate identical keyboard_labels import; all imported names retain identical bindings."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/topic_panel.py",
+      "base_blob": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+      "canonical_blob": "95739b846ee857685fdd6a2c5a261bd488a15498",
+      "receiver_blob": "adc1380987e5d29e36a0d6675c9822e021903f58",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical changed language/status/keyboard/tab/population/move/archive methods are AST-exact. __init__ only adds an explicit Restore archived topic button; all existing topic dictionary entries are unchanged. Restore implementation is additive to the original topic controls."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "base_blob": "39d0b4ef5b3139523373a289536638131f45fafc",
+      "canonical_blob": "82d7046ff171544f7da0b587f01e507702b50571",
+      "receiver_blob": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical guarded progress callback is AST-exact. start retains its reviewed runtime/progress path and adds busy refusal plus owned pause admission. Text comparison retains plain-TXT/no-headers and single-source JSON behavior, now with shared finite-size eligibility and expected completion digest passed to exact reading_copy/from_verified services."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "base_blob": "4aec766ec4c7de4fdd33025fac0fa2ef71f082da",
+      "canonical_blob": "eed56a0a1bb49b6418c6ed0e075f3e30b0a05d3c",
+      "receiver_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical explicit exact account/text/pair/budget review, language-catalog digest binding and one-time consumption before submit remain. The same confirmation revalidates captured immutable inputs after the modal; saved-job identity and source/library checks remain. Receiver adds task-policy/account binding and explicit optional local background/terminology without bypassing preview or approval; all original imports retain their bindings."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "base_blob": "723e983a3ded2d7975521e945c385e3390149771",
+      "canonical_blob": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "receiver_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical install_trust_actions is AST-exact, preserving independent Help-menu PDFium credits and registered delivery.pdfium_credits command without entitlement/credential/renewal dependence. Its PDFIUM_CREDITS_CAPTION/show_pdfium_credits imports are unchanged. Other receiver UI extensions are outside this canonical-delta review."
+    }
+  ]
+}

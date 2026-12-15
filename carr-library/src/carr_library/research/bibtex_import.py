@@ -84,6 +84,18 @@ def _upstream():
         logging.getLogger(name).addFilter(_InputLogFilter())
 
     class TextOnlyDecoder(LatexNodes2Text):
+        def __init__(self, *, literal_specials=False, **kwargs):
+            super().__init__(**kwargs)
+            self.literal_specials = literal_specials
+
+        def specials_node_to_text(self, node):
+            # DOI names and URL paths are identifiers, not typeset prose.
+            # Keep their literal --, ~, &, paired quotes and other specials
+            # while the same upstream parser still decodes explicit escapes.
+            if self.literal_specials:
+                return node.specials_chars
+            return super().specials_node_to_text(node)
+
         def read_input_file(self, filename):
             raise ValueError('File inclusion is unavailable in bibliography import.')
 
@@ -466,6 +478,8 @@ def parse_bibtex(text):
             records[key] = (entry, fields, used, list(general))
         inherited = _inherit_records(records)
         decoder = decoder_type(latex_context=context, math_mode='verbatim', keep_comments=True)
+        identifier_decoder = decoder_type(latex_context=context, math_mode='verbatim',
+                                         keep_comments=True, literal_specials=True)
         results, output_bytes = [], 0
         for key, (entry, own, used, warnings) in records.items():
             fields = inherited[key]
@@ -481,7 +495,9 @@ def parse_bibtex(text):
                 warnings.append('Attachment paths remain inert provenance text; no file is opened.')
 
             def value(name, *, multiline=False):
-                return _decode(fields.get(name, ''), name, warnings, decoder, multiline=multiline)
+                field_decoder = identifier_decoder if name in ('doi', 'url') else decoder
+                return _decode(fields.get(name, ''), name, warnings, field_decoder,
+                               multiline=multiline)
 
             year = value('year')
             date = value('date')

@@ -200,6 +200,34 @@ def test_fb3_unknown_or_clipped_content_fails_closed(content):
         extract_xml_document(fb3(content), '.fb3')
 
 
+@pytest.mark.parametrize('clipped', ['true', '1', ' true ', ' 1 ',
+                                      '&#x9;true&#xA;', '&#xD;1&#x20;'])
+@pytest.mark.parametrize('nested', [False, True])
+def test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text(clipped, nested):
+    # FB3 SectionType declares clipped as xs:boolean. XML Schema collapses
+    # whitespace, including whitespace supplied through character references.
+    body = f'<section clipped="{clipped}"><p>Incomplete retained fragment</p></section>'
+    if nested:
+        body = '<section><p>Complete prefix</p>' + body + '</section>'
+    source = fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Incomplete FictionBook fragments'):
+        extract_xml_document(source, '.fb3')
+    assert sha256(source).hexdigest() == original
+
+
+@pytest.mark.parametrize('clipped', ['false', '0', ' false ', '&#x9;0&#xA;'])
+def test_fb3_false_clipped_boolean_retains_exact_literal_source(clipped):
+    source = fb3(f'<section clipped="{clipped}"><p>  Текст e\u0301 — complete. </p></section>')
+    result = extract_xml_document(source, '.fb3')
+    assert texts(result) == ['  Текст e\u0301 — complete. ']
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    assert result['records'][0]['text_sha256'] == sha256(texts(result)[0].encode()).hexdigest()
+    assert result['records'][0]['physical_index'] is None
+    assert result['records'][0]['printed_label_verified'] is False
+
+
 def test_odf_preserves_cell_repeats_and_logical_coordinates():
     data = odf('.ods', '<table:table table:name="S"><table:table-row table:number-rows-repeated="2"><table:table-cell table:number-columns-repeated="2"><text:p>Same</text:p></table:table-cell><table:table-cell office:value="7"/></table:table-row></table:table>')
     result = extract_xml_document(data, '.ods')
@@ -358,6 +386,65 @@ def test_xlsx_shared_strings_rich_text_and_formula_cache_omissions():
     result = extract_xml_document(office('.xlsx', parts=[sheet(rows)], order=[1], links=links, extra=[('xl/sharedStrings.xml', sst)]), '.xlsx')
     assert texts(result) == ['Книга e\u0301', '123']
     assert 'formula_cells_not_read' in result['warnings']
+
+
+def xstring_document(encoded, storage):
+    """Original XLSX containers using the standard's encoded string spelling."""
+    links = [('r1', R + '/worksheet', 'worksheets/sheet1.xml', '')]
+    extra = []
+    if storage == 'shared':
+        links.append(('strings', R + '/sharedStrings', 'sharedStrings.xml', ''))
+        extra.append(('xl/sharedStrings.xml', f'<sst xmlns="{X}"><si><t>{encoded}</t></si></sst>'))
+        value = '<c r="A1" t="s"><v>0</v></c>'
+    elif storage == 'str':
+        value = f'<c r="A1" t="str"><v>{encoded}</v></c>'
+    else:
+        content = f'<t>{encoded}</t>'
+        if storage == 'rich':
+            content = f'<r>{content}</r>'
+        value = f'<c r="A1" t="inlineStr"><is>{content}</is></c>'
+    return office('.xlsx', parts=[sheet(f'<row r="1">{value}</row>')],
+                  order=[1], links=links, extra=extra)
+
+
+@pytest.mark.parametrize('storage', ('shared', 'inline', 'rich', 'str'))
+@pytest.mark.parametrize('encoded,expected', (
+    ('Перед_x000D_Після', 'Перед\rПісля'),
+    ('Literal _x005F_x0041_ and _x005f_x000D_', 'Literal _x0041_ and _x000D_'),
+    ('_x005F_x005F_x0041_ e\u0301 🙂', '_x005F_x0041_ e\u0301 🙂'),
+    ('Before _xD83D__xDE42_ after', 'Before 🙂 after'),
+))
+def test_xlsx_xstring_decoding_preserves_authored_text_once(storage, encoded, expected):
+    data = xstring_document(encoded, storage)
+    result = extract_xml_document(data, '.xlsx')
+    record, = result['records']
+    assert record['raw_text'] == expected
+    assert record['text_sha256'] == sha256(expected.encode('utf-8')).hexdigest()
+    assert record['logical_locator']['cell'] == 'A1'
+    assert record['physical_index'] is record['printed_label'] is None
+    assert record['printed_label_verified'] is False
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+
+
+def test_xlsx_xstring_sequences_are_not_created_across_rich_text_runs():
+    content = '<r><t>Literal _x</t></r><r><t>000D_ stays literal</t></r>'
+    cell = f'<c r="A1" t="inlineStr"><is>{content}</is></c>'
+    data = office('.xlsx', parts=[sheet(f'<row r="1">{cell}</row>')], order=[1])
+    assert texts(extract_xml_document(data, '.xlsx')) == ['Literal _x000D_ stays literal']
+
+
+@pytest.mark.parametrize('encoded', ('_x0000_', '_x0008_', '_x001B_', '_xFFFF_',
+                                    '_xD83D_', '_xDE42_', '_xD83D_text_xDE42_'))
+def test_xlsx_xstring_unrepresentable_text_requires_review(encoded):
+    with pytest.raises(ValueError, match='Spreadsheet encoded'):
+        extract_xml_document(xstring_document('Before ' + encoded + ' after', 'inline'), '.xlsx')
+
+
+def test_xlsx_xstring_interpretation_has_a_distinct_extraction_revision():
+    result = extract_xml_document(xstring_document('Before_x000D_After', 'shared'), '.xlsx')
+    assert result['provenance']['version'] == '2'
+    assert extract_xml_document(office('.pptx'), '.pptx')['provenance']['version'] == '1'
 
 
 @pytest.mark.parametrize('formula_attrs', ['t="array" ref="A1:B1"', 't="shared" ref="A1:B1"',
@@ -526,3 +613,186 @@ def test_res10_display_flag_is_not_accepted_outside_master_page_scope(root, wrap
                                 root=root, wrapper=wrapper)
     with pytest.raises(ValueError, match='Hidden'):
         extract_xml_document(odf('.ods', styles=styles), '.ods')
+
+
+@pytest.mark.parametrize('suffix', ['.fb2', '.fb3'])
+@pytest.mark.parametrize('flag', ['true', '1', '&#x9;true&#xA;'])
+@pytest.mark.parametrize('fragment', [
+    '<p clipped="{flag}">truncated</p>',
+    '<p>before<emphasis clipped="{flag}">truncated</emphasis>after</p>',
+    '<p>before<image clipped="{flag}"/>after</p>',
+    '<p>before<paper-page-break clipped="{flag}"/>after</p>',
+    '<image clipped="{flag}"/>',
+    '<empty-line clipped="{flag}"/>',
+    '<paper-page-break clipped="{flag}"/>',
+])
+def test_fictionbook_early_branches_refuse_incomplete_fragments(suffix, flag, fragment):
+    body = '<section><p>intact</p>' + fragment.format(flag=flag) + '</section>'
+    source = fb2(body) if suffix == '.fb2' else fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Incomplete FictionBook fragments'):
+        extract_xml_document(source, suffix)
+    assert sha256(source).hexdigest() == original
+
+
+@pytest.mark.parametrize('suffix', ['.fb2', '.fb3'])
+def test_fictionbook_inline_clipped_marker_refused(suffix):
+    body = '<section><p>before<clipped/>after</p></section>'
+    with pytest.raises(ValueError, match='Incomplete FictionBook fragments'):
+        extract_xml_document(fb2(body) if suffix == '.fb2' else fb3(body), suffix)
+
+
+@pytest.mark.parametrize('extra,attrs,message', [
+    ('<extension><p>lost</p></extension>', '', 'root structure'),
+    ('<x:body xmlns:x="urn:unknown"><x:p>lost</x:p></x:body>', '', 'root structure'),
+    ('<clipped/>', '', 'Incomplete FictionBook fragments'),
+    ('', ' clipped="true"', 'Incomplete FictionBook fragments'),
+])
+def test_fb2_root_incomplete_content_refused(extra, attrs, message):
+    source = f'<FictionBook xmlns="{FB2}"{attrs}><body><section><p>intact</p></section></body>{extra}</FictionBook>'.encode()
+    with pytest.raises(ValueError, match=message):
+        extract_xml_document(source, '.fb2')
+
+
+@pytest.mark.parametrize('suffix', ['.fb2', '.fb3'])
+@pytest.mark.parametrize('flag', ['false', '0', ' false ', '&#x9;0&#xA;'])
+def test_fictionbook_complete_early_branches_keep_exact_text(suffix, flag):
+    body = f'<section><p clipped="{flag}">Ґанок <emphasis>kôň e&#x301;</emphasis><image/> — text.</p><p>Другий</p></section>'
+    source = fb2(body) if suffix == '.fb2' else fb3(body)
+    result = extract_xml_document(source, suffix)
+    assert texts(result) == ['Ґанок kôň e\u0301 — text.', 'Другий']
+    assert [r['logical_locator']['path'] for r in result['records']] == [[1, 1], [1, 2]]
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    for record in result['records']:
+        assert record['text_sha256'] == sha256(record['raw_text'].encode()).hexdigest()
+        assert record['printed_label_verified'] is False
+    assert 'inline_notes_images_not_read' in result['warnings']
+
+
+def test_fb2_complete_root_retains_metadata_and_authored_second_body():
+    source = f'<FictionBook xmlns="{FB2}"><stylesheet>css</stylesheet><description><title-info/></description><body><section><p>One</p></section></body><body name="notes"><section><p>Two</p></section></body><binary id="cover">AA==</binary></FictionBook>'.encode()
+    result = extract_xml_document(source, '.fb2')
+    assert texts(result) == ['One', 'Two']
+    assert [r['logical_locator']['body'] for r in result['records']] == [1, 2]
+
+
+@pytest.mark.parametrize('clipped', ['', ' ', 'TRUE', 'False', 'yes', '2', '0 1', '&#xA;'])
+@pytest.mark.parametrize('fragment', [
+    '<section clipped="{flag}"><p>Incomplete</p></section>',
+    '<p>before<emphasis clipped="{flag}">Incomplete</emphasis>after</p>',
+    '<image clipped="{flag}"/>',
+])
+def test_fb3_invalid_clipped_boolean_requires_review(clipped, fragment):
+    body = '<section><p>Complete prefix</p>' + fragment.format(flag=clipped) + '</section>'
+    source = fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Invalid FictionBook clipped boolean'):
+        extract_xml_document(source, '.fb3')
+    assert sha256(source).hexdigest() == original
+
+
+def test_fb3_absent_clipped_attribute_keeps_literal_unicode():
+    source = fb3('<section><p>Ґанок kôň e&#x301;</p></section>')
+    result = extract_xml_document(source, '.fb3')
+    assert texts(result) == ['Ґанок kôň e\u0301']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+def _odf_visibility_fixture(place, flag):
+    row = '<table:table-row><table:table-cell><text:p>Контроль</text:p></table:table-cell></table:table-row>'
+    attr = f'table:display="{flag}"'
+    if place == 'rows':
+        return odf('.ods', f'<table:table><table:table-row-group {attr}>{row}</table:table-row-group>{row}</table:table>')
+    if place == 'columns':
+        return odf('.ods', f'<table:table><table:table-column-group {attr}><table:table-column/></table:table-column-group>{row}</table:table>')
+    if place == 'sheet':
+        return odf('.ods', f'<table:table {attr}>{row}</table:table><table:table>{row}</table:table>')
+    inner = (f'<style:style xmlns:style="{ODF}style:1.0" xmlns:table="{TB}" style:name="hidden" style:family="table">'
+             f'<style:table-properties {attr}/></style:style>')
+    data = odf('.ods', f'<table:table table:style-name="hidden">{row}</table:table>')
+    return _odf_visibility_style_fixture(data, inner, place)
+
+
+def _odf_visibility_style_fixture(data, inner, place):
+    with ZipFile(BytesIO(data)) as archive:
+        entries = [(i.filename, archive.read(i)) for i in archive.infolist()]
+    if place == 'named':
+        entries.append(('styles.xml', f'<office:document-styles xmlns:office="{O}"><office:styles>{inner}</office:styles></office:document-styles>'))
+    else:
+        automatic = f'<office:automatic-styles>{inner}</office:automatic-styles>'.encode()
+        entries = [(name, value.replace(b'<office:body>', automatic + b'<office:body>')
+                    if name == 'content.xml' else value) for name, value in entries]
+    return zipped(entries)
+
+
+@pytest.mark.parametrize('place', ['rows', 'columns', 'sheet', 'named', 'automatic'])
+@pytest.mark.parametrize('flag', ['0', '1', ' false ', ' true ', 'FALSE', '', '&#x9;false&#xA;'])
+def test_res10_invalid_odf_display_never_promotes_text(place, flag):
+    # ODF 1.3 section 18.3.3 permits only true/false, unlike OOXML.
+    with pytest.raises(ValueError, match='visibility flag'):
+        extract_xml_document(_odf_visibility_fixture(place, flag), '.ods')
+
+
+@pytest.mark.parametrize('place', ['rows', 'columns', 'sheet', 'named', 'automatic'])
+def test_res10_valid_odf_display_true_retains_source(place):
+    source = _odf_visibility_fixture(place, 'true')
+    result = extract_xml_document(source, '.ods')
+    assert texts(result) == ['Контроль'] * (2 if place in ('rows', 'sheet') else 1)
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+@pytest.mark.parametrize('place', ['named', 'automatic'])
+@pytest.mark.parametrize('visibility', ['hidden', ' hidden ', 'invalid'])
+def test_res10_inherited_odp_visibility_requires_review(place, visibility):
+    inner = (f'<style:style xmlns:style="{ODF}style:1.0" xmlns:presentation="{PRES}" style:name="page" style:family="drawing-page">'
+             f'<style:drawing-page-properties presentation:visibility="{visibility}"/></style:style>')
+    source = odf('.odp', '<draw:page draw:style-name="page"><draw:frame><draw:text-box><text:p>Не публікувати</text:p></draw:text-box></draw:frame></draw:page>')
+    with pytest.raises(ValueError, match='presentation visibility'):
+        extract_xml_document(_odf_visibility_style_fixture(source, inner, place), '.odp')
+
+
+@pytest.mark.parametrize('place', ['named', 'automatic'])
+def test_res10_inherited_odp_visible_preserves_text(place):
+    inner = (f'<style:style xmlns:style="{ODF}style:1.0" xmlns:presentation="{PRES}" style:name="page" style:family="drawing-page">'
+             '<style:drawing-page-properties presentation:visibility="visible"/></style:style>')
+    source = odf('.odp', '<draw:page draw:style-name="page"><draw:frame><draw:text-box><text:p>Видимий текст</text:p></draw:text-box></draw:frame></draw:page>')
+    source = _odf_visibility_style_fixture(source, inner, place)
+    result = extract_xml_document(source, '.odp')
+    assert texts(result) == ['Видимий текст']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+def _ods_row_visibility_fixture(flag):
+    return odf('.ods', (
+        '<table:table table:name="Видання">'
+        '<table:table-row><table:table-cell><text:p>Перед</text:p></table:table-cell></table:table-row>'
+        f'<table:table-row table:visibility="{flag}" table:number-rows-repeated="2">'
+        '<table:table-cell><text:p>Stred</text:p></table:table-cell></table:table-row>'
+        '<table:table-row><table:table-cell><text:p>Після</text:p></table:table-cell></table:table-row>'
+        '</table:table>'))
+
+
+@pytest.mark.parametrize('flag', ['', 'invalid', 'VISIBLE', 'hidden'])
+def test_ods_invalid_row_visibility(flag):
+    source = _ods_row_visibility_fixture(flag)
+    digest = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='OpenDocument row visibility is invalid'):
+        extract_xml_document(source, '.ods')
+    assert sha256(source).hexdigest() == digest
+    corrected = extract_xml_document(_ods_row_visibility_fixture('visible'), '.ods')
+    assert texts(corrected) == ['Перед', 'Stred', 'Stred', 'Після']
+    assert [r['logical_locator']['row'] for r in corrected['records']] == [1, 2, 3, 4]
+
+
+@pytest.mark.parametrize('flag', ['visible', 'collapse', 'filter'])
+def test_ods_valid_row_visibility_keeps_coordinates(flag):
+    source = _ods_row_visibility_fixture(flag)
+    digest = sha256(source).hexdigest()
+    result = extract_xml_document(source, '.ods')
+    visible = flag == 'visible'
+    assert texts(result) == (['Перед', 'Stred', 'Stred', 'Після'] if visible else ['Перед', 'Після'])
+    assert [r['logical_locator']['row'] for r in result['records']] == ([1, 2, 3, 4] if visible else [1, 4])
+    assert ('hidden_rows_not_read' in result['warnings']) == (not visible)
+    assert result['provenance']['asset_sha256'] == digest
+    assert sha256(source).hexdigest() == digest

@@ -35,6 +35,32 @@ def receipt(probe, rows):
                                 synthesizer='oneCore', text='Назва бібліотеки')
 
 
+def menu_wrapper(command_ids):
+    return SimpleNamespace(GetMenuItems=lambda: [
+        SimpleNamespace(GetId=lambda identifier=identifier: identifier,
+                        IsSeparator=lambda identifier=identifier: identifier is None)
+        for identifier in command_ids])
+
+
+def test_native_academic_events_accept_new_wrappers_with_the_same_complete_commands(probe):
+    source = menu_wrapper((101, None, 205, 309))
+    observed = menu_wrapper((101, None, 205, 309))
+    assert source != observed
+    assert probe.native_menu_matches(source, (101, 205, 309))
+    assert probe.native_menu_matches(observed, (101, 205, 309))
+
+
+@pytest.mark.parametrize('observed,expected', [
+    (None, (101, 205, 309)), ((101, 205, 310), (101, 205, 309)),
+    ((205, 101, 309), (101, 205, 309)), ((101, 205), (101, 205, 309)),
+    ((101, 205, 309, 401), (101, 205, 309)), ((101, 101), (101, 101)),
+    ((), ()), (tuple(range(65)), tuple(range(65))),
+])
+def test_native_academic_events_reject_foreign_incomplete_or_ambiguous_menus(probe, observed, expected):
+    event_menu = None if observed is None else menu_wrapper(observed)
+    assert not probe.native_menu_matches(event_menu, expected)
+
+
 def test_speech_requires_fresh_actual_owned_application_and_nvda(probe):
     row = event()
     assert receipt(probe, [row]) is row

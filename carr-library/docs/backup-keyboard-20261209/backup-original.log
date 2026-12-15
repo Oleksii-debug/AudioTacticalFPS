@@ -1,0 +1,94 @@
+FFFFFFFFFFF...                                                           [100%]
+=================================== FAILURES ===================================
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[missing-backup] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:51: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--backup', '/tmp/resonance-backup-original-1aff/test_unavailable_saved_locatio0/backup'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+Backup complete. Keep this manifest checksum separately: 51850d0b4d8a3c74a16a7039e59550753de415edd6f0028c22f8afed9b4709c8
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[missing-list] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:51: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--list-libraries'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+[]
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[missing-search] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:54: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert '--data-dir' in output.err
+E   AssertionError: assert '--data-dir' in 'Research Library: The selected library is missing or archived.\n'
+E    +  where 'Research Library: The selected library is missing or archived.\n' = CaptureResult(out='', err='Research Library: The selected library is missing or archived.\n').err
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[invalid-settings-backup] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:51: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--backup', '/tmp/resonance-backup-original-1aff/test_unavailable_saved_locatio3/backup'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+Backup complete. Keep this manifest checksum separately: 51850d0b4d8a3c74a16a7039e59550753de415edd6f0028c22f8afed9b4709c8
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[invalid-settings-list] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:51: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--list-libraries'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+[]
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[invalid-settings-search] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:54: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert '--data-dir' in output.err
+E   AssertionError: assert '--data-dir' in 'Research Library: The selected library is missing or archived.\n'
+E    +  where 'Research Library: The selected library is missing or archived.\n' = CaptureResult(out='', err='Research Library: The selected library is missing or archived.\n').err
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[unreadable-settings-backup] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:51: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--backup', '/tmp/resonance-backup-original-1aff/test_unavailable_saved_locatio6/backup'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+Backup complete. Keep this manifest checksum separately: 51850d0b4d8a3c74a16a7039e59550753de415edd6f0028c22f8afed9b4709c8
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[unreadable-settings-list] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:51: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--list-libraries'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+[]
+_ test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[unreadable-settings-search] _
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:54: in test_unavailable_saved_location_refuses_without_creating_fallback_or_backup
+    assert '--data-dir' in output.err
+E   AssertionError: assert '--data-dir' in 'Research Library: The selected library is missing or archived.\n'
+E    +  where 'Research Library: The selected library is missing or archived.\n' = CaptureResult(out='', err='Research Library: The selected library is missing or archived.\n').err
+__________ test_backup_does_not_create_an_empty_source_library[False] __________
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:69: in test_backup_does_not_create_an_empty_source_library
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--backup', '/tmp/resonance-backup-original-1aff/test_backup_does_not_create_an0/backup'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+Backup complete. Keep this manifest checksum separately: 51850d0b4d8a3c74a16a7039e59550753de415edd6f0028c22f8afed9b4709c8
+__________ test_backup_does_not_create_an_empty_source_library[True] ___________
+../../backup-fix/carr-library/tests/e2e/test_cli_saved_library_selection.py:69: in test_backup_does_not_create_an_empty_source_library
+    assert __main__.main(arguments) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = <function main at 0x7f40f4ea72e0>(['--backup', '/tmp/resonance-backup-original-1aff/test_backup_does_not_create_an1/backup', '--data-dir', '/tmp/resonance-backup-original-1aff/test_backup_does_not_create_an1/explicit missing library'])
+E    +    where <function main at 0x7f40f4ea72e0> = __main__.main
+----------------------------- Captured stdout call -----------------------------
+Backup complete. Keep this manifest checksum separately: 51850d0b4d8a3c74a16a7039e59550753de415edd6f0028c22f8afed9b4709c8
+=========================== short test summary info ============================
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[missing-backup]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[missing-list]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[missing-search]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[invalid-settings-backup]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[invalid-settings-list]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[invalid-settings-search]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[unreadable-settings-backup]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[unreadable-settings-list]
+FAILED ::test_unavailable_saved_location_refuses_without_creating_fallback_or_backup[unreadable-settings-search]
+FAILED ::test_backup_does_not_create_an_empty_source_library[False] - Asserti...
+FAILED ::test_backup_does_not_create_an_empty_source_library[True] - Assertio...
+11 failed, 3 passed in 1.42s

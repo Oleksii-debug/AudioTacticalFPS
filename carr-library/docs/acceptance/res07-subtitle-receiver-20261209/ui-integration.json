@@ -1,0 +1,57 @@
+{
+  "status": "PASS_SCOPED_LINUX",
+  "candidate_sha": "0593a9f3a3119b79aab3aa1317f655b6a1e48381",
+  "previous_core_source": "810f2fadbe18ce1d5133258f14ffd2b47217a45e",
+  "previous_evidence": "1de61b7a6fee9e596dc391fd999330e4b6f29323",
+  "donor_sha": "bbfd5c2c889d81347121333b834bb786b64bbda4",
+  "finding": "Initial core port left ordinary UI preflight and localized EN/UK diagnostic absent. Before correcting UI, both original locale cases reached the directory selector and failed.",
+  "change": "Restore the two exact handoff file blobs; ordinary all-format export refuses invalid visible WebVTT timing before opening a picker and gives an actionable cue identifier in EN/UK.",
+  "baseline": {
+    "total": 2,
+    "passed": 0,
+    "failed": 2,
+    "skipped": 0
+  },
+  "repaired": {
+    "total": 142,
+    "passed": 142,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_identities": {
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": {
+      "git_blob": "dbd00a0b1f1b46a40687a7c6eb94c56b44c36b25",
+      "donor_blob": "dbd00a0b1f1b46a40687a7c6eb94c56b44c36b25",
+      "sha256": "744f5c0de81ed523272f2f4dd33933722c0e477fe9438c63a1cee39b3303dbf4"
+    },
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": {
+      "git_blob": "0bc5091826f0567232884ec4a3551be52b8a8d91",
+      "donor_blob": "0bc5091826f0567232884ec4a3551be52b8a8d91",
+      "sha256": "e4b0e33fa033528c15d80d1173d2a8c7b52103a804e108f501a845c52139003d"
+    }
+  },
+  "evidence": {
+    "ui-before.log": {
+      "bytes": 4037,
+      "sha256": "62022759874faf6dad280bb0f10f0b99bc7f364ce3218d18a9e2e47346ccdb0e"
+    },
+    "ui-before.xml": {
+      "bytes": 5062,
+      "sha256": "0503af36cfd6810bb847d114b4895fe657b169a61311268328af4b47e536bac6"
+    },
+    "repaired-ui142.log": {
+      "bytes": 180,
+      "sha256": "56b27b893ea8e3e553b321d50858f44d040346330ab7420a027b78c629aa90c7"
+    },
+    "repaired-ui142.xml": {
+      "bytes": 25646,
+      "sha256": "d7d343ae9f2418a3fe680e735a0e547a710c207c74d4b0b8da35dc59dbecf4ef"
+    }
+  },
+  "preserved_prior_receipts": true,
+  "limits": [
+    "Synthetic UI/session execution, not actual wx/NVDA",
+    "No real private ASR or acoustic quality claim",
+    "No final product installation or full Plan5 closure"
+  ]
+}

@@ -116,6 +116,8 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
     caller must revalidate bytes when importing: a preflight is not authority to
     read a subsequently changed file. Memory retains one <=64 MiB intake
     snapshot at a time, bounded path lists, manifests and digest identities.
+    Recheck enumerated directories before returning; a changed inventory
+    invalidates the plan rather than silently dropping new entries.
     """
     if type(recursive) is not bool or isinstance(paths, (str, bytes, os.PathLike)):
         raise ValueError('Choose a sequence of files or folders and a boolean recursion option.')
@@ -140,6 +142,7 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
         selected.setdefault(os.path.normcase(str(path)), path)
 
     rows, seen_paths, seen_digests = [], set(), {}
+    scanned_directories = {}
     attempts = entries_seen = rejections = omitted = 0
     summary_path = None
 
@@ -192,6 +195,7 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
                         names.append(entry.name)
                 if _stamp(path.lstat()) != _stamp(info):
                     raise ValueError('Folder changed during the scan; select it again.')
+                scanned_directories[path] = _stamp(info)
                 for name in sorted(names, key=_key):
                     visit(path / name, root, depth + 1)
                 return
@@ -239,6 +243,20 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
         # An incomplete scan must remain visible even when ordinary rejected
         # entry details have reached their display cap.
         reject(exc.path, exc.root, str(exc), force=True)
+    # An earlier folder can change while a later sibling or selected root
+    # is being scanned. Do not return an apparently complete stale inventory.
+    for directory, expected in scanned_directories.items():
+        check()
+        try:
+            _parents(directory)
+            current = directory.lstat()
+            if (_linked(current) or not stat.S_ISDIR(current.st_mode)
+                    or _stamp(current) != expected):
+                raise ValueError
+        except (InterruptedError, TimeoutError):
+            raise
+        except (OSError, ValueError):
+            raise ValueError('Folder changed during the scan; select it again.') from None
     check()
     if omitted:
         rows.append(_row(summary_path, summary_path, 'rejected',

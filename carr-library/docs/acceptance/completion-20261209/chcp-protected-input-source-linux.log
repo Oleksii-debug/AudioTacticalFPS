@@ -1,0 +1,88 @@
+RUN: required suite: tests/packaging/test_deferred_owner_delivery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/packaging/test_deferred_owner_delivery.py::test_actual_profile_uses_exact_existing_lock_and_publisher_hashes PASSED [  4%]
+tests/packaging/test_deferred_owner_delivery.py::test_archive_omits_local_only_wheels_and_rehydrates_exact_original PASSED [  8%]
+tests/packaging/test_deferred_owner_delivery.py::test_read_only_plan_and_declined_consent_create_no_destination PASSED [ 12%]
+tests/packaging/test_deferred_owner_delivery.py::test_audio_recovery_diagnostics_reach_owner_without_accepting_failed_setup PASSED [ 16%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[extra] PASSED [ 20%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[changed] PASSED [ 25%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[missing] PASSED [ 29%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[included-deferred] PASSED [ 33%]
+tests/packaging/test_deferred_owner_delivery.py::test_corrupt_local_download_fails_original_complete_verifier PASSED [ 37%]
+tests/packaging/test_deferred_owner_delivery.py::test_changed_application_during_consent_cannot_reach_process_factory PASSED [ 41%]
+tests/packaging/test_deferred_owner_delivery.py::test_extra_native_payload_is_not_admitted_as_deferred PASSED [ 45%]
+tests/packaging/test_deferred_owner_delivery.py::test_existing_installation_and_input_tree_are_preserved PASSED [ 50%]
+tests/packaging/test_deferred_owner_delivery.py::test_replaced_output_is_detected_before_next_write PASSED [ 54%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[http://files.pythonhosted.org/packages/file.whl] PASSED [ 58%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://example.invalid/packages/file.whl] PASSED [ 62%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://user:secret@files.pythonhosted.org/packages/file.whl] PASSED [ 66%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://files.pythonhosted.org/packages/file.whl?redirect=1] PASSED [ 70%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[exact] PASSED [ 75%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[short] PASSED [ 79%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[corrupt] PASSED [ 83%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[oversized] PASSED [ 87%]
+tests/packaging/test_deferred_owner_delivery.py::test_late_delivery_changes_are_rejected_before_publication[archive] PASSED [ 91%]
+tests/packaging/test_deferred_owner_delivery.py::test_late_delivery_changes_are_rejected_before_publication[extra-file] PASSED [ 95%]
+tests/packaging/test_deferred_owner_delivery.py::test_deferred_cli_does_not_change_default_or_local_only_guards PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1z7wzyq5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.19s call     tests/packaging/test_deferred_owner_delivery.py::test_archive_omits_local_only_wheels_and_rehydrates_exact_original
+0.16s call     tests/packaging/test_deferred_owner_delivery.py::test_corrupt_local_download_fails_original_complete_verifier
+0.15s call     tests/packaging/test_deferred_owner_delivery.py::test_changed_application_during_consent_cannot_reach_process_factory
+0.14s call     tests/packaging/test_deferred_owner_delivery.py::test_read_only_plan_and_declined_consent_create_no_destination
+0.13s call     tests/packaging/test_deferred_owner_delivery.py::test_replaced_output_is_detected_before_next_write
+============================== 24 passed in 2.68s ==============================
+PASS: tests/packaging/test_deferred_owner_delivery.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.93
+RUN: required suite: tests/packaging/test_online_setup_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/packaging/test_online_setup_qualification.py::test_original_eof_cancellation_cannot_qualify_either_answer[True-NO\r\n\r\n] PASSED [  3%]
+tests/packaging/test_online_setup_qualification.py::test_original_eof_cancellation_cannot_qualify_either_answer[False-YES\r\n\r\n] PASSED [  7%]
+tests/packaging/test_online_setup_qualification.py::test_decline_requires_actual_declined_branch_and_exact_retained_input PASSED [ 11%]
+tests/packaging/test_online_setup_qualification.py::test_successful_process_without_decline_message_is_not_decline_evidence PASSED [ 14%]
+tests/packaging/test_online_setup_qualification.py::test_yes_cannot_be_qualified_by_a_declined_or_receiptless_process PASSED [ 18%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-& other] PASSED [ 22%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-| other] PASSED [ 25%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-< other] PASSED [ 29%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-> other] PASSED [ 33%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-^name] PASSED [ 37%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-%TEMP%] PASSED [ 40%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-!TEMP!] PASSED [ 44%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-"name] PASSED [ 48%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-(name)] PASSED [ 51%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-line\nnext] PASSED [ 55%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-& other] PASSED [ 59%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-| other] PASSED [ 62%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-< other] PASSED [ 66%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-> other] PASSED [ 70%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-^name] PASSED [ 74%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-%TEMP%] PASSED [ 77%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-!TEMP!] PASSED [ 81%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-"name] PASSED [ 85%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-(name)] PASSED [ 88%]
+tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[2-line\nnext] PASSED [ 92%]
+tests/packaging/test_online_setup_qualification.py::test_non_cmd_executable_cannot_receive_shell_redirection PASSED [ 96%]
+tests/packaging/test_online_setup_qualification.py::test_ukrainian_spaced_paths_keep_redirection_outside_quoted_values PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1h6nswm_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/packaging/test_online_setup_qualification.py::test_controlled_paths_cannot_change_shell_actions[1-(name)]
+0.00s setup    tests/packaging/test_online_setup_qualification.py::test_original_eof_cancellation_cannot_qualify_either_answer[True-NO\r\n\r\n]
+0.00s call     tests/packaging/test_online_setup_qualification.py::test_original_eof_cancellation_cannot_qualify_either_answer[True-NO\r\n\r\n]
+0.00s call     tests/packaging/test_online_setup_qualification.py::test_yes_cannot_be_qualified_by_a_declined_or_receiptless_process
+0.00s setup    tests/packaging/test_online_setup_qualification.py::test_original_eof_cancellation_cannot_qualify_either_answer[False-YES\r\n\r\n]
+============================== 27 passed in 0.07s ==============================
+PASS: tests/packaging/test_online_setup_qualification.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25
+Required suites complete: 2; passed=2; failed=0

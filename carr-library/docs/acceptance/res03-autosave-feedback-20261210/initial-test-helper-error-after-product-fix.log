@@ -1,0 +1,118 @@
+....FFFFFF.............................................................. [ 41%]
+........................................................................ [ 83%]
+............................                                             [100%]
+=================================== FAILURES ===================================
+______ test_unfocused_status_reports_success_and_keeps_real_recovery[en] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-81/test_unfocused_status_reports_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f502774d370>
+locale = 'en'
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    def test_unfocused_status_reports_success_and_keeps_real_recovery(tmp_path, monkeypatch, locale):
+        view = selected_voice_view(tmp_path, monkeypatch, locale)
+        view.status.focused = False
+        view.autosave()
+>       assert view.status.GetValue() == studio_text(
+            'Recovery draft saved. Ctrl+S commits the project.', language=locale)
+E       TypeError: studio_text() got multiple values for argument 'language'
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:99: TypeError
+______ test_unfocused_status_reports_success_and_keeps_real_recovery[uk] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-81/test_unfocused_status_reports_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f502774ce90>
+locale = 'uk'
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    def test_unfocused_status_reports_success_and_keeps_real_recovery(tmp_path, monkeypatch, locale):
+        view = selected_voice_view(tmp_path, monkeypatch, locale)
+        view.status.focused = False
+        view.autosave()
+>       assert view.status.GetValue() == studio_text(
+            'Recovery draft saved. Ctrl+S commits the project.', language=locale)
+E       TypeError: studio_text() got multiple values for argument 'language'
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:99: TypeError
+________ test_focused_status_still_reports_actual_recovery_conflict[en] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-81/test_focused_status_still_repo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f502774c8c0>
+locale = 'en'
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    def test_focused_status_still_reports_actual_recovery_conflict(tmp_path, monkeypatch, locale):
+        view = selected_voice_view(tmp_path, monkeypatch, locale)
+        original_feedback = view.status.GetValue()
+        recovery = Path(str(view.controller.project_path) + '.recovery.json')
+        recovery.write_bytes(b'Independent recovery bytes; do not overwrite.')
+        before = recovery.read_bytes()
+        view.autosave()
+>       expected_prefix = studio_text('Recovery draft was not saved: {error}',
+                                     language=locale, error='')
+E       TypeError: studio_text() got multiple values for argument 'language'
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:114: TypeError
+________ test_focused_status_still_reports_actual_recovery_conflict[uk] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-81/test_focused_status_still_repo1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f502774c1d0>
+locale = 'uk'
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    def test_focused_status_still_reports_actual_recovery_conflict(tmp_path, monkeypatch, locale):
+        view = selected_voice_view(tmp_path, monkeypatch, locale)
+        original_feedback = view.status.GetValue()
+        recovery = Path(str(view.controller.project_path) + '.recovery.json')
+        recovery.write_bytes(b'Independent recovery bytes; do not overwrite.')
+        before = recovery.read_bytes()
+        view.autosave()
+>       expected_prefix = studio_text('Recovery draft was not saved: {error}',
+                                     language=locale, error='')
+E       TypeError: studio_text() got multiple values for argument 'language'
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:114: TypeError
+________ test_focused_status_still_explains_unsaved_external_output[en] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-81/test_focused_status_still_expl0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f502774b050>
+locale = 'en'
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    def test_focused_status_still_explains_unsaved_external_output(tmp_path, monkeypatch, locale):
+        view = selected_voice_view(tmp_path, monkeypatch, locale, saved=False)
+        output = tmp_path / 'external-audio'
+        output.mkdir()
+        view.controller.configure(output_dir=output)
+        view.autosave()
+>       assert view.status.GetValue() == studio_text(
+            'Use Save As to keep the draft for the selected standalone output folder.', language=locale)
+E       TypeError: studio_text() got multiple values for argument 'language'
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:129: TypeError
+________ test_focused_status_still_explains_unsaved_external_output[uk] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-81/test_focused_status_still_expl1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f502774e390>
+locale = 'uk'
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    def test_focused_status_still_explains_unsaved_external_output(tmp_path, monkeypatch, locale):
+        view = selected_voice_view(tmp_path, monkeypatch, locale, saved=False)
+        output = tmp_path / 'external-audio'
+        output.mkdir()
+        view.controller.configure(output_dir=output)
+        view.autosave()
+>       assert view.status.GetValue() == studio_text(
+            'Use Save As to keep the draft for the selected standalone output folder.', language=locale)
+E       TypeError: studio_text() got multiple values for argument 'language'
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:129: TypeError
+=========================== short test summary info ============================
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_unfocused_status_reports_success_and_keeps_real_recovery[en]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_unfocused_status_reports_success_and_keeps_real_recovery[uk]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_focused_status_still_reports_actual_recovery_conflict[en]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_focused_status_still_reports_actual_recovery_conflict[uk]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_focused_status_still_explains_unsaved_external_output[en]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_focused_status_still_explains_unsaved_external_output[uk]
+6 failed, 166 passed in 1.52s

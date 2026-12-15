@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "run_id": 48432094783,
+  "tested_commit": "ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd",
+  "tree": "44fe61db5c1f3e00238c74ed45707af11952c4ae",
+  "result": "NATIVE_EN_FAILED",
+  "source_suite": {
+    "linux": 539,
+    "windows": 539,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jobs": {
+    "linux": 148761118378,
+    "windows": 148761117890
+  },
+  "artifacts": [
+    {
+      "os": "windows",
+      "artifact_id": 16347504860,
+      "path": "evidence/ci-first-windows-original.zip",
+      "bytes": 18255,
+      "sha256": "442e54ae46b96076d86f4073df7a03b7749de23d7b72b7ff95f0845302c45822",
+      "original_archive_crc": "PASS",
+      "distinct_source_cases": 539
+    },
+    {
+      "os": "linux",
+      "artifact_id": 16346498234,
+      "path": "evidence/ci-first-linux-original.zip",
+      "bytes": 13222,
+      "sha256": "3993b9ea91902a566649eca2534b63d8f122950ba215c77b9e868ce4a7b70031",
+      "original_archive_crc": "PASS",
+      "distinct_source_cases": 539
+    }
+  ],
+  "native": {
+    "en": "FAILED_AFTER_CLIPBOARD_UNICODE_SETTINGS_TRAY_AND_HOTKEY_REGISTRATION",
+    "uk": "NOT_RUN",
+    "failure": "Probe Hide() ended the modal reader ShowModal loop; the legitimate owner closed and destroyed before the Show assertion, which accessed a deleted native peer."
+  },
+  "correction": {
+    "product": "Add ordinary native MINIMIZE_BOX to current reader style; existing Show already restores with Iconize(False) before Raise. No change to session/worker/player/native cleanup ownership.",
+    "probe": "Post real WM_SYSCOMMAND/SC_MINIMIZE, assert native minimize capability and same live modal/iconized owner, then require registered Show to restore that modal owner without synthesis. Abort recovery checks native_alive before restoring.",
+    "local_targeted_cases": 104,
+    "local_targeted_failures": 0,
+    "targeted_modules": [
+      "tests/ui/test_live_reading.py",
+      "tests/ui/test_reader_background.py"
+    ],
+    "native_retry": "PENDING"
+  },
+  "original_job_log": "evidence/ci-first-windows-job-original.log.gz",
+  "original_api_metadata": "evidence/ci-first-github-original.json",
+  "physical_keyboard": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "application_installation": "NOT_RUN"
+}

@@ -1,0 +1,218 @@
+{
+  "scope": "Static canonical delta compatibility, not whole-product or native acceptance",
+  "refs": [
+    "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "0a27535ed3462455407383178e911982316f3bf9"
+  ],
+  "records": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "base_blob": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+      "canonical_blob": "931b16465854df8f1444d3f968d1f01572e4b281",
+      "receiver_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical selection hashes, search budget/permission admission and materialization stay present. Receiver uses stricter persisted-label projection and adds explicit validated ranking with cursor binding."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "base_blob": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1",
+      "canonical_blob": "44bb4c111e1b6117e7ab59e5b10f4960ec315a95",
+      "receiver_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical proposal shape, bounded summary, tool arguments, approvals and review boundaries remain. Selected-script handling adds a single exact caller-owned draft route; no model-provided source authority."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/production.py",
+      "base_blob": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+      "canonical_blob": "7d8fb9580367425b5e626cf3c0baea589233da8a",
+      "receiver_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Every canonical completion-marker, plan/source/run binding and payload hash/budget check remains. Receiver additionally holds writer-excluding readers, binds native change times, and rehashes after the last callback."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/proposal_review.py",
+      "base_blob": "a1bf9f58aac20a8efc72d3886c062c8eb5dd3512",
+      "canonical_blob": "eb015bd370a1d97139e7e8607ce336ef34efde2b",
+      "receiver_blob": "428ca034cdb2cc178b0aed3d62daef22c2046a65",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "The canonical invisible-character JSON escaping is factored unchanged into a helper and applied to exact goal/settings displays as well. Literal-plan provenance and warning checks remain."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "base_blob": "594d7acd342c585d031cd182703df827e4e5690f",
+      "canonical_blob": "c472a223021140d56fb3b5d3f73be803b3f8c3ea",
+      "receiver_blob": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d",
+      "status": "REGRESSION_REPAIRED_SOURCE_QUALIFICATION_PENDING",
+      "reason": "Concrete missing Stop propagation found during section-boundary and accepted-prefix preparation. Original two regressions failed (34 sections and 3 receipts still processed after Stop). Correction 5c2d279 restores per-unit cancellation inside existing paused/attention settlement; local 128 PASS and independent 51 PASS, Windows/Linux CI 48502984052 pending."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "base_blob": "7660459bed43f87887fa943c085593459d0babb8",
+      "canonical_blob": "abc389297a544ac9ba8001caae3aa80e6fb1022c",
+      "receiver_blob": "d5530f02a90647c83bfed809e021b03cb748e0ce",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical literal/code/identifier scanner, cancellation and finite span checks remain. Extra terminal/wrapped punctuation policies retain every source slice, and historical flags remain available for saved exports."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "base_blob": "0ac6f4246ef9d76b69e996081132c2c942dcae8e",
+      "canonical_blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+      "receiver_blob": "a7372d2e16d164909207a8f3fd34ebf92a2973d4",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical-to-receiver difference is only the historical /6-and-/7 docstring; executable AST retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "base_blob": "94bbe98a720db27e1b8432117eb4e416cc694881",
+      "canonical_blob": "66cd0e123da15bc93542309098ecdc7130ff8322",
+      "receiver_blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical /4, Qwen /5,/6,/7,/8 and Hy shared versions remain provider/model-bound. Renamed section-boundary helper preserves checks and returns immutable set. Exact incremental seam counts replace conservative recomputation without changing receipts. New context/terminology versions are separately bound."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "base_blob": "3a3c21e3292f86e894bf008297fdc46107cf3553",
+      "canonical_blob": "80f9a9e7f5638bbf615488f47d70f378dafbb071",
+      "receiver_blob": "fd4619fdc47456144733e619e017afa50c5e4dbf",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical source sections, paragraph/heading reconstruction, cancellation, literal text and exact saved-receipt preservation remain. Historical scanner-policy replay is bounded; semantic HTML is emitted only from proven exact spans and escaped owned markup."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_routing.py",
+      "base_blob": "6f218f240d89b4a16edc1ffccc4cf1634c5a003b",
+      "canonical_blob": "94c0f5d1cf22e8fc501f104f3536597a1499b8bc",
+      "receiver_blob": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical ranking protocol, confidence and no-unassigned-language fallback preserved. Duplicate validator removed; damaged classifier evicted. New EN/UK clause splitting requires independently confident classified groups and bounded exact separators."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "base_blob": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+      "canonical_blob": "92e63df683c4aca35ea55544a1d309c7e6353576",
+      "receiver_blob": "83863cbecbfcd75290c995ab26c56357f2cf3791",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical source offsets, logical utterance continuation and unacknowledged PCM ownership retained. Receiver keeps exact route origin across artificial caps, bounded EN/UK overlap and original line/selection boundaries."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "base_blob": "6881f79a56821c5404a6c8b3dbd1d6484a134dfe",
+      "canonical_blob": "3c8dfd2bf168cbea1d6b872bf8f5b3a46e7fa922",
+      "receiver_blob": "a1335cd288eafd8860730a283f74c65682c8792e",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical pronunciation grammar, original-text retention and explicit choices preserved. Receiver prevents partial rewriting of unsupported compound units, Unicode mailboxes and combining-mark spellings."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "base_blob": "6e50b24e2ac171c1099d4cc6781b6d00683aae02",
+      "canonical_blob": "30f6d679e723af1f2cc5b11097218f3621a3af8b",
+      "receiver_blob": "eae2c0bc1f590917a985b8386a6184ed0328cc1c",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical original-character and existing-stress integrity preserved. Host/worker same-length lexical shadows reject foreign compounds and all combining/unknown-codepoint boundaries; only complete Ukrainian words may receive a new acute."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_labels.py",
+      "base_blob": "bd2319fb591279855faab5890b4db4af830768eb",
+      "canonical_blob": "2c4b9b5d3f3ae696a7cd7c3d200fcaa4cc6e798a",
+      "receiver_blob": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All 221 canonical mapping keys and values retained exactly; one additive label."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "base_blob": "58b4cfb0c8117738b18b1710d2be9bc138d135be",
+      "canonical_blob": "e50bc65725c3ffdbc68eefae2bf1e11f3ad0d91a",
+      "receiver_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All canonical mapping keys retained. One equivalent Ukrainian backup wording replaces a duplicate key; state/unit maps exact. Added known admission/notification captions preserve unknown external text."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "base_blob": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+      "canonical_blob": "2f061233677f5b160e3ca772d1cd9d13dd74773e",
+      "receiver_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All 185 canonical caption keys and values retained exactly; nine additive captions."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "base_blob": "79c55665d57f925a6c0008a4989a52529c7d3fa1",
+      "canonical_blob": "b1ab393b6eb447c50c0d84d6519726e2ab07b2ea",
+      "receiver_blob": "1a322f335273a65bde9f79707bd56ad98e3a44d2",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All 437 canonical captions except the intentionally updated help-key retain exact values. Help and example add role stem channel selection; 518 receiver captions. Existing caption/numeric helper behavior retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "base_blob": "861f926e10447ba59ae07b75954ee9b27028735f",
+      "canonical_blob": "873d4e0f0649219055b1cf39bca116aa267b701f",
+      "receiver_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical locator kind/index/type/control/label guards preserved. Historical rehydration retains original flags but effective citation authority now requires a visible label base; reserved-only labels cannot gain authority."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_records.py",
+      "base_blob": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
+      "canonical_blob": "b385ef93a257b2d9a117f50a6cad6a26f1b1bc7e",
+      "receiver_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical interchange inventory and explicit locator verification remain. Added page-label validation reuses the strict Locator and rejects noncharacters for passive Word fields."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "base_blob": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+      "canonical_blob": "725e594d11edb440d003db82b50151b36d28122b",
+      "receiver_blob": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical typed bounded text, MIME and HTML preview admission remains. Receiver strengthens exact charset/XML/MIME declarations, preserves source entity spellings, rejects ambiguous RCDATA/title/root metadata and records provenance revisions."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "base_blob": "e36807e1d579535bc9aa92d934fa3090581f5893",
+      "canonical_blob": "6ec380043080c61bc37f85ac81884d727523bac6",
+      "receiver_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical visible text-path, ordered paragraph/cell geometry and structural rejection gates remain. Authored page/column breaks normalize only the parsed DOM; missing paragraphs/repeated cell properties are rejected."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "base_blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "canonical_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+      "receiver_blob": "cbae8a3935a8f1144e46bddc42558189ccba44a6",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical render limits, white-raster classification, manual rotation and OCR provenance remain. New ExitStacks close both owned PIL images on success and failures without altering page processing."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "base_blob": "a821ff068a60d153bff45fc91f211ec45d449e72",
+      "canonical_blob": "7c09eaf6f12cfb4de28faf696f90d0c6007e7db8",
+      "receiver_blob": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical cooperative cancellation, admission budget, native lease ownership and release-error preservation remain. Optional thermal monitoring is additive and disabled absent an explicit policy; resource reservations remain held through cleanup."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "base_blob": "49e0dd2e29d77d0baaa2addb721fb15d2d810085",
+      "canonical_blob": "947bf6cd8e83e418a49aef511506a1f4d911e860",
+      "receiver_blob": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical complete source/digest validation and exact quote matching remain. Persisted label projection changes only a disposable snapshot; independent catalog route now retains original metadata/asset identity and finite budgets."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "base_blob": "7f3bc976dd7a3d9e70640d1c7d9937e2f819eb28",
+      "canonical_blob": "c302c61e64818a4a7fed7afbec0590dffd610ce8",
+      "receiver_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical source extent/hash/cursor and cooperative budgets remain. Effective printed-label authority, explicit ranking and truthful lexical-fallback reason are additive."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+      "base_blob": "7745ab621d563ad4f57b1b53c150cc337bdf18b8",
+      "canonical_blob": "c1a41f9674ea1a90f1b47c4ec69e919c2ee9dff6",
+      "receiver_blob": "a8d3160b5fbba331ac61585cb7a5f30033e08c82",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical final checkpoint before descriptor/path sealing preserved. Empty mutex handling additionally compares publication stamps after the exit-time checkpoint without reading the locked byte."
+    }
+  ]
+}

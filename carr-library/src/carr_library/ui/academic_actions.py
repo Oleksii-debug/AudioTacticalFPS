@@ -13,6 +13,85 @@ from ..catalog.reference_exchange import preview_references
 from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
 from .catalog_metadata_dialog import MetadataDialog, metadata_values
+from .catalog_metadata_dialog import _UK as _METADATA_UK
+from .studio_dialog_language import accessible_caption, dialog_translator
+from .research_actions import localize_dialog_buttons
+
+
+_UK = _METADATA_UK | {
+    'Review reference metadata': 'Перевірити бібліографічні метадані',
+    'Reference review: current values, suggestions and unsupported fields':
+        'Перевірка бібліографічного запису: поточні значення, пропозиції й непідтримувані поля',
+    'Suggestions from an external reference file; not verified against the book.':
+        'Пропозиції із зовнішнього бібліографічного файла; їх не звірено з книжкою.',
+    'Use a reference button for each field you want to replace, or edit the fields below.':
+        'Для кожного поля, яке хочете замінити, натисніть відповідну кнопку або відредагуйте поле нижче.',
+    'Save metadata applies the displayed fields. Cancel leaves the book unchanged.':
+        '«Зберегти метадані» застосовує показані поля. «Скасувати» залишає книжку незмінною.',
+    'Title and authors apply to every edition of this work. Saved quotations keep their original metadata.':
+        'Назва й автори стосуються всіх видань твору. Збережені цитати зберігають початкові метадані.',
+    'Current catalog metadata:': 'Поточні метадані каталогу:',
+    'Title: {value}': 'Назва: {value}',
+    'Authors: {value}': 'Автори: {value}',
+    'Language: {value}': 'Мова: {value}',
+    'Edition: {value}': 'Видання: {value}',
+    'Volume: {value}': 'Том: {value}',
+    'Unknown': 'Невідомо',
+    'Reference suggestions:': 'Пропозиції бібліографічного запису:',
+    'Not supplied': 'Не надано',
+    'Fields not stored in this catalog: ': 'Поля, які не зберігаються в цьому каталозі: ',
+    'Review notes:': 'Примітки до перевірки:',
+    'title': 'назва', 'authors': 'автори', 'language': 'мова', 'edition': 'видання', 'volume': 'том',
+    'Authors': 'Автори', 'Language': 'Мова', 'Edition': 'Видання', 'Volume': 'Том',
+    'Reference {field} candidates; full values are in Reference review':
+        'Варіанти поля «{field}»; повні значення наведено в перевірці бібліографічного запису',
+    'Use reference {field}': 'Застосувати поле «{field}» з бібліографічного запису',
+    'No metadata changes selected. Use a reference button, edit a field, or Cancel.':
+        'Зміни метаданих не вибрано. Застосуйте поле з бібліографічного запису, відредагуйте поле або скасуйте.',
+    'The library is closing.': 'Бібліотека закривається.',
+    'Wait for the current operation or cancel it first.': 'Дочекайтеся завершення поточної операції або спочатку скасуйте її.',
+    'Choose a regular RIS or CSL-JSON file.': 'Виберіть звичайний файл RIS або CSL-JSON.',
+    'Reference files must be no larger than 4 MiB.': 'Розмір бібліографічного файла не має перевищувати 4 МіБ.',
+    'Reference preview cancelled.': 'Попередній перегляд бібліографічного запису скасовано.',
+    'Refresh Books and Collections before importing metadata.': 'Оновіть «Книжки й колекції» перед імпортом метаданих.',
+    'Choose reference metadata for the selected book': 'Виберіть бібліографічні метадані для вибраної книжки',
+    'Choose RIS or CSL-JSON.': 'Виберіть RIS або CSL-JSON.',
+    'Book selection changed. Open the reference command again.': 'Вибрана книжка змінилася. Відкрийте команду бібліографічних метаданих знову.',
+    'Reference preview discarded because the book selection changed or the operation was cancelled.':
+        'Попередній перегляд відкинуто, оскільки вибрана книжка змінилася або операцію скасовано.',
+    'No reference records found. The book was not changed.': 'Бібліографічних записів не знайдено. Книжку не змінено.',
+    'Choose a reference to review for the selected book. Nothing is saved yet.':
+        'Виберіть бібліографічний запис для перевірки щодо вибраної книжки. Зміни ще не збережено.',
+    'Reference records': 'Бібліографічні записи',
+    'Record {number}: {title}': 'Запис {number}: {title}',
+    'Title not supplied': 'Назву не надано',
+    'Choose a reference record.': 'Виберіть бібліографічний запис.',
+    'Reviewed reference metadata saved. Search again to use the updated metadata.':
+        'Перевірені бібліографічні метадані збережено. Повторіть пошук, щоб використати оновлені дані.',
+    'Reviewed reference metadata saved. Refresh Books and Collections to view it.':
+        'Перевірені бібліографічні метадані збережено. Оновіть «Книжки й колекції», щоб їх переглянути.',
+    'Reading reference metadata': 'Читання бібліографічних метаданих',
+    'Reference metadata was not imported: {detail}': 'Бібліографічні метадані не імпортовано: {detail}',
+    'All books in this library': 'Усі книжки в цій бібліотеці',
+    'Collection {number}: {name}': 'Колекція {number}: {name}',
+    'Choose which books to include.': 'Виберіть, які книжки включити.',
+    'Export bibliography': 'Експортувати бібліографію',
+    'Choose the library or a collection.': 'Виберіть бібліотеку або колекцію.',
+    'Save bibliography': 'Зберегти бібліографію',
+    'Choose a bibliography format.': 'Виберіть формат бібліографії.',
+    'Library selection changed. Open the bibliography command again.': 'Вибрана бібліотека змінилася. Відкрийте команду бібліографії знову.',
+    'Export cancelled; the destination was not changed.': 'Експорт скасовано; файл призначення не змінено.',
+    'Bibliography exported with known catalog metadata and separate editions.':
+        'Бібліографію експортовано з відомими метаданими каталогу й окремими виданнями.',
+    'Exporting bibliography': 'Експорт бібліографії',
+    'Bibliography was not exported: {detail}': 'Бібліографію не експортовано: {detail}',
+    'Export active topic and its nonarchived subtopics': 'Експортувати активну тему та її неархівовані підтеми',
+    'Topic selection changed. Open the outline command again.': 'Вибрана тема змінилася. Відкрийте команду плану знову.',
+    'Research outline exported with active subtopics, verified quotations and separate research notes.':
+        'План дослідження експортовано з активними підтемами, перевіреними цитатами й окремими дослідницькими нотатками.',
+    'Exporting verified research outline': 'Експорт перевіреного плану дослідження',
+    'Research outline was not exported: {detail}': 'План дослідження не експортовано: {detail}',
+}
 
 
 MAX_REFERENCE_BYTES = 4 * 1024 * 1024
@@ -49,39 +128,44 @@ def reference_candidates(hint):
     }
 
 
-def reference_summary(current, hint):
-    lines = [hint.origin, 'Suggestions from an external reference file; not verified against the book.',
-             'Use a reference button for each field you want to replace, or edit the fields below.',
-             'Save metadata applies the displayed fields. Cancel leaves the book unchanged.', '',
-             'Title and authors apply to every edition of this work. Saved quotations keep their original metadata.', '',
-             'Current catalog metadata:', f'Title: {current.title}',
-             'Authors: ' + ('; '.join(current.authors) or 'Unknown'),
-             f'Language: {current.language or "Unknown"}',
-             f'Edition: {current.edition or "Unknown"}',
-             f'Volume: {current.volume or "Unknown"}', '', 'Reference suggestions:']
+def reference_summary(current, hint, *, translate=None):
+    tr = translate or dialog_translator(None, {})
+    lines = [hint.origin, tr('Suggestions from an external reference file; not verified against the book.'),
+             tr('Use a reference button for each field you want to replace, or edit the fields below.'),
+             tr('Save metadata applies the displayed fields. Cancel leaves the book unchanged.'), '',
+             tr('Title and authors apply to every edition of this work. Saved quotations keep their original metadata.'), '',
+             tr('Current catalog metadata:'), tr('Title: {value}', value=current.title),
+             tr('Authors: {value}', value='; '.join(current.authors) or tr('Unknown')),
+             tr('Language: {value}', value=current.language or tr('Unknown')),
+             tr('Edition: {value}', value=current.edition or tr('Unknown')),
+             tr('Volume: {value}', value=current.volume or tr('Unknown')), '', tr('Reference suggestions:')]
     for key, values in reference_candidates(hint).items():
-        lines.append(key.capitalize() + ': ' + (' | '.join(values) if values else 'Not supplied'))
+        lines.append(tr(key.capitalize()) + ': ' + (' | '.join(values) if values else tr('Not supplied')))
     if hint.unsupported_fields:
-        lines.extend(('', 'Fields not stored in this catalog: ' + ', '.join(hint.unsupported_fields)))
+        lines.extend(('', tr('Fields not stored in this catalog: ') + ', '.join(hint.unsupported_fields)))
     if hint.warnings:
-        lines.extend(('', 'Review notes:', *hint.warnings))
+        lines.extend(('', tr('Review notes:'), *hint.warnings))
     return '\n'.join(lines)
 
 
 class ReferenceMetadataDialog(MetadataDialog):
     """Keep current values until a named reference button explicitly applies a field."""
     def __init__(self, parent, current, hint, *, save, executor):
+        tr = dialog_translator(parent, _UK)
         self.reference_controls = []
         self.current = current
-        wx.Dialog.__init__(self, parent, title='Review reference metadata', size=(760, 700))
+        wx.Dialog.__init__(self, parent, title=tr('Review reference metadata'), size=(760, 700))
         self._initialize_metadata_state(parent, save=save, executor=executor)
+        self.tr = tr
         outer = wx.BoxSizer(wx.VERTICAL)
         form = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
         form.SetScrollRate(0, 12)
         layout = wx.BoxSizer(wx.VERTICAL)
-        preview = wx.TextCtrl(form, value=reference_summary(current, hint),
+        preview_label = tr('Reference review: current values, suggestions and unsupported fields')
+        layout.Add(wx.StaticText(form, label=preview_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        preview = wx.TextCtrl(form, value=reference_summary(current, hint, translate=tr),
                               style=wx.TE_READONLY | wx.TE_MULTILINE)
-        preview.SetName('Reference review: current values, suggestions and unsupported fields')
+        preview.SetName(preview_label)
         preview.SetMinSize((-1, 150))
         layout.Add(preview, 0, wx.EXPAND | wx.ALL, 8)
         self.reference_controls.append(preview)
@@ -93,21 +177,25 @@ class ReferenceMetadataDialog(MetadataDialog):
             ('edition', 'Edition; leave blank if unknown', current.edition or '', False),
             ('volume', 'Volume; leave blank if unknown', current.volume or '', False),
         ):
+            label = tr(label)
             layout.Add(wx.StaticText(form, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
             target = wx.TextCtrl(form, value=value, style=wx.TE_MULTILINE if multiline else 0)
             target.SetName(label)
             if multiline:
                 target.SetMinSize((-1, 85))
             self.fields[key] = target
+            layout.Add(target, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             values = candidates[key]
             if values:
+                candidate_label = tr('Reference {field} candidates; full values are in Reference review', field=tr(key))
+                layout.Add(wx.StaticText(form, label=candidate_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
                 row = wx.BoxSizer(wx.HORIZONTAL)
                 choice = wx.Choice(form, choices=[
                     f'{i + 1}: ' + ' '.join(item.split())[:160] for i, item in enumerate(values)])
-                choice.SetName(f'Reference {key} candidates; full values are in Reference review')
+                choice.SetName(candidate_label)
                 choice.SetSelection(0)
-                button = wx.Button(form, label=f'Use reference {key}')
-                button.SetName(f'Use reference {key}')
+                button = wx.Button(form, label=tr('Use reference {field}', field=tr(key)))
+                button.SetName(tr('Use reference {field}', field=tr(key)))
 
                 def apply(event, *, candidate=choice, candidates=values, field=target):
                     index = candidate.GetSelection()
@@ -121,18 +209,20 @@ class ReferenceMetadataDialog(MetadataDialog):
                 row.Add(button, 0)
                 layout.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
                 self.reference_controls.extend((choice, button))
-            layout.Add(target, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         form.SetSizer(layout)
         form.FitInside()
         outer.Add(form, 1, wx.EXPAND)
+        outer.Add(wx.StaticText(self, label=tr('Metadata save status')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('Metadata save status')
+        self.status.SetName(tr('Metadata save status'))
         self.status.SetMinSize((-1, 60))
         outer.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        self.save_button = wx.Button(self, wx.ID_SAVE, '&Save metadata')
+        self.save_button = wx.Button(self, wx.ID_SAVE, tr('&Save metadata'))
+        self.save_button.SetName(accessible_caption(tr('&Save metadata')))
         self.save_button.SetDefault()
-        self.cancel_button = wx.Button(self, wx.ID_CANCEL, '&Cancel')
+        self.cancel_button = wx.Button(self, wx.ID_CANCEL, tr('&Cancel'))
+        self.cancel_button.SetName(accessible_caption(tr('&Cancel')))
         self.save_button.Bind(wx.EVT_BUTTON, self.on_save)
         buttons.Add(self.save_button, 0, wx.ALL, 8)
         buttons.Add(self.cancel_button, 0, wx.ALL, 8)
@@ -160,7 +250,7 @@ class ReferenceMetadataDialog(MetadataDialog):
         except (ValueError, UnicodeError):
             return super().on_save(event)
         if after == before:
-            self.status.SetValue('No metadata changes selected. Use a reference button, edit a field, or Cancel.')
+            self.status.SetValue(self.tr('No metadata changes selected. Use a reference button, edit a field, or Cancel.'))
             self.status.SetFocus()
             return
         super().on_save(event)
@@ -186,6 +276,7 @@ def _same_book(frame, library, workspace, panel, selection):
 
 def import_reference_metadata(frame):
     """Preview a reference file, choose one record, then use the existing guarded save."""
+    tr = dialog_translator(frame, _UK)
     try:
         _idle(frame)
         workspace = frame._workspace()
@@ -200,7 +291,7 @@ def import_reference_metadata(frame):
         if identity is None:
             raise ValueError('Select a book in Books and Collections first.')
         current = library.edition_metadata(workspace, identity)
-        dialog = wx.FileDialog(frame, 'Choose reference metadata for the selected book',
+        dialog = wx.FileDialog(frame, tr('Choose reference metadata for the selected book'),
             wildcard='RIS (*.ris)|*.ris|CSL-JSON (*.json)|*.json', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if dialog.ShowModal() != wx.ID_OK:
@@ -219,15 +310,16 @@ def import_reference_metadata(frame):
         def done(hints):
             if (not _same_book(frame, library, workspace, panel, selection)
                     or frame.cancel_event.is_set()):
-                frame.report('Reference preview discarded because the book selection changed or the operation was cancelled.')
+                frame.report(tr('Reference preview discarded because the book selection changed or the operation was cancelled.'))
                 return
             if not hints:
-                frame.report('No reference records found. The book was not changed.')
+                frame.report(tr('No reference records found. The book was not changed.'))
                 return
             chooser = wx.SingleChoiceDialog(frame,
-                'Choose a reference to review for the selected book. Nothing is saved yet.',
-                'Reference records', [f'Record {h.record_number}: ' +
-                    (' '.join(h.titles[0].split())[:140] if h.titles else 'Title not supplied') for h in hints])
+                tr('Choose a reference to review for the selected book. Nothing is saved yet.'),
+                tr('Reference records'), [tr('Record {number}: {title}', number=h.record_number,
+                    title=' '.join(h.titles[0].split())[:140] if h.titles else tr('Title not supplied')) for h in hints])
+            localize_dialog_buttons(chooser, frame, wx)
             try:
                 if chooser.ShowModal() != wx.ID_OK:
                     panel.books.SetFocus()
@@ -248,31 +340,34 @@ def import_reference_metadata(frame):
             try:
                 if review.ShowModal() == wx.ID_OK:
                     if panel.refresh(selection=selection):
-                        panel.status.SetValue('Reviewed reference metadata saved. Search again to use the updated metadata.')
+                        panel.status.SetValue(tr('Reviewed reference metadata saved. Search again to use the updated metadata.'))
                     else:
-                        panel.status.SetValue('Reviewed reference metadata saved. Refresh Books and Collections to view it.')
+                        panel.status.SetValue(tr('Reviewed reference metadata saved. Refresh Books and Collections to view it.'))
                     panel.status.SetFocus()
                 else:
                     panel.books.SetFocus()
             finally:
                 review.Destroy()
 
-        frame.run_job('Reading reference metadata',
-            lambda: read_reference_file(path, format=format, cancelled=frame.cancel_event.is_set), done)
+        frame.run_job(tr('Reading reference metadata'),
+            lambda: read_reference_file(path, format=format, cancelled=frame.cancel_event.is_set), done,
+            lambda error: frame.report(tr('Reference metadata was not imported: {detail}', detail=tr(str(error)))))
     except Exception as exc:
-        frame.report(f'Reference metadata was not imported: {exc}')
+        frame.report(tr('Reference metadata was not imported: {detail}', detail=tr(str(exc))))
 
 
 def export_bibliography(frame):
     """Export a selected catalog scope without requiring quotations or topic membership."""
+    tr = dialog_translator(frame, _UK)
     try:
         _idle(frame)
         workspace = frame._workspace()
         library = frame.library
         collections = library.collections(workspace)
-        choices = ['All books in this library'] + [
-            f'Collection {i + 1}: {name}' for i, (_, name) in enumerate(collections)]
-        chooser = wx.SingleChoiceDialog(frame, 'Choose which books to include.', 'Export bibliography', choices)
+        choices = [tr('All books in this library')] + [
+            tr('Collection {number}: {name}', number=i + 1, name=name) for i, (_, name) in enumerate(collections)]
+        chooser = wx.SingleChoiceDialog(frame, tr('Choose which books to include.'), tr('Export bibliography'), choices)
+        localize_dialog_buttons(chooser, frame, wx)
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
@@ -282,7 +377,7 @@ def export_bibliography(frame):
             collection = None if index == 0 else collections[index - 1][0]
         finally:
             chooser.Destroy()
-        dialog = wx.FileDialog(frame, 'Save bibliography', defaultFile='bibliography.json',
+        dialog = wx.FileDialog(frame, tr('Save bibliography'), defaultFile='bibliography.json',
             wildcard='CSL-JSON (*.json)|*.json|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib',
             style=wx.FD_SAVE)
         try:
@@ -323,19 +418,21 @@ def export_bibliography(frame):
         def done(result):
             if _current_scope(frame, library, workspace):
                 frame.report(export_completion(
-                    'Bibliography exported with known catalog metadata and separate editions.', result))
+                    tr('Bibliography exported with known catalog metadata and separate editions.'), result))
 
-        frame.run_job('Exporting bibliography', operation, done)
+        frame.run_job(tr('Exporting bibliography'), operation, done,
+            lambda error: frame.report(tr('Bibliography was not exported: {detail}', detail=tr(str(error)))))
     except Exception as exc:
-        frame.report(f'Bibliography was not exported: {exc}')
+        frame.report(tr('Bibliography was not exported: {detail}', detail=tr(str(exc))))
 
 
 def export_research_outline(frame):
+    tr = dialog_translator(frame, _UK)
     try:
         _idle(frame)
         workspace, topic = frame._topic()
         library = frame.library
-        dialog = wx.FileDialog(frame, 'Export active topic and its nonarchived subtopics',
+        dialog = wx.FileDialog(frame, tr('Export active topic and its nonarchived subtopics'),
             defaultFile='research-outline.md', wildcard='Markdown (*.md)|*.md',
             style=wx.FD_SAVE)
         try:
@@ -371,11 +468,12 @@ def export_research_outline(frame):
         def done(result):
             if frame.library is library and frame.active == (workspace, topic):
                 frame.report(export_completion(
-                    'Research outline exported with active subtopics, verified quotations and separate research notes.', result))
+                    tr('Research outline exported with active subtopics, verified quotations and separate research notes.'), result))
 
-        frame.run_job('Exporting verified research outline', operation, done)
+        frame.run_job(tr('Exporting verified research outline'), operation, done,
+            lambda error: frame.report(tr('Research outline was not exported: {detail}', detail=tr(str(error)))))
     except Exception as exc:
-        frame.report(f'Research outline was not exported: {exc}')
+        frame.report(tr('Research outline was not exported: {detail}', detail=tr(str(exc))))
 
 
 def install_academic_actions(frame):

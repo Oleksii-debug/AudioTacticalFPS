@@ -1,0 +1,67 @@
+{
+  "base_commit": "8d86237b82973dd808a990c49efa3949ddb029ea",
+  "finding": "Independent review reproduced three obsolete native error messages after busy/Stop/new draft and one obsolete worker error after a new unapplied draft.",
+  "status": "DONE_SOURCE_CORRECTION",
+  "baseline": {
+    "failed": 4,
+    "passed": 0,
+    "deselected": 72,
+    "exit_code": 1,
+    "raw": [
+      "feedback-before.log",
+      "feedback-before.xml"
+    ]
+  },
+  "change": "Outer native errors require full modal ownership. Optional UI-only delivery_current follows original session close/settlement/changed, before any result/error callback. Worker still_current never reads native fields.",
+  "source_gate": {
+    "passed": 239,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "complete_modules": {
+      "tests.test_transcription_subtitles": 51,
+      "tests.test_transcription_subtitle_safety": 46,
+      "tests.ui.test_transcription_subtitle_editor": 76,
+      "tests.test_res07_transcript_consistency": 17,
+      "tests.ui.test_transcription_dialog": 49
+    },
+    "elapsed_seconds": 2.51
+  },
+  "source_sha256": {
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": "c8231ecb27b7c8882204637a10b9a9444a987033fab5b2d38b3babca76fc6eeb",
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "4a0fbcf0c2441e8b429ac88a5a8005744cb09bef324fa3e199f246726491bbf9",
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": "ddfd8f660578439ac00b3f9c5285d0ebafb974dda013c7170b8bd043e7d0b20e",
+    "carr-library/tests/ui/test_transcription_dialog.py": "8196b7ed87928225055added91dc832f61b8ba050c0ba15c777292f9e3153666"
+  },
+  "combined_expectation": {
+    "modules": 15,
+    "cases": 791,
+    "counts_file": "feedback-combined-expected-modules.json",
+    "status": "NOT_RUN_BY_THIS_WORKER",
+    "later_backend_composition": "PR3763 and its added cases are not included."
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux",
+    "additional_dependencies": []
+  },
+  "preserved_history": [
+    "Original six-file wrong-source outputs and two source-admission FAIL remain unchanged.",
+    "Prior228PASS and source manifest remain historical.",
+    "All four review FAIL preserved; no relaxation of source or close requirements."
+  ],
+  "limits": [
+    "Native wx/NVDA NOT_RUN",
+    "No model inference, full application build/install or whole-plan closure claim",
+    "No remote/workflow/control changes"
+  ],
+  "evidence_sha256": {
+    "feedback-before.log": "01eb64bf67d84918daf570a061826d151feda5d01716036b2fd25df4ea476665",
+    "feedback-before.xml": "94c0bc90a35acfa0ae6101d4bb75fcc66ab96808a63d7f6b588fba0901bf0336",
+    "feedback-source.log": "2a29ca45b081d5208bd4596829cd7842d43ee1b9e410e5172c2f9f52e48a88fb",
+    "feedback-source.xml": "4a8f0aa6ae005d2380f3c5bc0408af97a5b8d0c2c0a0ae6cf957728caefe4412",
+    "feedback-source-command.txt": "23e4cf72412f627c541f794faa2309b2432163db12f99d0d6cd0c31940d4b28d",
+    "feedback-combined-expected-modules.json": "e71d02cc8f660848385b47eea63f6dea6e44573cf5cf0e70b77e6fd4157050ea",
+    "independent-review-8d.json": "0f7bc4f8dc6f5531314c0f2a60958aa77cd55af4cba7ce62002041c3d7ba6373"
+  }
+}

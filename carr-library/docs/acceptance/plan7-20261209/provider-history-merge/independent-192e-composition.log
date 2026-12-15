@@ -1,0 +1,64 @@
+RUN: required suite: tests/storage/test_backup_merge_provider_history.py
+RUN: required suite: tests/storage/test_backup_merge_provider_history_diagnostics.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4ca8aa46f3b6/res06-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4ca8aa46f3b6/plan7-provider-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first] PASSED [ 50%]
+tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second] PASSED [100%]
+
+- generated xml file: /dev/shm/plan7-merge-review-4ca8-runtime/carr-ci-_2qu3tyk/junit.xml -
+============================= slowest 5 durations ==============================
+1.20s call     tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second]
+1.19s call     tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first]
+0.01s setup    tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first]
+0.01s setup    tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second]
+0.00s teardown tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second]
+============================== 2 passed in 3.43s ===============================
+PASS: tests/storage/test_backup_merge_provider_history_diagnostics.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.82
+RUN: required suite: tests/storage/test_backup_merge_provider_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4ca8aa46f3b6/res06-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4ca8aa46f3b6/plan7-provider-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[first] PASSED [ 50%]
+tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second] PASSED [100%]
+
+- generated xml file: /dev/shm/plan7-merge-review-4ca8-runtime/carr-ci-vholxk_9/junit.xml -
+============================= slowest 5 durations ==============================
+0.98s call     tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[first]
+0.86s call     tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second]
+0.47s setup    tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[first]
+0.39s setup    tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second]
+0.00s teardown tests/storage/test_backup_merge_provider_preferences.py::test_real_merge_preserves_both_preference_versions_and_requires_reconnection[second]
+============================== 2 passed in 3.45s ===============================
+PASS: tests/storage/test_backup_merge_provider_preferences.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.83
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4ca8aa46f3b6/res06-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4ca8aa46f3b6/plan7-provider-composed/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first] PASSED [ 20%]
+tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second] PASSED [ 40%]
+tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[review] PASSED [ 60%]
+tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[result] PASSED [ 80%]
+tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[plan] PASSED [100%]
+
+- generated xml file: /dev/shm/plan7-merge-review-4ca8-runtime/carr-ci-usw99m5s/junit.xml -
+============================= slowest 5 durations ==============================
+2.27s call     tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second]
+2.18s call     tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first]
+1.00s call     tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[plan]
+0.93s call     tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[review]
+0.93s call     tests/storage/test_backup_merge_provider_history.py::test_same_provider_identity_cannot_select_contradictory_review_result_or_plan[result]
+============================== 5 passed in 11.26s ==============================
+PASS: tests/storage/test_backup_merge_provider_history.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.61
+Required suites complete: 3; passed=3; failed=0

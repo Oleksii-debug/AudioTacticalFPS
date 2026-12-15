@@ -1,0 +1,104 @@
+{"correction": "existing temporary-directory environment only; original resource policies unchanged", "temporary_base": "/dev/shm/resonance-4f0c-source", "free_bytes_before": 5171404800, "head_before": "7214c1987747c2438178145e3352c47643195683", "source": "current root composed worktree including receiver442df18a1", "command": ["/workspace/scratch/04e260502900/plan6-schema-venv/bin/python", "-B", "scripts/ci_check.py", "--jobs", "1", "tests/e2e/test_notebook_research_workflow.py", "tests/e2e/test_epub_reading_desk.py", "tests/e2e/test_extended_document_workflows.py"]}
+RUN: required suite: tests/e2e/test_notebook_research_workflow.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore PASSED [  8%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_topic_restore_reopens_original_quotes_notes_tags_and_searches PASSED [ 16%]
+tests/e2e/test_notebook_research_workflow.py::test_phrase_fields_and_exact_tag_only_search_stay_in_one_library PASSED [ 25%]
+tests/e2e/test_notebook_research_workflow.py::test_equal_evidence_ids_in_different_topics_remain_distinct PASSED [ 33%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_parent_hides_descendants_until_explicitly_included PASSED [ 41%]
+tests/e2e/test_notebook_research_workflow.py::test_fresh_navigation_reloads_note_tags_path_and_archive_authorization PASSED [ 50%]
+tests/e2e/test_notebook_research_workflow.py::test_current_metadata_edits_preserve_historical_notebook_citations PASSED [ 58%]
+tests/e2e/test_notebook_research_workflow.py::test_cancellation_and_finite_deadlines_apply_to_search_and_fresh_navigation PASSED [ 66%]
+tests/e2e/test_notebook_research_workflow.py::test_source_corruption_fails_instead_of_returning_a_partial_notebook PASSED [ 75%]
+tests/e2e/test_notebook_research_workflow.py::test_revoked_pdf_review_blocks_full_and_fresh_notebook_results PASSED [ 83%]
+tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages PASSED [ 91%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_library_is_not_enabled_by_the_archived_topic_option PASSED [100%]
+
+- generated xml file: /dev/shm/resonance-4f0c-source/carr-ci-s7lxxelv/junit.xml -
+============================= slowest 5 durations ==============================
+4.48s call     tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages
+2.03s call     tests/e2e/test_notebook_research_workflow.py::test_revoked_pdf_review_blocks_full_and_fresh_notebook_results
+0.17s call     tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore
+0.17s setup    tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages
+0.10s setup    tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore
+============================== 12 passed in 8.59s ==============================
+PASS: tests/e2e/test_notebook_research_workflow.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.99
+RUN: required suite: tests/e2e/test_epub_reading_desk.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified PASSED [100%]
+
+- generated xml file: /dev/shm/resonance-4f0c-source/carr-ci-aj2rfe_o/junit.xml -
+============================= slowest 5 durations ==============================
+0.55s call     tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified
+0.00s setup    tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified
+0.00s teardown tests/e2e/test_epub_reading_desk.py::test_epub_desk_bookmark_resume_round_trip_keeps_logical_source_unverified
+============================== 1 passed in 1.05s ===============================
+PASS: tests/e2e/test_epub_reading_desk.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.31
+RUN: required suite: tests/e2e/test_extended_document_workflows.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments0] PASSED [  2%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments1] PASSED [  5%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments2] PASSED [  8%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments3] PASSED [ 11%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_does_not_open_a_library_or_native_runtime PASSED [ 13%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.html] PASSED [ 16%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.md] PASSED [ 19%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.eml] PASSED [ 22%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.fb2] PASSED [ 25%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.fb3] PASSED [ 27%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.odt] PASSED [ 30%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.ods] PASSED [ 33%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.odp] PASSED [ 36%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.pptx] PASSED [ 38%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.xlsx] PASSED [ 41%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[utf-16] PASSED [ 44%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[utf-32] PASSED [ 47%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[cp1251] PASSED [ 50%]
+tests/e2e/test_extended_document_workflows.py::test_long_xml_paragraph_import_is_readable_without_character_loss PASSED [ 52%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.htm] PASSED [ 55%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.xhtml] PASSED [ 58%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.markdown] PASSED [ 61%]
+tests/e2e/test_extended_document_workflows.py::test_mixed_document_batch_pause_reopen_and_backup_preserve_exact_sources PASSED [ 63%]
+tests/e2e/test_extended_document_workflows.py::test_exact_reimport_adds_membership_and_conflicting_metadata_does_not_publish PASSED [ 66%]
+tests/e2e/test_extended_document_workflows.py::test_changed_planned_document_is_rejected_before_retention PASSED [ 69%]
+tests/e2e/test_extended_document_workflows.py::test_damaged_retained_original_invalidates_existing_preview_and_reader PASSED [ 72%]
+tests/e2e/test_extended_document_workflows.py::test_unsafe_archive_does_not_publish_searchable_text PASSED [ 75%]
+tests/e2e/test_extended_document_workflows.py::test_cancelled_extended_import_can_resume_same_identity PASSED [ 77%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.html] PASSED [ 80%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.eml] PASSED [ 83%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.pptx] PASSED [ 86%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.xlsx] PASSED [ 88%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.odt] PASSED [ 91%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.fb3] PASSED [ 94%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.pptx] PASSED [ 97%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.xlsx] PASSED [100%]
+
+- generated xml file: /dev/shm/resonance-4f0c-source/carr-ci-4kyyv172/junit.xml -
+============================= slowest 5 durations ==============================
+1.69s call     tests/e2e/test_extended_document_workflows.py::test_mixed_document_batch_pause_reopen_and_backup_preserve_exact_sources
+0.98s call     tests/e2e/test_extended_document_workflows.py::test_exact_reimport_adds_membership_and_conflicting_metadata_does_not_publish
+0.53s call     tests/e2e/test_extended_document_workflows.py::test_long_xml_paragraph_import_is_readable_without_character_loss
+0.44s call     tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.xlsx]
+0.43s call     tests/e2e/test_extended_document_workflows.py::test_unsafe_archive_does_not_publish_searchable_text
+============================= 36 passed in 13.70s ==============================
+PASS: tests/e2e/test_extended_document_workflows.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.07
+Required suites complete: 3; passed=3; failed=0
+{"exit_code": 0, "free_bytes_after": 5171404800}

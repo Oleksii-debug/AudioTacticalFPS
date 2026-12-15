@@ -460,11 +460,216 @@ def run_native(*, source_checkout=False):
     return 0
 
 
+
+def run_native_role_stems(*, source_checkout=False, language='en'):
+    """Exercise the actual Studio button, native choice and durable project."""
+    from carr_library.native_runtime import activate_bundled_runtime
+    native_handle = activate_bundled_runtime()
+    import wx
+    from tempfile import TemporaryDirectory
+    import hashlib
+    import subprocess
+    import carr_library
+    from carr_library.audio.models import digest
+    from carr_library.ui.audio_studio import AudioStudioDialog, StudioController
+    from carr_library.ui.studio_labels import studio_text
+
+    checks, errors, timers = [], [], []
+    state = {'complete': False, 'active': True}
+    deadline = monotonic() + 45
+    tr = lambda message, **values: studio_text(language, message, **values)
+
+    def check(label, condition):
+        if not condition:
+            raise AssertionError(label)
+        checks.append(label)
+        print('PASS:', label, flush=True)
+
+    def dismiss():
+        for window in wx.GetTopLevelWindows():
+            if isinstance(window, wx.Dialog) and window.IsModal():
+                window.EndModal(wx.ID_CANCEL)
+
+    class ProbeApp(wx.App):
+        def OnExceptionInMainLoop(self):
+            errors.append(traceback.format_exc())
+            print(errors[-1], flush=True)
+            dismiss()
+            return False
+
+    gui = ProbeApp(False)
+    check('actual Windows wx controls', wx.Platform == '__WXMSW__')
+    frame = wx.Frame(None, title='Synthetic role-stem controls')
+    frame.ui_language = language
+    gui.SetTopWindow(frame)
+    frame.Show()
+
+    def descendants(window):
+        pending, result = list(window.GetChildren()), []
+        while pending:
+            child = pending.pop()
+            result.append(child)
+            if len(result) > 512:
+                raise AssertionError('Unexpected Studio control inventory.')
+            pending.extend(child.GetChildren())
+        return result
+
+    def press(button):
+        check('enabled native button', isinstance(button, wx.Button) and button.IsEnabled())
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        event.SetEventObject(button)
+        check('actual native handler dispatch', button.GetEventHandler().ProcessEvent(event))
+
+    source = ('[role Ірина pan=left voice=sapi5:default]\n[role Guest pan=right]\n'
+              'Ірина: Точний текст.\nGuest: Same words.')
+    try:
+        with TemporaryDirectory(prefix='role-stem-probe-') as folder:
+            private_root = Path(folder) / 'library'
+            private_root.mkdir()
+            controller = StudioController(private_root=private_root)
+            controller.new(source, input_kind='script')
+            studio = AudioStudioDialog(frame, controller)
+            button_name = tr('Role stem channels at script cursor...')
+            buttons = [item for item in descendants(studio.dialog)
+                       if isinstance(item, wx.Button) and item.GetName() == button_name]
+            check('one named production role-stem control', len(buttons) == 1
+                  and buttons[0].GetLabel() == button_name)
+            button = buttons[0]
+
+            def named_button(label):
+                found = [item for item in descendants(studio.dialog)
+                         if isinstance(item, wx.Button) and item.GetName() == tr(label)]
+                check('one named Studio action ' + label, len(found) == 1)
+                return found[0]
+
+            def drive_choice(cancel=False):
+                current = next(role for role in controller.plan().roles if role.name == 'Ірина')
+                names = {'mono': tr('Mono: one channel'), 'stereo': tr('Stereo: two channels')}
+                other = 'stereo' if current.stem_layout == 'mono' else 'mono'
+                expected = (names[current.stem_layout], names[other])
+                choice_state = {'complete': False, 'error': None}
+                studio.script.SetInsertionPoint(controller.script.index('Ірина:') + 2)
+                studio.notebook.SetSelection(2)
+                button.SetFocus()
+                gui.Yield()
+                check('role-stem button receives native focus', wx.Window.FindFocus() is button)
+
+                def poll():
+                    try:
+                        if monotonic() >= deadline:
+                            raise TimeoutError('Native stem choice exceeded its bounded deadline.')
+                        dialogs = [window for window in wx.GetTopLevelWindows()
+                                   if isinstance(window, wx.Dialog) and window.IsModal()
+                                   and window.GetParent() is studio.dialog]
+                        if not dialogs:
+                            timers.append(wx.CallLater(20, poll))
+                            return
+                        check('one owned native role choice', len(dialogs) == 1)
+                        dialog = dialogs[0]
+                        check('localized native choice name', isinstance(dialog, wx.SingleChoiceDialog)
+                              and dialog.GetName() == tr('Channels for this role stem'))
+                        lists = [item for item in descendants(dialog) if isinstance(item, wx.ListBox)]
+                        check('exact native mono/stereo choices', len(lists) == 1
+                              and tuple(lists[0].GetStrings()) == expected)
+                        dialog.SetSelection(1)
+                        check('selected native choice retained', lists[0].GetSelection() == 1)
+                        choice_state['complete'] = True
+                        press(dialog.FindWindow(wx.ID_CANCEL if cancel else wx.ID_OK))
+                    except BaseException as error:
+                        choice_state['error'] = error
+                        dismiss()
+
+                timers.append(wx.CallLater(20, poll))
+                press(button)
+                if choice_state['error']:
+                    raise choice_state['error']
+                check('native choice returned through production handler', choice_state['complete'])
+
+            def exercise():
+                if not state['active']:
+                    return
+                try:
+                    if monotonic() >= deadline:
+                        raise TimeoutError('Native Studio did not finish the role-stem scenario.')
+                    if studio.busy:
+                        timers.append(wx.CallLater(25, exercise))
+                        return
+                    before = controller.script
+                    drive_choice(cancel=True)
+                    check('cancel leaves script and source unchanged', controller.script == before
+                          and controller.draft.source_text == source)
+                    initial = controller.plan()
+                    for layout in ('mono', 'stereo'):
+                        drive_choice()
+                        plan = controller.plan()
+                        role = next(item for item in plan.roles if item.name == 'Ірина')
+                        check('native choice changes only the selected stem', role.stem_layout == layout
+                              and role.pan == -1 and plan.scenes == initial.scenes
+                              and next(item for item in plan.roles if item.name == 'Guest') ==
+                                  next(item for item in initial.roles if item.name == 'Guest')
+                              and controller.draft.source_text == source)
+                        press(named_button('Save project'))
+                        saved = (controller.project_path is not None
+                                 and controller.project_path.is_file() and not controller.dirty)
+                        if not saved:
+                            print('Studio save status:', studio.status.GetValue(), flush=True)
+                        check('actual Studio save completed durably', saved)
+                        child = """import hashlib, json, sys
+from pathlib import Path
+import carr_library
+from carr_library.audio.models import digest
+from carr_library.ui.audio_studio import StudioController
+assert Path(carr_library.__file__).resolve().parent == Path(sys.argv[5]).resolve()
+controller = StudioController(private_root=Path(sys.argv[1]))
+controller.open(Path(sys.argv[2]))
+assert hashlib.sha256(controller.draft.source_text.encode('utf-8')).hexdigest() == sys.argv[3]
+assert digest(controller.plan().to_dict()) == sys.argv[4] and not controller.dirty
+print(json.dumps({'status': 'PASS', 'layout': next(r.stem_layout for r in controller.plan().roles if r.name == 'Ірина')}))
+"""
+                        result = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', child,
+                            str(controller.private_root), str(controller.project_path),
+                            hashlib.sha256(source.encode('utf-8')).hexdigest(), digest(plan.to_dict()),
+                            str(Path(carr_library.__file__).resolve().parent)], check=False,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            encoding='utf-8', timeout=15)
+                        if result.returncode:
+                            print('Project reopen error:', result.stderr[-4000:], flush=True)
+                        check('fresh process reopens the exact saved source and plan',
+                              result.returncode == 0 and json.loads(result.stdout) ==
+                              {'status': 'PASS', 'layout': layout})
+                    check('all imports retain the selected implementation origin',
+                          verify_implementation_origin(source=source_checkout))
+                    state['complete'] = True
+                    press(named_button('Close Audio Studio'))
+                except BaseException:
+                    errors.append(traceback.format_exc())
+                    print(errors[-1], flush=True)
+                    dismiss()
+
+            timers.append(wx.CallLater(50, exercise))
+            studio.show()
+            check('native role-stem sequence completed', state['complete'] and not errors)
+        print(json.dumps(dict(status='PASS', checks=len(checks), language=language, wx=wx.version(),
+            implementation='source' if source_checkout else 'installed', role_stem_choices='PASS',
+            cancellation='PASS', saved_project_reopen='PASS', fresh_process_reopen='PASS', native_event_dispatch='PASS',
+            keyboard='NOT_RUN', nvda='NOT_RUN', signal_rendering='NOT_RUN'), sort_keys=True), flush=True)
+    finally:
+        state['active'] = False
+        for timer in timers:
+            timer.Stop()
+        dismiss()
+        frame.Destroy()
+        gui.Yield()
+    return 0
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--source', action='store_true',
                         help='Require this checkout\'s src modules; the default requires the installed package.')
+    parser.add_argument('--role-stems', action='store_true', help='Run only the native role-stem choice and save/reopen scenario.')
+    parser.add_argument('--language', choices=('en', 'uk'), default='en')
     args = parser.parse_args()
     if not args.native or os.name != 'nt':
         print(json.dumps(dict(status='NOT_RUN', reason='An explicit native Windows run is required.',
@@ -480,6 +685,8 @@ def main():
 
     Thread(target=watchdog, name='native-effects-watchdog', daemon=True).start()
     try:
+        if args.role_stems:
+            return run_native_role_stems(source_checkout=args.source, language=args.language)
         return run_native(source_checkout=args.source)
     except BaseException as error:
         print(json.dumps(dict(status='FAIL', error=type(error).__name__ + ': ' + str(error)[:600],

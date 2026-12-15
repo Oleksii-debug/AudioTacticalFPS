@@ -212,7 +212,7 @@ def test_reading_handoff_uses_canonical_progress_title(converted, monkeypatch, i
      'Перетворені файли збережені. Не вдалося відкрити копію для читання: Зовнішній {literal} Ω / Knižnica'),
     ('uk', 'en', 'Зовнішній {literal} Ω / Knižnica',
      'Converted files were kept. The reading copy could not open: Зовнішній {literal} Ω / Knižnica'),
-])
+], ids=['cancel-en-to-uk', 'cancel-uk-to-en', 'literal-en-to-uk', 'literal-uk-to-en'])
 def test_deferred_reading_handoff_error_uses_delivery_language(
         converted, monkeypatch, initial, delivery, diagnostic, expected):
     frame, results, originals, messages = converted
@@ -230,3 +230,167 @@ def test_deferred_reading_handoff_error_uses_delivery_language(
     assert all(path.read_bytes() == raw for path, raw in before.items())
     assert all(path.read_bytes() == raw for path, raw in originals.items())
     assert not (frame.library.root / 'narration-projects').exists()
+
+
+@pytest.mark.parametrize('initial,delivery', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('boundary', ['prepare', 'reader'])
+@pytest.mark.parametrize('interruption', ['workspace', 'cancelled'])
+def test_queued_reading_handoff_refusal_uses_delivery_language(
+        converted, monkeypatch, initial, delivery, boundary, interruption):
+    from carr_library.ui import narration_editor
+    frame, results, originals, messages = converted
+    frame.ui_language = initial
+    pending = []
+    monkeypatch.setattr(ui, 'choose_completed_document', lambda *args, **kwargs: 0)
+    monkeypatch.setattr(narration_editor, 'open_narration_editor',
+                        lambda *args, **kwargs: pytest.fail('A retired handoff opened the reader.'))
+    frame.run_job = lambda title, operation, **callbacks: pending.append((operation, callbacks))
+    before = {path: path.read_bytes() for result in results
+              for path in (result.path, result.report_path)}
+    ui.open_completed_documents(frame, results, library=frame.library, active=frame.active)
+    assert len(pending) == 1 and not messages
+    operation, callbacks = pending[0]
+    project = operation() if boundary == 'reader' else None
+    if interruption == 'workspace':
+        frame.active = (frame.library.create_workspace('Changed while queued'), None)
+    else:
+        frame.cancel_event.set()
+    if boundary == 'reader':
+        frame.ui_language = delivery
+    trigger = operation if boundary == 'prepare' else lambda: callbacks['done'](project)
+    with pytest.raises(ValueError if interruption == 'workspace' else InterruptedError) as refused:
+        trigger()
+    # A worker may fail before the UI changes language, then deliver later.
+    frame.ui_language = delivery
+    callbacks['failed'](refused.value)
+    diagnostic = ('The library changed. Open the reading copy again.' if interruption == 'workspace'
+                  else 'Opening the reading copy was cancelled.')
+    expected = ('Converted files were kept. The reading copy could not open: ' + diagnostic
+                if delivery == 'en' else
+                'Перетворені файли збережені. Не вдалося відкрити копію для читання: '
+                + ('Бібліотека змінилася. Відкрийте копію для читання знову.'
+                   if interruption == 'workspace' else 'Відкриття копії для читання скасовано.'))
+    assert messages == [expected]
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+    assert all(path.read_bytes() == raw for path, raw in originals.items())
+    assert not (frame.library.root / 'narration-projects').exists()
+
+
+@pytest.mark.parametrize('initial,delivery,expected', [
+    ('uk', 'en', 'The library changed. Open the reading copy again.'),
+    ('en', 'uk', 'Бібліотека змінилася. Відкрийте копію для читання знову.'),
+], ids=['uk-to-en', 'en-to-uk'])
+def test_queued_reading_handoff_keeps_open_reader_guard_in_its_display_language(
+        converted, monkeypatch, initial, delivery, expected):
+    from carr_library.ui import narration_editor
+    from carr_library.ui.narration_editor_labels import editor_translator, status_text
+    frame, results, originals, messages = converted
+    frame.ui_language = initial
+    pending = []
+    opened = []
+    monkeypatch.setattr(ui, 'choose_completed_document', lambda *args, **kwargs: 0)
+    frame.run_job = lambda title, operation, **callbacks: pending.append((operation, callbacks))
+
+    def editor(parent, store, project, *, guard, on_ready):
+        guard()
+        tr = editor_translator(parent)
+        frame.active = (frame.library.create_workspace('Changed in the open reader'), None)
+        with pytest.raises(ValueError) as refused:
+            guard()
+        assert str(refused.value) == 'The library changed. Open the reading copy again.'
+        opened.append(status_text(tr, str(refused.value)))
+
+    monkeypatch.setattr(narration_editor, 'open_narration_editor', editor)
+    ui.open_completed_documents(frame, results, library=frame.library, active=frame.active)
+    operation, callbacks = pending[0]
+    project = operation()
+    frame.ui_language = delivery
+    callbacks['done'](project)
+    assert opened == [expected] and not messages
+    assert all(path.read_bytes() == raw for path, raw in originals.items())
+    assert not (frame.library.root / 'narration-projects').exists()
+
+
+# Deterministic Stop injection after actual bounded filesystem reads.
+@pytest.mark.parametrize('which', ['text', 'report'])
+def test_completed_reading_copy_stops_during_real_read_and_retries(tmp_path, monkeypatch, which):
+    from contextlib import contextmanager
+    from carr_library.conversion import service
+    source = tmp_path / 'Оригінал.txt'
+    raw = ('Ґанок і бібліотека. Knižnica.\r\n' * 30000).encode('utf-8')
+    source.write_bytes(raw)
+    output = tmp_path / 'Готові тексти'
+    output.mkdir()
+    result = ConversionService(output, input_roots=(source,)).extract(source, 'reading.txt')
+    before = {path: path.read_bytes() for path in (source, result.path, result.report_path)}
+    real_reader = service.verified_reader
+    stop = Event()
+    reads = []
+    target = result.path if which == 'text' else result.report_path
+
+    @contextmanager
+    def observed(path, **kwargs):
+        with real_reader(path, **kwargs) as stream:
+            if path != target:
+                yield stream
+                return
+            class Reader:
+                def read(self, size):
+                    block = stream.read(size)
+                    reads.append(size)
+                    stop.set()
+                    # If receipt validation also fails, Stop at the actual
+                    # read settlement must retain priority over classification.
+                    if which == 'report':
+                        return b'X' + block[1:]
+                    return block
+            yield Reader()
+
+    monkeypatch.setattr(service, 'verified_reader', observed)
+    with pytest.raises(InterruptedError):
+        service.read_completed_text(result, cancelled=stop.is_set)
+    assert len(reads) == 1 and 0 < reads[0] <= 65536
+    assert all(path.read_bytes() == value for path, value in before.items())
+    monkeypatch.setattr(service, 'verified_reader', real_reader)
+    stop.clear()
+    assert service.read_completed_text(result, cancelled=stop.is_set) == raw.decode('utf-8')
+    assert all(path.read_bytes() == value for path, value in before.items())
+
+
+def test_conversion_hash_pre_cancel_and_eof_stop_do_not_read_or_accept(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from carr_library.conversion import service
+    path = tmp_path / 'Дані.txt'
+    raw = b'abc' * 400000
+    path.write_bytes(raw)
+    real_reader = service.verified_reader
+    stop = Event()
+    reads = []
+    opened = []
+
+    @contextmanager
+    def observed(selected, **kwargs):
+        opened.append(selected)
+        with real_reader(selected, **kwargs) as stream:
+            class Reader:
+                def read(self, size):
+                    reads.append(size)
+                    block = stream.read(size)
+                    if not block:
+                        stop.set()
+                    return block
+            yield Reader()
+
+    monkeypatch.setattr(service, 'verified_reader', observed)
+    stop.set()
+    with pytest.raises(InterruptedError):
+        service._hash(path, stop.is_set)
+    assert not opened and not reads
+    stop.clear()
+    with pytest.raises(InterruptedError):
+        service._hash(path, stop.is_set)
+    assert opened == [path] and len(reads) == 3
+    assert path.read_bytes() == raw
+    monkeypatch.setattr(service, 'verified_reader', real_reader)
+    stop.clear()
+    assert service._hash(path, stop.is_set) == sha256(raw).hexdigest()

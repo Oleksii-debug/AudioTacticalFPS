@@ -1,0 +1,153 @@
+{
+  "schema": "resonance-final-source-composition/1",
+  "status": "SOURCE_CONVERGENCE_REVIEWED_WINDOWS_QUALIFICATION_PENDING",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "frozen_receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "latest_receiver": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "common_ancestor": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "canonical_resolution": {
+    "tree": "02eac812a261e63403a6c6ba859fc713aa3ee8ec",
+    "parents": [
+      "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "c03bda07538abcb40fefd5f7d52c33bffacfab98"
+    ],
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "resolved_conflicts": 234,
+    "changed_paths_from_receiver": 698,
+    "runtime_diff_from_receiver": [],
+    "review_report_path": "carr-library/docs/acceptance/resonance-canonical-convergence-20261210/merge-review.json"
+  },
+  "later_receiver_normal_merge": {
+    "local_preview_commit": "cb67b7e4270f9b760a07d94555dd6ba4191aae8b",
+    "original_tree": "02eac812a261e63403a6c6ba859fc713aa3ee8ec",
+    "base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "latest_receiver": "7e91ebe044d8d2e517700e56a521181e749d6195",
+    "returncode": 0,
+    "result_tree": "14739cbd4b5d3c90b6bf9bdcb9ed66d77fba44f6"
+  },
+  "later_receiver_merge_conflicts": 0,
+  "owner_refresh_preparation": {
+    "schema_version": 1,
+    "status": "PREPARED_AWAITING_FINAL_APPLICATION_COMMIT",
+    "application_branch": "resonance/res14-owner-local-current-8780-20261210-final",
+    "controller_branch": "resonance/res14-owner-bootstrap-qualified-current-8780-20261210-final",
+    "files": [
+      {
+        "path": ".github/workflows/res14-owner-local-package.yml",
+        "replacement_file": "/workspace/scratch/6f8cfb1a8034/owner-refresh-prepared/application/.github/workflows/res14-owner-local-package.yml",
+        "sha256": "1b62e7c3af9976b2ad91343cdc3209f237085088d52b9efe507a8689c83ea4fc",
+        "accepted_source_commit": "6610a824b7d027b2415f38c6898e272ac62e2383",
+        "accepted_source_blob": "0f6050c981765fdcba1bfa9bc3532e636c51adad",
+        "scope": "new application branch admission and stale application/run defaults cleared; all accepted job bodies preserved"
+      },
+      {
+        "path": ".github/workflows/res14-owner-bootstrap.yml",
+        "replacement_file": "/workspace/scratch/6f8cfb1a8034/owner-refresh-prepared/application/.github/workflows/res14-owner-bootstrap.yml",
+        "sha256": "6c0680a347683f3a18de6313994668a6e3def115640783c2f1d557812c99738f",
+        "accepted_source_commit": "6610a824b7d027b2415f38c6898e272ac62e2383",
+        "accepted_source_blob": "108bf72d367bafffb45a7218faaa992c17a43d3c",
+        "scope": "Accepted6610 bodies plus all7e91 sparse-source branch/filter/source-inventory/test-selector additions; new app branch and cleared stale application/run defaults."
+      },
+      {
+        "path": "carr-library/scripts/windows_owner_semantic_smoke.py",
+        "replacement_file": "/workspace/scratch/6f8cfb1a8034/owner-refresh-prepared/application/carr-library/scripts/windows_owner_semantic_smoke.py",
+        "sha256": "1a4e43766a06b223fc0baebfb3c38b092ff81b2ee0a52818d450c44f83cfbd00",
+        "accepted_source_commit": "6610a824b7d027b2415f38c6898e272ac62e2383",
+        "accepted_source_blob": "24274e46860303b9c6976eb0b1b43f3f58923a07",
+        "scope": "accepted body unchanged"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_semantic_qualification.py",
+        "replacement_file": "/workspace/scratch/6f8cfb1a8034/owner-refresh-prepared/application/carr-library/tests/packaging/test_owner_semantic_qualification.py",
+        "sha256": "3bc652c14dd79dbdb6073b00ca08f368c317f359c3fe2abe7b99c12749504395",
+        "accepted_source_commit": "6610a824b7d027b2415f38c6898e272ac62e2383",
+        "accepted_source_blob": "b9a742ba2329a48b20d788eabd1a9f4bbbc03533",
+        "scope": "accepted body unchanged"
+      }
+    ],
+    "controller_after_application_run_known": {
+      "path": ".github/workflows/res14-owner-bootstrap.yml",
+      "changes": {
+        "REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA": "NEW_APPLICATION_SHA",
+        "qualification_run default and QUALIFICATION_RUN fallback 0": "NEW_NATIVE_PREREQUISITE_RUN_ID"
+      },
+      "start_policy": "Root may publish the reviewed controller once exact application SHA and new native run ID exist; the original owner workflow admits only completed successful exact native qualification before using its artifact. Original bounded wait is retained."
+    },
+    "gates": [
+      {
+        "stage": "application source",
+        "workflow": ".github/workflows/res14-owner-bootstrap.yml",
+        "jobs": "source matrix Ubuntu+Windows",
+        "deadline_minutes": 15,
+        "trigger": "push exact new application branch",
+        "qualification": "all accepted bootstrap/core/semantic source contracts, CMD parse/decline, pinned Unicode helper"
+      },
+      {
+        "stage": "application native prerequisite",
+        "workflow": ".github/workflows/res14-owner-local-package.yml",
+        "jobs": "installed-ocr-package Windows",
+        "deadline_minutes": 125,
+        "trigger": "same push exact new application branch",
+        "qualification": "actual offline installed OCR/recovery; source-bound wheel/base; Piper Studio/restore/exports; actual NVDA/native keyboard EN+UK"
+      },
+      {
+        "stage": "owner bootstrap",
+        "workflow": ".github/workflows/res14-owner-bootstrap.yml",
+        "jobs": "owner-install Windows",
+        "deadline_minutes": 165,
+        "trigger": "push new controller branch matching existing qualified-current prefix",
+        "qualification": "accepted source/CMD/Unicode probes, exact successful prerequisite admission, first-party handoff build, actual CMD install with no host Python/Git, installed desktop/audio/three Ukrainian voices, actual outer CMD MiniLM/installed suite, unchanged twelve-file handoff"
+      },
+      {
+        "stage": "flat handoff audit",
+        "workflow": ".github/workflows/res14-owner-bootstrap.yml historical audit pattern",
+        "deadline_minutes": 12,
+        "trigger": "new exact audit branch after both runs succeed and artifact identities are frozen",
+        "qualification": "same original archive identity/CRC/source/wheel checks; copy exactly12files; evidence and guide separate"
+      }
+    ],
+    "source_admission_helpers": [
+      "scripts/windows_installed_desktop_smoke.py",
+      "scripts/windows_automatic_ocr_smoke.py",
+      "scripts/ci_check.py"
+    ],
+    "source_admission_rule": "Accepted semantic controller reads these three helpers from the selected application checkout and binds installed Python inventory/RECORD/module origins there. Do not copy stale helper bytes or weaken installed/source equality.",
+    "new_execution": "NOT_RUN",
+    "ci_dispatched": false,
+    "final_application_sha": null,
+    "new_native_run": null,
+    "new_owner_run": null,
+    "signed_release": "NOT_CLAIMED",
+    "third_party_handoff": "NONE",
+    "latest_receiver": "7e91ebe044d8d2e517700e56a521181e749d6195",
+    "latest_receiver_carry": {
+      "workflow_additions": "retained all7lines",
+      "packaging/setup_owner.py": "kept by root normal merge; no overlay replaces this file",
+      "tests/packaging/test_owner_sparse_source.py": "kept by root normal merge and selected by both source and owner jobs"
+    },
+    "validation": {
+      "accepted_body_equivalence": "PASS after exactly declared application/run/branch substitutions and7e91 sparse source additions; no other accepted job/body change",
+      "reviewed_ci_union": "ZERO intersecting paths; canonical69/source/installed/wheel controls and reviewedci_check union untouched",
+      "source_tests": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.19,
+        "scope": "accepted semantic10 + actual-Git sparse checkout1 on receiver59d with reviewedCI overlay and7e91 setup_owner/sparse-test bytes",
+        "junit": "/workspace/scratch/6f8cfb1a8034/owner-refresh-semantic-source-tests.xml",
+        "junit_sha256": "a45e647589370e2afa803e8b8b4d09e2dba6c0ba1c61406ff4cdb8e9a700c280"
+      },
+      "audit_source_blob": "87c550598b60132f966fdcb969afb9cc9bfbaecf",
+      "prepared_helpers_ast": "PASS",
+      "application_workflows_yaml": "PASS",
+      "branch_collision_check": "All3 proposed refs absent during preparation; repeat immediately before create"
+    },
+    "controller_binding_helper": "/workspace/scratch/6f8cfb1a8034/prepare-owner-refresh-controller.py",
+    "audit_binding_helper": "/workspace/scratch/6f8cfb1a8034/prepare-owner-refresh-audit.py",
+    "accepted_live_metadata": "/workspace/scratch/6f8cfb1a8034/owner-refresh-accepted-live-metadata.json",
+    "concurrency": "Application source matrix and native prerequisite use separate runners and exact immutable SHA, so start together. Owner repeats its own complete source gates and may start after the new native run ID exists; it cannot consume artifacts until that exact native run succeeds. Keep the existing65-minute admission wait; alternatively start owner after native success to avoid exhausting that finite wait. Final delivery requires source matrix, prerequisite, owner, and12-file audit outcomes."
+  },
+  "source_review": "All196 changed canonical runtime contracts reviewed; all234 explicit conflicts resolved and three nonconflicting dictionary overlaps reviewed; latest receiver98-path tail preserved by normal merge. Original source/native/quality acceptance remains scoped to its exact historical source.",
+  "whole_product_done": false,
+  "current_windows_runs": []
+}

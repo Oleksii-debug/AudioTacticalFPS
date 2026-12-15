@@ -21,6 +21,9 @@ class Control:
         assert not self.owner.closed, 'must not focus a closed reader'
         self.owner.focus = self.name
 
+    def HasFocus(self):
+        return self.owner.focus == self.name
+
     def Enable(self):
         self.enabled = True
 
@@ -145,3 +148,123 @@ def test_empty_bookmark_list_keeps_existing_guidance():
     assert calls == prompts == destroyed == []
     assert 'no page bookmarks yet' in dialog.status.value
     assert dialog.focus == 'status'
+
+
+@pytest.mark.parametrize('point', ['status', 'enable', 'focus'])
+@pytest.mark.parametrize('retirement', ['cancel', 'close'])
+def test_retired_admission_never_submits_worker(point, retirement):
+    dialog, calls, _, _, _ = reader([])
+    submitted = []
+    original_submit = dialog.executor.submit
+    dialog.executor.submit = lambda work: (submitted.append(True), original_submit(work))[1]
+    fired = False
+
+    def retire():
+        nonlocal fired
+        if not fired:
+            fired = True
+            dialog.cancelled.set()
+            if retirement == 'close':
+                dialog.closed = True
+
+    if point == 'status':
+        original = dialog.status.ChangeValue
+        dialog.status.ChangeValue = lambda value: (original(value), retire())
+    elif point == 'enable':
+        original = dialog.cancel.Enable
+        dialog.cancel.Enable = lambda: (original(), retire())
+    else:
+        dialog.focus = 'button'
+        original = dialog.cancel.SetFocus
+        dialog.cancel.SetFocus = lambda: (original(), retire())
+
+    dialog._run('Opening source location', lambda: calls.append('work'), lambda _: calls.append('done'))
+    assert fired
+    assert submitted == calls == []
+    assert not dialog.busy
+    if retirement == 'cancel':
+        assert dialog.status.value == 'Reading operation cancelled.'
+        assert not dialog.cancel.enabled and dialog.buttons[0].enabled
+        dialog._run('Retry', lambda: calls.append('retry'), lambda _: calls.append('accepted'))
+        assert calls == ['retry', 'accepted']
+
+
+@pytest.mark.parametrize('retirement', ['cancel', 'close'])
+def test_retired_completion_cannot_be_revived_by_control_reentry(retirement):
+    dialog, calls, _, _, _ = reader([])
+    original = dialog.buttons[0].Enable
+    fired = False
+
+    def enable():
+        nonlocal fired
+        original()
+        if not fired:
+            fired = True
+            dialog.cancelled.set()
+            if retirement == 'close':
+                dialog.closed = True
+            # A queued command must not clear the old cancellation and run
+            # before the previous operation has settled its controls.
+            dialog._run('Competing command', lambda: calls.append('competing'), lambda _: None)
+
+    dialog.buttons[0].Enable = enable
+    dialog._run('Opening source location', lambda: calls.append('work'), lambda _: calls.append('old result'))
+    assert fired
+    assert calls == ['work']
+    assert not dialog.busy
+    if retirement == 'cancel':
+        assert dialog.status.value == 'Reading operation cancelled.'
+        dialog._run('Retry', lambda: calls.append('retry'), lambda _: calls.append('accepted'))
+        assert calls == ['work', 'retry', 'accepted']
+
+
+def test_settlement_blocks_competing_command_but_allows_next_explicit_command():
+    dialog, calls, _, _, _ = reader([])
+    original = dialog.buttons[0].Enable
+    fired = False
+
+    def enable():
+        nonlocal fired
+        original()
+        if not fired:
+            fired = True
+            dialog._run('Competing command', lambda: calls.append('competing'), lambda _: None)
+
+    dialog.buttons[0].Enable = enable
+    dialog._run('Opening source location', lambda: calls.append('work'), lambda _: calls.append('accepted'))
+    assert calls == ['work', 'accepted']
+    assert not dialog.busy and not dialog.cancel.enabled
+    dialog._run('Next', lambda: calls.append('next'), lambda _: calls.append('accepted next'))
+    assert calls == ['work', 'accepted', 'next', 'accepted next']
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind, printed, verified, expected_en, expected_uk', [
+    ('logical_segment', None, False, 'Segment 7 (unpaginated)',
+     'Сегмент 7 (без поділу на сторінки)'),
+    ('physical_page', None, False, 'PDF page 7 (printed page unverified)',
+     'Сторінка PDF 7 (друковану сторінку не перевірено)'),
+    ('physical_page', 'ix', False, 'PDF page 7 (printed page unverified)',
+     'Сторінка PDF 7 (друковану сторінку не перевірено)'),
+    ('physical_page', 'ix {exact}', True, 'p. ix {exact} (PDF page 7)',
+     'с. ix {exact} (сторінка PDF 7)'),
+    ('physical_page', '\ufdd0', True, 'PDF page 7 (printed page unverified)',
+     'Сторінка PDF 7 (друковану сторінку не перевірено)'),
+])
+def test_location_caption_preserves_printed_authority_and_reader_locale(
+        language, kind, printed, verified, expected_en, expected_uk):
+    from carr_library.citations.anchors import Locator
+    from carr_library.ui.reading_desk import location_text
+
+    locator = Locator.from_persisted(kind, 7, printed, verified)
+    before = (locator.kind, locator.index, locator.printed, locator.verified, locator.display())
+    page = SimpleNamespace(title='Exact {title}', author='Автор {name}',
+                           ordinal=2, total=9, locator=locator,
+                           status='Source text verified. Reading does not create or change a quotation.')
+    result = location_text(page, SimpleNamespace(ui_language=language))
+    expected = expected_uk if language == 'uk' else expected_en
+    assert result.splitlines()[1].endswith(expected + '.')
+    assert 'Exact {title}' in result and 'Автор {name}' in result
+    assert (locator.kind, locator.index, locator.printed, locator.verified, locator.display()) == before
+    if not locator.has_verified_printed_label and printed:
+        assert printed not in result

@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="16" skipped="0" tests="53" time="0.687" timestamp="2026-12-09T22:09:03.377642+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_keyboard_manager" name="test_keymap_export_keeps_file_changed_during_validation[new]" time="0.018"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-13/test_keymap_export_keeps_file_0/exported-keymap.json'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9c31910&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f9bb9c31790&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_keymap_export_keeps_file_0')
+existing = False
+
+    @pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+    def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
+        from unittest.mock import Mock
+        private = tmp_path / 'private'
+        private.mkdir()
+        manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
+        target = tmp_path / 'exported-keymap.json'
+        if existing:
+            target.write_bytes(b'Approved previous keymap')
+        chooser = Mock()
+        chooser.ShowModal.return_value = 1
+        chooser.GetPath.return_value = str(target)
+        view = KeyboardSettingsDialog.__new__(KeyboardSettingsDialog)
+        view.language = interface_language(manager)
+        view.tr = lambda message: dialog_text(view.language, message)
+        view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
+                                  FileDialog=Mock(return_value=chooser))
+        view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+        messages = []
+        view._message = messages.append
+        before = snapshot(manager)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+        original = manager.validate
+    
+        def changed_during_validation(values):
+            result = original(values)
+            target.write_bytes(b'Newer keymap from another application')
+            return result
+    
+        monkeypatch.setattr(manager, 'validate', changed_during_validation)
+        view.export_map()
+&gt;       assert target.read_bytes() == b'Newer keymap from another application'
+               ^^^^^^^^^^^^^^^^^^^
+
+tests/ui/test_keyboard_manager.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-agent/pytest-13/test_keymap_export_keeps_file_0/exported-keymap.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-13/test_keymap_export_keeps_file_0/exported-keymap.json'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_keymap_export_keeps_file_changed_during_validation[confirmed-existing]" time="0.002"><failure message="AssertionError: assert b'Approved previous keymap' == b'Newer keyma...r application'&#10;  &#10;  At index 0 diff: b'A' != b'N'&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9c32fc0&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f9bb9c32960&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_keymap_export_keeps_file_1')
+existing = True
+
+    @pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+    def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
+        from unittest.mock import Mock
+        private = tmp_path / 'private'
+        private.mkdir()
+        manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
+        target = tmp_path / 'exported-keymap.json'
+        if existing:
+            target.write_bytes(b'Approved previous keymap')
+        chooser = Mock()
+        chooser.ShowModal.return_value = 1
+        chooser.GetPath.return_value = str(target)
+        view = KeyboardSettingsDialog.__new__(KeyboardSettingsDialog)
+        view.language = interface_language(manager)
+        view.tr = lambda message: dialog_text(view.language, message)
+        view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
+                                  FileDialog=Mock(return_value=chooser))
+        view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+        messages = []
+        view._message = messages.append
+        before = snapshot(manager)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+        original = manager.validate
+    
+        def changed_during_validation(values):
+            result = original(values)
+            target.write_bytes(b'Newer keymap from another application')
+            return result
+    
+        monkeypatch.setattr(manager, 'validate', changed_during_validation)
+        view.export_map()
+&gt;       assert target.read_bytes() == b'Newer keymap from another application'
+E       AssertionError: assert b'Approved previous keymap' == b'Newer keyma...r application'
+E         
+E         At index 0 diff: b'A' != b'N'
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:180: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_apply_and_reopen_preserve_semantic_bindings_and_menu_display" time="0.004" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid0]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid1]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid2]" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid3]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_native_parser_failure_happens_before_any_change" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_storage_failure_does_not_change_live_or_saved_bindings" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_native_apply_failure_on_first_save_does_not_create_a_settings_file" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_native_apply_failure_cannot_commit_then_require_a_second_disk_write" time="0.003" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_extension_registration_does_not_leave_partial_command_or_binding[wrong-context]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_extension_registration_does_not_leave_partial_command_or_binding[detached-menu]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_rejected_extension_registration_does_not_leave_partial_command_or_binding[live-conflict]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_explicit_late_command_registration_is_discoverable_and_rebindable" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_startup_saved_binding_conflicting_with_new_unmanaged_menu_uses_safe_defaults" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_startup_default_collision_is_unassigned_with_notice_and_no_disk_write" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_unknown_menu_shortcut_is_a_real_conflict" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_disabled_native_item_or_parent_is_unavailable" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_root_change_loads_the_new_folders_map_without_overwriting_either" time="0.005" /><testcase classname="tests.ui.test_keyboard_manager" name="test_invalid_import_keeps_draft_live_map_and_persisted_settings[{broken]" time="0.002"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9c32ff0&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_invalid_import_keeps_draf0')
+raw = '{broken'
+
+    @pytest.mark.parametrize('raw', [
+        '{broken',
+        '{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+N"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+C"}}',
+    ])
+    def test_invalid_import_keeps_draft_live_map_and_persisted_settings(manager, tmp_path, raw):
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'import.json'
+        path.write_text(raw)
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft_before = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb9c32960&gt;
+draft = {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_invalid_import_keeps_draft_live_map_and_persisted_settings[{&quot;version&quot;:1,&quot;bindings&quot;:{&quot;unknown.command&quot;:&quot;Ctrl+J&quot;}}]" time="0.003"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb98ddd00&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_invalid_import_keeps_draf1')
+raw = '{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}'
+
+    @pytest.mark.parametrize('raw', [
+        '{broken',
+        '{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+N"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+C"}}',
+    ])
+    def test_invalid_import_keeps_draft_live_map_and_persisted_settings(manager, tmp_path, raw):
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'import.json'
+        path.write_text(raw)
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft_before = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb98ddf40&gt;
+draft = {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_invalid_import_keeps_draft_live_map_and_persisted_settings[{&quot;version&quot;:1,&quot;bindings&quot;:{&quot;library.import&quot;:&quot;Ctrl+N&quot;}}]" time="0.002"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9884260&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_invalid_import_keeps_draf2')
+raw = '{"version":1,"bindings":{"library.import":"Ctrl+N"}}'
+
+    @pytest.mark.parametrize('raw', [
+        '{broken',
+        '{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+N"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+C"}}',
+    ])
+    def test_invalid_import_keeps_draft_live_map_and_persisted_settings(manager, tmp_path, raw):
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'import.json'
+        path.write_text(raw)
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft_before = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb9884800&gt;
+draft = {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_invalid_import_keeps_draft_live_map_and_persisted_settings[{&quot;version&quot;:1,&quot;bindings&quot;:{&quot;library.import&quot;:&quot;Ctrl+C&quot;}}]" time="0.002"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9885550&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_invalid_import_keeps_draf3')
+raw = '{"version":1,"bindings":{"library.import":"Ctrl+C"}}'
+
+    @pytest.mark.parametrize('raw', [
+        '{broken',
+        '{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+N"}}',
+        '{"version":1,"bindings":{"library.import":"Ctrl+C"}}',
+    ])
+    def test_invalid_import_keeps_draft_live_map_and_persisted_settings(manager, tmp_path, raw):
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'import.json'
+        path.write_text(raw)
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft_before = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb9885df0&gt;
+draft = {'library.import': 'Ctrl+K', 'reader.next': 'Ctrl+Shift+J'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_valid_import_is_only_a_draft_until_save" time="0.003"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9886cf0&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_valid_import_is_only_a_dr0')
+
+    def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'import.json'
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        dialog = dialog_double(manager)
+        dialog.wx = file_dialog_wx(path)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:408: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb9887ef0&gt;
+draft = {'library.import': 'Ctrl+K'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_audio_command_loads_without_rewriting_saved_settings" time="0.002"><failure message="AssertionError: assert {} == {'engines.loc...rt': 'Ctrl+K'}&#10;  &#10;  Right contains 2 more items:&#10;  {'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990edb0&gt;
+
+    def test_shipping_audio_command_loads_without_rewriting_saved_settings(manager):
+        _register_audio_setup(manager)
+        raw = _shipping_audio_map(manager.store.path, {
+            'engines.audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'})
+        reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+&gt;       assert reopened.overrides == {
+            'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}
+E       AssertionError: assert {} == {'engines.loc...rt': 'Ctrl+K'}
+E         
+E         Right contains 2 more items:
+E         {'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:432: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_audio_command_recovers_when_module_registers_late" time="0.001"><failure message="AssertionError: assert {} == {'engines.loc...rt': 'Ctrl+K'}&#10;  &#10;  Right contains 2 more items:&#10;  {'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_shipping_audio_command_re0')
+registry = &lt;carr_library.ui.command_registry.CommandRegistry object at 0x7f9bb98dd670&gt;
+
+    def test_shipping_audio_command_recovers_when_module_registers_late(tmp_path, registry):
+        path = tmp_path / 'keyboard-shortcuts.json'
+        raw = _shipping_audio_map(path, {
+            'engines.audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'})
+        manager = KeyboardManager(Frame(), store=KeymapStore(path), registry=registry)
+        manager.activate_loaded()
+        assert manager.overrides == {} and manager.load_notice
+        item = _register_audio_setup(manager)
+&gt;       assert manager.overrides == {
+            'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}
+E       AssertionError: assert {} == {'engines.loc...rt': 'Ctrl+K'}
+E         
+E         Right contains 2 more items:
+E         {'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:447: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_audio_import_waits_for_explicit_save_then_writes_current_id" time="0.003"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9887e60&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_shipping_audio_import_wai0')
+
+    def test_shipping_audio_import_waits_for_explicit_save_then_writes_current_id(manager, tmp_path):
+        _register_audio_setup(manager)
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        imported = tmp_path / 'shipping-map.json'
+        raw = _shipping_audio_map(imported, {'engines.audio_setup': 'Ctrl+J'})
+        dialog = dialog_double(manager)
+        dialog.wx = file_dialog_wx(imported)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb9885580&gt;
+draft = {'library.import': 'Ctrl+K'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_and_current_ids_accept_identical_assignments_without_data_loss[Ctrl+J]" time="0.002"><failure message="AssertionError: assert {} == {'engines.loc...up': 'Ctrl+J'}&#10;  &#10;  Right contains 1 more item:&#10;  {'engines.local_audio_setup': 'Ctrl+J'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9885400&gt;
+shortcut = 'Ctrl+J'
+
+    @pytest.mark.parametrize('shortcut', ['Ctrl+J', ''])
+    def test_shipping_and_current_ids_accept_identical_assignments_without_data_loss(manager, shortcut):
+        _register_audio_setup(manager)
+        raw = _shipping_audio_map(manager.store.path, {
+            'engines.audio_setup': shortcut.lower(), 'engines.local_audio_setup': shortcut})
+        reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+&gt;       assert reopened.overrides == {'engines.local_audio_setup': shortcut}
+E       AssertionError: assert {} == {'engines.loc...up': 'Ctrl+J'}
+E         
+E         Right contains 1 more item:
+E         {'engines.local_audio_setup': 'Ctrl+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:478: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_and_current_ids_accept_identical_assignments_without_data_loss[]" time="0.001"><failure message="AssertionError: assert {} == {'engines.loc...io_setup': ''}&#10;  &#10;  Right contains 1 more item:&#10;  {'engines.local_audio_setup': ''}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb9c31df0&gt;
+shortcut = ''
+
+    @pytest.mark.parametrize('shortcut', ['Ctrl+J', ''])
+    def test_shipping_and_current_ids_accept_identical_assignments_without_data_loss(manager, shortcut):
+        _register_audio_setup(manager)
+        raw = _shipping_audio_map(manager.store.path, {
+            'engines.audio_setup': shortcut.lower(), 'engines.local_audio_setup': shortcut})
+        reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+&gt;       assert reopened.overrides == {'engines.local_audio_setup': shortcut}
+E       AssertionError: assert {} == {'engines.loc...io_setup': ''}
+E         
+E         Right contains 1 more item:
+E         {'engines.local_audio_setup': ''}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:478: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_and_current_ids_reject_different_assignments_without_rewriting[Ctrl+K]" time="0.001"><failure message="assert 'conflicting bindings' in &quot;Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'.&quot;&#10; +  where &quot;Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'.&quot; = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990cfb0&gt;.load_notice">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990c710&gt;
+shortcut = 'Ctrl+K'
+
+    @pytest.mark.parametrize('shortcut', ['Ctrl+K', ''])
+    def test_shipping_and_current_ids_reject_different_assignments_without_rewriting(manager, shortcut):
+        _register_audio_setup(manager)
+        raw = _shipping_audio_map(manager.store.path, {
+            'engines.audio_setup': 'Ctrl+J', 'engines.local_audio_setup': shortcut})
+        reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+        assert reopened.overrides == {}
+&gt;       assert 'conflicting bindings' in reopened.load_notice
+E       assert 'conflicting bindings' in "Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'."
+E        +  where "Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'." = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990cfb0&gt;.load_notice
+
+tests/ui/test_keyboard_manager.py:490: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_and_current_ids_reject_different_assignments_without_rewriting[]" time="0.001"><failure message="assert 'conflicting bindings' in &quot;Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'.&quot;&#10; +  where &quot;Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'.&quot; = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990e630&gt;.load_notice">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990dd00&gt;
+shortcut = ''
+
+    @pytest.mark.parametrize('shortcut', ['Ctrl+K', ''])
+    def test_shipping_and_current_ids_reject_different_assignments_without_rewriting(manager, shortcut):
+        _register_audio_setup(manager)
+        raw = _shipping_audio_map(manager.store.path, {
+            'engines.audio_setup': 'Ctrl+J', 'engines.local_audio_setup': shortcut})
+        reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+        assert reopened.overrides == {}
+&gt;       assert 'conflicting bindings' in reopened.load_notice
+E       assert 'conflicting bindings' in "Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'."
+E        +  where "Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. Unknown command: 'engines.audio_setup'." = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990e630&gt;.load_notice
+
+tests/ui/test_keyboard_manager.py:490: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_audio_alias_still_checks_other_commands_and_preserves_import_draft" time="0.003"><failure message="AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb990f560&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_shipping_audio_alias_stil0')
+
+    def test_shipping_audio_alias_still_checks_other_commands_and_preserves_import_draft(manager, tmp_path):
+        _register_audio_setup(manager)
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'conflicting-shipping-map.json'
+        raw = _shipping_audio_map(path, {'engines.audio_setup': 'Ctrl+I'})
+        dialog = dialog_double(manager)
+        dialog.wx = file_dialog_wx(path)
+&gt;       dialog.import_map()
+
+tests/ui/test_keyboard_manager.py:502: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/ui/keyboard_settings.py:542: in import_map
+    if not self._nested_current(draft):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;carr_library.ui.keyboard_settings.KeyboardSettingsDialog object at 0x7f9bb990f680&gt;
+draft = {'library.import': 'Ctrl+K'}
+
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+&gt;       if self.manager.overrides != self.original_overrides or self.draft != draft:
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'KeyboardSettingsDialog' object has no attribute 'original_overrides'
+
+src/carr_library/ui/keyboard_settings.py:512: AttributeError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_shipping_audio_alias_keeps_original_store_identity_for_concurrent_edits" time="0.001"><failure message="AssertionError: assert {} == {'engines.loc...up': 'Ctrl+J'}&#10;  &#10;  Right contains 1 more item:&#10;  {'engines.local_audio_setup': 'Ctrl+J'}&#10;  Use -v to get more diff">manager = &lt;carr_library.ui.keyboard_settings.KeyboardManager object at 0x7f9bb98a99d0&gt;
+
+    def test_shipping_audio_alias_keeps_original_store_identity_for_concurrent_edits(manager):
+        from carr_library.keyboard_preferences import KeymapChangedError
+        _register_audio_setup(manager)
+        _shipping_audio_map(manager.store.path, {'engines.audio_setup': 'Ctrl+J'})
+        manager._load()
+&gt;       assert manager.overrides == {'engines.local_audio_setup': 'Ctrl+J'}
+E       AssertionError: assert {} == {'engines.loc...up': 'Ctrl+J'}
+E         
+E         Right contains 1 more item:
+E         {'engines.local_audio_setup': 'Ctrl+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:514: AssertionError</failure></testcase><testcase classname="tests.ui.test_keyboard_manager" name="test_settings_open_before_root_change_cannot_save_into_new_library" time="0.005" /><testcase classname="tests.ui.test_keyboard_manager" name="test_pending_saved_module_map_activates_only_after_all_command_ids_are_known" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_native_registration_failure_rolls_back_registry_bindings_and_active_profile" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_failed_registration_cannot_partly_activate_a_pending_saved_map" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_inserted_top_level_menu_does_not_change_enablement_of_registered_command" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_registration_queued_before_installation_preserves_saved_module_profile" time="0.018" /><testcase classname="tests.ui.test_keyboard_manager" name="test_legacy_menu_map_migrates_once_without_changing_original" time="0.004" /><testcase classname="tests.ui.test_keyboard_manager" name="test_incompatible_legacy_map_preserves_bytes_and_current_defaults[Removed/Command-Ctrl+K]" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_incompatible_legacy_map_preserves_bytes_and_current_defaults[Library/Import books-Ctrl+N]" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_canonical_menu_preferences_migrate_by_current_path_and_original_default" time="0.004" /><testcase classname="tests.ui.test_keyboard_manager" name="test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides0-originals0]" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides1-originals1]" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides2-originals2]" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides3-originals3]" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_migration_rechecks_canonical_source_under_its_native_lock" time="0.003" /><testcase classname="tests.ui.test_keyboard_manager" name="test_canonical_migration_does_not_overwrite_late_current_settings" time="0.004" /><testcase classname="tests.ui.test_keyboard_manager" name="test_two_older_formats_require_review_instead_of_guessing_which_to_keep" time="0.002" /><testcase classname="tests.ui.test_keyboard_manager" name="test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity" time="0.001" /><testcase classname="tests.ui.test_keyboard_manager" name="test_change_library_migrates_canonical_map_and_keeps_original" time="0.003" /></testsuite></testsuites>

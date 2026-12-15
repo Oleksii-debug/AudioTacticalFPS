@@ -1,0 +1,103 @@
+{
+  "scope": "Focused Audio Studio action feedback survives successful background autosave",
+  "status": "SOURCE_LOCAL_PASS_NATIVE_PENDING",
+  "original_product_base": "0a27535ed3462455407383178e911982316f3bf9",
+  "receiving_base": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+  "retained_language_component": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854",
+  "source_before": {
+    "cases": 10,
+    "passed": 6,
+    "failed": 4,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_after_original_base": {
+    "modules": 4,
+    "cases": 172,
+    "passed": 172,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "source_composed": {
+    "modules": 6,
+    "cases": 197,
+    "passed": 197,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "subtests_passed_separately": 29
+  },
+  "initial_test_helper_errors": "Two early local runs used studio_text with an incorrect argument signature in six new control assertions. These failures are preserved as test-helper errors, not attributed to the product. Corrected tests were then run against the exact old source and the patched source.",
+  "native_failure": {
+    "source": "a4391c701c182f54ae72801f5188d9e955b16264",
+    "run": 48500862079,
+    "job": 148994532648,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079/job/148994532648",
+    "en": "PASS: nine cases, four real renders, five real Piper synthesis calls",
+    "uk": "FAIL: focused confirmation replaced by successful autosave text in both UIA and MSAA; assignment occurred, baseline speech two calls"
+  },
+  "fix": "Only successful managed-save/recovery status announcements are suppressed while the status control has keyboard focus. Durable writes, recovery binding, failure messages and standalone Save As guidance remain active.",
+  "independent_review": "Root reviewed the exact production guard and new before/after tests before publication.",
+  "limits": [
+    "Controlled status/choice surface in source tests; no native Windows or NVDA verdict from local tests.",
+    "Current combined native route requires existing #3856 successor, including #3854 language dialog.",
+    "No final application build or installation; no whole Plan2, new CEU or common candidate promotion."
+  ],
+  "files": {
+    "README.md": {
+      "bytes": 3380,
+      "sha256": "d7c407a74c6def9cecbd3e246949817e501920c6e51f52d5afbe570f1cdf7d82"
+    },
+    "initial-test-helper-error-after-product-fix.log": {
+      "bytes": 6862,
+      "sha256": "23519fc3e124f02aa779288839cbb1b0dd4cec6d6a15fbe5169ceba450e731f4"
+    },
+    "initial-test-helper-error-after-product-fix.xml": {
+      "bytes": 37084,
+      "sha256": "25d8a161a5532543e6c5bf10c9afed5862abc9d8d00d35dad637a8ef3292658f"
+    },
+    "initial-test-helper-error.log": {
+      "bytes": 12748,
+      "sha256": "621f293c387cc45b5c0925016a6cb87e6cc9b8d47aaaf09cc5d6436a6005f444"
+    },
+    "initial-test-helper-error.xml": {
+      "bytes": 14288,
+      "sha256": "d4138548aa78d28a8329540783f210092d577bf11cddf8f6d469bec784046c28"
+    },
+    "native-en-primary-report.json": {
+      "bytes": 35144,
+      "sha256": "bb73ed3776055404bdca3a6f57cbcb3894fe13b33ae5ce9fc079be3b150ff718"
+    },
+    "native-uk-primary-report.json": {
+      "bytes": 9085,
+      "sha256": "a271bcde09362da3fd457b42335eecb3c2c59d4ad180abca2500ebf92a23c537"
+    },
+    "source-after-original-base.log": {
+      "bytes": 260,
+      "sha256": "5d9d2260539dd9974a477e5ffcf166d1c1035d58db92ccdd9edb74004c9c3c82"
+    },
+    "source-after-original-base.xml": {
+      "bytes": 31254,
+      "sha256": "445fc5e9fcf724a189ed6a843c65c0ad10136355be73f4d3c68025cd28cf69b1"
+    },
+    "source-before.log": {
+      "bytes": 6327,
+      "sha256": "616b402b28d3a674ffdee584b40c48eda9cd968d65f489a7342ad6da7e987b07"
+    },
+    "source-before.xml": {
+      "bytes": 8457,
+      "sha256": "af7dde6516b4437a5b5f5dabd4dabefca3834988dd13561d089ca4de950d85ed"
+    },
+    "source-composed.log": {
+      "bytes": 331,
+      "sha256": "843195c6e1083f0c4c88887ce9e416d75979d1463f8ffeb9ff50eee44f5642c9"
+    },
+    "source-composed.xml": {
+      "bytes": 35154,
+      "sha256": "e2cc1e0bd0634745158e893a745efc115d9501cba5523576c9c070ea962848e3"
+    }
+  },
+  "product_file_sha256": "2a9e8bda6bffc88e913d18426efd0612ffad7a193e4bc581b3845d8cb21cc100",
+  "test_file_sha256": "67aea99a57a6922ad6ce5ef1e748da0f78b5d458c33e0f802c25f63c2f887a62"
+}

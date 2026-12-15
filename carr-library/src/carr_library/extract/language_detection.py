@@ -10,6 +10,7 @@ import importlib
 import importlib.metadata as metadata
 import importlib.util
 import math
+from numbers import Real
 import os
 from pathlib import Path
 import sys
@@ -139,6 +140,10 @@ _LOAD_LOCK = Lock()
 
 @lru_cache(maxsize=1)
 def _loaded_identifier(captured_files):
+    return _construct_identifier(captured_files, norm_probs=True)
+
+
+def _construct_identifier(captured_files, *, norm_probs):
     """Run the unchanged upstream classifier from the exact verified buffers.
 
     Ordinary source/bytecode imports would reopen implementation bytes after
@@ -174,12 +179,55 @@ def _loaded_identifier(captured_files):
             with tempfile.TemporaryDirectory(prefix='carr-language-model-') as temporary:
                 path = Path(temporary) / 'model.npz.xz'
                 path.write_bytes(contents[MODEL_NAME])
-                return modules[name + '.langid'].LanguageIdentifier.from_model_file(
-                    path, norm_probs=True, min_confidence=MIN_CONFIDENCE)
+                options = {'norm_probs': norm_probs}
+                if norm_probs:
+                    options['min_confidence'] = MIN_CONFIDENCE
+                return modules[name + '.langid'].LanguageIdentifier.from_model_file(path, **options)
         finally:
             for key, module in modules.items():
                 if sys.modules.get(key) is module:
                     del sys.modules[key]
+
+
+def reader_raw_ranker():
+    """Use the reviewed local files but keep reader raw scores separate from OCR.
+
+    No shared classifier instance: a reader failure must not poison OCR or
+    survive the reader's existing cache eviction and explicit retry policy.
+    """
+    remaining = lambda: None
+    _, contents = _verified(remaining)
+    identifier = _construct_identifier(tuple(sorted(contents.items())), norm_probs=False)
+    _verified(remaining)
+    return identifier.rank
+
+
+def _validated_ranking(ranked):
+    """Validate the full classifier receipt before selecting an OCR model."""
+    if not isinstance(ranked, (list, tuple)) or not 1 <= len(ranked) <= 256:
+        raise DetectorUnavailable('The pinned detector returned an invalid language inventory.')
+    validated, seen = [], set()
+    previous = 1.0
+    for entry in ranked:
+        if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+            raise DetectorUnavailable('The pinned detector returned an invalid language inventory.')
+        language, score = entry
+        if (type(language) is not str or not 1 <= len(language) <= 8
+                or not language.isascii() or not language.isalpha() or not language.islower()
+                or language in seen):
+            raise DetectorUnavailable('The pinned detector returned an invalid language inventory.')
+        if isinstance(score, bool) or not isinstance(score, Real):
+            raise DetectorUnavailable('The pinned detector returned invalid confidence data.')
+        try:
+            confidence = float(score)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise DetectorUnavailable('The pinned detector returned invalid confidence data.') from exc
+        if not math.isfinite(confidence) or not 0 <= confidence <= previous:
+            raise DetectorUnavailable('The pinned detector returned invalid confidence data.')
+        validated.append((language, confidence))
+        seen.add(language)
+        previous = confidence
+    return validated
 
 
 class Detector:
@@ -206,15 +254,10 @@ class Detector:
             return result
         ranked = self._identifier.rank(sample)
         self.remaining()
-        if not ranked or len(ranked) > 256:
-            raise DetectorUnavailable('The pinned detector returned an invalid language inventory.')
+        ranked = _validated_ranking(ranked)
         language, confidence = ranked[0]
         runner_up = ranked[1][1] if len(ranked) > 1 else 0.0
-        if (type(language) is not str or not 1 <= len(language) <= 8
-                or not all(math.isfinite(float(score)) and 0 <= float(score) <= 1
-                           for _, score in ranked)):
-            raise DetectorUnavailable('The pinned detector returned invalid confidence data.')
-        confidence, margin = float(confidence), float(confidence - runner_up)
+        margin = confidence - runner_up
         result.update(predicted_language=language, confidence=confidence, margin=margin)
         if language in ('und', 'zxx'):
             result['status'] = 'nonlinguistic_or_undetermined'

@@ -102,7 +102,7 @@ class TopicPanelTest(unittest.TestCase):
         self.assertEqual(panel.status.name, 'Стан операцій із темами')
         self.assertTrue(panel.status.style & wx.TE_MULTILINE)
         self.assertEqual(panel.status.value, 'Активних тем: 2.')
-        self.assertEqual(len(panel._topic_buttons), 8)
+        self.assertEqual(len(panel._topic_buttons), 9)
         self.assertEqual(panel.children, [panel.tree, panel.name_caption, panel.name,
                                          panel.destination_caption, panel.destination,
                                          *(button for button, _ in panel._topic_buttons),

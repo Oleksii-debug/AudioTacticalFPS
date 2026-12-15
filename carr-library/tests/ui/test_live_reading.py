@@ -5,7 +5,7 @@ quality claim. Actual wx/SAPI execution has its own installed Windows probe.
 """
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from threading import Event
+from threading import Event, Lock
 from time import monotonic, sleep
 from types import SimpleNamespace
 import os
@@ -174,6 +174,12 @@ def window(tmp_path):
     value.device = SimpleNamespace(GetSelection=lambda: 0)
     value.device_ids = [None]
     value.closed = value.close_pending = value.playing = value.through_book = False
+    value.native_alive = True
+    value._native_cleanup = None
+    value._native_cleanup_lock = Lock()
+    value._native_id = 123
+    value.appearance = None
+    value.parent = SimpleNamespace(ui_language='en')
     value.showing, value.destroyed = True, False
     value.auto_advance = value.pause_requested = value.cleanup_pending = False
     value.warning = ''
@@ -229,6 +235,91 @@ def test_stop_refusal_preserves_pcm_until_actual_owner_release(window):
     value.close()
     drain(value, queue, predicate=lambda window: window.closed)
     assert not excerpt.path.exists() and value.session is None
+
+
+def test_session_key_cleanup_refusal_keeps_reader_open_and_exact_owner_for_retry(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    releases = []
+    def release():
+        releases.append(True)
+        return len(releases) > 1
+    owner = value._background_controls = SimpleNamespace(close=release)
+    value.close()
+    drain(value, queue)
+    assert value.session is None and not value.closed and not value.close_pending
+    assert value._background_controls is owner and releases == [True]
+    assert 'native cleanup is pending' in messages[-1]
+    assert disposed == []
+    value.close()
+    assert value.closed and releases == [True, True]
+    assert broker.snapshot()['leases'] == []
+    assert disposed == ['unregister', 'timer stopped', 1]
+
+
+@pytest.mark.parametrize('completed_before_delete', [False, True])
+def test_forced_native_deletion_retains_real_worker_pcm_and_rejects_late_widget_access(window, completed_before_delete):
+    value, registry, broker, queue, messages, selected, disposed = window
+    session = value.session
+    entered, release = Event(), Event()
+    def barrier():
+        entered.set()
+        if not release.wait(5):
+            raise TimeoutError('Speech barrier was not released.')
+    registry.hook = barrier
+    value._work(session.render_next, lambda result: pytest.fail('A deleted reader applied its worker result.'))
+    assert entered.wait(5)
+    if completed_before_delete:
+        release.set()
+        value.future.result(timeout=5)
+    background = []
+    value._background_controls = SimpleNamespace(detach=lambda: background.append('detached'))
+    skipped = []
+    value._native_destroyed(SimpleNamespace(GetId=lambda: value._native_id, Skip=lambda: skipped.append(True)))
+    try:
+        assert background == ['detached'] and skipped == [True] and not value.native_alive
+        if not completed_before_delete:
+            assert not value.closed and session.directory.exists()
+        def deleted_widget(*args, **kwargs):
+            pytest.fail('A late callback touched a deleted native peer.')
+        value.status = SimpleNamespace(ChangeValue=deleted_widget)
+        value.text = SimpleNamespace(SetSelection=deleted_widget)
+        value.device = SimpleNamespace(GetSelection=deleted_widget)
+        for name in ('_say', '_select', '_enable'):
+            setattr(value, name, getattr(LiveReadingDialog, name).__get__(value))
+        value._say('late')
+        value._select((0, 1))
+        value._enable()
+        value.play()
+        value.pause()
+        value.where()
+        assert value._stopped() is True
+        assert value._work(deleted_widget, deleted_widget) is False
+    finally:
+        release.set()
+    assert value._native_cleanup.quiescent_event.wait(5)
+    while queue:
+        queue.popleft()()
+    assert value.closed and value.destroyed and value.player.closed and value.session is None
+    assert not session.directory.exists() and broker.snapshot()['leases'] == []
+    assert disposed == ['timer stopped', 'unregister']
+    assert SpeechPositionStore(value.root).load(value.source) is None
+
+
+def test_forced_native_delete_retains_pcm_when_output_handle_refuses_close(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    session = value.session
+    excerpt = session.render_next()
+    value.player.path, value.player.refuse_stop = excerpt.path, True
+    value._native_destroyed(SimpleNamespace(GetId=lambda: value._native_id, Skip=lambda: None))
+    try:
+        assert not value._native_cleanup.close()
+        assert not value.closed and excerpt.path.exists() and session.directory.exists()
+        assert not value.player.closed
+    finally:
+        value.player.refuse_stop = False
+    assert value._native_cleanup.quiescent_event.wait(5)
+    assert value.closed and value.player.closed and not excerpt.path.exists()
+    assert broker.snapshot()['leases'] == []
 
 
 def test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor(window):

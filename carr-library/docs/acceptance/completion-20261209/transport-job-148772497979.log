@@ -1,0 +1,1432 @@
+﻿2026-12-09T23:57:43.6381627Z Current runner version: '2.338.2'
+2026-12-09T23:57:43.6400152Z ##[group]Runner Image Provisioner
+2026-12-09T23:57:43.6400805Z Hosted Compute Agent
+2026-12-09T23:57:43.6401211Z Version: 20261111.635
+2026-12-09T23:57:43.6401694Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T23:57:43.6402214Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T23:57:43.6402710Z Worker ID: {bca8b763-7943-4dfa-a763-7c8b65d6f676}
+2026-12-09T23:57:43.6403215Z Region: us-west-2
+2026-12-09T23:57:43.6403605Z Cloud: AWS
+2026-12-09T23:57:43.6403982Z ##[endgroup]
+2026-12-09T23:57:43.6404843Z ##[group]Operating System
+2026-12-09T23:57:43.6405313Z Ubuntu
+2026-12-09T23:57:43.6405689Z 24.04.5
+2026-12-09T23:57:43.6406040Z LTS
+2026-12-09T23:57:43.6406426Z ##[endgroup]
+2026-12-09T23:57:43.6406801Z ##[group]Runner Image
+2026-12-09T23:57:43.6407197Z Image: ubuntu-24.04
+2026-12-09T23:57:43.6407807Z Version: 20261129.29.1
+2026-12-09T23:57:43.6408931Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-09T23:57:43.6410044Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-09T23:57:43.6410698Z ##[endgroup]
+2026-12-09T23:57:43.6411523Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T23:57:43.6413248Z Actions: read
+2026-12-09T23:57:43.6413668Z Contents: read
+2026-12-09T23:57:43.6414068Z Metadata: read
+2026-12-09T23:57:43.6414454Z ##[endgroup]
+2026-12-09T23:57:43.6416005Z Secret source: Actions
+2026-12-09T23:57:43.6416654Z Cache mode: write
+2026-12-09T23:57:43.6417248Z Prepare workflow directory
+2026-12-09T23:57:43.6681900Z Prepare all required actions
+2026-12-09T23:57:43.6734117Z Getting action download info
+2026-12-09T23:57:44.1790500Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-09T23:57:45.6655060Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-09T23:57:46.1184188Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-09T23:57:46.5032110Z Complete job name: retain
+2026-12-09T23:57:46.5708502Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-09T23:57:46.5709119Z with:
+2026-12-09T23:57:46.5709447Z   ref: fa3234f222306ee8f4386c55188a2baaca73cdfc
+2026-12-09T23:57:46.5709791Z   persist-credentials: false
+2026-12-09T23:57:46.5710173Z   sparse-checkout: .github/scripts/retain_online_transfer_parts.py
+2026-12-09T23:57:46.5710559Z   sparse-checkout-cone-mode: false
+2026-12-09T23:57:46.5710902Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-09T23:57:46.5712853Z   token: ***
+2026-12-09T23:57:46.5713122Z   ssh-strict: true
+2026-12-09T23:57:46.5713394Z   ssh-user: git
+2026-12-09T23:57:46.5713664Z   clean: true
+2026-12-09T23:57:46.5713918Z   fetch-depth: 1
+2026-12-09T23:57:46.5714193Z   fetch-tags: false
+2026-12-09T23:57:46.5714486Z   show-progress: true
+2026-12-09T23:57:46.5714759Z   lfs: false
+2026-12-09T23:57:46.5715010Z   submodules: false
+2026-12-09T23:57:46.5715267Z   set-safe-directory: true
+2026-12-09T23:57:46.5715652Z   allow-unsafe-pr-checkout: false
+2026-12-09T23:57:46.5716072Z env:
+2026-12-09T23:57:46.5716324Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T23:57:46.5716626Z   PYTHONUNBUFFERED: 1
+2026-12-09T23:57:46.5716886Z ##[endgroup]
+2026-12-09T23:57:49.4757710Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-09T23:57:49.4759210Z ##[group]Getting Git version info
+2026-12-09T23:57:49.4759565Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-09T23:57:49.4760030Z [command]/usr/bin/git version
+2026-12-09T23:57:49.6311099Z git version 2.56.1
+2026-12-09T23:57:49.6323791Z ##[endgroup]
+2026-12-09T23:57:49.6333035Z Temporarily overriding HOME='/home/runner/work/_temp/596a8165-674e-437d-9c4c-30ae867af22e' before making global git config changes
+2026-12-09T23:57:49.6333975Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T23:57:49.6338457Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T23:57:49.6717190Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-09T23:57:49.6719965Z ##[group]Determining repository object format
+2026-12-09T23:57:49.6720928Z ##[endgroup]
+2026-12-09T23:57:49.6721337Z ##[group]Initializing the repository
+2026-12-09T23:57:49.6725059Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-09T23:57:49.6857557Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T23:57:49.6858219Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T23:57:49.6858697Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T23:57:49.6858981Z hint: call:
+2026-12-09T23:57:49.6859127Z hint:
+2026-12-09T23:57:49.6859384Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T23:57:49.6859607Z hint:
+2026-12-09T23:57:49.6859884Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T23:57:49.6860266Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T23:57:49.6860554Z hint:
+2026-12-09T23:57:49.6860726Z hint: 	git branch -m <name>
+2026-12-09T23:57:49.6860914Z hint:
+2026-12-09T23:57:49.6861164Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T23:57:49.6865407Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-09T23:57:49.6873439Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-09T23:57:49.6931570Z ##[endgroup]
+2026-12-09T23:57:49.6931933Z ##[group]Disabling automatic garbage collection
+2026-12-09T23:57:49.6934833Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T23:57:49.6958690Z ##[endgroup]
+2026-12-09T23:57:49.6959273Z ##[group]Setting up auth
+2026-12-09T23:57:49.6959794Z Removing SSH command configuration
+2026-12-09T23:57:49.6964170Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T23:57:49.6993831Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T23:57:50.0025525Z Removing HTTP extra header
+2026-12-09T23:57:50.0030990Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T23:57:50.0056713Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T23:57:50.0208393Z Removing includeIf entries pointing to credentials config files
+2026-12-09T23:57:50.0208976Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T23:57:50.0239040Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T23:57:50.0389120Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-09T23:57:50.0428605Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.0440206Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.0462792Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.0509773Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.0511338Z ##[endgroup]
+2026-12-09T23:57:50.0511769Z ##[group]Fetching the repository
+2026-12-09T23:57:50.0512567Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin fa3234f222306ee8f4386c55188a2baaca73cdfc
+2026-12-09T23:57:50.4915476Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-09T23:57:50.4915999Z  * branch            fa3234f222306ee8f4386c55188a2baaca73cdfc -> FETCH_HEAD
+2026-12-09T23:57:50.4923374Z [command]/usr/bin/git rev-parse --verify --quiet fa3234f222306ee8f4386c55188a2baaca73cdfc^{object}
+2026-12-09T23:57:50.4946066Z fa3234f222306ee8f4386c55188a2baaca73cdfc
+2026-12-09T23:57:50.4950473Z ##[endgroup]
+2026-12-09T23:57:50.4950972Z ##[group]Determining the checkout info
+2026-12-09T23:57:50.4951559Z ##[endgroup]
+2026-12-09T23:57:50.4951944Z ##[group]Setting up sparse checkout
+2026-12-09T23:57:50.4954050Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-09T23:57:50.4981867Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-09T23:57:50.5002020Z .git/info/sparse-checkout
+2026-12-09T23:57:50.5006285Z ##[endgroup]
+2026-12-09T23:57:50.5006640Z ##[group]Checking out the ref
+2026-12-09T23:57:50.5010117Z [command]/usr/bin/git checkout --progress --force fa3234f222306ee8f4386c55188a2baaca73cdfc
+2026-12-09T23:57:50.7331303Z Note: switching to 'fa3234f222306ee8f4386c55188a2baaca73cdfc'.
+2026-12-09T23:57:50.7331682Z 
+2026-12-09T23:57:50.7331851Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-09T23:57:50.7332254Z changes and commit them, and you can discard any commits you make in this
+2026-12-09T23:57:50.7332694Z state without impacting any branches by switching back to a branch.
+2026-12-09T23:57:50.7332979Z 
+2026-12-09T23:57:50.7333142Z If you want to create a new branch to retain commits you create, you may
+2026-12-09T23:57:50.7333731Z do so (now or later) by using -c with the switch command. Example:
+2026-12-09T23:57:50.7333920Z 
+2026-12-09T23:57:50.7334053Z   git switch -c <new-branch-name>
+2026-12-09T23:57:50.7334190Z 
+2026-12-09T23:57:50.7334274Z Or undo this operation with:
+2026-12-09T23:57:50.7334410Z 
+2026-12-09T23:57:50.7334473Z   git switch -
+2026-12-09T23:57:50.7334568Z 
+2026-12-09T23:57:50.7334732Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-09T23:57:50.7334942Z 
+2026-12-09T23:57:50.7335112Z HEAD is now at fa3234f Retain the fixed offline-UTF8 Windows ZIP without rebuilding it
+2026-12-09T23:57:50.7345235Z ##[endgroup]
+2026-12-09T23:57:50.7396191Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T23:57:50.7417678Z fa3234f222306ee8f4386c55188a2baaca73cdfc
+2026-12-09T23:57:50.7424212Z ##[group]Removing auth
+2026-12-09T23:57:50.7424615Z Removing SSH command configuration
+2026-12-09T23:57:50.7428539Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T23:57:50.7452358Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T23:57:50.7620439Z Removing HTTP extra header
+2026-12-09T23:57:50.7623294Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T23:57:50.7648894Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T23:57:50.7802625Z Removing includeIf entries pointing to credentials config files
+2026-12-09T23:57:50.7804943Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T23:57:50.7828494Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-09T23:57:50.7829089Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-09T23:57:50.7829573Z includeif.gitdir:/github/workspace/.git.path
+2026-12-09T23:57:50.7829905Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T23:57:50.7838791Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-09T23:57:50.7854394Z /home/runner/work/_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.7861404Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b7c5a99d\-41d2\-47cb\-a1b7\-98892f508ef7\.config
+2026-12-09T23:57:50.7892019Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-09T23:57:50.7909908Z /home/runner/work/_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.7915982Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b7c5a99d\-41d2\-47cb\-a1b7\-98892f508ef7\.config
+2026-12-09T23:57:50.7941319Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-09T23:57:50.7960945Z /github/runner_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.7965868Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b7c5a99d\-41d2\-47cb\-a1b7\-98892f508ef7\.config
+2026-12-09T23:57:50.7991980Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T23:57:50.8008892Z /github/runner_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config
+2026-12-09T23:57:50.8013199Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b7c5a99d\-41d2\-47cb\-a1b7\-98892f508ef7\.config
+2026-12-09T23:57:50.8038091Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T23:57:50.8191332Z Removing credentials config '/home/runner/work/_temp/git-credentials-b7c5a99d-41d2-47cb-a1b7-98892f508ef7.config'
+2026-12-09T23:57:50.8197708Z ##[endgroup]
+2026-12-09T23:57:50.8368582Z ##[group]Run python3 -I -B .github/scripts/retain_online_transfer_parts.py preflight --state "/home/runner/work/_temp/retain-qualified-final/preflight.json"
+2026-12-09T23:57:50.8369476Z [36;1mpython3 -I -B .github/scripts/retain_online_transfer_parts.py preflight --state "/home/runner/work/_temp/retain-qualified-final/preflight.json"[0m
+2026-12-09T23:57:51.3600861Z shell: /usr/bin/bash -e {0}
+2026-12-09T23:57:51.3601161Z env:
+2026-12-09T23:57:51.3601465Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-09T23:57:51.3601717Z   PYTHONUNBUFFERED: 1
+2026-12-09T23:57:51.3603700Z   GITHUB_TOKEN: ***
+2026-12-09T23:57:51.3603927Z ##[endgroup]
+2026-12-09T23:57:51.6944797Z Waiting only for source run 48434832333: in_progress
+2026-12-09T23:58:11.9888245Z Waiting only for source run 48434832333: in_progress
+2026-12-09T23:58:32.2800421Z Waiting only for source run 48434832333: in_progress
+2026-12-09T23:58:52.5654344Z Waiting only for source run 48434832333: in_progress
+2026-12-09T23:59:12.8445030Z Waiting only for source run 48434832333: in_progress
+2026-12-09T23:59:33.1247511Z Waiting only for source run 48434832333: in_progress
+2026-12-09T23:59:53.3966571Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:00:13.7326707Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:00:34.0226321Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:00:54.3038788Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:01:14.5852392Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:01:34.8716659Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:01:55.1745862Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:02:15.4824368Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:02:35.8153773Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:02:56.1323135Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:03:16.4365095Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:03:36.7326479Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:03:57.0719516Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:04:17.5166522Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:04:37.8375135Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:04:58.2388657Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:05:18.5516882Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:05:38.8996992Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:05:59.1964814Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:06:19.5055750Z Waiting only for source run 48434832333: in_progress
+2026-12-10T00:06:40.3251150Z {"status": "SOURCE_RUN_SUCCESS", "source_run_id": 48434832333, "artifact_ids": [16348408447, 16347849217]}
+2026-12-10T00:06:40.3434001Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T00:06:40.3434319Z with:
+2026-12-10T00:06:40.3434572Z   name: Resonance-Online-Windows-05d43d697af1e13768b530cb8cff512e296d494d
+2026-12-10T00:06:40.3434889Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:06:40.3435101Z   run-id: 48434832333
+2026-12-10T00:06:40.3436903Z   github-token: ***
+2026-12-10T00:06:40.3437125Z   path: /home/runner/work/_temp/retain-qualified-final/product
+2026-12-10T00:06:40.3437391Z   merge-multiple: false
+2026-12-10T00:06:40.3437549Z env:
+2026-12-10T00:06:40.3437704Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:06:40.3437894Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:06:40.3438313Z ##[endgroup]
+2026-12-10T00:06:40.4621613Z Downloading single artifact
+2026-12-10T00:06:40.4709871Z (node:2403) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T00:06:40.4710645Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T00:06:40.4911363Z (node:2403) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T00:06:40.7891130Z Preparing to download the following artifacts:
+2026-12-10T00:06:40.7891877Z - Resonance-Online-Windows-05d43d697af1e13768b530cb8cff512e296d494d (ID: 16348408447, Size: 660642712, Expected Digest: sha256:b2c63ae5d3ba3933c99509a7acbdae8d00a95727c5b0a36e91af3faa7812a373)
+2026-12-10T00:06:40.7915544Z Downloading artifact '16348408447' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-10T00:06:41.0773491Z Redirecting to blob download url: https://productionresultssa30.blob.core.windows.net/actions-results/98a2b435-d739-8dfb-8192-385c8c1d467f/workflow-job-run-b32dd472-51a0-598f-8e1f-f46ff2ba7697/artifacts/2aa0e5d7e38fe10e4fc9ce499eb076157bc42d4d774ed6b05c2644a4e0d191fa.zip
+2026-12-10T00:06:41.0775217Z Starting download of artifact to: /home/runner/work/_temp/retain-qualified-final/product
+2026-12-10T00:06:41.4629677Z (node:2403) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T00:07:36.2796472Z SHA256 digest of downloaded artifact is b2c63ae5d3ba3933c99509a7acbdae8d00a95727c5b0a36e91af3faa7812a373
+2026-12-10T00:07:36.2796903Z Artifact download completed successfully.
+2026-12-10T00:07:36.2797344Z Total of 1 artifact(s) downloaded
+2026-12-10T00:07:36.2801792Z Download artifact has finished successfully
+2026-12-10T00:07:36.2929257Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T00:07:36.2929561Z with:
+2026-12-10T00:07:36.2929826Z   name: Resonance-Online-Qualification-05d43d697af1e13768b530cb8cff512e296d494d
+2026-12-10T00:07:36.2930157Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:07:36.2930372Z   run-id: 48434832333
+2026-12-10T00:07:36.2932251Z   github-token: ***
+2026-12-10T00:07:36.2932482Z   path: /home/runner/work/_temp/retain-qualified-final/qualification
+2026-12-10T00:07:36.2932746Z   merge-multiple: false
+2026-12-10T00:07:36.2932902Z env:
+2026-12-10T00:07:36.2933052Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:36.2933239Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:36.2933393Z ##[endgroup]
+2026-12-10T00:07:36.4085780Z Downloading single artifact
+2026-12-10T00:07:36.4152015Z (node:2442) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T00:07:36.4152655Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T00:07:36.4287376Z (node:2442) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T00:07:36.6631367Z Preparing to download the following artifacts:
+2026-12-10T00:07:36.6632391Z - Resonance-Online-Qualification-05d43d697af1e13768b530cb8cff512e296d494d (ID: 16347849217, Size: 74289, Expected Digest: sha256:c2e3dec84f6ccfb88308aa03361d11cbe9adcb1bba4c15229645bf92c6e673ef)
+2026-12-10T00:07:36.6654221Z Downloading artifact '16347849217' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-10T00:07:37.0073501Z Redirecting to blob download url: https://productionresultssa30.blob.core.windows.net/actions-results/98a2b435-d739-8dfb-8192-385c8c1d467f/workflow-job-run-b32dd472-51a0-598f-8e1f-f46ff2ba7697/artifacts/77af62799d026acfc83da1e6e17c0f687737bea5c9f073fdd91308aefb43b8a7.zip
+2026-12-10T00:07:37.0075114Z Starting download of artifact to: /home/runner/work/_temp/retain-qualified-final/qualification
+2026-12-10T00:07:37.3613250Z (node:2442) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T00:07:37.5251187Z SHA256 digest of downloaded artifact is c2e3dec84f6ccfb88308aa03361d11cbe9adcb1bba4c15229645bf92c6e673ef
+2026-12-10T00:07:37.5251735Z Artifact download completed successfully.
+2026-12-10T00:07:37.5252004Z Total of 1 artifact(s) downloaded
+2026-12-10T00:07:37.5255216Z Download artifact has finished successfully
+2026-12-10T00:07:37.5345513Z ##[group]Run python3 -I -B .github/scripts/retain_online_transfer_parts.py split --state "/home/runner/work/_temp/retain-qualified-final/preflight.json" --product "/home/runner/work/_temp/retain-qualified-final/product" --qualification "/home/runner/work/_temp/retain-qualified-final/qualification" --output "/home/runner/work/_temp/retain-qualified-final/transport"
+2026-12-10T00:07:37.5347293Z [36;1mpython3 -I -B .github/scripts/retain_online_transfer_parts.py split --state "/home/runner/work/_temp/retain-qualified-final/preflight.json" --product "/home/runner/work/_temp/retain-qualified-final/product" --qualification "/home/runner/work/_temp/retain-qualified-final/qualification" --output "/home/runner/work/_temp/retain-qualified-final/transport"[0m
+2026-12-10T00:07:37.5376849Z shell: /usr/bin/bash -e {0}
+2026-12-10T00:07:37.5377041Z env:
+2026-12-10T00:07:37.5377207Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:37.5377397Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:37.5377604Z ##[endgroup]
+2026-12-10T00:07:39.7770691Z {"status": "PASS_EXACT_BYTE_SPLIT", "parts": 40, "archive_bytes": 660638674, "archive_sha256": "fe73bccbf76d93a448f0e2f76869a4749aa5276a4b859598bb01f3b18716faea"}
+2026-12-10T00:07:39.7896828Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:39.7897419Z with:
+2026-12-10T00:07:39.7897666Z   name: Resonance-Final-Raw-Part-001-of-040
+2026-12-10T00:07:39.7898634Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-001-of-040
+2026-12-10T00:07:39.7899358Z   if-no-files-found: error
+2026-12-10T00:07:39.7899623Z   compression-level: 0
+2026-12-10T00:07:39.7899865Z   retention-days: 7
+2026-12-10T00:07:39.7900090Z   overwrite: false
+2026-12-10T00:07:39.7900328Z   include-hidden-files: false
+2026-12-10T00:07:39.7900623Z   archive: true
+2026-12-10T00:07:39.7900825Z env:
+2026-12-10T00:07:39.7901045Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:39.7901321Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:39.7901555Z ##[endgroup]
+2026-12-10T00:07:39.9071381Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:39.9072309Z Artifact name is valid!
+2026-12-10T00:07:39.9072797Z Root directory input is valid!
+2026-12-10T00:07:40.3706940Z Uploading artifact: Resonance-Final-Raw-Part-001-of-040.zip
+2026-12-10T00:07:40.3735070Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:41.5347257Z Uploaded bytes 8388608
+2026-12-10T00:07:41.5815597Z Uploaded bytes 16777216
+2026-12-10T00:07:41.6697800Z Uploaded bytes 16777444
+2026-12-10T00:07:41.7599521Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:41.7600613Z SHA256 digest of uploaded artifact is d1f278212c7036c6eeb5087602156dbb9a4bcd7a6fc116b8ed39c21853b3119b
+2026-12-10T00:07:41.7601240Z Finalizing artifact upload
+2026-12-10T00:07:42.3410537Z Artifact Resonance-Final-Raw-Part-001-of-040 successfully finalized. Artifact ID 16347839377
+2026-12-10T00:07:42.3411327Z Artifact Resonance-Final-Raw-Part-001-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16347839377
+2026-12-10T00:07:42.3413941Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16347839377
+2026-12-10T00:07:42.3531143Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:42.3531645Z with:
+2026-12-10T00:07:42.3531889Z   name: Resonance-Final-Raw-Part-002-of-040
+2026-12-10T00:07:42.3532585Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-002-of-040
+2026-12-10T00:07:42.3533237Z   if-no-files-found: error
+2026-12-10T00:07:42.3533503Z   compression-level: 0
+2026-12-10T00:07:42.3533752Z   retention-days: 7
+2026-12-10T00:07:42.3533954Z   overwrite: false
+2026-12-10T00:07:42.3534204Z   include-hidden-files: false
+2026-12-10T00:07:42.3534454Z   archive: true
+2026-12-10T00:07:42.3534650Z env:
+2026-12-10T00:07:42.3534867Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:42.3535127Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:42.3535362Z ##[endgroup]
+2026-12-10T00:07:42.4684882Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:42.4688330Z Artifact name is valid!
+2026-12-10T00:07:42.4688792Z Root directory input is valid!
+2026-12-10T00:07:42.8803294Z Uploading artifact: Resonance-Final-Raw-Part-002-of-040.zip
+2026-12-10T00:07:42.8830215Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:44.0104048Z Uploaded bytes 8388608
+2026-12-10T00:07:44.0525701Z Uploaded bytes 16777216
+2026-12-10T00:07:44.1409654Z Uploaded bytes 16777444
+2026-12-10T00:07:44.2328395Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:44.2329040Z SHA256 digest of uploaded artifact is ca93e86d0264d084bd62ada4a2001715aff630ebb77f8fa35c25f210dbaa82b5
+2026-12-10T00:07:44.2329513Z Finalizing artifact upload
+2026-12-10T00:07:44.8278671Z Artifact Resonance-Final-Raw-Part-002-of-040 successfully finalized. Artifact ID 16347759400
+2026-12-10T00:07:44.8279264Z Artifact Resonance-Final-Raw-Part-002-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16347759400
+2026-12-10T00:07:44.8283640Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16347759400
+2026-12-10T00:07:44.8391374Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:44.8391747Z with:
+2026-12-10T00:07:44.8392039Z   name: Resonance-Final-Raw-Part-003-of-040
+2026-12-10T00:07:44.8392515Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-003-of-040
+2026-12-10T00:07:44.8393056Z   if-no-files-found: error
+2026-12-10T00:07:44.8393261Z   compression-level: 0
+2026-12-10T00:07:44.8393425Z   retention-days: 7
+2026-12-10T00:07:44.8393591Z   overwrite: false
+2026-12-10T00:07:44.8393757Z   include-hidden-files: false
+2026-12-10T00:07:44.8393938Z   archive: true
+2026-12-10T00:07:44.8394088Z env:
+2026-12-10T00:07:44.8394245Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:44.8394439Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:44.8394607Z ##[endgroup]
+2026-12-10T00:07:44.9482595Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:44.9494805Z Artifact name is valid!
+2026-12-10T00:07:44.9503893Z Root directory input is valid!
+2026-12-10T00:07:45.3058450Z Uploading artifact: Resonance-Final-Raw-Part-003-of-040.zip
+2026-12-10T00:07:45.3085492Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:46.4587025Z Uploaded bytes 8388608
+2026-12-10T00:07:46.5182129Z Uploaded bytes 16777216
+2026-12-10T00:07:46.6079330Z Uploaded bytes 16777444
+2026-12-10T00:07:46.6990152Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:46.6990748Z SHA256 digest of uploaded artifact is d48fee073d308b6e0506263ac369ce7c624f4ae2b66539d9577e097c84cf8c76
+2026-12-10T00:07:46.6991227Z Finalizing artifact upload
+2026-12-10T00:07:47.2697703Z Artifact Resonance-Final-Raw-Part-003-of-040 successfully finalized. Artifact ID 16348518505
+2026-12-10T00:07:47.2698821Z Artifact Resonance-Final-Raw-Part-003-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348518505
+2026-12-10T00:07:47.2702331Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348518505
+2026-12-10T00:07:47.2809271Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:47.2809597Z with:
+2026-12-10T00:07:47.2809842Z   name: Resonance-Final-Raw-Part-004-of-040
+2026-12-10T00:07:47.2810294Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-004-of-040
+2026-12-10T00:07:47.2810732Z   if-no-files-found: error
+2026-12-10T00:07:47.2810922Z   compression-level: 0
+2026-12-10T00:07:47.2811102Z   retention-days: 7
+2026-12-10T00:07:47.2811263Z   overwrite: false
+2026-12-10T00:07:47.2811442Z   include-hidden-files: false
+2026-12-10T00:07:47.2811632Z   archive: true
+2026-12-10T00:07:47.2811786Z env:
+2026-12-10T00:07:47.2811940Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:47.2812137Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:47.2812302Z ##[endgroup]
+2026-12-10T00:07:47.4006790Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:47.4027329Z Artifact name is valid!
+2026-12-10T00:07:47.4031885Z Root directory input is valid!
+2026-12-10T00:07:47.7894938Z Uploading artifact: Resonance-Final-Raw-Part-004-of-040.zip
+2026-12-10T00:07:47.7923627Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:49.0352977Z Uploaded bytes 8388608
+2026-12-10T00:07:49.2895613Z Uploaded bytes 16777216
+2026-12-10T00:07:49.3796739Z Uploaded bytes 16777444
+2026-12-10T00:07:49.4720117Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:49.4720861Z SHA256 digest of uploaded artifact is 42aa5104192744da5b9131f0dc5bbd9e9053d65e271cdef81349d6c8f3bb8253
+2026-12-10T00:07:49.4721429Z Finalizing artifact upload
+2026-12-10T00:07:50.0448457Z Artifact Resonance-Final-Raw-Part-004-of-040 successfully finalized. Artifact ID 16349397915
+2026-12-10T00:07:50.0449275Z Artifact Resonance-Final-Raw-Part-004-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16349397915
+2026-12-10T00:07:50.0450445Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16349397915
+2026-12-10T00:07:50.0559157Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:50.0559530Z with:
+2026-12-10T00:07:50.0559723Z   name: Resonance-Final-Raw-Part-005-of-040
+2026-12-10T00:07:50.0560186Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-005-of-040
+2026-12-10T00:07:50.0560637Z   if-no-files-found: error
+2026-12-10T00:07:50.0560834Z   compression-level: 0
+2026-12-10T00:07:50.0561011Z   retention-days: 7
+2026-12-10T00:07:50.0561183Z   overwrite: false
+2026-12-10T00:07:50.0561364Z   include-hidden-files: false
+2026-12-10T00:07:50.0561558Z   archive: true
+2026-12-10T00:07:50.0561724Z env:
+2026-12-10T00:07:50.0561899Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:50.0562096Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:50.0562275Z ##[endgroup]
+2026-12-10T00:07:50.1699084Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:50.1728833Z Artifact name is valid!
+2026-12-10T00:07:50.1729152Z Root directory input is valid!
+2026-12-10T00:07:50.5812613Z Uploading artifact: Resonance-Final-Raw-Part-005-of-040.zip
+2026-12-10T00:07:50.5846497Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:51.7518209Z Uploaded bytes 8388608
+2026-12-10T00:07:51.7549570Z Uploaded bytes 16777216
+2026-12-10T00:07:51.8411893Z Uploaded bytes 16777444
+2026-12-10T00:07:51.9287240Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:51.9287895Z SHA256 digest of uploaded artifact is a2a663e514f538f9c1a0c581029bcdad7afadc6bf8c84f69ce04ffb4d4217019
+2026-12-10T00:07:51.9288657Z Finalizing artifact upload
+2026-12-10T00:07:52.5174114Z Artifact Resonance-Final-Raw-Part-005-of-040 successfully finalized. Artifact ID 16348628569
+2026-12-10T00:07:52.5174961Z Artifact Resonance-Final-Raw-Part-005-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348628569
+2026-12-10T00:07:52.5178474Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348628569
+2026-12-10T00:07:52.5287808Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:52.5288712Z with:
+2026-12-10T00:07:52.5289045Z   name: Resonance-Final-Raw-Part-006-of-040
+2026-12-10T00:07:52.5289542Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-006-of-040
+2026-12-10T00:07:52.5289993Z   if-no-files-found: error
+2026-12-10T00:07:52.5290190Z   compression-level: 0
+2026-12-10T00:07:52.5290384Z   retention-days: 7
+2026-12-10T00:07:52.5290565Z   overwrite: false
+2026-12-10T00:07:52.5290757Z   include-hidden-files: false
+2026-12-10T00:07:52.5290966Z   archive: true
+2026-12-10T00:07:52.5291130Z env:
+2026-12-10T00:07:52.5291308Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:52.5291514Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:52.5291735Z ##[endgroup]
+2026-12-10T00:07:52.6471195Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:52.6476145Z Artifact name is valid!
+2026-12-10T00:07:52.6496080Z Root directory input is valid!
+2026-12-10T00:07:53.0273468Z Uploading artifact: Resonance-Final-Raw-Part-006-of-040.zip
+2026-12-10T00:07:53.0300807Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:54.1636064Z Uploaded bytes 8388608
+2026-12-10T00:07:54.3019959Z Uploaded bytes 16777216
+2026-12-10T00:07:54.3964741Z Uploaded bytes 16777444
+2026-12-10T00:07:54.4925746Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:54.4926870Z SHA256 digest of uploaded artifact is 3feff70878988a4e7d8b7f2902a17bc5a02d8d8b2ee3fe5527cb19bd1812d4f0
+2026-12-10T00:07:54.4927491Z Finalizing artifact upload
+2026-12-10T00:07:55.0224403Z Artifact Resonance-Final-Raw-Part-006-of-040 successfully finalized. Artifact ID 16347934057
+2026-12-10T00:07:55.0225164Z Artifact Resonance-Final-Raw-Part-006-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16347934057
+2026-12-10T00:07:55.0226354Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16347934057
+2026-12-10T00:07:55.0342565Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:55.0342956Z with:
+2026-12-10T00:07:55.0343159Z   name: Resonance-Final-Raw-Part-007-of-040
+2026-12-10T00:07:55.0343653Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-007-of-040
+2026-12-10T00:07:55.0344118Z   if-no-files-found: error
+2026-12-10T00:07:55.0344321Z   compression-level: 0
+2026-12-10T00:07:55.0344509Z   retention-days: 7
+2026-12-10T00:07:55.0344691Z   overwrite: false
+2026-12-10T00:07:55.0344888Z   include-hidden-files: false
+2026-12-10T00:07:55.0345096Z   archive: true
+2026-12-10T00:07:55.0345272Z env:
+2026-12-10T00:07:55.0345450Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:55.0345678Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:55.0345863Z ##[endgroup]
+2026-12-10T00:07:55.1454020Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:55.1468844Z Artifact name is valid!
+2026-12-10T00:07:55.1488884Z Root directory input is valid!
+2026-12-10T00:07:55.5483813Z Uploading artifact: Resonance-Final-Raw-Part-007-of-040.zip
+2026-12-10T00:07:55.5510817Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:56.7318897Z Uploaded bytes 8388608
+2026-12-10T00:07:56.7335591Z Uploaded bytes 16777216
+2026-12-10T00:07:56.8219200Z Uploaded bytes 16777444
+2026-12-10T00:07:56.9126998Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:56.9128433Z SHA256 digest of uploaded artifact is d0fcd8d03fc67a0e8f82fc5c93c7566f5d3e88a9ff8bd9dabc8aed30e1dcbb9a
+2026-12-10T00:07:56.9128960Z Finalizing artifact upload
+2026-12-10T00:07:57.4821932Z Artifact Resonance-Final-Raw-Part-007-of-040 successfully finalized. Artifact ID 16348388685
+2026-12-10T00:07:57.4822858Z Artifact Resonance-Final-Raw-Part-007-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348388685
+2026-12-10T00:07:57.4826066Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348388685
+2026-12-10T00:07:57.4937084Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:57.4937437Z with:
+2026-12-10T00:07:57.4937647Z   name: Resonance-Final-Raw-Part-008-of-040
+2026-12-10T00:07:57.4938903Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-008-of-040
+2026-12-10T00:07:57.4939386Z   if-no-files-found: error
+2026-12-10T00:07:57.4939600Z   compression-level: 0
+2026-12-10T00:07:57.4939798Z   retention-days: 7
+2026-12-10T00:07:57.4939983Z   overwrite: false
+2026-12-10T00:07:57.4940178Z   include-hidden-files: false
+2026-12-10T00:07:57.4940393Z   archive: true
+2026-12-10T00:07:57.4940569Z env:
+2026-12-10T00:07:57.4940777Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:57.4941003Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:57.4941201Z ##[endgroup]
+2026-12-10T00:07:57.6094857Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:07:57.6099045Z Artifact name is valid!
+2026-12-10T00:07:57.6120361Z Root directory input is valid!
+2026-12-10T00:07:57.9893771Z Uploading artifact: Resonance-Final-Raw-Part-008-of-040.zip
+2026-12-10T00:07:57.9929450Z Beginning upload of artifact content to blob storage
+2026-12-10T00:07:59.1579892Z Uploaded bytes 8388608
+2026-12-10T00:07:59.1645223Z Uploaded bytes 16777216
+2026-12-10T00:07:59.2515106Z Uploaded bytes 16777444
+2026-12-10T00:07:59.3402449Z Finished uploading artifact content to blob storage!
+2026-12-10T00:07:59.3403865Z SHA256 digest of uploaded artifact is c9325cd5fee66c4a1a7596e5143f436c79b7ec63b4598dceda5d62bff664e939
+2026-12-10T00:07:59.3404470Z Finalizing artifact upload
+2026-12-10T00:07:59.9016667Z Artifact Resonance-Final-Raw-Part-008-of-040 successfully finalized. Artifact ID 16347759429
+2026-12-10T00:07:59.9018470Z Artifact Resonance-Final-Raw-Part-008-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16347759429
+2026-12-10T00:07:59.9020866Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16347759429
+2026-12-10T00:07:59.9130276Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:07:59.9130622Z with:
+2026-12-10T00:07:59.9130832Z   name: Resonance-Final-Raw-Part-009-of-040
+2026-12-10T00:07:59.9131329Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-009-of-040
+2026-12-10T00:07:59.9131804Z   if-no-files-found: error
+2026-12-10T00:07:59.9132024Z   compression-level: 0
+2026-12-10T00:07:59.9132221Z   retention-days: 7
+2026-12-10T00:07:59.9132411Z   overwrite: false
+2026-12-10T00:07:59.9132615Z   include-hidden-files: false
+2026-12-10T00:07:59.9132841Z   archive: true
+2026-12-10T00:07:59.9133038Z env:
+2026-12-10T00:07:59.9133224Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:07:59.9133445Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:07:59.9133640Z ##[endgroup]
+2026-12-10T00:08:00.0240986Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:00.0245049Z Artifact name is valid!
+2026-12-10T00:08:00.0245636Z Root directory input is valid!
+2026-12-10T00:08:00.4793347Z Uploading artifact: Resonance-Final-Raw-Part-009-of-040.zip
+2026-12-10T00:08:00.4820173Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:01.6677236Z Uploaded bytes 8388608
+2026-12-10T00:08:01.7019062Z Uploaded bytes 16777216
+2026-12-10T00:08:01.7894553Z Uploaded bytes 16777444
+2026-12-10T00:08:01.8781282Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:01.8782012Z SHA256 digest of uploaded artifact is d5c3c74fc862ec51819faaefd1f5977cecfafe2530bfe7a2fc1fea0a490a53da
+2026-12-10T00:08:01.8782505Z Finalizing artifact upload
+2026-12-10T00:08:02.4219193Z Artifact Resonance-Final-Raw-Part-009-of-040 successfully finalized. Artifact ID 16347829313
+2026-12-10T00:08:02.4220090Z Artifact Resonance-Final-Raw-Part-009-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16347829313
+2026-12-10T00:08:02.4222805Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16347829313
+2026-12-10T00:08:02.4341858Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:02.4342365Z with:
+2026-12-10T00:08:02.4342669Z   name: Resonance-Final-Raw-Part-010-of-040
+2026-12-10T00:08:02.4343397Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-010-of-040
+2026-12-10T00:08:02.4344083Z   if-no-files-found: error
+2026-12-10T00:08:02.4344392Z   compression-level: 0
+2026-12-10T00:08:02.4344671Z   retention-days: 7
+2026-12-10T00:08:02.4344925Z   overwrite: false
+2026-12-10T00:08:02.4345203Z   include-hidden-files: false
+2026-12-10T00:08:02.4345536Z   archive: true
+2026-12-10T00:08:02.4345798Z env:
+2026-12-10T00:08:02.4346081Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:02.4346409Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:02.4346697Z ##[endgroup]
+2026-12-10T00:08:02.5480272Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:02.5492932Z Artifact name is valid!
+2026-12-10T00:08:02.5493702Z Root directory input is valid!
+2026-12-10T00:08:02.9351571Z Uploading artifact: Resonance-Final-Raw-Part-010-of-040.zip
+2026-12-10T00:08:02.9378480Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:04.0837648Z Uploaded bytes 8388608
+2026-12-10T00:08:04.1264309Z Uploaded bytes 16777216
+2026-12-10T00:08:04.2165201Z Uploaded bytes 16777444
+2026-12-10T00:08:04.3070413Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:04.3071172Z SHA256 digest of uploaded artifact is 2bf7f58b2fd4e903a9e3d89e01cb435a7d2c12dd8940aa8738a4079baeea1da3
+2026-12-10T00:08:04.3071690Z Finalizing artifact upload
+2026-12-10T00:08:04.8541346Z Artifact Resonance-Final-Raw-Part-010-of-040 successfully finalized. Artifact ID 16347689600
+2026-12-10T00:08:04.8542014Z Artifact Resonance-Final-Raw-Part-010-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16347689600
+2026-12-10T00:08:04.8545235Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16347689600
+2026-12-10T00:08:04.8669292Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:04.8669657Z with:
+2026-12-10T00:08:04.8669892Z   name: Resonance-Final-Raw-Part-011-of-040
+2026-12-10T00:08:04.8670444Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-011-of-040
+2026-12-10T00:08:04.8670940Z   if-no-files-found: error
+2026-12-10T00:08:04.8671170Z   compression-level: 0
+2026-12-10T00:08:04.8671378Z   retention-days: 7
+2026-12-10T00:08:04.8671586Z   overwrite: false
+2026-12-10T00:08:04.8671802Z   include-hidden-files: false
+2026-12-10T00:08:04.8672034Z   archive: true
+2026-12-10T00:08:04.8672221Z env:
+2026-12-10T00:08:04.8672417Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:04.8672644Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:04.8672853Z ##[endgroup]
+2026-12-10T00:08:04.9799564Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:04.9818122Z Artifact name is valid!
+2026-12-10T00:08:04.9838600Z Root directory input is valid!
+2026-12-10T00:08:05.3416873Z Uploading artifact: Resonance-Final-Raw-Part-011-of-040.zip
+2026-12-10T00:08:05.3443773Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:06.5052445Z Uploaded bytes 8388608
+2026-12-10T00:08:06.5445560Z Uploaded bytes 16777216
+2026-12-10T00:08:06.6328686Z Uploaded bytes 16777444
+2026-12-10T00:08:06.7253642Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:06.7254441Z SHA256 digest of uploaded artifact is 48a1d28f030cf5021d89602070ac14ebfa2ed556abc94a5a5cc2ab3d9298978a
+2026-12-10T00:08:06.7254996Z Finalizing artifact upload
+2026-12-10T00:08:07.2834872Z Artifact Resonance-Final-Raw-Part-011-of-040 successfully finalized. Artifact ID 16349537574
+2026-12-10T00:08:07.2835524Z Artifact Resonance-Final-Raw-Part-011-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16349537574
+2026-12-10T00:08:07.2838406Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16349537574
+2026-12-10T00:08:07.2982732Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:07.2983377Z with:
+2026-12-10T00:08:07.2983895Z   name: Resonance-Final-Raw-Part-012-of-040
+2026-12-10T00:08:07.2984821Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-012-of-040
+2026-12-10T00:08:07.2985776Z   if-no-files-found: error
+2026-12-10T00:08:07.2986251Z   compression-level: 0
+2026-12-10T00:08:07.2986746Z   retention-days: 7
+2026-12-10T00:08:07.2987236Z   overwrite: false
+2026-12-10T00:08:07.2987654Z   include-hidden-files: false
+2026-12-10T00:08:07.2988906Z   archive: true
+2026-12-10T00:08:07.2989285Z env:
+2026-12-10T00:08:07.2989764Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:07.2990307Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:07.2990717Z ##[endgroup]
+2026-12-10T00:08:07.4125064Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:07.4135072Z Artifact name is valid!
+2026-12-10T00:08:07.4136271Z Root directory input is valid!
+2026-12-10T00:08:07.8093268Z Uploading artifact: Resonance-Final-Raw-Part-012-of-040.zip
+2026-12-10T00:08:07.8120233Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:08.9777154Z Uploaded bytes 8388608
+2026-12-10T00:08:08.9833485Z Uploaded bytes 16777216
+2026-12-10T00:08:09.0727669Z Uploaded bytes 16777444
+2026-12-10T00:08:09.1652642Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:09.1654191Z SHA256 digest of uploaded artifact is f3920ef8fd9bac236f32f0d1bf0d12dbe84ee040d3af341513762d306ddf51a1
+2026-12-10T00:08:09.1655318Z Finalizing artifact upload
+2026-12-10T00:08:09.7350143Z Artifact Resonance-Final-Raw-Part-012-of-040 successfully finalized. Artifact ID 16350640978
+2026-12-10T00:08:09.7350908Z Artifact Resonance-Final-Raw-Part-012-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350640978
+2026-12-10T00:08:09.7353382Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350640978
+2026-12-10T00:08:09.7473178Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:09.7473807Z with:
+2026-12-10T00:08:09.7474122Z   name: Resonance-Final-Raw-Part-013-of-040
+2026-12-10T00:08:09.7474804Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-013-of-040
+2026-12-10T00:08:09.7475411Z   if-no-files-found: error
+2026-12-10T00:08:09.7475764Z   compression-level: 0
+2026-12-10T00:08:09.7476123Z   retention-days: 7
+2026-12-10T00:08:09.7476452Z   overwrite: false
+2026-12-10T00:08:09.7476764Z   include-hidden-files: false
+2026-12-10T00:08:09.7477120Z   archive: true
+2026-12-10T00:08:09.7477408Z env:
+2026-12-10T00:08:09.7477754Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:09.7478345Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:09.7478647Z ##[endgroup]
+2026-12-10T00:08:09.8824786Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:09.8825450Z Artifact name is valid!
+2026-12-10T00:08:09.8825829Z Root directory input is valid!
+2026-12-10T00:08:10.2267799Z Uploading artifact: Resonance-Final-Raw-Part-013-of-040.zip
+2026-12-10T00:08:10.2295734Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:11.4259754Z Uploaded bytes 8388608
+2026-12-10T00:08:11.4525064Z Uploaded bytes 16777216
+2026-12-10T00:08:11.5403872Z Uploaded bytes 16777444
+2026-12-10T00:08:11.6364729Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:11.6365451Z SHA256 digest of uploaded artifact is 7764069da18f0bf1c50266eee70e0d9ae099afd8e65ac8ce9be355805e6e96cc
+2026-12-10T00:08:11.6366038Z Finalizing artifact upload
+2026-12-10T00:08:12.2355901Z Artifact Resonance-Final-Raw-Part-013-of-040 successfully finalized. Artifact ID 16348754481
+2026-12-10T00:08:12.2356754Z Artifact Resonance-Final-Raw-Part-013-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348754481
+2026-12-10T00:08:12.2359208Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348754481
+2026-12-10T00:08:12.2476355Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:12.2476717Z with:
+2026-12-10T00:08:12.2476937Z   name: Resonance-Final-Raw-Part-014-of-040
+2026-12-10T00:08:12.2477444Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-014-of-040
+2026-12-10T00:08:12.2478106Z   if-no-files-found: error
+2026-12-10T00:08:12.2478409Z   compression-level: 0
+2026-12-10T00:08:12.2478633Z   retention-days: 7
+2026-12-10T00:08:12.2478846Z   overwrite: false
+2026-12-10T00:08:12.2479069Z   include-hidden-files: false
+2026-12-10T00:08:12.2479310Z   archive: true
+2026-12-10T00:08:12.2479517Z env:
+2026-12-10T00:08:12.2479728Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:12.2479975Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:12.2480200Z ##[endgroup]
+2026-12-10T00:08:12.3573329Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:12.3579381Z Artifact name is valid!
+2026-12-10T00:08:12.3591216Z Root directory input is valid!
+2026-12-10T00:08:12.7603388Z Uploading artifact: Resonance-Final-Raw-Part-014-of-040.zip
+2026-12-10T00:08:12.7630153Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:13.9360061Z Uploaded bytes 8388608
+2026-12-10T00:08:14.0131666Z Uploaded bytes 16777216
+2026-12-10T00:08:14.1015660Z Uploaded bytes 16777444
+2026-12-10T00:08:14.1965585Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:14.1967358Z SHA256 digest of uploaded artifact is 1c9b28b8556af6dcc69a9ebf99e64cf0acc4efcecda46c5b45665f5e446550b4
+2026-12-10T00:08:14.1967848Z Finalizing artifact upload
+2026-12-10T00:08:14.7530482Z Artifact Resonance-Final-Raw-Part-014-of-040 successfully finalized. Artifact ID 16350137663
+2026-12-10T00:08:14.7531154Z Artifact Resonance-Final-Raw-Part-014-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350137663
+2026-12-10T00:08:14.7533708Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350137663
+2026-12-10T00:08:14.7656668Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:14.7657040Z with:
+2026-12-10T00:08:14.7657278Z   name: Resonance-Final-Raw-Part-015-of-040
+2026-12-10T00:08:14.7657811Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-015-of-040
+2026-12-10T00:08:14.7658661Z   if-no-files-found: error
+2026-12-10T00:08:14.7658917Z   compression-level: 0
+2026-12-10T00:08:14.7659144Z   retention-days: 7
+2026-12-10T00:08:14.7659360Z   overwrite: false
+2026-12-10T00:08:14.7659587Z   include-hidden-files: false
+2026-12-10T00:08:14.7659838Z   archive: true
+2026-12-10T00:08:14.7660047Z env:
+2026-12-10T00:08:14.7660256Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:14.7660561Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:14.7660786Z ##[endgroup]
+2026-12-10T00:08:14.8739550Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:14.8779009Z Artifact name is valid!
+2026-12-10T00:08:14.8803576Z Root directory input is valid!
+2026-12-10T00:08:15.2960295Z Uploading artifact: Resonance-Final-Raw-Part-015-of-040.zip
+2026-12-10T00:08:15.2987313Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:16.4368971Z Uploaded bytes 8388608
+2026-12-10T00:08:16.5123611Z Uploaded bytes 16777216
+2026-12-10T00:08:16.5989789Z Uploaded bytes 16777444
+2026-12-10T00:08:16.6888830Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:16.6889468Z SHA256 digest of uploaded artifact is 16f4b187d6d5f37a76f7a9b47aa7ec051e82164c1d530faf7d11e6d02a17cb69
+2026-12-10T00:08:16.6889905Z Finalizing artifact upload
+2026-12-10T00:08:17.2814961Z Artifact Resonance-Final-Raw-Part-015-of-040 successfully finalized. Artifact ID 16350311967
+2026-12-10T00:08:17.2815907Z Artifact Resonance-Final-Raw-Part-015-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350311967
+2026-12-10T00:08:17.2819551Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350311967
+2026-12-10T00:08:17.2931913Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:17.2932286Z with:
+2026-12-10T00:08:17.2932530Z   name: Resonance-Final-Raw-Part-016-of-040
+2026-12-10T00:08:17.2933056Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-016-of-040
+2026-12-10T00:08:17.2933567Z   if-no-files-found: error
+2026-12-10T00:08:17.2933821Z   compression-level: 0
+2026-12-10T00:08:17.2934059Z   retention-days: 7
+2026-12-10T00:08:17.2934287Z   overwrite: false
+2026-12-10T00:08:17.2934520Z   include-hidden-files: false
+2026-12-10T00:08:17.2934772Z   archive: true
+2026-12-10T00:08:17.2934984Z env:
+2026-12-10T00:08:17.2935205Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:17.2935467Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:17.2935692Z ##[endgroup]
+2026-12-10T00:08:17.4034570Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:17.4052118Z Artifact name is valid!
+2026-12-10T00:08:17.4079106Z Root directory input is valid!
+2026-12-10T00:08:17.8192904Z Uploading artifact: Resonance-Final-Raw-Part-016-of-040.zip
+2026-12-10T00:08:17.8223099Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:18.9830216Z Uploaded bytes 8388608
+2026-12-10T00:08:19.0315349Z Uploaded bytes 16777216
+2026-12-10T00:08:19.1202191Z Uploaded bytes 16777444
+2026-12-10T00:08:19.2113444Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:19.2114160Z SHA256 digest of uploaded artifact is 75cf64149e14e14c3b6313f34011931511c7f205763e259fe360c7e6840aa731
+2026-12-10T00:08:19.2114745Z Finalizing artifact upload
+2026-12-10T00:08:19.8095113Z Artifact Resonance-Final-Raw-Part-016-of-040 successfully finalized. Artifact ID 16350760057
+2026-12-10T00:08:19.8096054Z Artifact Resonance-Final-Raw-Part-016-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350760057
+2026-12-10T00:08:19.8097065Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350760057
+2026-12-10T00:08:19.8207577Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:19.8208381Z with:
+2026-12-10T00:08:19.8208836Z   name: Resonance-Final-Raw-Part-017-of-040
+2026-12-10T00:08:19.8209389Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-017-of-040
+2026-12-10T00:08:19.8209899Z   if-no-files-found: error
+2026-12-10T00:08:19.8210167Z   compression-level: 0
+2026-12-10T00:08:19.8210401Z   retention-days: 7
+2026-12-10T00:08:19.8210628Z   overwrite: false
+2026-12-10T00:08:19.8210868Z   include-hidden-files: false
+2026-12-10T00:08:19.8211123Z   archive: true
+2026-12-10T00:08:19.8211339Z env:
+2026-12-10T00:08:19.8211563Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:19.8211818Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:19.8212044Z ##[endgroup]
+2026-12-10T00:08:19.9297584Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:19.9301344Z Artifact name is valid!
+2026-12-10T00:08:19.9302584Z Root directory input is valid!
+2026-12-10T00:08:20.3286541Z Uploading artifact: Resonance-Final-Raw-Part-017-of-040.zip
+2026-12-10T00:08:20.3312312Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:21.5350526Z Uploaded bytes 8388608
+2026-12-10T00:08:21.6039023Z Uploaded bytes 16777216
+2026-12-10T00:08:21.6919359Z Uploaded bytes 16777444
+2026-12-10T00:08:21.7849512Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:21.7850290Z SHA256 digest of uploaded artifact is de3532ce69ff1ffd7658ce3a8e140638abe750e8e6c7a691c2ba3a6a820c5442
+2026-12-10T00:08:21.7850829Z Finalizing artifact upload
+2026-12-10T00:08:22.3115515Z Artifact Resonance-Final-Raw-Part-017-of-040 successfully finalized. Artifact ID 16348544705
+2026-12-10T00:08:22.3116365Z Artifact Resonance-Final-Raw-Part-017-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348544705
+2026-12-10T00:08:22.3117118Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348544705
+2026-12-10T00:08:22.3230671Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:22.3231189Z with:
+2026-12-10T00:08:22.3231513Z   name: Resonance-Final-Raw-Part-018-of-040
+2026-12-10T00:08:22.3232297Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-018-of-040
+2026-12-10T00:08:22.3233035Z   if-no-files-found: error
+2026-12-10T00:08:22.3233392Z   compression-level: 0
+2026-12-10T00:08:22.3233737Z   retention-days: 7
+2026-12-10T00:08:22.3234078Z   overwrite: false
+2026-12-10T00:08:22.3234394Z   include-hidden-files: false
+2026-12-10T00:08:22.3234762Z   archive: true
+2026-12-10T00:08:22.3235067Z env:
+2026-12-10T00:08:22.3235367Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:22.3235721Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:22.3236052Z ##[endgroup]
+2026-12-10T00:08:22.4371544Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:22.4389151Z Artifact name is valid!
+2026-12-10T00:08:22.4399023Z Root directory input is valid!
+2026-12-10T00:08:22.8493127Z Uploading artifact: Resonance-Final-Raw-Part-018-of-040.zip
+2026-12-10T00:08:22.8520484Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:24.0934931Z Uploaded bytes 8388608
+2026-12-10T00:08:24.1199172Z Uploaded bytes 16777216
+2026-12-10T00:08:24.2094082Z Uploaded bytes 16777444
+2026-12-10T00:08:24.3008499Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:24.3009305Z SHA256 digest of uploaded artifact is cfb74f2839cbff3b26d7d06a7126ba5c1255bf7e3a5c2090b628e0893615c3a7
+2026-12-10T00:08:24.3009921Z Finalizing artifact upload
+2026-12-10T00:08:24.8821118Z Artifact Resonance-Final-Raw-Part-018-of-040 successfully finalized. Artifact ID 16350505641
+2026-12-10T00:08:24.8821796Z Artifact Resonance-Final-Raw-Part-018-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350505641
+2026-12-10T00:08:24.8825372Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350505641
+2026-12-10T00:08:24.8939450Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:24.8939854Z with:
+2026-12-10T00:08:24.8940121Z   name: Resonance-Final-Raw-Part-019-of-040
+2026-12-10T00:08:24.8940679Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-019-of-040
+2026-12-10T00:08:24.8941196Z   if-no-files-found: error
+2026-12-10T00:08:24.8941468Z   compression-level: 0
+2026-12-10T00:08:24.8941714Z   retention-days: 7
+2026-12-10T00:08:24.8941956Z   overwrite: false
+2026-12-10T00:08:24.8942200Z   include-hidden-files: false
+2026-12-10T00:08:24.8942475Z   archive: true
+2026-12-10T00:08:24.8942710Z env:
+2026-12-10T00:08:24.8942930Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:24.8943203Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:24.8943445Z ##[endgroup]
+2026-12-10T00:08:25.0009182Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:25.0031184Z Artifact name is valid!
+2026-12-10T00:08:25.0036328Z Root directory input is valid!
+2026-12-10T00:08:25.3993183Z Uploading artifact: Resonance-Final-Raw-Part-019-of-040.zip
+2026-12-10T00:08:25.4019743Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:26.5553647Z Uploaded bytes 8388608
+2026-12-10T00:08:26.6601119Z Uploaded bytes 16777216
+2026-12-10T00:08:26.7527201Z Uploaded bytes 16777444
+2026-12-10T00:08:26.8849306Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:26.8850054Z SHA256 digest of uploaded artifact is 1607bd780323f02525c1c6389ff2a11b9115a7eb4e0f0b17033a3e7456e02dab
+2026-12-10T00:08:26.8850557Z Finalizing artifact upload
+2026-12-10T00:08:27.4343403Z Artifact Resonance-Final-Raw-Part-019-of-040 successfully finalized. Artifact ID 16350366839
+2026-12-10T00:08:27.4344342Z Artifact Resonance-Final-Raw-Part-019-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350366839
+2026-12-10T00:08:27.4345321Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350366839
+2026-12-10T00:08:27.4459983Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:27.4460402Z with:
+2026-12-10T00:08:27.4460679Z   name: Resonance-Final-Raw-Part-020-of-040
+2026-12-10T00:08:27.4461231Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-020-of-040
+2026-12-10T00:08:27.4461753Z   if-no-files-found: error
+2026-12-10T00:08:27.4462030Z   compression-level: 0
+2026-12-10T00:08:27.4462283Z   retention-days: 7
+2026-12-10T00:08:27.4462519Z   overwrite: false
+2026-12-10T00:08:27.4462774Z   include-hidden-files: false
+2026-12-10T00:08:27.4463047Z   archive: true
+2026-12-10T00:08:27.4463279Z env:
+2026-12-10T00:08:27.4463531Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:27.4463807Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:27.4464053Z ##[endgroup]
+2026-12-10T00:08:27.5601306Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:27.5608533Z Artifact name is valid!
+2026-12-10T00:08:27.5615239Z Root directory input is valid!
+2026-12-10T00:08:27.9304214Z Uploading artifact: Resonance-Final-Raw-Part-020-of-040.zip
+2026-12-10T00:08:27.9332241Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:29.1839286Z Uploaded bytes 8388608
+2026-12-10T00:08:29.2676989Z Uploaded bytes 16777216
+2026-12-10T00:08:29.3599340Z Uploaded bytes 16777444
+2026-12-10T00:08:29.4548866Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:29.4549674Z SHA256 digest of uploaded artifact is 0e9c6d11fbac4915ad3e7693b60e04cbed6da00935e429906aa78ecaa9dbaa42
+2026-12-10T00:08:29.4550295Z Finalizing artifact upload
+2026-12-10T00:08:30.0453199Z Artifact Resonance-Final-Raw-Part-020-of-040 successfully finalized. Artifact ID 16348224791
+2026-12-10T00:08:30.0454163Z Artifact Resonance-Final-Raw-Part-020-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348224791
+2026-12-10T00:08:30.0456873Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348224791
+2026-12-10T00:08:30.0577355Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:30.0577796Z with:
+2026-12-10T00:08:30.0578349Z   name: Resonance-Final-Raw-Part-021-of-040
+2026-12-10T00:08:30.0578962Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-021-of-040
+2026-12-10T00:08:30.0579514Z   if-no-files-found: error
+2026-12-10T00:08:30.0579819Z   compression-level: 0
+2026-12-10T00:08:30.0580070Z   retention-days: 7
+2026-12-10T00:08:30.0580322Z   overwrite: false
+2026-12-10T00:08:30.0580585Z   include-hidden-files: false
+2026-12-10T00:08:30.0580866Z   archive: true
+2026-12-10T00:08:30.0581107Z env:
+2026-12-10T00:08:30.0581344Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:30.0581629Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:30.0581887Z ##[endgroup]
+2026-12-10T00:08:30.1670674Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:30.1691130Z Artifact name is valid!
+2026-12-10T00:08:30.1709403Z Root directory input is valid!
+2026-12-10T00:08:30.5711170Z Uploading artifact: Resonance-Final-Raw-Part-021-of-040.zip
+2026-12-10T00:08:30.5737531Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:31.7446420Z Uploaded bytes 8388608
+2026-12-10T00:08:31.7530680Z Uploaded bytes 16777216
+2026-12-10T00:08:31.8426172Z Uploaded bytes 16777444
+2026-12-10T00:08:31.9334229Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:31.9335368Z SHA256 digest of uploaded artifact is dd938a42d2f707317f6fe63398d67d1fb3331c080e9ac87433787dd15408e3a4
+2026-12-10T00:08:31.9336212Z Finalizing artifact upload
+2026-12-10T00:08:32.4980727Z Artifact Resonance-Final-Raw-Part-021-of-040 successfully finalized. Artifact ID 16348879375
+2026-12-10T00:08:32.4981508Z Artifact Resonance-Final-Raw-Part-021-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348879375
+2026-12-10T00:08:32.4998951Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348879375
+2026-12-10T00:08:32.5097591Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:32.5098905Z with:
+2026-12-10T00:08:32.5099220Z   name: Resonance-Final-Raw-Part-022-of-040
+2026-12-10T00:08:32.5099836Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-022-of-040
+2026-12-10T00:08:32.5100400Z   if-no-files-found: error
+2026-12-10T00:08:32.5100731Z   compression-level: 0
+2026-12-10T00:08:32.5101000Z   retention-days: 7
+2026-12-10T00:08:32.5101259Z   overwrite: false
+2026-12-10T00:08:32.5101528Z   include-hidden-files: false
+2026-12-10T00:08:32.5101830Z   archive: true
+2026-12-10T00:08:32.5102081Z env:
+2026-12-10T00:08:32.5102327Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:32.5102625Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:32.5102886Z ##[endgroup]
+2026-12-10T00:08:32.6209104Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:32.6213415Z Artifact name is valid!
+2026-12-10T00:08:32.6214164Z Root directory input is valid!
+2026-12-10T00:08:33.0058873Z Uploading artifact: Resonance-Final-Raw-Part-022-of-040.zip
+2026-12-10T00:08:33.0085925Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:34.1277801Z Uploaded bytes 8388608
+2026-12-10T00:08:34.2189560Z Uploaded bytes 16777216
+2026-12-10T00:08:34.3101488Z Uploaded bytes 16777444
+2026-12-10T00:08:34.4053431Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:34.4054270Z SHA256 digest of uploaded artifact is ab4f87d4e5c3487c1176dae4199628e44e9ff102f51bc3929b025f979ef0f1fc
+2026-12-10T00:08:34.4054835Z Finalizing artifact upload
+2026-12-10T00:08:34.9590923Z Artifact Resonance-Final-Raw-Part-022-of-040 successfully finalized. Artifact ID 16350307034
+2026-12-10T00:08:34.9591814Z Artifact Resonance-Final-Raw-Part-022-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350307034
+2026-12-10T00:08:34.9593783Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350307034
+2026-12-10T00:08:34.9711122Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:34.9711552Z with:
+2026-12-10T00:08:34.9711841Z   name: Resonance-Final-Raw-Part-023-of-040
+2026-12-10T00:08:34.9712451Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-023-of-040
+2026-12-10T00:08:34.9713023Z   if-no-files-found: error
+2026-12-10T00:08:34.9713320Z   compression-level: 0
+2026-12-10T00:08:34.9713598Z   retention-days: 7
+2026-12-10T00:08:34.9713865Z   overwrite: false
+2026-12-10T00:08:34.9714140Z   include-hidden-files: false
+2026-12-10T00:08:34.9714442Z   archive: true
+2026-12-10T00:08:34.9714696Z env:
+2026-12-10T00:08:34.9714949Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:34.9715245Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:34.9715517Z ##[endgroup]
+2026-12-10T00:08:35.0821900Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:35.0824891Z Artifact name is valid!
+2026-12-10T00:08:35.0825521Z Root directory input is valid!
+2026-12-10T00:08:35.4794396Z Uploading artifact: Resonance-Final-Raw-Part-023-of-040.zip
+2026-12-10T00:08:35.4821512Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:36.6196537Z Uploaded bytes 8388608
+2026-12-10T00:08:36.6539381Z Uploaded bytes 16777216
+2026-12-10T00:08:36.7434934Z Uploaded bytes 16777444
+2026-12-10T00:08:36.8337103Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:36.8337899Z SHA256 digest of uploaded artifact is 23192ace49ec4168e7b09e03d4e8c6170987c974a4c31ca7133a15b7edcd22e3
+2026-12-10T00:08:36.8338780Z Finalizing artifact upload
+2026-12-10T00:08:37.3828956Z Artifact Resonance-Final-Raw-Part-023-of-040 successfully finalized. Artifact ID 16350551358
+2026-12-10T00:08:37.3829653Z Artifact Resonance-Final-Raw-Part-023-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350551358
+2026-12-10T00:08:37.3832342Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350551358
+2026-12-10T00:08:37.3956444Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:37.3956883Z with:
+2026-12-10T00:08:37.3957158Z   name: Resonance-Final-Raw-Part-024-of-040
+2026-12-10T00:08:37.3957743Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-024-of-040
+2026-12-10T00:08:37.3958839Z   if-no-files-found: error
+2026-12-10T00:08:37.3959142Z   compression-level: 0
+2026-12-10T00:08:37.3959423Z   retention-days: 7
+2026-12-10T00:08:37.3959678Z   overwrite: false
+2026-12-10T00:08:37.3959952Z   include-hidden-files: false
+2026-12-10T00:08:37.3960252Z   archive: true
+2026-12-10T00:08:37.3960496Z env:
+2026-12-10T00:08:37.3960739Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:37.3961040Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:37.3961301Z ##[endgroup]
+2026-12-10T00:08:37.5076735Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:37.5085559Z Artifact name is valid!
+2026-12-10T00:08:37.5102136Z Root directory input is valid!
+2026-12-10T00:08:37.9015718Z Uploading artifact: Resonance-Final-Raw-Part-024-of-040.zip
+2026-12-10T00:08:37.9042365Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:39.0284894Z Uploaded bytes 8388608
+2026-12-10T00:08:39.0681107Z Uploaded bytes 16777216
+2026-12-10T00:08:39.1580569Z Uploaded bytes 16777444
+2026-12-10T00:08:39.2501559Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:39.2502342Z SHA256 digest of uploaded artifact is b3182fb97ffd399fe626ced9b21db9c3a6966f20ee4717292355cb013b36a952
+2026-12-10T00:08:39.2502857Z Finalizing artifact upload
+2026-12-10T00:08:39.8168650Z Artifact Resonance-Final-Raw-Part-024-of-040 successfully finalized. Artifact ID 16350396671
+2026-12-10T00:08:39.8169391Z Artifact Resonance-Final-Raw-Part-024-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350396671
+2026-12-10T00:08:39.8172858Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350396671
+2026-12-10T00:08:39.8286139Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:39.8286584Z with:
+2026-12-10T00:08:39.8286867Z   name: Resonance-Final-Raw-Part-025-of-040
+2026-12-10T00:08:39.8287467Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-025-of-040
+2026-12-10T00:08:39.8288364Z   if-no-files-found: error
+2026-12-10T00:08:39.8288783Z   compression-level: 0
+2026-12-10T00:08:39.8289110Z   retention-days: 7
+2026-12-10T00:08:39.8289386Z   overwrite: false
+2026-12-10T00:08:39.8289671Z   include-hidden-files: false
+2026-12-10T00:08:39.8289963Z   archive: true
+2026-12-10T00:08:39.8290221Z env:
+2026-12-10T00:08:39.8290474Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:39.8290784Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:39.8291058Z ##[endgroup]
+2026-12-10T00:08:39.9417734Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:39.9445513Z Artifact name is valid!
+2026-12-10T00:08:39.9446791Z Root directory input is valid!
+2026-12-10T00:08:40.3865763Z Uploading artifact: Resonance-Final-Raw-Part-025-of-040.zip
+2026-12-10T00:08:40.3893404Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:41.5147029Z Uploaded bytes 8388608
+2026-12-10T00:08:41.5745509Z Uploaded bytes 16777216
+2026-12-10T00:08:41.6664172Z Uploaded bytes 16777444
+2026-12-10T00:08:41.7589257Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:41.7590098Z SHA256 digest of uploaded artifact is 42e98a36cc49a4a1c377c5177763831bfe33dfff193c12d5aacce07bc7093a30
+2026-12-10T00:08:41.7590717Z Finalizing artifact upload
+2026-12-10T00:08:42.3314831Z Artifact Resonance-Final-Raw-Part-025-of-040 successfully finalized. Artifact ID 16350356794
+2026-12-10T00:08:42.3315822Z Artifact Resonance-Final-Raw-Part-025-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350356794
+2026-12-10T00:08:42.3317688Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350356794
+2026-12-10T00:08:42.3436752Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:42.3437175Z with:
+2026-12-10T00:08:42.3437466Z   name: Resonance-Final-Raw-Part-026-of-040
+2026-12-10T00:08:42.3438261Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-026-of-040
+2026-12-10T00:08:42.3438817Z   if-no-files-found: error
+2026-12-10T00:08:42.3439118Z   compression-level: 0
+2026-12-10T00:08:42.3439396Z   retention-days: 7
+2026-12-10T00:08:42.3439675Z   overwrite: false
+2026-12-10T00:08:42.3439962Z   include-hidden-files: false
+2026-12-10T00:08:42.3440266Z   archive: true
+2026-12-10T00:08:42.3440525Z env:
+2026-12-10T00:08:42.3440781Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:42.3441093Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:42.3441369Z ##[endgroup]
+2026-12-10T00:08:42.4628269Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:42.4629146Z Artifact name is valid!
+2026-12-10T00:08:42.4629631Z Root directory input is valid!
+2026-12-10T00:08:42.8851035Z Uploading artifact: Resonance-Final-Raw-Part-026-of-040.zip
+2026-12-10T00:08:42.8877829Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:44.0101550Z Uploaded bytes 8388608
+2026-12-10T00:08:44.0552754Z Uploaded bytes 16777216
+2026-12-10T00:08:44.1531173Z Uploaded bytes 16777444
+2026-12-10T00:08:44.2426888Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:44.2427512Z SHA256 digest of uploaded artifact is 947ecc916096557895c0cbea82aeedaa489ac7a9c2721a41ac145127b220831e
+2026-12-10T00:08:44.2428294Z Finalizing artifact upload
+2026-12-10T00:08:44.8235885Z Artifact Resonance-Final-Raw-Part-026-of-040 successfully finalized. Artifact ID 16349927506
+2026-12-10T00:08:44.8236781Z Artifact Resonance-Final-Raw-Part-026-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16349927506
+2026-12-10T00:08:44.8238998Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16349927506
+2026-12-10T00:08:44.8363370Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:44.8363833Z with:
+2026-12-10T00:08:44.8364127Z   name: Resonance-Final-Raw-Part-027-of-040
+2026-12-10T00:08:44.8364748Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-027-of-040
+2026-12-10T00:08:44.8365323Z   if-no-files-found: error
+2026-12-10T00:08:44.8365638Z   compression-level: 0
+2026-12-10T00:08:44.8365926Z   retention-days: 7
+2026-12-10T00:08:44.8366204Z   overwrite: false
+2026-12-10T00:08:44.8366507Z   include-hidden-files: false
+2026-12-10T00:08:44.8366828Z   archive: true
+2026-12-10T00:08:44.8367102Z env:
+2026-12-10T00:08:44.8367371Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:44.8367691Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:44.8368282Z ##[endgroup]
+2026-12-10T00:08:44.9482810Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:44.9486085Z Artifact name is valid!
+2026-12-10T00:08:44.9487142Z Root directory input is valid!
+2026-12-10T00:08:45.3573021Z Uploading artifact: Resonance-Final-Raw-Part-027-of-040.zip
+2026-12-10T00:08:45.3601027Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:46.5224095Z Uploaded bytes 8388608
+2026-12-10T00:08:46.5568261Z Uploaded bytes 16777216
+2026-12-10T00:08:46.6468481Z Uploaded bytes 16777444
+2026-12-10T00:08:46.7411689Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:46.7412448Z SHA256 digest of uploaded artifact is a9b0e11b0b2679c5494e3444f7f21f47d1260634e82b81ef84300c21a6d74cc0
+2026-12-10T00:08:46.7413066Z Finalizing artifact upload
+2026-12-10T00:08:47.2808840Z Artifact Resonance-Final-Raw-Part-027-of-040 successfully finalized. Artifact ID 16350401692
+2026-12-10T00:08:47.2809970Z Artifact Resonance-Final-Raw-Part-027-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350401692
+2026-12-10T00:08:47.2812971Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350401692
+2026-12-10T00:08:47.2934661Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:47.2935149Z with:
+2026-12-10T00:08:47.2935459Z   name: Resonance-Final-Raw-Part-028-of-040
+2026-12-10T00:08:47.2936090Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-028-of-040
+2026-12-10T00:08:47.2936681Z   if-no-files-found: error
+2026-12-10T00:08:47.2937010Z   compression-level: 0
+2026-12-10T00:08:47.2937315Z   retention-days: 7
+2026-12-10T00:08:47.2937610Z   overwrite: false
+2026-12-10T00:08:47.2938718Z   include-hidden-files: false
+2026-12-10T00:08:47.2939112Z   archive: true
+2026-12-10T00:08:47.2939410Z env:
+2026-12-10T00:08:47.2939688Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:47.2940302Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:47.2940617Z ##[endgroup]
+2026-12-10T00:08:47.4039373Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:47.4074950Z Artifact name is valid!
+2026-12-10T00:08:47.4075871Z Root directory input is valid!
+2026-12-10T00:08:47.7847317Z Uploading artifact: Resonance-Final-Raw-Part-028-of-040.zip
+2026-12-10T00:08:47.7874931Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:48.9362265Z Uploaded bytes 8388608
+2026-12-10T00:08:48.9837124Z Uploaded bytes 16777216
+2026-12-10T00:08:49.0734138Z Uploaded bytes 16777444
+2026-12-10T00:08:49.2032860Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:49.2033629Z SHA256 digest of uploaded artifact is 261553bd8c4e2f49ec411b52779ef272f8209eb5756e4348c46c5491ddb4fea1
+2026-12-10T00:08:49.2034155Z Finalizing artifact upload
+2026-12-10T00:08:49.7599782Z Artifact Resonance-Final-Raw-Part-028-of-040 successfully finalized. Artifact ID 16350556258
+2026-12-10T00:08:49.7600561Z Artifact Resonance-Final-Raw-Part-028-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350556258
+2026-12-10T00:08:49.7603708Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350556258
+2026-12-10T00:08:49.7733973Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:49.7734433Z with:
+2026-12-10T00:08:49.7734744Z   name: Resonance-Final-Raw-Part-029-of-040
+2026-12-10T00:08:49.7735361Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-029-of-040
+2026-12-10T00:08:49.7735944Z   if-no-files-found: error
+2026-12-10T00:08:49.7736269Z   compression-level: 0
+2026-12-10T00:08:49.7736562Z   retention-days: 7
+2026-12-10T00:08:49.7736845Z   overwrite: false
+2026-12-10T00:08:49.7737145Z   include-hidden-files: false
+2026-12-10T00:08:49.7737460Z   archive: true
+2026-12-10T00:08:49.7737737Z env:
+2026-12-10T00:08:49.7738212Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:49.7738671Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:49.7738986Z ##[endgroup]
+2026-12-10T00:08:49.8868137Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:49.8880457Z Artifact name is valid!
+2026-12-10T00:08:49.8893050Z Root directory input is valid!
+2026-12-10T00:08:50.3117648Z Uploading artifact: Resonance-Final-Raw-Part-029-of-040.zip
+2026-12-10T00:08:50.3145207Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:51.4583594Z Uploaded bytes 8388608
+2026-12-10T00:08:51.4681337Z Uploaded bytes 16777216
+2026-12-10T00:08:51.5555155Z Uploaded bytes 16777444
+2026-12-10T00:08:51.6453416Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:51.6454351Z SHA256 digest of uploaded artifact is 976bafb0293b75640351f53f9d4338864fef7f4f5cb2506f7e65026175f9f3ef
+2026-12-10T00:08:51.6454964Z Finalizing artifact upload
+2026-12-10T00:08:52.1710637Z Artifact Resonance-Final-Raw-Part-029-of-040 successfully finalized. Artifact ID 16350436639
+2026-12-10T00:08:52.1711422Z Artifact Resonance-Final-Raw-Part-029-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350436639
+2026-12-10T00:08:52.1714215Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350436639
+2026-12-10T00:08:52.1827313Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:52.1827773Z with:
+2026-12-10T00:08:52.1828296Z   name: Resonance-Final-Raw-Part-030-of-040
+2026-12-10T00:08:52.1828923Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-030-of-040
+2026-12-10T00:08:52.1829512Z   if-no-files-found: error
+2026-12-10T00:08:52.1829853Z   compression-level: 0
+2026-12-10T00:08:52.1830160Z   retention-days: 7
+2026-12-10T00:08:52.1830462Z   overwrite: false
+2026-12-10T00:08:52.1830764Z   include-hidden-files: false
+2026-12-10T00:08:52.1831091Z   archive: true
+2026-12-10T00:08:52.1831531Z env:
+2026-12-10T00:08:52.1831827Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:52.1832165Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:52.1832462Z ##[endgroup]
+2026-12-10T00:08:52.2916839Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:52.2929481Z Artifact name is valid!
+2026-12-10T00:08:52.2939286Z Root directory input is valid!
+2026-12-10T00:08:52.6595428Z Uploading artifact: Resonance-Final-Raw-Part-030-of-040.zip
+2026-12-10T00:08:52.6622802Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:53.7703348Z Uploaded bytes 8388608
+2026-12-10T00:08:53.8912737Z Uploaded bytes 16777216
+2026-12-10T00:08:53.9784634Z Uploaded bytes 16777444
+2026-12-10T00:08:54.0661405Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:54.0662564Z SHA256 digest of uploaded artifact is ec0d6005d739cab23d644cc465989b04b51a3e39afc6659f934bcfc9e049dead
+2026-12-10T00:08:54.0663381Z Finalizing artifact upload
+2026-12-10T00:08:54.6876774Z Artifact Resonance-Final-Raw-Part-030-of-040 successfully finalized. Artifact ID 16348374917
+2026-12-10T00:08:54.6877812Z Artifact Resonance-Final-Raw-Part-030-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16348374917
+2026-12-10T00:08:54.6880767Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348374917
+2026-12-10T00:08:54.7002951Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:54.7003452Z with:
+2026-12-10T00:08:54.7003769Z   name: Resonance-Final-Raw-Part-031-of-040
+2026-12-10T00:08:54.7004403Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-031-of-040
+2026-12-10T00:08:54.7005004Z   if-no-files-found: error
+2026-12-10T00:08:54.7005334Z   compression-level: 0
+2026-12-10T00:08:54.7005642Z   retention-days: 7
+2026-12-10T00:08:54.7005942Z   overwrite: false
+2026-12-10T00:08:54.7006250Z   include-hidden-files: false
+2026-12-10T00:08:54.7006599Z   archive: true
+2026-12-10T00:08:54.7006893Z env:
+2026-12-10T00:08:54.7007181Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:54.7007528Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:54.7007844Z ##[endgroup]
+2026-12-10T00:08:54.8155555Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:54.8174600Z Artifact name is valid!
+2026-12-10T00:08:54.8175769Z Root directory input is valid!
+2026-12-10T00:08:55.2303926Z Uploading artifact: Resonance-Final-Raw-Part-031-of-040.zip
+2026-12-10T00:08:55.2331565Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:56.3769602Z Uploaded bytes 8388608
+2026-12-10T00:08:56.4616236Z Uploaded bytes 16777216
+2026-12-10T00:08:56.5512214Z Uploaded bytes 16777444
+2026-12-10T00:08:56.6437042Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:56.6438132Z SHA256 digest of uploaded artifact is 0480d8e5b964559cd28448495a5f413e7d311e4f600a021dc00d61806ac86620
+2026-12-10T00:08:56.6438772Z Finalizing artifact upload
+2026-12-10T00:08:57.2301174Z Artifact Resonance-Final-Raw-Part-031-of-040 successfully finalized. Artifact ID 16350910030
+2026-12-10T00:08:57.2301951Z Artifact Resonance-Final-Raw-Part-031-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350910030
+2026-12-10T00:08:57.2302992Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350910030
+2026-12-10T00:08:57.2428466Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:57.2428973Z with:
+2026-12-10T00:08:57.2429346Z   name: Resonance-Final-Raw-Part-032-of-040
+2026-12-10T00:08:57.2429978Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-032-of-040
+2026-12-10T00:08:57.2430595Z   if-no-files-found: error
+2026-12-10T00:08:57.2430942Z   compression-level: 0
+2026-12-10T00:08:57.2431270Z   retention-days: 7
+2026-12-10T00:08:57.2431580Z   overwrite: false
+2026-12-10T00:08:57.2432036Z   include-hidden-files: false
+2026-12-10T00:08:57.2432380Z   archive: true
+2026-12-10T00:08:57.2432669Z env:
+2026-12-10T00:08:57.2432968Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:57.2433307Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:57.2433630Z ##[endgroup]
+2026-12-10T00:08:57.3521949Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:57.3525405Z Artifact name is valid!
+2026-12-10T00:08:57.3526053Z Root directory input is valid!
+2026-12-10T00:08:57.7816985Z Uploading artifact: Resonance-Final-Raw-Part-032-of-040.zip
+2026-12-10T00:08:57.7843701Z Beginning upload of artifact content to blob storage
+2026-12-10T00:08:58.9830388Z Uploaded bytes 8388608
+2026-12-10T00:08:58.9996909Z Uploaded bytes 16777216
+2026-12-10T00:08:59.0914410Z Uploaded bytes 16777444
+2026-12-10T00:08:59.1857434Z Finished uploading artifact content to blob storage!
+2026-12-10T00:08:59.1858678Z SHA256 digest of uploaded artifact is 31f29c2eeb7f35e8f33ddd473d95926e457663cb72a8e002488a53f0ee2e3726
+2026-12-10T00:08:59.1859311Z Finalizing artifact upload
+2026-12-10T00:08:59.7669699Z Artifact Resonance-Final-Raw-Part-032-of-040 successfully finalized. Artifact ID 16350446690
+2026-12-10T00:08:59.7670701Z Artifact Resonance-Final-Raw-Part-032-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350446690
+2026-12-10T00:08:59.7674087Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350446690
+2026-12-10T00:08:59.7792865Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:08:59.7793345Z with:
+2026-12-10T00:08:59.7793708Z   name: Resonance-Final-Raw-Part-033-of-040
+2026-12-10T00:08:59.7794359Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-033-of-040
+2026-12-10T00:08:59.7794954Z   if-no-files-found: error
+2026-12-10T00:08:59.7795301Z   compression-level: 0
+2026-12-10T00:08:59.7795621Z   retention-days: 7
+2026-12-10T00:08:59.7795935Z   overwrite: false
+2026-12-10T00:08:59.7796254Z   include-hidden-files: false
+2026-12-10T00:08:59.7796590Z   archive: true
+2026-12-10T00:08:59.7796892Z env:
+2026-12-10T00:08:59.7797188Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:08:59.7797528Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:08:59.7797844Z ##[endgroup]
+2026-12-10T00:08:59.8902557Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:08:59.8906612Z Artifact name is valid!
+2026-12-10T00:08:59.8917525Z Root directory input is valid!
+2026-12-10T00:09:00.2872055Z Uploading artifact: Resonance-Final-Raw-Part-033-of-040.zip
+2026-12-10T00:09:00.2899857Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:01.4336250Z Uploaded bytes 8388608
+2026-12-10T00:09:01.4346040Z Uploaded bytes 16777216
+2026-12-10T00:09:01.5216110Z Uploaded bytes 16777444
+2026-12-10T00:09:01.6102944Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:01.6103864Z SHA256 digest of uploaded artifact is 1ef976aad10351be31cdb37c2a11fafc37c413ec6a78631df927a3b0f225acf2
+2026-12-10T00:09:01.6104449Z Finalizing artifact upload
+2026-12-10T00:09:02.2236348Z Artifact Resonance-Final-Raw-Part-033-of-040 successfully finalized. Artifact ID 16350187509
+2026-12-10T00:09:02.2237353Z Artifact Resonance-Final-Raw-Part-033-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350187509
+2026-12-10T00:09:02.2240556Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350187509
+2026-12-10T00:09:02.2365478Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:02.2365960Z with:
+2026-12-10T00:09:02.2366331Z   name: Resonance-Final-Raw-Part-034-of-040
+2026-12-10T00:09:02.2366988Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-034-of-040
+2026-12-10T00:09:02.2367594Z   if-no-files-found: error
+2026-12-10T00:09:02.2368368Z   compression-level: 0
+2026-12-10T00:09:02.2368866Z   retention-days: 7
+2026-12-10T00:09:02.2369182Z   overwrite: false
+2026-12-10T00:09:02.2369506Z   include-hidden-files: false
+2026-12-10T00:09:02.2369897Z   archive: true
+2026-12-10T00:09:02.2370209Z env:
+2026-12-10T00:09:02.2370518Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:02.2370878Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:02.2371201Z ##[endgroup]
+2026-12-10T00:09:02.3455782Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:02.3460077Z Artifact name is valid!
+2026-12-10T00:09:02.3489500Z Root directory input is valid!
+2026-12-10T00:09:02.7124126Z Uploading artifact: Resonance-Final-Raw-Part-034-of-040.zip
+2026-12-10T00:09:02.7151176Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:03.8697875Z Uploaded bytes 8388608
+2026-12-10T00:09:03.9009459Z Uploaded bytes 16777216
+2026-12-10T00:09:03.9944960Z Uploaded bytes 16777444
+2026-12-10T00:09:04.0875353Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:04.0876553Z SHA256 digest of uploaded artifact is a03d733399549234dd2d587057984447e9395b637cea89b3b3b4ebe24c6ca14c
+2026-12-10T00:09:04.0877457Z Finalizing artifact upload
+2026-12-10T00:09:04.6177622Z Artifact Resonance-Final-Raw-Part-034-of-040 successfully finalized. Artifact ID 16350366963
+2026-12-10T00:09:04.6178872Z Artifact Resonance-Final-Raw-Part-034-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350366963
+2026-12-10T00:09:04.6183825Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350366963
+2026-12-10T00:09:04.6305533Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:04.6306019Z with:
+2026-12-10T00:09:04.6306361Z   name: Resonance-Final-Raw-Part-035-of-040
+2026-12-10T00:09:04.6307053Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-035-of-040
+2026-12-10T00:09:04.6307694Z   if-no-files-found: error
+2026-12-10T00:09:04.6308249Z   compression-level: 0
+2026-12-10T00:09:04.6308603Z   retention-days: 7
+2026-12-10T00:09:04.6308931Z   overwrite: false
+2026-12-10T00:09:04.6309257Z   include-hidden-files: false
+2026-12-10T00:09:04.6309612Z   archive: true
+2026-12-10T00:09:04.6309951Z env:
+2026-12-10T00:09:04.6310275Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:04.6310635Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:04.6310963Z ##[endgroup]
+2026-12-10T00:09:04.7485229Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:04.7512192Z Artifact name is valid!
+2026-12-10T00:09:04.7543363Z Root directory input is valid!
+2026-12-10T00:09:05.1801986Z Uploading artifact: Resonance-Final-Raw-Part-035-of-040.zip
+2026-12-10T00:09:05.1829111Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:06.3187301Z Uploaded bytes 8388608
+2026-12-10T00:09:06.3954537Z Uploaded bytes 16777216
+2026-12-10T00:09:06.4842252Z Uploaded bytes 16777444
+2026-12-10T00:09:06.5840264Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:06.5841330Z SHA256 digest of uploaded artifact is 89c8cf278c7d3b3cd093f26620057b8096819ef72ce5b0a2e268ff049a2c1cfe
+2026-12-10T00:09:06.5843425Z Finalizing artifact upload
+2026-12-10T00:09:07.1875378Z Artifact Resonance-Final-Raw-Part-035-of-040 successfully finalized. Artifact ID 16350267358
+2026-12-10T00:09:07.1876191Z Artifact Resonance-Final-Raw-Part-035-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350267358
+2026-12-10T00:09:07.1879814Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350267358
+2026-12-10T00:09:07.2005878Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:07.2006362Z with:
+2026-12-10T00:09:07.2006688Z   name: Resonance-Final-Raw-Part-036-of-040
+2026-12-10T00:09:07.2007325Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-036-of-040
+2026-12-10T00:09:07.2008101Z   if-no-files-found: error
+2026-12-10T00:09:07.2008636Z   compression-level: 0
+2026-12-10T00:09:07.2008975Z   retention-days: 7
+2026-12-10T00:09:07.2009291Z   overwrite: false
+2026-12-10T00:09:07.2009601Z   include-hidden-files: false
+2026-12-10T00:09:07.2009943Z   archive: true
+2026-12-10T00:09:07.2010242Z env:
+2026-12-10T00:09:07.2010540Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:07.2010892Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:07.2011201Z ##[endgroup]
+2026-12-10T00:09:07.3119021Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:07.3120515Z Artifact name is valid!
+2026-12-10T00:09:07.3121342Z Root directory input is valid!
+2026-12-10T00:09:07.7109567Z Uploading artifact: Resonance-Final-Raw-Part-036-of-040.zip
+2026-12-10T00:09:07.7121692Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:08.9051872Z Uploaded bytes 8388608
+2026-12-10T00:09:08.9201403Z Uploaded bytes 16777216
+2026-12-10T00:09:09.0108530Z Uploaded bytes 16777444
+2026-12-10T00:09:09.1012380Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:09.1013278Z SHA256 digest of uploaded artifact is fc6d0c9caf99dd6b011abfae658943101a014483674fd7d367f235070f6bc23c
+2026-12-10T00:09:09.1013973Z Finalizing artifact upload
+2026-12-10T00:09:09.7120832Z Artifact Resonance-Final-Raw-Part-036-of-040 successfully finalized. Artifact ID 16350222492
+2026-12-10T00:09:09.7121691Z Artifact Resonance-Final-Raw-Part-036-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350222492
+2026-12-10T00:09:09.7124014Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350222492
+2026-12-10T00:09:09.7253005Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:09.7253501Z with:
+2026-12-10T00:09:09.7253841Z   name: Resonance-Final-Raw-Part-037-of-040
+2026-12-10T00:09:09.7254501Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-037-of-040
+2026-12-10T00:09:09.7255133Z   if-no-files-found: error
+2026-12-10T00:09:09.7255493Z   compression-level: 0
+2026-12-10T00:09:09.7255828Z   retention-days: 7
+2026-12-10T00:09:09.7256164Z   overwrite: false
+2026-12-10T00:09:09.7256490Z   include-hidden-files: false
+2026-12-10T00:09:09.7256828Z   archive: true
+2026-12-10T00:09:09.7257134Z env:
+2026-12-10T00:09:09.7257438Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:09.7257801Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:09.7258418Z ##[endgroup]
+2026-12-10T00:09:09.8367069Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:09.8370246Z Artifact name is valid!
+2026-12-10T00:09:09.8370821Z Root directory input is valid!
+2026-12-10T00:09:10.2065585Z Uploading artifact: Resonance-Final-Raw-Part-037-of-040.zip
+2026-12-10T00:09:10.2091766Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:11.3385617Z Uploaded bytes 8388608
+2026-12-10T00:09:11.4103745Z Uploaded bytes 16777216
+2026-12-10T00:09:11.5019002Z Uploaded bytes 16777444
+2026-12-10T00:09:11.5986752Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:11.5987586Z SHA256 digest of uploaded artifact is 1161c906d3581cfdb379ecc1a2ba9e352c79bf855348fe17087e4c2e56884eb3
+2026-12-10T00:09:11.5988361Z Finalizing artifact upload
+2026-12-10T00:09:12.4443393Z Artifact Resonance-Final-Raw-Part-037-of-040 successfully finalized. Artifact ID 16350361950
+2026-12-10T00:09:12.4444436Z Artifact Resonance-Final-Raw-Part-037-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350361950
+2026-12-10T00:09:12.4447163Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350361950
+2026-12-10T00:09:12.4573216Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:12.4573735Z with:
+2026-12-10T00:09:12.4574089Z   name: Resonance-Final-Raw-Part-038-of-040
+2026-12-10T00:09:12.4574748Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-038-of-040
+2026-12-10T00:09:12.4575536Z   if-no-files-found: error
+2026-12-10T00:09:12.4575919Z   compression-level: 0
+2026-12-10T00:09:12.4576261Z   retention-days: 7
+2026-12-10T00:09:12.4576578Z   overwrite: false
+2026-12-10T00:09:12.4576913Z   include-hidden-files: false
+2026-12-10T00:09:12.4577281Z   archive: true
+2026-12-10T00:09:12.4577603Z env:
+2026-12-10T00:09:12.4578065Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:12.4578574Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:12.4578927Z ##[endgroup]
+2026-12-10T00:09:12.5728689Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:12.5749017Z Artifact name is valid!
+2026-12-10T00:09:12.5759105Z Root directory input is valid!
+2026-12-10T00:09:13.0219467Z Uploading artifact: Resonance-Final-Raw-Part-038-of-040.zip
+2026-12-10T00:09:13.0246661Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:14.2188165Z Uploaded bytes 8388608
+2026-12-10T00:09:14.2274685Z Uploaded bytes 16777216
+2026-12-10T00:09:14.3143212Z Uploaded bytes 16777444
+2026-12-10T00:09:14.5128879Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:14.5129772Z SHA256 digest of uploaded artifact is b795329f4b87f23bb71035af4ca30f2f93aaf2e2d1c0d1179620446ebe232dc8
+2026-12-10T00:09:14.5130484Z Finalizing artifact upload
+2026-12-10T00:09:15.0731102Z Artifact Resonance-Final-Raw-Part-038-of-040 successfully finalized. Artifact ID 16350372058
+2026-12-10T00:09:15.0731898Z Artifact Resonance-Final-Raw-Part-038-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350372058
+2026-12-10T00:09:15.0734644Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350372058
+2026-12-10T00:09:15.0860856Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:15.0861371Z with:
+2026-12-10T00:09:15.0861722Z   name: Resonance-Final-Raw-Part-039-of-040
+2026-12-10T00:09:15.0862389Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-039-of-040
+2026-12-10T00:09:15.0863035Z   if-no-files-found: error
+2026-12-10T00:09:15.0863403Z   compression-level: 0
+2026-12-10T00:09:15.0863761Z   retention-days: 7
+2026-12-10T00:09:15.0864094Z   overwrite: false
+2026-12-10T00:09:15.0864452Z   include-hidden-files: false
+2026-12-10T00:09:15.0864829Z   archive: true
+2026-12-10T00:09:15.0865156Z env:
+2026-12-10T00:09:15.0865476Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:15.0865849Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:15.0866195Z ##[endgroup]
+2026-12-10T00:09:15.1956825Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:15.1974455Z Artifact name is valid!
+2026-12-10T00:09:15.1975450Z Root directory input is valid!
+2026-12-10T00:09:15.6463517Z Uploading artifact: Resonance-Final-Raw-Part-039-of-040.zip
+2026-12-10T00:09:15.6490101Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:16.8325451Z Uploaded bytes 8388608
+2026-12-10T00:09:16.8333875Z Uploaded bytes 16777216
+2026-12-10T00:09:16.9208502Z Uploaded bytes 16777444
+2026-12-10T00:09:17.0105217Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:17.0106177Z SHA256 digest of uploaded artifact is f205127295bbb93f1111f3fe0229980f3bbd1c88818bb1bd9c2a0853d8aeea83
+2026-12-10T00:09:17.0106791Z Finalizing artifact upload
+2026-12-10T00:09:17.5937742Z Artifact Resonance-Final-Raw-Part-039-of-040 successfully finalized. Artifact ID 16350905058
+2026-12-10T00:09:17.5939035Z Artifact Resonance-Final-Raw-Part-039-of-040 has been successfully uploaded! Final size is 16777444 bytes. Artifact ID is 16350905058
+2026-12-10T00:09:17.5941586Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350905058
+2026-12-10T00:09:17.6064460Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:17.6064973Z with:
+2026-12-10T00:09:17.6065332Z   name: Resonance-Final-Raw-Part-040-of-040
+2026-12-10T00:09:17.6066148Z   path: /home/runner/work/_temp/retain-qualified-final/transport/parts/Resonance-Online-Windows-05d43d697af1.zip.part-040-of-040
+2026-12-10T00:09:17.6066773Z   if-no-files-found: error
+2026-12-10T00:09:17.6067155Z   compression-level: 0
+2026-12-10T00:09:17.6067509Z   retention-days: 7
+2026-12-10T00:09:17.6067853Z   overwrite: false
+2026-12-10T00:09:17.6068795Z   include-hidden-files: false
+2026-12-10T00:09:17.6069184Z   archive: true
+2026-12-10T00:09:17.6069524Z env:
+2026-12-10T00:09:17.6069846Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:17.6070257Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:17.6070602Z ##[endgroup]
+2026-12-10T00:09:17.7191873Z With the provided path, there will be 1 file uploaded
+2026-12-10T00:09:17.7218884Z Artifact name is valid!
+2026-12-10T00:09:17.7219752Z Root directory input is valid!
+2026-12-10T00:09:18.1159440Z Uploading artifact: Resonance-Final-Raw-Part-040-of-040.zip
+2026-12-10T00:09:18.1185642Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:19.1945910Z Uploaded bytes 6327478
+2026-12-10T00:09:19.2846643Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:19.2847489Z SHA256 digest of uploaded artifact is f6cf41053869d9a288f4ca11fc31a351a94127075ee3dbedef6a3fb1f284d1b7
+2026-12-10T00:09:19.2848212Z Finalizing artifact upload
+2026-12-10T00:09:19.9301380Z Artifact Resonance-Final-Raw-Part-040-of-040 successfully finalized. Artifact ID 16348599706
+2026-12-10T00:09:19.9302255Z Artifact Resonance-Final-Raw-Part-040-of-040 has been successfully uploaded! Final size is 6327478 bytes. Artifact ID is 16348599706
+2026-12-10T00:09:19.9304369Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16348599706
+2026-12-10T00:09:19.9431306Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:09:19.9431822Z with:
+2026-12-10T00:09:19.9432188Z   name: Resonance-Final-Raw-Parts-Manifest
+2026-12-10T00:09:19.9433063Z   path: /home/runner/work/_temp/retain-qualified-final/preflight.json
+/home/runner/work/_temp/retain-qualified-final/transport/parts-manifest.json
+/home/runner/work/_temp/retain-qualified-final/transport/receipts/
+
+2026-12-10T00:09:19.9433919Z   if-no-files-found: error
+2026-12-10T00:09:19.9434289Z   retention-days: 7
+2026-12-10T00:09:19.9434639Z   compression-level: 6
+2026-12-10T00:09:19.9434987Z   overwrite: false
+2026-12-10T00:09:19.9435337Z   include-hidden-files: false
+2026-12-10T00:09:19.9435726Z   archive: true
+2026-12-10T00:09:19.9436057Z env:
+2026-12-10T00:09:19.9436397Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:09:19.9436781Z   PYTHONUNBUFFERED: 1
+2026-12-10T00:09:19.9437131Z ##[endgroup]
+2026-12-10T00:09:20.0579836Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-10T00:09:20.0581701Z The least common ancestor is /home/runner/work/_temp/retain-qualified-final. This will be the root directory of the artifact
+2026-12-10T00:09:20.0582384Z With the provided path, there will be 10 files uploaded
+2026-12-10T00:09:20.0583049Z Artifact name is valid!
+2026-12-10T00:09:20.0583459Z Root directory input is valid!
+2026-12-10T00:09:20.4816918Z Uploading artifact: Resonance-Final-Raw-Parts-Manifest.zip
+2026-12-10T00:09:20.4845149Z Beginning upload of artifact content to blob storage
+2026-12-10T00:09:20.8612274Z Uploaded bytes 11582
+2026-12-10T00:09:20.9531610Z Finished uploading artifact content to blob storage!
+2026-12-10T00:09:20.9532600Z SHA256 digest of uploaded artifact is 837e032eac27cf7a12c5ebedcfed3c4ef0a8a04d4c22d2547912376cb0bb7412
+2026-12-10T00:09:20.9533235Z Finalizing artifact upload
+2026-12-10T00:09:21.5320758Z Artifact Resonance-Final-Raw-Parts-Manifest successfully finalized. Artifact ID 16350750267
+2026-12-10T00:09:21.5321886Z Artifact Resonance-Final-Raw-Parts-Manifest has been successfully uploaded! Final size is 11582 bytes. Artifact ID is 16350750267
+2026-12-10T00:09:21.5324500Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48435330280/artifacts/16350750267
+2026-12-10T00:09:21.5474786Z Post job cleanup.
+2026-12-10T00:09:21.6129736Z [command]/usr/bin/git version
+2026-12-10T00:09:21.6182741Z git version 2.56.1
+2026-12-10T00:09:21.6206836Z Temporarily overriding HOME='/home/runner/work/_temp/2f7c75cf-49c7-4ba9-b799-9c876f53fe70' before making global git config changes
+2026-12-10T00:09:21.6208371Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:09:21.6212107Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:09:21.6240081Z Removing SSH command configuration
+2026-12-10T00:09:21.6244608Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:09:21.6270844Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:09:21.6442592Z Removing HTTP extra header
+2026-12-10T00:09:21.6447617Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:09:21.6482828Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:09:21.6671290Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:09:21.6684544Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:09:21.6712172Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:09:21.7018531Z Cleaning up orphan processes
+2026-12-10T00:09:21.7282855Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

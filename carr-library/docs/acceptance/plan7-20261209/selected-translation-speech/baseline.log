@@ -1,0 +1,38 @@
+FF.....                                                                  [100%]
+=================================== FAILURES ===================================
+__ test_native_readback_accepts_complete_words_across_speech_segments[texts0] __
+
+native_readback_matches = <function native_readback_matches.<locals>.matches at 0x7fe376d28fe0>
+texts = ['CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.']
+
+    @pytest.mark.parametrize('texts', [
+        # Exact generated_speech207 from original fdb Windows EN artifact16303249365.
+        ['CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.'],
+        ['CONTROLLED  LOCAL DERIVATIVE:', 'The archive keeps\nthis exact text.'],
+    ])
+    def test_native_readback_accepts_complete_words_across_speech_segments(native_readback_matches, texts):
+>       assert native_readback_matches(texts)
+E       AssertionError: assert False
+E        +  where False = <function native_readback_matches.<locals>.matches at 0x7fe376d28fe0>(['CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.'])
+
+tests/ui/test_res14_provider_probe_receipt.py:54: AssertionError
+__ test_native_readback_accepts_complete_words_across_speech_segments[texts1] __
+
+native_readback_matches = <function native_readback_matches.<locals>.matches at 0x7fe3769877e0>
+texts = ['CONTROLLED  LOCAL DERIVATIVE:', 'The archive keeps\nthis exact text.']
+
+    @pytest.mark.parametrize('texts', [
+        # Exact generated_speech207 from original fdb Windows EN artifact16303249365.
+        ['CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.'],
+        ['CONTROLLED  LOCAL DERIVATIVE:', 'The archive keeps\nthis exact text.'],
+    ])
+    def test_native_readback_accepts_complete_words_across_speech_segments(native_readback_matches, texts):
+>       assert native_readback_matches(texts)
+E       AssertionError: assert False
+E        +  where False = <function native_readback_matches.<locals>.matches at 0x7fe3769877e0>(['CONTROLLED  LOCAL DERIVATIVE:', 'The archive keeps\nthis exact text.'])
+
+tests/ui/test_res14_provider_probe_receipt.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_res14_provider_probe_receipt.py::test_native_readback_accepts_complete_words_across_speech_segments[texts0]
+FAILED tests/ui/test_res14_provider_probe_receipt.py::test_native_readback_accepts_complete_words_across_speech_segments[texts1]
+2 failed, 5 passed, 100 deselected in 0.46s

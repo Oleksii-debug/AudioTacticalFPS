@@ -1,0 +1,44 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "base": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+  "base_tree": "d384f6efbb3f25c5ec68acbcf737adafbdda2bf3",
+  "local_base_equivalent": "179a48be55595d64a96b3e21f5d9db734321c33a",
+  "files": {
+    "carr-library/tests/ui/native_api_connections_smoke.py": {
+      "sha256": "20bf065864007dab74df5a0ba0b6de3230554a89b8477fceedde4b6014808f4c",
+      "git_blob": "d355f398f82f448412c4853f15647366b5097e4a"
+    },
+    "carr-library/tests/ui/test_provider_jobs_native.py": {
+      "sha256": "a3fba55640ff1866f43dd43c9489cae65591ff4030f256eb8a0e213115d391cd",
+      "git_blob": "bb38493f68ac51b924334a196d7040c42e6b1d5a"
+    }
+  },
+  "source_cases": 74,
+  "prior_cases": 73,
+  "added_cases": 1,
+  "failed": 0,
+  "skipped": 0,
+  "primary_source_log": "/tmp/plan7-jobs-console-receipt-source.log",
+  "source_log_sha256": "f9d7435d91e903937167fb2f49cdb1eb4ceddad32754837c64558183e8e35432",
+  "source_manifest": "/tmp/plan7-jobs-console-receipt-source-before.json",
+  "source_manifest_sha256": "c3cc1d44dd3eca78700d0849cd170bdc514ee83dc033713b63f60fe2e4c0ad1b",
+  "materialized_files_unchanged_during_execution": 3164,
+  "changed_paths": [
+    "carr-library/tests/ui/native_api_connections_smoke.py",
+    "carr-library/tests/ui/test_provider_jobs_native.py"
+  ],
+  "prior_73_definitions_ast_unchanged": true,
+  "native_execution": "NOT_RUN",
+  "scope": "Failure-only diagnostic: persist/fsync original checkpoint before best-effort console output; stdout error still schedules existing owned cleanup with watchdog armed. Successful path, readiness, no-charge and elected reader unchanged.",
+  "local_candidate": "24d36d179f10ebc9031cd9f5958bbe95b65ccda2",
+  "independent_review_sha256": "dc930a7b894890f7b3a28809510f2e04853840c892f74004fc94bdc73de54ebb",
+  "successful_native_carry": {
+    "source": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+    "run": 48362232725,
+    "en_job": 148511634010,
+    "uk_job": 148511634815,
+    "both_initial_and_restored": "PASS",
+    "review_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3707#issuecomment-7560311197",
+    "scope": "Successful host AST is unchanged outside fail(); no native rerun is required for failure-only diagnostic preservation."
+  }
+}

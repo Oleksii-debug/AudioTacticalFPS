@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="3.026" timestamp="2026-12-04T22:54:05.056590+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.packaging.test_ci_check_spawn_origins" name="test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package]" time="0.684" /><testcase classname="tests.packaging.test_ci_check_spawn_origins" name="test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins]" time="0.818"><failure message="AssertionError: RUN: required suite: tests/test_spawn_fixture.py&#10;  PASS: isolated installed package bytes match this exact source checkout; 4 declared Python files&#10;  ============================= test session starts ==============================&#10;  platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/bin/python&#10;  cachedir: .pytest_cache&#10;  rootdir: /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout&#10;  configfile: pyproject.toml&#10;  collecting ... collected 2 items&#10;  &#10;  tests/test_spawn_fixture.py::test_real_spawn[False] FAILED               [ 50%]&#10;  tests/test_spawn_fixture.py::test_real_spawn[True] FAILED                [100%]&#10;  &#10;  =================================== FAILURES ===================================&#10;  ____________________________ test_real_spawn[False] ____________________________&#10;  &#10;  abrupt = False&#10;  &#10;      @pytest.mark.parametrize('abrupt', [False, True])&#10;      def test_real_spawn(abrupt):&#10;          assert helpers.TOKEN == 'checkout helper'&#10;          report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')&#10;          process = get_context('spawn').Process(target=child, args=(str(report), abrupt))&#10;          process.start()&#10;          try:&#10;              process.join(20)&#10;              assert not process.is_alive()&#10;              assert process.exitcode == (73 if abrupt else 0)&#10;          finally:&#10;              if process.is_alive():&#10;                  process.kill()&#10;                  process.join(10)&#10;              process.close()&#10;          result = json.loads(report.read_text(encoding='utf-8'))&#10;          assert result['pid'] != os.getpid()&#10;          assert result['token'] == 'checkout helper'&#10;  &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED&#10;  E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;  E         &#10;  E         Common items:&#10;  E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;  E         Differing items:&#10;  E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;  E         &#10;  E         Full diff:&#10;  E           {&#10;  E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;  E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^   ^^^&#10;  E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',&#10;  E           }&#10;  &#10;  tests/test_spawn_fixture.py:43: AssertionError&#10;  ____________________________ test_real_spawn[True] _____________________________&#10;  &#10;  abrupt = True&#10;  &#10;      @pytest.mark.parametrize('abrupt', [False, True])&#10;      def test_real_spawn(abrupt):&#10;          assert helpers.TOKEN == 'checkout helper'&#10;          report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')&#10;          process = get_context('spawn').Process(target=child, args=(str(report), abrupt))&#10;          process.start()&#10;          try:&#10;              process.join(20)&#10;              assert not process.is_alive()&#10;              assert process.exitcode == (73 if abrupt else 0)&#10;          finally:&#10;              if process.is_alive():&#10;                  process.kill()&#10;                  process.join(10)&#10;              process.close()&#10;          result = json.loads(report.read_text(encoding='utf-8'))&#10;          assert result['pid'] != os.getpid()&#10;          assert result['token'] == 'checkout helper'&#10;  &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED&#10;  E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;  E         &#10;  E         Common items:&#10;  E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;  E         Differing items:&#10;  E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;  E         &#10;  E         Full diff:&#10;  E           {&#10;  E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;  E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^   ^^^&#10;  E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',&#10;  E           }&#10;  &#10;  tests/test_spawn_fixture.py:43: AssertionError&#10;  ------------- generated xml file: /tmp/carr-ci-trtxzvd0/junit.xml --------------&#10;  ============================= slowest 5 durations ==============================&#10;  0.32s call     tests/test_spawn_fixture.py::test_real_spawn[False]&#10;  0.14s call     tests/test_spawn_fixture.py::test_real_spawn[True]&#10;  0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[True]&#10;  0.00s teardown tests/test_spawn_fixture.py::test_real_spawn[False]&#10;  0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[False]&#10;  =========================== short test summary info ============================&#10;  FAILED tests/test_spawn_fixture.py::test_real_spawn[False] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;    &#10;    Common items:&#10;    {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;     'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;    Differing items:&#10;    {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;    &#10;    Full diff:&#10;      {&#10;    -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;    ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;    +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',&#10;    ?                                                                                    ^^   ^^^&#10;          'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',&#10;      }&#10;  FAILED tests/test_spawn_fixture.py::test_real_spawn[True] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;    &#10;    Common items:&#10;    {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;     'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}&#10;    Differing items:&#10;    {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;    &#10;    Full diff:&#10;      {&#10;    -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;    ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;    +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',&#10;    ?                                                                                    ^^   ^^^&#10;          'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',&#10;      }&#10;  ============================== 2 failed in 0.49s ===============================&#10;  FAIL: tests/test_spawn_fixture.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.72&#10;  Required suites complete: 1; passed=0; failed=1&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/bin/pyt...ailed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.72\nRequired suites complete: 1; passed=0; failed=1\n&quot;, stderr='').returncode">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1')
+installed = True, shadow_tests = False
+
+    @pytest.mark.parametrize(('installed', 'shadow_tests'), [
+        pytest.param(False, True, id='source-with-unrelated-tests-package'),
+        pytest.param(True, False, id='installed-spawned-package-origins'),
+        pytest.param(True, True, id='installed-with-unrelated-tests-package'),
+    ])
+    def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, shadow_tests):
+        root = tmp_path / 'checkout'
+        (root / 'scripts').mkdir(parents=True)
+        shutil.copyfile(SCRIPT, root / 'scripts/ci_check.py')
+        owners = root / 'src/carr_library/audio'
+        owners.mkdir(parents=True)
+        for name in ('capture_process.py', 'capture_types.py', 'cleanup.py', 'windows_job.py'):
+            shutil.copyfile(SCRIPT.parents[1] / 'src/carr_library/audio' / name, owners / name)
+    
+        fresh = tmp_path / 'installed-environment'
+        venv.EnvBuilder(with_pip=False, system_site_packages=True).create(fresh)
+        python = fresh / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+        site = Path(subprocess.check_output([
+            str(python), '-I', '-B', '-c',
+            'import sysconfig; print(sysconfig.get_path("purelib"))',
+        ], text=True).strip())
+        # Reuse the test runner's dependencies without installing the application
+        # into that shared environment. Both small application roots live here.
+        (site / 'test_dependencies.pth').write_text(sysconfig.get_path('purelib') + '\n', encoding='utf-8')
+        for package, source in [('carr_library', root / 'src/carr_library'),
+                                ('bootstrap', root / 'bootstrap')]:
+            for directory in (source, site / package):
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / '__init__.py').write_text('', encoding='utf-8')
+                (directory / 'origin.py').write_text(
+                    'from pathlib import Path\nORIGIN = str(Path(__file__).resolve())\n', encoding='utf-8')
+        (root / 'pyproject.toml').write_text(textwrap.dedent('''\
+            [tool.setuptools]
+            packages = ["carr_library", "bootstrap"]
+            [tool.pytest.ini_options]
+            pythonpath = ["src", "."]
+        '''), encoding='utf-8')
+        tests = root / 'tests'
+        tests.mkdir()
+        (tests / '__init__.py').write_text('', encoding='utf-8')
+        (tests / 'helpers.py').write_text('TOKEN = "checkout helper"\n', encoding='utf-8')
+        if shadow_tests:
+            foreign = site / 'tests'
+            foreign.mkdir()
+            (foreign / '__init__.py').write_text('UNRELATED_DEPENDENCY = True\n', encoding='utf-8')
+            (foreign / 'helpers.py').write_text('TOKEN = "unrelated dependency"\n', encoding='utf-8')
+    
+        expected = {
+            'carr_library': str((site / 'carr_library/origin.py' if installed
+                                 else root / 'src/carr_library/origin.py').resolve()),
+            'bootstrap': str((site / 'bootstrap/origin.py' if installed
+                              else root / 'bootstrap/origin.py').resolve()),
+            'helper': str((tests / 'helpers.py').resolve()),
+        }
+        fixture = '''\
+    import json
+    from multiprocessing import get_context
+    import os
+    from pathlib import Path
+    import pytest
+    from tests import helpers
+    
+    REPORT_ROOT = Path(__REPORT_ROOT__)
+    EXPECTED = __EXPECTED__
+    
+    def child(report, abrupt):
+        from carr_library import origin as application
+        from bootstrap import origin as bootstrap
+        from tests import helpers as child_helpers
+        Path(report).write_text(json.dumps({
+            'carr_library': application.ORIGIN,
+            'bootstrap': bootstrap.ORIGIN,
+            'helper': str(Path(child_helpers.__file__).resolve()),
+            'token': child_helpers.TOKEN,
+            'pid': os.getpid(),
+        }), encoding='utf-8')
+        if abrupt:
+            os._exit(73)
+    
+    @pytest.mark.parametrize('abrupt', [False, True])
+    def test_real_spawn(abrupt):
+        assert helpers.TOKEN == 'checkout helper'
+        report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+        process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+        process.start()
+        try:
+            process.join(20)
+            assert not process.is_alive()
+            assert process.exitcode == (73 if abrupt else 0)
+        finally:
+            if process.is_alive():
+                process.kill()
+                process.join(10)
+            process.close()
+        result = json.loads(report.read_text(encoding='utf-8'))
+        assert result['pid'] != os.getpid()
+        assert result['token'] == 'checkout helper'
+        assert {name: result[name] for name in EXPECTED} == EXPECTED
+    '''
+        fixture = fixture.replace('__REPORT_ROOT__', repr(str(root))).replace('__EXPECTED__', repr(expected))
+        (tests / 'test_spawn_fixture.py').write_text(fixture, encoding='utf-8')
+        environment = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1')
+        for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS'):
+            environment.pop(name, None)
+        command = [str(python), *(['-I', '-B'] if installed else ['-B']),
+                   str(root / 'scripts/ci_check.py'), *(['--installed'] if installed else []),
+                   'tests/test_spawn_fixture.py']
+        result = subprocess.run(command, cwd=root, env=environment,
+                                capture_output=True, text=True, timeout=90)
+&gt;       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: RUN: required suite: tests/test_spawn_fixture.py
+E         PASS: isolated installed package bytes match this exact source checkout; 4 declared Python files
+E         ============================= test session starts ==============================
+E         platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/bin/python
+E         cachedir: .pytest_cache
+E         rootdir: /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout
+E         configfile: pyproject.toml
+E         collecting ... collected 2 items
+E         
+E         tests/test_spawn_fixture.py::test_real_spawn[False] FAILED               [ 50%]
+E         tests/test_spawn_fixture.py::test_real_spawn[True] FAILED                [100%]
+E         
+E         =================================== FAILURES ===================================
+E         ____________________________ test_real_spawn[False] ____________________________
+E         
+E         abrupt = False
+E         
+E             @pytest.mark.parametrize('abrupt', [False, True])
+E             def test_real_spawn(abrupt):
+E                 assert helpers.TOKEN == 'checkout helper'
+E                 report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+E                 process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+E                 process.start()
+E                 try:
+E                     process.join(20)
+E                     assert not process.is_alive()
+E                     assert process.exitcode == (73 if abrupt else 0)
+E                 finally:
+E                     if process.is_alive():
+E                         process.kill()
+E                         process.join(10)
+E                     process.close()
+E                 result = json.loads(report.read_text(encoding='utf-8'))
+E                 assert result['pid'] != os.getpid()
+E                 assert result['token'] == 'checkout helper'
+E         &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED
+E         E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E         E         
+E         E         Common items:
+E         E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E         E         Differing items:
+E         E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E         E         
+E         E         Full diff:
+E         E           {
+E         E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E         E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E         E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',
+E         E         ?                                                                                    ^^   ^^^
+E         E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',
+E         E           }
+E         
+E         tests/test_spawn_fixture.py:43: AssertionError
+E         ____________________________ test_real_spawn[True] _____________________________
+E         
+E         abrupt = True
+E         
+E             @pytest.mark.parametrize('abrupt', [False, True])
+E             def test_real_spawn(abrupt):
+E                 assert helpers.TOKEN == 'checkout helper'
+E                 report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+E                 process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+E                 process.start()
+E                 try:
+E                     process.join(20)
+E                     assert not process.is_alive()
+E                     assert process.exitcode == (73 if abrupt else 0)
+E                 finally:
+E                     if process.is_alive():
+E                         process.kill()
+E                         process.join(10)
+E                     process.close()
+E                 result = json.loads(report.read_text(encoding='utf-8'))
+E                 assert result['pid'] != os.getpid()
+E                 assert result['token'] == 'checkout helper'
+E         &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED
+E         E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E         E         
+E         E         Common items:
+E         E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E         E         Differing items:
+E         E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E         E         
+E         E         Full diff:
+E         E           {
+E         E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E         E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E         E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',
+E         E         ?                                                                                    ^^   ^^^
+E         E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',
+E         E           }
+E         
+E         tests/test_spawn_fixture.py:43: AssertionError
+E         ------------- generated xml file: /tmp/carr-ci-trtxzvd0/junit.xml --------------
+E         ============================= slowest 5 durations ==============================
+E         0.32s call     tests/test_spawn_fixture.py::test_real_spawn[False]
+E         0.14s call     tests/test_spawn_fixture.py::test_real_spawn[True]
+E         0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[True]
+E         0.00s teardown tests/test_spawn_fixture.py::test_real_spawn[False]
+E         0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[False]
+E         =========================== short test summary info ============================
+E         FAILED tests/test_spawn_fixture.py::test_real_spawn[False] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E           
+E           Common items:
+E           {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E            'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E           Differing items:
+E           {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E           
+E           Full diff:
+E             {
+E           -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E           ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E           +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',
+E           ?                                                                                    ^^   ^^^
+E                 'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E                 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',
+E             }
+E         FAILED tests/test_spawn_fixture.py::test_real_spawn[True] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E           
+E           Common items:
+E           {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E            'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py'}
+E           Differing items:
+E           {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E           
+E           Full diff:
+E             {
+E           -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E           ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E           +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/bootstrap/origin.py',
+E           ?                                                                                    ^^   ^^^
+E                 'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E                 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/checkout/tests/helpers.py',
+E             }
+E         ============================== 2 failed in 0.49s ===============================
+E         FAIL: tests/test_spawn_fixture.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.72
+E         Required suites complete: 1; passed=0; failed=1
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi1/installed-environment/bin/pyt...ailed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.72\nRequired suites complete: 1; passed=0; failed=1\n", stderr='').returncode
+
+tests/packaging/test_ci_check_spawn_origins.py:127: AssertionError</failure></testcase><testcase classname="tests.packaging.test_ci_check_spawn_origins" name="test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package]" time="1.468"><failure message="AssertionError: RUN: required suite: tests/test_spawn_fixture.py&#10;  PASS: isolated installed package bytes match this exact source checkout; 4 declared Python files&#10;  ============================= test session starts ==============================&#10;  platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/bin/python&#10;  cachedir: .pytest_cache&#10;  rootdir: /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout&#10;  configfile: pyproject.toml&#10;  collecting ... collected 2 items&#10;  &#10;  tests/test_spawn_fixture.py::test_real_spawn[False] FAILED               [ 50%]&#10;  tests/test_spawn_fixture.py::test_real_spawn[True] FAILED                [100%]&#10;  &#10;  =================================== FAILURES ===================================&#10;  ____________________________ test_real_spawn[False] ____________________________&#10;  &#10;  abrupt = False&#10;  &#10;      @pytest.mark.parametrize('abrupt', [False, True])&#10;      def test_real_spawn(abrupt):&#10;          assert helpers.TOKEN == 'checkout helper'&#10;          report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')&#10;          process = get_context('spawn').Process(target=child, args=(str(report), abrupt))&#10;          process.start()&#10;          try:&#10;              process.join(20)&#10;              assert not process.is_alive()&#10;              assert process.exitcode == (73 if abrupt else 0)&#10;          finally:&#10;              if process.is_alive():&#10;                  process.kill()&#10;                  process.join(10)&#10;              process.close()&#10;          result = json.loads(report.read_text(encoding='utf-8'))&#10;          assert result['pid'] != os.getpid()&#10;          assert result['token'] == 'checkout helper'&#10;  &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED&#10;  E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;  E         &#10;  E         Common items:&#10;  E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;  E         Differing items:&#10;  E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;  E         &#10;  E         Full diff:&#10;  E           {&#10;  E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;  E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^   ^^^&#10;  E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',&#10;  E           }&#10;  &#10;  tests/test_spawn_fixture.py:43: AssertionError&#10;  ____________________________ test_real_spawn[True] _____________________________&#10;  &#10;  abrupt = True&#10;  &#10;      @pytest.mark.parametrize('abrupt', [False, True])&#10;      def test_real_spawn(abrupt):&#10;          assert helpers.TOKEN == 'checkout helper'&#10;          report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')&#10;          process = get_context('spawn').Process(target=child, args=(str(report), abrupt))&#10;          process.start()&#10;          try:&#10;              process.join(20)&#10;              assert not process.is_alive()&#10;              assert process.exitcode == (73 if abrupt else 0)&#10;          finally:&#10;              if process.is_alive():&#10;                  process.kill()&#10;                  process.join(10)&#10;              process.close()&#10;          result = json.loads(report.read_text(encoding='utf-8'))&#10;          assert result['pid'] != os.getpid()&#10;          assert result['token'] == 'checkout helper'&#10;  &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED&#10;  E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;  E         &#10;  E         Common items:&#10;  E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;  E         Differing items:&#10;  E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;  E         &#10;  E         Full diff:&#10;  E           {&#10;  E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;  E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',&#10;  E         ?                                                                                    ^^   ^^^&#10;  E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;  E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',&#10;  E           }&#10;  &#10;  tests/test_spawn_fixture.py:43: AssertionError&#10;  ------------- generated xml file: /tmp/carr-ci-9wgl3bda/junit.xml --------------&#10;  ============================= slowest 5 durations ==============================&#10;  0.55s call     tests/test_spawn_fixture.py::test_real_spawn[False]&#10;  0.21s call     tests/test_spawn_fixture.py::test_real_spawn[True]&#10;  0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[False]&#10;  0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[True]&#10;  0.00s teardown tests/test_spawn_fixture.py::test_real_spawn[False]&#10;  =========================== short test summary info ============================&#10;  FAILED tests/test_spawn_fixture.py::test_real_spawn[False] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;    &#10;    Common items:&#10;    {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;     'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;    Differing items:&#10;    {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;    &#10;    Full diff:&#10;      {&#10;    -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;    ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;    +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',&#10;    ?                                                                                    ^^   ^^^&#10;          'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',&#10;      }&#10;  FAILED tests/test_spawn_fixture.py::test_real_spawn[True] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;    &#10;    Common items:&#10;    {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;     'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}&#10;    Differing items:&#10;    {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}&#10;    &#10;    Full diff:&#10;      {&#10;    -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',&#10;    ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^&#10;    +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',&#10;    ?                                                                                    ^^   ^^^&#10;          'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',&#10;          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',&#10;      }&#10;  ============================== 2 failed in 0.79s ===============================&#10;  FAIL: tests/test_spawn_fixture.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.35&#10;  Required suites complete: 1; passed=0; failed=1&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/bin/pyt...ailed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.35\nRequired suites complete: 1; passed=0; failed=1\n&quot;, stderr='').returncode">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2')
+installed = True, shadow_tests = True
+
+    @pytest.mark.parametrize(('installed', 'shadow_tests'), [
+        pytest.param(False, True, id='source-with-unrelated-tests-package'),
+        pytest.param(True, False, id='installed-spawned-package-origins'),
+        pytest.param(True, True, id='installed-with-unrelated-tests-package'),
+    ])
+    def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, shadow_tests):
+        root = tmp_path / 'checkout'
+        (root / 'scripts').mkdir(parents=True)
+        shutil.copyfile(SCRIPT, root / 'scripts/ci_check.py')
+        owners = root / 'src/carr_library/audio'
+        owners.mkdir(parents=True)
+        for name in ('capture_process.py', 'capture_types.py', 'cleanup.py', 'windows_job.py'):
+            shutil.copyfile(SCRIPT.parents[1] / 'src/carr_library/audio' / name, owners / name)
+    
+        fresh = tmp_path / 'installed-environment'
+        venv.EnvBuilder(with_pip=False, system_site_packages=True).create(fresh)
+        python = fresh / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+        site = Path(subprocess.check_output([
+            str(python), '-I', '-B', '-c',
+            'import sysconfig; print(sysconfig.get_path("purelib"))',
+        ], text=True).strip())
+        # Reuse the test runner's dependencies without installing the application
+        # into that shared environment. Both small application roots live here.
+        (site / 'test_dependencies.pth').write_text(sysconfig.get_path('purelib') + '\n', encoding='utf-8')
+        for package, source in [('carr_library', root / 'src/carr_library'),
+                                ('bootstrap', root / 'bootstrap')]:
+            for directory in (source, site / package):
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / '__init__.py').write_text('', encoding='utf-8')
+                (directory / 'origin.py').write_text(
+                    'from pathlib import Path\nORIGIN = str(Path(__file__).resolve())\n', encoding='utf-8')
+        (root / 'pyproject.toml').write_text(textwrap.dedent('''\
+            [tool.setuptools]
+            packages = ["carr_library", "bootstrap"]
+            [tool.pytest.ini_options]
+            pythonpath = ["src", "."]
+        '''), encoding='utf-8')
+        tests = root / 'tests'
+        tests.mkdir()
+        (tests / '__init__.py').write_text('', encoding='utf-8')
+        (tests / 'helpers.py').write_text('TOKEN = "checkout helper"\n', encoding='utf-8')
+        if shadow_tests:
+            foreign = site / 'tests'
+            foreign.mkdir()
+            (foreign / '__init__.py').write_text('UNRELATED_DEPENDENCY = True\n', encoding='utf-8')
+            (foreign / 'helpers.py').write_text('TOKEN = "unrelated dependency"\n', encoding='utf-8')
+    
+        expected = {
+            'carr_library': str((site / 'carr_library/origin.py' if installed
+                                 else root / 'src/carr_library/origin.py').resolve()),
+            'bootstrap': str((site / 'bootstrap/origin.py' if installed
+                              else root / 'bootstrap/origin.py').resolve()),
+            'helper': str((tests / 'helpers.py').resolve()),
+        }
+        fixture = '''\
+    import json
+    from multiprocessing import get_context
+    import os
+    from pathlib import Path
+    import pytest
+    from tests import helpers
+    
+    REPORT_ROOT = Path(__REPORT_ROOT__)
+    EXPECTED = __EXPECTED__
+    
+    def child(report, abrupt):
+        from carr_library import origin as application
+        from bootstrap import origin as bootstrap
+        from tests import helpers as child_helpers
+        Path(report).write_text(json.dumps({
+            'carr_library': application.ORIGIN,
+            'bootstrap': bootstrap.ORIGIN,
+            'helper': str(Path(child_helpers.__file__).resolve()),
+            'token': child_helpers.TOKEN,
+            'pid': os.getpid(),
+        }), encoding='utf-8')
+        if abrupt:
+            os._exit(73)
+    
+    @pytest.mark.parametrize('abrupt', [False, True])
+    def test_real_spawn(abrupt):
+        assert helpers.TOKEN == 'checkout helper'
+        report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+        process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+        process.start()
+        try:
+            process.join(20)
+            assert not process.is_alive()
+            assert process.exitcode == (73 if abrupt else 0)
+        finally:
+            if process.is_alive():
+                process.kill()
+                process.join(10)
+            process.close()
+        result = json.loads(report.read_text(encoding='utf-8'))
+        assert result['pid'] != os.getpid()
+        assert result['token'] == 'checkout helper'
+        assert {name: result[name] for name in EXPECTED} == EXPECTED
+    '''
+        fixture = fixture.replace('__REPORT_ROOT__', repr(str(root))).replace('__EXPECTED__', repr(expected))
+        (tests / 'test_spawn_fixture.py').write_text(fixture, encoding='utf-8')
+        environment = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1')
+        for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS'):
+            environment.pop(name, None)
+        command = [str(python), *(['-I', '-B'] if installed else ['-B']),
+                   str(root / 'scripts/ci_check.py'), *(['--installed'] if installed else []),
+                   'tests/test_spawn_fixture.py']
+        result = subprocess.run(command, cwd=root, env=environment,
+                                capture_output=True, text=True, timeout=90)
+&gt;       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: RUN: required suite: tests/test_spawn_fixture.py
+E         PASS: isolated installed package bytes match this exact source checkout; 4 declared Python files
+E         ============================= test session starts ==============================
+E         platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/bin/python
+E         cachedir: .pytest_cache
+E         rootdir: /tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout
+E         configfile: pyproject.toml
+E         collecting ... collected 2 items
+E         
+E         tests/test_spawn_fixture.py::test_real_spawn[False] FAILED               [ 50%]
+E         tests/test_spawn_fixture.py::test_real_spawn[True] FAILED                [100%]
+E         
+E         =================================== FAILURES ===================================
+E         ____________________________ test_real_spawn[False] ____________________________
+E         
+E         abrupt = False
+E         
+E             @pytest.mark.parametrize('abrupt', [False, True])
+E             def test_real_spawn(abrupt):
+E                 assert helpers.TOKEN == 'checkout helper'
+E                 report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+E                 process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+E                 process.start()
+E                 try:
+E                     process.join(20)
+E                     assert not process.is_alive()
+E                     assert process.exitcode == (73 if abrupt else 0)
+E                 finally:
+E                     if process.is_alive():
+E                         process.kill()
+E                         process.join(10)
+E                     process.close()
+E                 result = json.loads(report.read_text(encoding='utf-8'))
+E                 assert result['pid'] != os.getpid()
+E                 assert result['token'] == 'checkout helper'
+E         &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED
+E         E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E         E         
+E         E         Common items:
+E         E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E         E         Differing items:
+E         E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E         E         
+E         E         Full diff:
+E         E           {
+E         E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E         E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E         E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',
+E         E         ?                                                                                    ^^   ^^^
+E         E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',
+E         E           }
+E         
+E         tests/test_spawn_fixture.py:43: AssertionError
+E         ____________________________ test_real_spawn[True] _____________________________
+E         
+E         abrupt = True
+E         
+E             @pytest.mark.parametrize('abrupt', [False, True])
+E             def test_real_spawn(abrupt):
+E                 assert helpers.TOKEN == 'checkout helper'
+E                 report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
+E                 process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
+E                 process.start()
+E                 try:
+E                     process.join(20)
+E                     assert not process.is_alive()
+E                     assert process.exitcode == (73 if abrupt else 0)
+E                 finally:
+E                     if process.is_alive():
+E                         process.kill()
+E                         process.join(10)
+E                     process.close()
+E                 result = json.loads(report.read_text(encoding='utf-8'))
+E                 assert result['pid'] != os.getpid()
+E                 assert result['token'] == 'checkout helper'
+E         &gt;       assert {name: result[name] for name in EXPECTED} == EXPECTED
+E         E       AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E         E         
+E         E         Common items:
+E         E         {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E          'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E         E         Differing items:
+E         E         {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E         E         
+E         E         Full diff:
+E         E           {
+E         E         -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E         E         ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E         E         +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',
+E         E         ?                                                                                    ^^   ^^^
+E         E               'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E         E               'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',
+E         E           }
+E         
+E         tests/test_spawn_fixture.py:43: AssertionError
+E         ------------- generated xml file: /tmp/carr-ci-9wgl3bda/junit.xml --------------
+E         ============================= slowest 5 durations ==============================
+E         0.55s call     tests/test_spawn_fixture.py::test_real_spawn[False]
+E         0.21s call     tests/test_spawn_fixture.py::test_real_spawn[True]
+E         0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[False]
+E         0.00s setup    tests/test_spawn_fixture.py::test_real_spawn[True]
+E         0.00s teardown tests/test_spawn_fixture.py::test_real_spawn[False]
+E         =========================== short test summary info ============================
+E         FAILED tests/test_spawn_fixture.py::test_real_spawn[False] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E           
+E           Common items:
+E           {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E            'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E           Differing items:
+E           {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E           
+E           Full diff:
+E             {
+E           -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E           ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E           +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',
+E           ?                                                                                    ^^   ^^^
+E                 'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E                 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',
+E             }
+E         FAILED tests/test_spawn_fixture.py::test_real_spawn[True] - AssertionError: assert {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'} == {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py', 'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py', 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E           
+E           Common items:
+E           {'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E            'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py'}
+E           Differing items:
+E           {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py'} != {'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py'}
+E           
+E           Full diff:
+E             {
+E           -     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/bootstrap/origin.py',
+E           ?                                                                                    ^^^^^^^ ------------------------------------  ^^^^
+E           +     'bootstrap': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/bootstrap/origin.py',
+E           ?                                                                                    ^^   ^^^
+E                 'carr_library': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/lib/python3.12/site-packages/carr_library/origin.py',
+E                 'helper': '/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/checkout/tests/helpers.py',
+E             }
+E         ============================== 2 failed in 0.79s ===============================
+E         FAIL: tests/test_spawn_fixture.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.35
+E         Required suites complete: 1; passed=0; failed=1
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/pytest-of-agent/pytest-1226/test_spawn_keeps_package_origi2/installed-environment/bin/pyt...ailed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.35\nRequired suites complete: 1; passed=0; failed=1\n", stderr='').returncode
+
+tests/packaging/test_ci_check_spawn_origins.py:127: AssertionError</failure></testcase></testsuite></testsuites>

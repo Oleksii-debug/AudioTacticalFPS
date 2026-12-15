@@ -1,0 +1,94 @@
+{
+  "schema": "res10-fb3-clipped-source/1",
+  "status": "SOURCE_REGRESSION_FIXED_PENDING_TWO_OS_CI",
+  "created_utc": "2026-12-10T08:23:43Z",
+  "base_receiver_sha": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996",
+  "base_receiver_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+  "local_base_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "preimage_compatibility": "Both affected source/test blobs match exact live receiver base. Current complete receiver source will be qualified by the single scoped CI.",
+  "criterion": "D10-A original exact negative-route contract for incomplete FictionBook fragments; no whole-CEU promotion",
+  "claim_check": {
+    "open_searches": [
+      "FictionBook",
+      "document_formats_xml",
+      "clipped"
+    ],
+    "overlapping_active_patch": false,
+    "reviewed_at_receiver": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996"
+  },
+  "problem": "xs:boolean true/1 with allowed surrounding XML whitespace escaped the existing clipped-section rejection and returned a partial static text preview. All previews were already labeled review_required; no claim that the old parser labeled them fully verified.",
+  "change": "Normalize only space/tab/CR/LF before the existing true/1 predicate. False/0/missing and literal source text are unchanged.",
+  "specifications": [
+    {
+      "url": "https://github.com/gribuser/FB3/blob/master/fb3_body.xsd",
+      "observed_git_blob": "3a43d36da4df1e5ff9d0980191fa7ce3caa64f19",
+      "contract": "SectionType clipped has XML Schema boolean type."
+    },
+    {
+      "url": "https://www.w3.org/TR/2012/REC-xmlschema11-2-20120405/#boolean",
+      "contract": "Boolean has true/false/1/0 lexical values and fixed whiteSpace=collapse."
+    }
+  ],
+  "postimages": [
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "expected_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+      "bytes": 40860,
+      "sha256": "9b6a430f9f830da17712a406f4704168614205ac91cf90275b978c860775a413",
+      "git_blob": "f53a2ca58c3b7baa3d6fe6b3a8dbf394b6289b7f"
+    },
+    {
+      "path": "carr-library/tests/extract/test_document_formats_xml.py",
+      "expected_blob": "2469066e07e3d435a0d25f298b91c4f3885e5f86",
+      "bytes": 31922,
+      "sha256": "12173ab024355a0ac55e18e15416364ced589b459da7f4a9dbde6c7139319c6d",
+      "git_blob": "28020649cf9c1d05c2745de08a76ccba4142104d"
+    }
+  ],
+  "evidence": {
+    "baseline": {
+      "file": "baseline.log",
+      "junit": "baseline.xml",
+      "passed": 8,
+      "failed": 8,
+      "exit": 1,
+      "meaning": "All eight whitespace variants across top-level/nested sections demonstrably failed to reject. Canonical true/1 and false controls passed."
+    },
+    "initial_complete_module": {
+      "file": "source-full.log",
+      "passed": 138,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "reason": "The borrowed source-test environment lacked openpyxl; unchanged real-XLSX test raised ModuleNotFoundError. Retained as original environment FAIL."
+    },
+    "complete_module": {
+      "file": "source-full-qualified.log",
+      "passed": 139,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "framework": "Existing scripts/ci_check.py, complete tests/extract/test_document_formats_xml.py",
+      "dependencies": {
+        "pytest": "9.0.2",
+        "defusedxml": "0.7.1",
+        "openpyxl": "3.1.5"
+      },
+      "runtime": "Python3.12.16; source imports from isolated checkout. No environment dependencies installed or modified."
+    }
+  },
+  "assertions": [
+    "Real FB3 ZIP/XML parsing at the public extraction entrypoint, no mocked parser.",
+    "All XML whitespace forms in the added matrix reject before returning a text result, including after a nested complete prefix.",
+    "Canonical true/1 remain rejected, false/0 preserve exact literal Unicode and spaces.",
+    "Original archive hash, text hash and unverified logical locator semantics retained.",
+    "All pre-existing XML format, Unicode, cancellation/deadline and bounded-admission tests passed."
+  ],
+  "limitations": [
+    "No OCR/model inference or new quality score.",
+    "No native UI, physical/manual, final build or installation.",
+    "No schema-wide XML validator or newly supported format added.",
+    "D10-B failures and D12-B semantic failures remain unchanged."
+  ],
+  "next_action": "One exact two-OS complete-module source run, primary logs/readback, then merge compatible receiver PR."
+}

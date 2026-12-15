@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="0.599" timestamp="2026-12-09T22:35:01.552361+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_transcription_subtitle_editor" name="test_export_native_error_after_busy_stop_or_new_draft_is_silent[frame-busy]" time="0.015"><failure message="AssertionError: assert 'Old native export failure' == 'New owner status'&#10;  &#10;  - New owner status&#10;  + Old native export failure">export_dialog = namespace(project={'schema': 'carr-transcription-subtitle-project/1', 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'title...0b9'), successor_path=PosixPath('/tmp/ac2e-subtitle-feedback-baseline/test_export_native_error_after0/successor.json'))
+change = 'frame-busy'
+
+    @pytest.mark.parametrize('change', ['frame-busy', 'stop', 'pending-fields'])
+    def test_export_native_error_after_busy_stop_or_new_draft_is_silent(export_dialog, change):
+        h = export_dialog
+        def newer_owner_then_fail():
+            if change == 'frame-busy':
+                h.frame.working = True
+            elif change == 'stop':
+                h.session.cancel.set()
+            else:
+                h.dialog.fields['text'].SetValue('New unapplied review text')
+            h.dialog.status.ChangeValue('New owner status')
+            raise RuntimeError('Old native export failure')
+        h.hooks['name'] = newer_owner_then_fail
+        h.dialog.export()
+&gt;       assert h.dialog.status.GetValue() == 'New owner status'
+E       AssertionError: assert 'Old native export failure' == 'New owner status'
+E         
+E         - New owner status
+E         + Old native export failure
+
+carr-library/tests/ui/test_transcription_subtitle_editor.py:562: AssertionError</failure></testcase><testcase classname="tests.ui.test_transcription_subtitle_editor" name="test_export_native_error_after_busy_stop_or_new_draft_is_silent[stop]" time="0.003"><failure message="AssertionError: assert 'Old native export failure' == 'New owner status'&#10;  &#10;  - New owner status&#10;  + Old native export failure">export_dialog = namespace(project={'schema': 'carr-transcription-subtitle-project/1', 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'title...0b9'), successor_path=PosixPath('/tmp/ac2e-subtitle-feedback-baseline/test_export_native_error_after1/successor.json'))
+change = 'stop'
+
+    @pytest.mark.parametrize('change', ['frame-busy', 'stop', 'pending-fields'])
+    def test_export_native_error_after_busy_stop_or_new_draft_is_silent(export_dialog, change):
+        h = export_dialog
+        def newer_owner_then_fail():
+            if change == 'frame-busy':
+                h.frame.working = True
+            elif change == 'stop':
+                h.session.cancel.set()
+            else:
+                h.dialog.fields['text'].SetValue('New unapplied review text')
+            h.dialog.status.ChangeValue('New owner status')
+            raise RuntimeError('Old native export failure')
+        h.hooks['name'] = newer_owner_then_fail
+        h.dialog.export()
+&gt;       assert h.dialog.status.GetValue() == 'New owner status'
+E       AssertionError: assert 'Old native export failure' == 'New owner status'
+E         
+E         - New owner status
+E         + Old native export failure
+
+carr-library/tests/ui/test_transcription_subtitle_editor.py:562: AssertionError</failure></testcase><testcase classname="tests.ui.test_transcription_subtitle_editor" name="test_export_native_error_after_busy_stop_or_new_draft_is_silent[pending-fields]" time="0.003"><failure message="AssertionError: assert 'Old native export failure' == 'New owner status'&#10;  &#10;  - New owner status&#10;  + Old native export failure">export_dialog = namespace(project={'schema': 'carr-transcription-subtitle-project/1', 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'title...0b9'), successor_path=PosixPath('/tmp/ac2e-subtitle-feedback-baseline/test_export_native_error_after2/successor.json'))
+change = 'pending-fields'
+
+    @pytest.mark.parametrize('change', ['frame-busy', 'stop', 'pending-fields'])
+    def test_export_native_error_after_busy_stop_or_new_draft_is_silent(export_dialog, change):
+        h = export_dialog
+        def newer_owner_then_fail():
+            if change == 'frame-busy':
+                h.frame.working = True
+            elif change == 'stop':
+                h.session.cancel.set()
+            else:
+                h.dialog.fields['text'].SetValue('New unapplied review text')
+            h.dialog.status.ChangeValue('New owner status')
+            raise RuntimeError('Old native export failure')
+        h.hooks['name'] = newer_owner_then_fail
+        h.dialog.export()
+&gt;       assert h.dialog.status.GetValue() == 'New owner status'
+E       AssertionError: assert 'Old native export failure' == 'New owner status'
+E         
+E         - New owner status
+E         + Old native export failure
+
+carr-library/tests/ui/test_transcription_subtitle_editor.py:562: AssertionError</failure></testcase><testcase classname="tests.ui.test_transcription_subtitle_editor" name="test_export_worker_error_preserves_later_unapplied_draft_status" time="0.009"><failure message="AssertionError: assert 'A local file...ilable space.' == 'New draft status'&#10;  &#10;  - New draft status&#10;  + A local file could not be accessed: check the selected files and available space.">export_dialog = namespace(project={'schema': 'carr-transcription-subtitle-project/1', 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'title...0b9'), successor_path=PosixPath('/tmp/ac2e-subtitle-feedback-baseline/test_export_worker_error_prese0/successor.json'))
+
+    def test_export_worker_error_preserves_later_unapplied_draft_status(export_dialog):
+        h = export_dialog
+        h.destination.mkdir()
+        h.dialog.export()
+        operation, done, failed = h.frame.pending
+        with pytest.raises(FileExistsError) as failure:
+            operation()
+        h.dialog.fields['text'].SetValue('New unapplied review text')
+        h.dialog.status.ChangeValue('New draft status')
+        h.frame.working = False
+        failed(failure.value)
+        h.pump()
+&gt;       assert h.dialog.status.GetValue() == 'New draft status'
+E       AssertionError: assert 'A local file...ilable space.' == 'New draft status'
+E         
+E         - New draft status
+E         + A local file could not be accessed: check the selected files and available space.
+
+carr-library/tests/ui/test_transcription_subtitle_editor.py:579: AssertionError</failure></testcase></testsuite></testsuites>

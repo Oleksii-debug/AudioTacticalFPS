@@ -54,10 +54,18 @@ def test_actual_render_resume_independent_export_and_recorded_status(library, tm
         assert wav_info(target / 'master.wav').frames > 0
         receipt = jobs.read_json(target / 'complete.json', limit=16 * 1024**2)
         assert receipt['plan_sha256'] == digest(plan.project(1).to_dict())
+        assert receipt['subtitle_formats_revision'] == 1
+        for subtitle in ('subtitles.srt', 'subtitles.vtt', 'subtitles.lrc'):
+            recorded = next(item for item in receipt['files'] if item['name'] == subtitle)
+            assert jobs.sha256_file(target / subtitle) == recorded['sha256']
+            assert (target / subtitle).stat().st_nlink == 1
         assert (target / 'master.wav').stat().st_nlink == 1
         assert jobs.read_json(target / 'book-source.json', limit=4 * 1024**2)['quotation_authority'] is False
     fresh = batches.review(batch, outputs)
-    again = batches.run(batch.id, outputs, approval=fresh.fingerprint)
+    def stale_stop_action():
+        pytest.fail('A completed retained batch must not consult a stale Stop action.')
+    again = batches.run(batch.id, outputs, approval=fresh.fingerprint,
+                        cancel_action=stale_stop_action)
     assert again['status'] == 'complete' and tuple(engine.calls) == original_calls
     assert all(item['reused'] for row in again['books'] for item in row['items'])
     assert batches.status(batch.id)['verified_outputs'] is False
@@ -342,3 +350,64 @@ def test_incomplete_batch_rejects_invalid_action(scenario):
     scenario.items.clear()
     with pytest.raises(ValueError, match='pause or cancel'):
         scenario.service.run('batch', (), approval='approval', cancel_action=lambda: 'stale')
+
+
+@pytest.mark.parametrize('retained', [False, True])
+def test_explicit_pure_stop_reaches_book_content_verification(library, tmp_path, monkeypatch, retained):
+    """Actual FFmpeg/book service, with a deterministic Stop at a receipt boundary."""
+    from threading import Event
+    import carr_library.audio.production as production
+    import carr_library.audio.book_export as export
+
+    books, batches, engine, plans, batch, outputs, ready = prepared(library, tmp_path)
+    originals = {}
+    if retained:
+        first = batches.run(batch.id, outputs, approval=ready.fingerprint)
+        assert first['status'] == 'complete' and len(engine.calls) == 2
+        originals = {p: p.read_bytes() for p in outputs[0].rglob('*') if p.is_file()}
+        destination = tmp_path / 'new-reviewed-export'
+        destination.mkdir()
+        outputs = (destination, destination)
+        ready = batches.review(batch, outputs)
+
+    stopped = Event()
+    observer_calls, reached = [], []
+    def observer():
+        observer_calls.append(True)
+        return False
+
+    def stop_inside_content(real, *args, **kwargs):
+        pure = kwargs.get('content_cancelled')
+        assert callable(pure), 'The actual nested verification must receive the pure Stop query.'
+        before = len(observer_calls)
+        assert not pure()
+        stopped.set()
+        assert pure()
+        assert len(observer_calls) == before, 'The pure query must not call the general observer.'
+        reached.append(True)
+        return real(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        if retained:
+            real = production._verified_output
+            patch.setattr(production, '_verified_output',
+                          lambda *a, **k: stop_inside_content(real, *a, **k))
+        else:
+            real = export._existing
+            patch.setattr(export, '_existing',
+                          lambda *a, **k: stop_inside_content(real, *a, **k))
+        result = batches.run(batch.id, outputs, approval=ready.fingerprint,
+                             cancelled=observer, content_cancelled=stopped.is_set)
+    assert reached == [True] and result['status'] == 'paused'
+    assert not any(item['status'] == 'complete' for row in result['books'] for item in row['items'])
+    assert not list(outputs[0].iterdir()), 'Stop must not publish or leave a private stage.'
+    assert all(p.read_bytes() == data for p, data in originals.items())
+    assert len(engine.calls) == (2 if retained else 1)
+
+    stopped.clear()
+    fresh = batches.review(batch, outputs)
+    final = batches.run(batch.id, outputs, approval=fresh.fingerprint,
+                        cancelled=observer, content_cancelled=stopped.is_set)
+    assert final['status'] == 'complete' and len(engine.calls) == 2
+    assert final['books'][0]['items'][0]['retained_completion'] is True
+    assert all(p.read_bytes() == data for p, data in originals.items())

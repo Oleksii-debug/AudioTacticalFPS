@@ -1,0 +1,53 @@
+{
+  "schema": "resonance-plan7-provider-framing-compatibility/1",
+  "status": "ACCEPT_SCOPED_SOURCE",
+  "published_commit": "2e14b6511f147c60647b9267fe6889b946b5c258",
+  "parent": "81ac3bb4d0aae33003fe5b657a5599c512ce61b3",
+  "tree": "10c5ba14338a7f2dec29db17ecd86c1fd4777dd3",
+  "path": "carr-library/tests/e2e/test_res14_http_response_framing.py",
+  "before_blob": "cac46d941383e5c429445e5a3fe2c071ea695299",
+  "after_blob": "f90d26fd9d38c4f266cb793eb5506c14ac704d15",
+  "after_sha256": "f8c861d81af175a52dfcc92b41353aa280298f310d40b872495808034e982421",
+  "donor_commit": "6d7be4dc90a93aca3af54e14509207d0760cfa94",
+  "change": "Only complete existing synthetic profile with ('llm',) for openai-compatible, ('translation',) for translation adapters. No product, parser, framing, closure, reservation or assertion changes.",
+  "before_actual_primary": {
+    "source": "81ac3bb4d0aae33003fe5b657a5599c512ce61b3",
+    "run": 48350259142,
+    "job": 148468514317,
+    "module_passed": 118,
+    "module_failed": 1,
+    "remaining_suites_passed": 46,
+    "remaining_cases_passed": 1220,
+    "failure": "AttributeError: types.SimpleNamespace profile lacks capabilities at providers.py:1275",
+    "native": "NOT_RUN",
+    "cleanup": "PASS",
+    "reviewer_read_full_job_log": true
+  },
+  "after_existing_primary": {
+    "baseline_source": "1443855ac5162120c6405ddcf8b5bd49cb97c53d",
+    "baseline_tree": "da9a2aceb63992d094c3e52c8758c668ed9374ca",
+    "receipt_path": "/tmp/plan7-jobs-framing-fixture/result.json",
+    "receipt_sha256": "5af2c7a86ba81225de1d9eba49574fbec805fb6728150a4e5db1cf2cb9db68e5",
+    "log_path": "/tmp/plan7-jobs-framing-fixture/source.log",
+    "log_sha256": "2597dd5a485fbeb512474e1b7f9742fbe48bcb0cba988edc883c9a9d55610640",
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "complete_modules": 1,
+    "reviewer_rehashed_and_read_primary_log": true,
+    "source_unchanged_files_reported_by_donor": 2835
+  },
+  "carry_reason": "144 to81 changed only native helper/tests and two receipts; framing runtime and all framing assertions identical. 81 to2e changes only the qualified fixture. Long-notice49-case source receipt remains bound to unchanged helper and test bytes.",
+  "current_ci": {
+    "native_run": 48350971142,
+    "source_run": 48350971105,
+    "status": "IN_PROGRESS"
+  },
+  "reviewer_actions": {
+    "source_edits": 0,
+    "test_reruns": 0,
+    "native_or_model_runs": 0,
+    "remote_writes": 0
+  }
+}

@@ -264,3 +264,31 @@ def test_malformed_refresh_plan_is_not_a_runnable_status():
         RefreshPlan(RefreshState.DUE)
     with pytest.raises(ValueError):
         RefreshPlan(RefreshState.DISABLED, 10)
+
+
+class _UnstableText(str):
+    """A str subclass can redefine the comparison used after regex admission."""
+    def __eq__(self, other):
+        return True
+
+    def __hash__(self):
+        return hash('data.read')
+
+
+@pytest.mark.parametrize('field', ['product_id', 'build_id', 'channel'])
+def test_exact_context_identifier_type(field):
+    with pytest.raises(ValueError):
+        replace(CONTEXT, **{field: _UnstableText('valid-id')})
+
+
+@pytest.mark.parametrize('field', ['request_id', 'action'])
+def test_exact_request_identifier_type(field):
+    with pytest.raises(ValueError):
+        replace(REQUEST, **{field: _UnstableText('example.operation')})
+
+
+@pytest.mark.parametrize('field', ['offer_id', 'target_build_id', 'package_sha256'])
+def test_exact_offer_identifier_and_digest_type(field):
+    offer = UpdateOffer(CONTEXT, 'offer-1', 'build-2', 10, 'a' * 64)
+    with pytest.raises(ValueError):
+        replace(offer, **{field: _UnstableText(getattr(offer, field))})

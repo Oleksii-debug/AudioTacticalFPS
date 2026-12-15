@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "scope_id": "D17-B.canonical-recovery-security-keyboard",
+  "scope_status": "DONE",
+  "review_date_utc": "2026-12-10",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "refs": {
+    "merge_base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical_branch": "carr-library",
+    "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver_branch": "res14/receive-product-privacy-https-20261208",
+    "receiver_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f"
+  },
+  "definition": "Finite source compatibility review of canonical changes since the common ancestor within the enumerated runtime paths.",
+  "method": [
+    "Enumerate canonical changes from the actual common ancestor using Git objects.",
+    "Compare canonical and receiver blob identities.",
+    "Inspect each nonidentical production diff and verify preserved canonical behavior plus receiver extensions.",
+    "Parse qualified function/class symbols, including definitions inside try blocks."
+  ],
+  "pathspecs": [
+    "carr-library/src/carr_library/security",
+    "carr-library/src/carr_library/incremental_backup.py",
+    "carr-library/src/carr_library/incremental_backup_cli.py",
+    "carr-library/src/carr_library/library_backup.py",
+    "carr-library/src/carr_library/pending_backup.py",
+    "carr-library/src/carr_library/ui/keyboard_settings.py",
+    "carr-library/src/carr_library/ui/save_all.py",
+    "carr-library/src/carr_library/ui/trust_status.py"
+  ],
+  "summary": {
+    "canonical_changed_runtime_files": 21,
+    "identical_runtime_files": 13,
+    "adapted_runtime_files": 8,
+    "unreviewed_runtime_files": 0,
+    "missing_canonical_runtime_contracts_found": 0,
+    "production_edits_required": 0
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/incremental_backup.py",
+      "blob_sha1": {
+        "merge_base": "57fe2d9f25644fbc0cc472355e49537c2298ff7e",
+        "canonical": "3a6627daf9d04b9e8322d152502f54de0e047734",
+        "receiver": "3a6627daf9d04b9e8322d152502f54de0e047734"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/incremental_backup_cli.py",
+      "blob_sha1": {
+        "merge_base": "fc769085370fb44f796205b9d3efd20ed03af7a4",
+        "canonical": "1508711c207d65f3037294e86c7412281a44e45b",
+        "receiver": "1508711c207d65f3037294e86c7412281a44e45b"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "blob_sha1": {
+        "merge_base": "465051d14b498b37de0268d7f46fd390b64c912e",
+        "canonical": "947360854a5bb2efefc42e4a7417a165e94962b8",
+        "receiver": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical complete-backup schema, validation, source graph and publication remain. Receiver adds typed merge history, provider preferences/jobs with snapshot locks and bounds, closes directory resources, uses bounded exact namespace comparison and preserves Stop during legacy manifest enumeration."
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "blob_sha1": {
+        "merge_base": "c4869818dd4df14f68452a5e2521270e09a05dd3",
+        "canonical": "77920827f64971160818516f5be6c8e24134402e",
+        "receiver": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical bounded read/hash and pending journal/restore contracts remain. Receiver settles the final Stop observer inside the verified read lease, rechecks roots/inventory after callbacks and closes scanner resources; the settlement scan remains bounded."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/__main__.py",
+      "blob_sha1": {
+        "merge_base": "75ef29f011139b1e2ced64182dd6825a285384b6",
+        "canonical": "390619229b4e6a83b5deff731336400a4fa789f3",
+        "receiver": "390619229b4e6a83b5deff731336400a4fa789f3"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_files.py",
+      "blob_sha1": {
+        "merge_base": "a9bbef6b387d38bceba11c21861fa0eeaa16086b",
+        "canonical": "ff35a405367f2d1241aa2dc86ffff6b683217e79",
+        "receiver": "ff35a405367f2d1241aa2dc86ffff6b683217e79"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/academic_migration.py",
+      "blob_sha1": {
+        "merge_base": "9475862c076ed65154875f4e9d5669fb85dadd18",
+        "canonical": "4db4a5e06701fcf9815d22cfb4c10fd64f70963f",
+        "receiver": "4db4a5e06701fcf9815d22cfb4c10fd64f70963f"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/installation.py",
+      "blob_sha1": {
+        "merge_base": "1eb7d1ca77c18012a1086eadab92072a0783bc04",
+        "canonical": "feb7c32a683afd16f3091fe0086e5075a59db357",
+        "receiver": "feb7c32a683afd16f3091fe0086e5075a59db357"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "blob_sha1": {
+        "merge_base": "4d4edd8dfa444c3eb1694bb356862724f2381622",
+        "canonical": "678360bb2c291cf1bd7c823b1246488a8a3d2382",
+        "receiver": "678360bb2c291cf1bd7c823b1246488a8a3d2382"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "blob_sha1": {
+        "merge_base": "bd76ab73512254e4efda06b2722ee3080f924f11",
+        "canonical": "7bed3356a133386588877ad6e52aebb839a469b6",
+        "receiver": "7bed3356a133386588877ad6e52aebb839a469b6"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/refresh.py",
+      "blob_sha1": {
+        "merge_base": "f6e3ce273b38fc2faecb88444c1d2e541f64d1a3",
+        "canonical": "0deaf234c3e591c4eda9f809025ce51e1f84103a",
+        "receiver": "abac343ee02d92372aeec7c0ea794df3f661b165"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical renewal admission and shutdown budgets remain. Receiver resets failed scheduler startup, reports TrustError and avoids joining the current or non-live thread while retaining worker closure within budget."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_health.py",
+      "blob_sha1": {
+        "merge_base": "d227c4f9b0577df516afdc9c2e15772aca73bd7d",
+        "canonical": "ef1e7148ec61bae10c70597b4fcc5658c06fb3a5",
+        "receiver": "0dc301de0b75411f4820a605633178ecc813f2f7"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical staged health validation and argument requirements remain. Receiver only makes parser error diagnostics private and fixes the program name."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_records.py",
+      "blob_sha1": {
+        "merge_base": "000bd36714e5fe29201c70a0316e543c909e8975",
+        "canonical": "5a2df90bab0cdcefddc48dcee251f92b21ba173d",
+        "receiver": "5a2df90bab0cdcefddc48dcee251f92b21ba173d"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+      "blob_sha1": {
+        "merge_base": "7745ab621d563ad4f57b1b53c150cc337bdf18b8",
+        "canonical": "c1a41f9674ea1a90f1b47c4ec69e919c2ee9dff6",
+        "receiver": "a8d3160b5fbba331ac61585cb7a5f30033e08c82"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical snapshot bytes, verified reads and final Stop remain. Receiver preserves the zero-byte held Windows mutex exception and seals its path after the post-reader observer without reading the locked byte."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_http_worker.py",
+      "blob_sha1": {
+        "merge_base": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+        "canonical": "505d8ee3a895153d453f9b4b071554cb41bae982",
+        "receiver": "6816ff3346b0134262f6739b92bc6351c7aa353f"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical HTTPS transfer bounds and trust controls remain. Receiver additionally validates supported authority spelling and uses private argument-error diagnostics."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_transport.py",
+      "blob_sha1": {
+        "merge_base": "f18507117ed6597faafa157a2f85ccacffb2286a",
+        "canonical": "31bc640f1db78b1d933ef1062c1a148415840f83",
+        "receiver": "31bc640f1db78b1d933ef1062c1a148415840f83"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "blob_sha1": {
+        "merge_base": "0db5d3e3335510967fc4d5f40faaa87e411b53cd",
+        "canonical": "8fdf23674d9127cc868aabe85590c29c60218521",
+        "receiver": "8fdf23674d9127cc868aabe85590c29c60218521"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/windows_registration.py",
+      "blob_sha1": {
+        "merge_base": "0bc14013a8c689534f39ede564578245f9271440",
+        "canonical": "7063a83fc72b0d2cb8f1c1280e1cce8278e029e4",
+        "receiver": "7063a83fc72b0d2cb8f1c1280e1cce8278e029e4"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "blob_sha1": {
+        "merge_base": "9ef4544b83f512f22a500a9018848dd482413f6b",
+        "canonical": "ab346b7f50b80ef1fd204e775e673740a75ca055",
+        "receiver": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical registry, unmanaged native binding protection, historical migration, reviewed export destination, native shortcut validation and live launcher dispatch remain. Receiver adds structured bilingual diagnostics, stale-manager/draft rejection, explicit import existence, one-shot settlement and reliable dialog/focus cleanup."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "blob_sha1": {
+        "merge_base": "d1c179433391d8acf987d0acebcfc0a7867f8082",
+        "canonical": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+        "receiver": "0d67c4f8226f11effce089b5480b15a5083e72d2"
+      },
+      "classification": "IDENTICAL_TO_CANONICAL",
+      "review": "The exact canonical runtime blob is already present in the receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "blob_sha1": {
+        "merge_base": "723e983a3ded2d7975521e945c385e3390149771",
+        "canonical": "c779edde9980902a5acb135755ecb8b9d01b360b",
+        "receiver": "4a0a42ccf0506826d7f672bbcddf44de2dd37294"
+      },
+      "classification": "PRESERVED_WITH_RECEIVER_EXTENSIONS",
+      "review": "Canonical signed permission review, explicit acceptance, update review and background operations remain. Receiver adds Ukrainian labels/status, Escape/Cancel behavior and localized errors; signed descriptions and release_text remain literal."
+    }
+  ],
+  "static_verification": {
+    "qualified_symbol_difference": {
+      "carr-library/src/carr_library/pending_backup.py": [
+        "_inventory.entries"
+      ]
+    }
+  },
+  "execution": {
+    "status": "NOT_RUN",
+    "reason": "Source convergence and static syntax/data checks only. No production edits or relabeling historical runtime/native/model results as execution on the receiver SHA."
+  },
+  "claim_boundaries": [
+    "Only this enumerated canonical runtime compatibility slice is DONE.",
+    "Original D17-B/D17-C completion requires root integration and actual final-candidate evidence.",
+    "Physical Windows/NVDA, voice rights and independent model/language quality acceptance remain unchanged.",
+    "Preserve newer receiver additions and separately owned active feature work."
+  ],
+  "source_review_result": "No missing canonical production contract found in this enumerated slice."
+}

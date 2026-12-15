@@ -1,0 +1,582 @@
+name: RES-13 independent Windows Thorium EPUB and DAISY acceptance
+
+on:
+  push:
+    branches: ['res13/windows-independent-reader-20261209']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res13-windows-reader-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  independent-reader:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve committed source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact source and fresh owned runtime directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force thorium-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout.' }
+          $sha | Set-Content thorium-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' | Set-Content thorium-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res13-nvda-' + $suffix)
+          $runtime = Join-Path $env:RUNNER_TEMP ('res13-reader-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res13-python-' + $suffix)
+          foreach ($path in @($work, $runtime, $venv)) {
+            if (Test-Path -LiteralPath $path) { throw 'The reader, audio and Python runtime directories must be new.' }
+          }
+          New-Item -ItemType Directory $runtime | Out-Null
+          "NVDA_SOURCE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "THORIUM_SOURCE_WORK=$runtime" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "THORIUM_SOURCE_VENV=$venv" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install only locked dependencies in a disposable interpreter
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:THORIUM_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:THORIUM_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object thorium-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json, pathlib, platform, sys
+          root = pathlib.Path('.').resolve(strict=True)
+          assert sys.flags.isolated and sys.flags.utf8_mode and sys.dont_write_bytecode
+          assert not list(metadata.distributions(name='universal-research-library'))
+          sys.path[:0] = [str(root / 'src'), str(root)]
+          import carr_library, bootstrap, wx, comtypes, defusedxml
+          assert pathlib.Path(carr_library.__file__).resolve() == root / 'src/carr_library/__init__.py'
+          assert pathlib.Path(bootstrap.__file__).resolve() == root / 'bootstrap/__init__.py'
+          assert metadata.version('comtypes') == '1.5.0'
+          assert metadata.version('defusedxml') == '0.7.1'
+          assert metadata.version('pytest') == '9.0.2'
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+                                application_build='NOT_RUN', application_install='NOT_RUN',
+                                application_installed=False, source=str(root))))
+          '@ | & $python -I -B -X utf8 - | Tee-Object thorium-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content thorium-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "THORIUM_SOURCE_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require all independent reader false-positive and ownership contracts
+        id: source
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_windows_thorium_acceptance.py 2>&1 | Tee-Object thorium-results/source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          log = pathlib.Path('thorium-results/source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '68')], rows
+          pathlib.Path('thorium-results/source-tests.json').write_text(
+              json.dumps(dict(status='PASS', suites={rows[0][0]: 68}, passed=68, failed=0, skipped=0)), encoding='utf-8')
+          '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Admit the unchanged FFmpeg runtime for the separate audio positive control
+        id: audio_runtime
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -c "import sys,json; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('.').resolve())]; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $env:THORIUM_SOURCE_WORK 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audio = Join-Path $env:THORIUM_SOURCE_WORK 'ffmpeg'
+          & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audio 'ffmpeg-runtime.json') -Destination thorium-results/ffmpeg-runtime.json
+          "CARR_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $audio | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Recover the exact qualified retained publications and compare current writers
+        id: fixtures
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = Get-Content -LiteralPath scripts/thorium-runtime.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:THORIUM_SOURCE_WORK 'retained-publications.zip'
+          $uri = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY + '/actions/artifacts/' + $pin.fixture_artifact.id + '/zip'
+          Invoke-WebRequest -Uri $uri -Headers @{ Authorization = 'Bearer ' + $env:GH_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' } -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.fixture_artifact.bytes -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.fixture_artifact.sha256) { throw 'Immutable original fixture artifact differs or is unavailable.' }
+          $fixtures = Join-Path $env:THORIUM_SOURCE_WORK 'publications'
+          & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 scripts/prepare_thorium_acceptance.py --fixture-archive $archive --destination $fixtures --report thorium-results/fixture-admission.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object thorium-results/fixtures-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $fixtures 'manifest.json') -Destination thorium-results/original-publications-manifest.json
+          Copy-Item -LiteralPath (Join-Path $fixtures 'control-manifest.json') -Destination thorium-results/control-manifest.json
+          "THORIUM_FIXTURES=$fixtures" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Extract the exact original official Thorium payload without installation
+        id: reader_runtime
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = Get-Content -LiteralPath scripts/thorium-runtime.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:THORIUM_SOURCE_WORK 'Thorium-3.5.1-x64.exe'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.bytes -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'The official Thorium archive differs from its fixed identity.' }
+          $sevenZip = (Get-Command 7z.exe -ErrorAction Stop).Source
+          $payload = Join-Path $env:THORIUM_SOURCE_WORK 'original-reader'
+          & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 scripts/prepare_thorium_acceptance.py --runtime-archive $archive --seven-zip $sevenZip --destination $payload --report thorium-results/reader-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object thorium-results/reader-runtime-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify the actual signed WDK tool and held copy
+        id: native_contracts
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory thorium-results 2>&1 | Tee-Object thorium-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the owned signed audio endpoint and official portable NVDA
+        id: prepare
+        if: ${{ always() && steps.native_contracts.outcome == 'success' && steps.reader_runtime.outcome == 'success' && steps.fixtures.outcome == 'success' && steps.audio_runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory thorium-results -PythonExecutable $env:THORIUM_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object thorium-results/nvda-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute original reader import play pause seek navigation and reopen
+        id: reader
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 14
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 scripts/windows_thorium_reader_smoke.py --runtime-report thorium-results/reader-runtime.json --nvda-receipt thorium-results/nvda-runtime.json --fixtures $env:THORIUM_FIXTURES --source-commit $env:EXPECTED_SOURCE --output thorium-results/native --timeout 720 2>&1 | Tee-Object thorium-results/native-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only the audio endpoint owned by this exact runner attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory thorium-results -CleanupAudio 2>&1 | Tee-Object thorium-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) { Copy-Item -LiteralPath $path -Destination (Join-Path 'thorium-results' $leaf) }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Require complete primary reader evidence and explicit scope
+        id: verdict
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          AUDIO_RUNTIME_OUTCOME: ${{ steps.audio_runtime.outcome }}
+          FIXTURES_OUTCOME: ${{ steps.fixtures.outcome }}
+          READER_RUNTIME_OUTCOME: ${{ steps.reader_runtime.outcome }}
+          NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
+          PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
+          READER_OUTCOME: ${{ steps.reader.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force thorium-results | Out-Null
+          $outcomes = [ordered]@{
+            source_commit = $env:EXPECTED_SOURCE; identity = $env:IDENTITY_OUTCOME;
+            dependencies = $env:DEPENDENCIES_OUTCOME; source = $env:SOURCE_OUTCOME;
+            pinned_audio = $env:AUDIO_RUNTIME_OUTCOME; retained_fixtures = $env:FIXTURES_OUTCOME;
+            original_reader = $env:READER_RUNTIME_OUTCOME; native_contracts = $env:NATIVE_CONTRACTS_OUTCOME;
+            preparation = $env:PREPARATION_OUTCOME; native_reader = $env:READER_OUTCOME; cleanup = $env:CLEANUP_OUTCOME;
+            physical_keyboard = 'NOT_RUN'; physical_audio_device = 'NOT_RUN'; human_listening = 'NOT_RUN';
+            tactile_display = 'NOT_RUN'; application_build = 'NOT_RUN'; application_install = 'NOT_RUN';
+            whole_plan_acceptance = 'NOT_CLAIMED'
+          }
+          $outcomes | ConvertTo-Json -Depth 10 | Set-Content thorium-results/outcomes.json
+          foreach ($name in @('identity','dependencies','source','pinned_audio','retained_fixtures','original_reader','native_contracts','preparation','native_reader','cleanup')) {
+            if ($outcomes[$name] -cne 'success') { throw ('Required actual stage failed or did not run: ' + $name) }
+          }
+          @'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path('.').resolve(strict=True)
+          sys.path[:0] = [str(root / 'scripts'), str(root / 'src'), str(root)]
+          import windows_thorium_reader_smoke as analyzer
+          transcript_support = analyzer.load_helper('windows_nvda_reader_smoke')
+          results = root / 'thorium-results'
+          read = lambda path: json.loads(path.read_text(encoding='utf-8-sig'))
+          source = read(results / 'source-tests.json')
+          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 68}, passed=68, failed=0, skipped=0)
+          data = read(results / 'native/report.json')
+          runtime = read(results / 'reader-runtime.json')
+          pin = read(root / 'scripts/thorium-runtime.json')
+          admission = read(results / 'fixture-admission.json')
+          git = lambda *args: subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, text=True, timeout=15).strip()
+          assert git('rev-parse', 'HEAD') == os.environ['EXPECTED_SOURCE'] == data['source_commit']
+          assert data['source_tree'] == git('rev-parse', 'HEAD^{tree}')
+          assert data['status'] == 'PASS' and data['native_keyboard'] == 'EXECUTED'
+          assert data['actual_nvda'] == 'OFFICIAL_ISOLATED_RUNTIME_OBSERVED'
+          assert data['reader_commit'] == pin['upstream_commit'] == runtime['upstream_commit']
+          assert runtime['archive_sha256'] == pin['sha256'] and runtime['status'] == 'PASS'
+          assert runtime['packaged_program_modified'] is False and data['packaged_program_unchanged'] is True
+          assert runtime['reader_installation'] == 'NOT_RUN'
+          for name in ('physical_keyboard','physical_audio_device','human_listening','tactile_display',
+                       'speech_quality','word_alignment','application_build','application_install'):
+              assert data[name] == 'NOT_RUN'
+          assert data['application_installed'] is False and data['whole_plan_acceptance'] == 'NOT_CLAIMED'
+          assert data['default_profiles_unchanged'] and all(not pathlib.Path(p).exists() for p in data['default_profiles_unchanged'])
+          assert admission == data['fixture_admission'] and admission['status'] == 'PASS'
+          assert admission['fixture_source_commit'] == pin['fixture_artifact']['source_commit']
+          assert admission['current_source_commit'] == data['source_commit']
+          assert admission['current_inspection'] == 'EXACT_SOURCE_AND_INTERVALS'
+          assert admission['current_audio_render'] == 'NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS'
+          assert admission['original_artifact_sha256'] == pin['fixture_artifact']['sha256']
+          assert admission['audio_sha256'] == pin['fixture_artifact']['audio_sha256']
+          assert set(admission['publication_writers']) == {'carr_library.audio.publishing','carr_library.audio.daisy'}
+          for name, digest in admission['publication_writers'].items():
+              path = root / 'src' / pathlib.Path(*name.split('.')).with_suffix('.py')
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+          for name, leaf in (('positive_control_before', 'positive-before'), ('positive_control_after', 'positive-after')):
+              positive = data[name]
+              assert positive['status'] == 'PASS' and positive['authored_tone_windows'] >= 20
+              assert positive['native_api'] == 'Windows PlaySound'
+              assert positive['default_before']['default_console_endpoint_id'] == positive['default_after']['default_console_endpoint_id']
+              positive_dir = results / 'native' / leaf
+              assert read(positive_dir / 'report.json') == positive
+              windows = analyzer.pcm_windows(positive_dir / 'positive-output.wav', positive['capture'])
+              assert sum(r['authored_tone'] for r in windows) == positive['authored_tone_windows']
+              assert analyzer.evaluate_phase(windows, positive['stimulus_start_ns'], positive['stimulus_end_ns'], tone=True) == positive['measurement']
+          assert [(r['format'], r['role']) for r in data['results']] == [
+              ('epub','experimental-control'),('epub','product'),('daisy-2.02','experimental-control'),('daisy-2.02','product')]
+          expected_capabilities = {
+              'epub': dict(source_sentence_captions='EXECUTED_LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTIONS',
+                           native_audio_interval_chapter_and_reopen='EXECUTED',
+                           limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT',
+                                        'THORIUM_STOP_RESETS_PAGINATED_EPUB_POSITION']),
+              'daisy-2.02': dict(source_sentence_captions='UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER',
+                  native_audio_interval_chapter_and_reopen='EXECUTED',
+                  limitations=['THORIUM_3_5_1_DROPS_AUDIO_PART_TEXT',
+                               'GENERATED_NAVIGATION_LABEL_RETAINS_ENCODED_ENTITY'])}
+          assert data['format_capabilities'] == expected_capabilities
+          expected_snapshots = ['imported_reading_window','captions_enabled_before_play','paused',
+                                'stopped_before_close','reopened_saved_publication','final_stopped']
+          phase_counts = []
+          for i, (row, fixture) in enumerate(zip(data['results'], admission['rows'], strict=True), 1):
+              assert row['status'] == 'PASS' and row['profile_removed'] is True
+              assert row['reader_family_cleanup'] == row['nvda_family_cleanup'] == 'OWNED_JOB_CLOSED'
+              assert row['nvda_shutdown']['status'] == 'PASS' and row['nvda_shutdown']['exit_code'] == 0
+              assert row['nvda_shutdown']['forced_termination'] is False
+              assert row['nvda_target_speech_events'] > 0 and row['reader_profile_files']
+              assert row['source_sha256'] == fixture['sha256'] and row['file'] == fixture['file']
+              book = pathlib.Path(os.environ['THORIUM_FIXTURES']) / fixture['file']
+              assert hashlib.sha256(book.read_bytes()).hexdigest() == fixture['sha256']
+              if row['role'] == 'product':
+                  assert row['chapter_document_name'] == analyzer.chapter_document_name(book, row['format'])
+              else:
+                  assert 'chapter_document_name' not in row
+              multimedia_type = analyzer.daisy_multimedia_type(book) if row['format'] == 'daisy-2.02' else None
+              assert row['original_daisy_multimedia_type'] == multimedia_type
+              contract = analyzer.caption_contract(row['format'], row['role'], multimedia_type)
+              assert row['caption_contract'] == contract and row['text_audio_scope'] == contract['text_audio_scope']
+              paused_close = (row['format'],row['role']) == ('epub','product')
+              snapshots = list(expected_snapshots)
+              if paused_close:
+                  snapshots[3] = 'paused_before_close'
+              assert [r['phase'] for r in row['provider_snapshots']] == snapshots
+              assert row['close_state'] == ('PAUSED_AT_CURRENT_SOURCE' if paused_close else 'STOPPED_BEFORE_CLOSE')
+              assert all(r['rows'] and r['hwnd'] for r in row['provider_snapshots'])
+              assert row['keyboard_events'] and all(r['hwnd'] for r in row['keyboard_events'])
+              expected_buttons = ['TTS options', 'Activate Readaloud', 'Pause Readaloud', 'Play Readaloud']
+              if row['role'] == 'product':
+                  expected_buttons += ['Next Readaloud', 'Previous Readaloud', 'Stop Readaloud', 'Navigation', 'Activate Readaloud']
+              expected_buttons += ['Pause Readaloud' if paused_close else 'Stop Readaloud',
+                  'Close this reading window (back to bookshelf)', 'Activate Readaloud', 'Stop Readaloud']
+              activations = row['native_activations']
+              assert [r['name'] for r in activations] == expected_buttons
+              for item in activations:
+                  provider = item['provider']
+                  assert item['role'] == provider['role'] == 50000 and item['vk'] == 13
+                  assert provider['name'] == item['name'] and provider['focused'] and provider['enabled'] and not provider['offscreen']
+              import ctypes
+              from ctypes import wintypes
+              native = ctypes.WinDLL('user32', use_last_error=True)
+              native.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+              native.MapVirtualKeyW.restype = wintypes.UINT
+              for key in row['keyboard_events']:
+                  assert key['native_scan_sequence'] == analyzer.native_key_sequence(key['vk'], key['control'], native.MapVirtualKeyW)
+              assert row['default_before']['default_console_endpoint_id'] == row['default_after']['default_console_endpoint_id']
+              assert [r['phase'] for r in row['reader_audio_sessions']] == ['first_play', 'resumed']
+              for session in row['reader_audio_sessions']:
+                  assert session['observed']['status'] == 'PASS_READ_ONLY_OBSERVATION'
+                  assert session['pcm_source_exclusivity'] == 'NOT_ESTABLISHED_MIXED_ENDPOINT'
+                  owned = set(session['owned_process_ids_before']) & set(session['owned_process_ids_after'])
+                  assert session['matching_owned_sessions']
+                  assert all(r['process_id'] in owned and r['single_process'] and r['state'] == 'active'
+                             and not r['muted'] and r['volume'] > 0 for r in session['matching_owned_sessions'])
+              unit = 'native_interval' if contract['kind'] == 'NATIVE_NAVIGATION_INTERVAL' else 'source_line'
+              names = ['play_first_' + unit]
+              if row['role'] == 'product':
+                  names += ['automatic_second_' + unit]
+              names += ['paused_no_authored_tone','resumed_same_' + unit]
+              if row['role'] == 'product':
+                  names += ['next_interval_seek','previous_interval_seek','chapter_navigation']
+                  transition = row['automatic_transition']
+                  assert transition['status'] == 'PASS' and transition['expected_seconds'] == 18.2 and transition['tolerance_seconds'] == 2.5
+                  assert 15.7 <= transition['elapsed_seconds'] <= 20.7
+                  assert transition['kind'] == contract['kind']
+                  assert transition['first_caption_sha256'] == hashlib.sha256(contract['expected'][0].encode()).hexdigest()
+                  assert transition['second_caption_sha256'] == hashlib.sha256(contract['expected'][1].encode()).hexdigest()
+                  if contract['source_sentences']:
+                      assert transition['literal_source_sha256'] == [hashlib.sha256(text.encode()).hexdigest()
+                                                                    for text in contract['source_sentences'][:2]]
+                  else:
+                      assert 'literal_source_sha256' not in transition
+              names += ['reopened_saved_position']
+              assert [p['name'] for p in row['audio_phases']] == names
+              phase_counts.append(len(names))
+              texts = contract['expected']
+              expected_captions = ([texts[0]] * 3 if row['role'] == 'experimental-control'
+                                   else [texts[0],texts[1],texts[1],texts[2],texts[1],texts[2],texts[2]])
+              assert [r['text'] for r in row['captions']] == expected_captions
+              for n, caption in enumerate(row['captions']):
+                  snapshot = row['provider_snapshots'][4 if n == len(expected_captions) - 1 else 0]
+                  documents = [r for r in snapshot['rows'] if r['role'] == 50030
+                               and r['name'] in {w['title'] for w in row['windows']}]
+                  assert len(documents) == 1
+                  assert all(documents[0][field] == caption['document'][field]
+                             for field in ('runtime_id','name','process_id','role'))
+                  assert analyzer.native_caption_candidate(caption['provider'],caption['text'],
+                                                           caption['ancestors'],caption['document'])
+                  if contract['source_sentences']:
+                      index = [0,1,1,2,1,2,2][n]
+                      literal = caption['literal_source']
+                      assert literal['text'] == contract['source_sentences'][index]
+                      assert literal['id'] == contract['source_ids'][index]
+                      books = [r for r in snapshot['rows'] if r['role'] == 50030 and r['name'] == row['title']]
+                      assert len(books) == 1 and literal['document']['runtime_id'] != caption['document']['runtime_id']
+                      assert all(books[0][field] == literal['document'][field]
+                                 for field in ('runtime_id','name','process_id','role'))
+                      assert literal['provider']['runtime_id'] == literal['after']['runtime_id']
+                      for observed_source in (literal['provider'],literal['after']):
+                          assert analyzer.native_source_candidate(observed_source,literal['text'],literal['id'],
+                                                                  literal['ancestors'],literal['document'])
+                  else:
+                      assert 'literal_source' not in caption
+              if row['role'] == 'product':
+                  elapsed = (row['captions'][1]['perf_counter_ns'] - row['captions'][0]['perf_counter_ns']) / 1e9
+                  assert row['automatic_transition']['elapsed_seconds'] == elapsed
+              case_dir = results / 'native' / ('case-' + str(i))
+              windows = analyzer.pcm_windows(case_dir / 'reader-output.wav', row['capture'])
+              assert windows == read(case_dir / 'spectral-windows.json')
+              if paused_close:
+                  pause = row['close_boundary_pause']
+                  assert pause['scope'] == 'ADDITIONAL_CLOSE_BOUNDARY_SILENCE_NOT_A_REPLACEMENT_FOR_24_PHASES'
+                  assert pause['nvda_speech_control'] == 'OWNED_NATIVE_CONTROL_KEY'
+                  provider = pause['provider']
+                  assert provider['name'] == 'Play Readaloud' and provider['role'] == 50000
+                  assert provider['focused'] and provider['enabled'] and not provider['offscreen']
+                  key = row['keyboard_events'][pause['speech_key_index']]
+                  assert key['vk'] == 17 and key['control'] is False
+                  assert key['perf_counter_ns'] + 350000000 <= pause['start_ns']
+                  assert not any(key['perf_counter_ns'] < r['perf_counter_ns'] < pause['end_ns']
+                                 for r in row['keyboard_events'])
+                  assert analyzer.evaluate_phase(windows,pause['start_ns'],pause['end_ns'],tone=False) == pause['measurement']
+                  assert row['audio_phases'][-2]['name'] == 'chapter_navigation'
+                  assert row['audio_phases'][-2]['end_ns'] < pause['start_ns'] < pause['end_ns'] < row['audio_phases'][-1]['start_ns']
+                  locators = row['persisted_locators']
+                  assert [r['phase'] for r in locators] == ['before_close','after_close','after_reopen']
+                  assert pause['end_ns'] < locators[0]['observed_ns'] < locators[1]['observed_ns'] < locators[2]['observed_ns'] < row['audio_phases'][-1]['start_ns']
+                  assert len({r['source_path'] for r in locators}) == 1
+                  for locator in locators:
+                      assert locator['observation'] == 'READ_ONLY_ORIGINAL_OWNED_READER_PROFILE'
+                      assert locator['artifact'] == 'reader-locator-' + locator['phase'] + '.json'
+                      path = pathlib.PurePosixPath(locator['source_path'])
+                      assert len(path.parts) == 4 and path.parts[:2] == ('config-data-json','publication')
+                      assert path.parts[-1] == 'locator.json' and '..' not in path.parts
+                      raw = (case_dir / locator['artifact']).read_bytes()
+                      assert 0 < len(raw) == locator['bytes'] <= 131072 and hashlib.sha256(raw).hexdigest() == locator['sha256']
+                      assert json.loads(raw) == locator['original']
+                      assert locator['original']['locator']['locations']['cssSelector'] == '#interval-4'
+              else:
+                  assert 'close_boundary_pause' not in row and 'persisted_locators' not in row
+              assert len({p['speech_key_index'] for p in row['audio_phases']}) == len(row['audio_phases'])
+              for phase in row['audio_phases']:
+                  assert phase['nvda_speech_control'] == 'OWNED_NATIVE_CONTROL_KEY'
+                  key = row['keyboard_events'][phase['speech_key_index']]
+                  assert key['vk'] == 17 and key['control'] is False
+                  assert key['perf_counter_ns'] + 350000000 <= phase['start_ns']
+                  assert not any(key['perf_counter_ns'] < r['perf_counter_ns'] < phase['end_ns']
+                                 for r in row['keyboard_events'])
+                  measurement = phase['measurement']
+                  assert measurement['status'] == 'PASS' and measurement['windows'] >= 20
+                  assert measurement['expectation'] == ('AUTHORED_TONE' if phase['tone'] else 'NO_AUTHORED_TONE')
+                  assert phase['tone'] is (phase['name'] != 'paused_no_authored_tone')
+                  assert measurement['authored_tone_fraction'] >= .7 if phase['tone'] else measurement['authored_tone_fraction'] <= .05
+                  assert analyzer.evaluate_phase(windows, phase['start_ns'], phase['end_ns'], tone=phase['tone']) == measurement
+              assert read(case_dir / 'report.json') == row
+              assert hashlib.sha256((case_dir / 'reader-output.wav').read_bytes()).hexdigest() == row['capture']['wav_sha256']
+              assert row['capture']['timestamp_errors'] == 0 and row['capture']['packets']
+              events = transcript_support.read_events(case_dir / 'nvda-events.ndjson', complete=True)
+              startup = [r for r in events if r['kind'] == 'ready']
+              assert startup == [row['nvda_startup']] and startup[0]['version'] == transcript_support.VERSION
+              reader_pid, nvda_pid = startup[0]['target_pid'], startup[0]['nvda_pid']
+              assert reader_pid in {r['pid'] for r in row['windows']}
+              assert all(r['target_pid'] == reader_pid and r['nvda_pid'] == nvda_pid for r in events)
+              speech = [r for r in events if r['kind'] == 'speech' and r.get('text')]
+              assert len(speech) == row['nvda_target_speech_events'] and speech
+              assert all(r['focus']['process_id'] == reader_pid and r['focus']['hwnd'] for r in speech)
+              assert len([r for r in events if r['kind'] == 'stopped']) == 1
+              assert row['focus_observations']
+              by_sequence = {event['sequence']:event for event in events}
+              for observed in row['focus_observations']:
+                  assert observed['focus'] == by_sequence[observed['focus']['sequence']]
+                  assert observed['speech'] == by_sequence[observed['speech']['sequence']]
+                  expected = analyzer.observed_nvda_focus([observed['focus'],observed['speech']],
+                      target_pid=reader_pid, name=observed['name'], since_ns=observed['requested_after_ns'])
+                  assert expected == dict(focus=observed['focus'], speech=observed['speech'])
+                  assert observed['focus']['perf_counter_ns'] <= observed['speech']['perf_counter_ns'] <= observed['confirmed_at_ns']
+              if row['role'] == 'product':
+                  chapter = row['chapter_navigation_focus']
+                  name, identity, role = ('Closing Narrator: The final line.', 'chapter-2', 'SECTION') if row['format'] == 'epub' else (
+                      'Closing', 'par-interval-4', 'PARAGRAPH')
+                  assert (chapter['name'], chapter['identity'], chapter['nvda_role']) == (name, identity, role)
+                  before, after = chapter['provider'], chapter['after']
+                  assert before['runtime_id'] == after['runtime_id'] and before in chapter['provider_rows']
+                  assert chapter['outer_document']['process_id'] == reader_pid
+                  for provider in (before, after):
+                      assert analyzer.native_chapter_candidate(provider, name, identity, chapter['ancestors'],
+                          row['title'], chapter['outer_document'], row['chapter_document_name'])
+                  key = row['keyboard_events'][chapter['navigation_key_index']]
+                  assert key['vk'] == 13 and key['control'] is False and key['hwnd'] == chapter['hwnd']
+                  assert key['perf_counter_ns'] == chapter['requested_after_ns']
+                  assert chapter['focus'] == by_sequence[chapter['focus']['sequence']]
+                  assert chapter['speech'] == by_sequence[chapter['speech']['sequence']]
+                  observed = analyzer.observed_nvda_focus([event for event in events
+                      if event['perf_counter_ns'] <= chapter['confirmed_at_ns']],
+                      target_pid=reader_pid, name=name, since_ns=chapter['requested_after_ns'])
+                  assert observed == dict(focus=chapter['focus'], speech=chapter['speech'])
+                  assert observed['focus']['focus']['role'] == role
+                  index = chapter['next_focus_observation_index']
+                  previous, following = row['focus_observations'][index - 1:index + 1]
+                  assert previous['name'] in ('Closing', 'Closing (***)')
+                  assert previous['focus']['focus']['role'] == 'LINK'
+                  assert previous['confirmed_at_ns'] <= key['perf_counter_ns']
+                  assert following['name'] == 'Activate Readaloud'
+                  assert observed['speech']['perf_counter_ns'] <= chapter['confirmed_at_ns'] <= following['requested_after_ns']
+                  inputs = row['last_chapter_observation']
+                  assert (inputs['expected_name'], inputs['expected_identity'], inputs['expected_nvda_role']) == (name, identity, role)
+                  assert inputs['expected_document_name'] == row['chapter_document_name']
+                  assert inputs['expected_pid'] == reader_pid and inputs['matching_candidates'] == 1
+                  assert inputs['outer_document'] == chapter['outer_document']
+                  assert inputs['targets'] == [dict(provider=before, ancestors=chapter['ancestors'], candidate_valid=True)]
+                  assert inputs['latest_nvda_focus'] == chapter['focus'] and inputs['matching_nvda'] == observed
+                  assert inputs['latest_nvda_speech'] == by_sequence[inputs['latest_nvda_speech']['sequence']]
+                  assert inputs['requested_after_ns'] == chapter['requested_after_ns']
+                  assert observed['speech']['perf_counter_ns'] <= inputs['observed_ns'] <= chapter['confirmed_at_ns']
+                  assert inputs['hwnd'] == inputs['foreground_hwnd'] == chapter['hwnd']
+                  assert any(window['hwnd'] == inputs['hwnd'] and window['pid'] == inputs['foreground_pid']
+                             for window in row['windows'])
+              else:
+                  assert 'chapter_navigation_focus' not in row and 'last_chapter_observation' not in row
+              for reentry in row.get('focus_reentries',[]):
+                  before, after = reentry['before'], reentry['after_tab']
+                  assert before['runtime_id'] == after['runtime_id']
+                  assert before['name'] == after['name'] == reentry['name']
+                  assert before['process_id'] == after['process_id'] == reader_pid
+                  assert before['focused'] is True and after['focused'] is False
+                  key = row['keyboard_events'][reentry['key_index']]
+                  assert key['vk'] == 9 and key['control'] is False and key['hwnd'] == reentry['hwnd']
+                  assert key['perf_counter_ns'] < reentry['requested_after_ns']
+                  observed = row['focus_observations'][reentry['observation_index']]
+                  assert observed['name'] == reentry['name'] and observed['hwnd'] == reentry['hwnd']
+                  assert observed['requested_after_ns'] == reentry['requested_after_ns']
+          assert phase_counts == [4,8,4,8]
+          expected_helpers = {'windows_thorium_reader_smoke.py','prepare_thorium_acceptance.py','res13_reader_control.py',
+                              'thorium-runtime.json','windows_nvda_reader_smoke.py','nvda_render_capture.py',
+                              'windows_wasapi_capture.py','windows_render_endpoints.py','nvda_acceptance_observer.py',
+                              'nvda_pcm_observer.py','windows_audio_session_observer.py'}
+          assert set(data['helper_sha256']) == expected_helpers
+          for name, digest in data['helper_sha256'].items():
+              raw = (root / 'scripts' / name).read_bytes()
+              assert hashlib.sha256(raw).hexdigest() == digest
+              blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+              assert blob == git('rev-parse', 'HEAD:carr-library/scripts/' + name)
+          assert set(data['repository_helper_sha256']) == {'.github/scripts/windows_nvda_audio_sessions.py'}
+          for name, digest in data['repository_helper_sha256'].items():
+              raw = (root.parent / name).read_bytes()
+              assert hashlib.sha256(raw).hexdigest() == digest
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == git('rev-parse', 'HEAD:' + name)
+          assert data['helper_sha256']['res13_reader_control.py'] == pin['control_generator']['sha256']
+          assert git('rev-parse', 'HEAD:' + pin['control_generator']['path']) == pin['control_generator']['git_blob']
+          modules = data['source_modules']
+          assert {'carr_library.audio.capture_process','carr_library.audio.windows_job','carr_library.audio.runtime'} <= set(modules)
+          for record in modules.values():
+              path = (root / record['path']).resolve(strict=True)
+              assert path.is_relative_to(root / 'src/carr_library')
+              if record['kind'] == 'namespace-package':
+                  assert path.is_dir()
+              else:
+                  assert record['kind'] == 'python-source' and path.suffix == '.py'
+                  raw = path.read_bytes()
+                  assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                  assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == record['git_blob']
+                  assert record['git_blob'] == git('rev-parse', 'HEAD:carr-library/' + record['path'])
+          assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging','../.github/workflows/res13-windows-independent-reader.yml')
+          (results / 'qualified.json').write_text(json.dumps(dict(status='PASS', source_commit=data['source_commit'],
+              source_passed=68, independent_reader_cases=4, recorded_audio_phases=24,
+              additional_paused_close_boundary_checks=1,
+              format_capabilities=expected_capabilities,
+              physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
+              tactile_display='NOT_RUN', current_audio_render='NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS',
+              whole_plan_acceptance='NOT_CLAIMED'), indent=2), encoding='utf-8')
+          '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res13-windows-thorium-${{ github.run_id }}-${{ github.run_attempt }}
+          path: carr-library/thorium-results/
+          if-no-files-found: error
+          retention-days: 7

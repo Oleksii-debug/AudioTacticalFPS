@@ -1,0 +1,111 @@
+{
+  "status": "DONE_SCOPED_SOURCE",
+  "base": "38f9e535bae303e6bb4a26f099ac58fc0fc9d24f",
+  "files": {
+    ".github/workflows/resonance-owner-install.yml": {
+      "before": "3a598d3a651980241eeac7b3b51f50f8b3ebeb3a",
+      "after": "7b8bb951d89ecb3b3f2100f8983878c6d2b9bd7d",
+      "sha256": "52f4459e2f7dee701c1ea44c42ccba4a0c5fceb23a809317f21768be14ed9e12"
+    },
+    "carr-library/tests/audio/test_res01_copy_enrollment.py": {
+      "before": "39aa301608104d4d0ea60e3cf63f6197088e06c0",
+      "after": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+      "sha256": "a63d03165bc33f3c61f0217f90b8abc1c1931cb51d797a4e741f31e6eb2a59ef"
+    },
+    "carr-library/tests/audio/test_res04_loudness_measurement.py": {
+      "before": "b6a455000a18a030aebae5714764f4fae233a9e6",
+      "after": "4b978fcea9863d28597b15c743d5a0a9682a44be",
+      "sha256": "658842d65ab7c3d1f8a72c550b6b218e003459fa7d2f186baf50d12ddf3ece1d"
+    },
+    "carr-library/tests/test_reader_document_admission.py": {
+      "before": "78c10edff52e5e5ba5f44205ab54f6c855ccbd53",
+      "after": "24bf1d131ebb2a1595abacdde83a1feec4946bc7",
+      "sha256": "2bf8648054e41897dbb01c9385972d593ff2f65b28fd1a102a242a0b0abae93c"
+    }
+  },
+  "results": [
+    {
+      "junit": "voice/voice-initial.xml",
+      "cases": 187,
+      "failed": 1,
+      "passed": 186
+    },
+    {
+      "junit": "voice/voice-importlib.xml",
+      "cases": 187,
+      "failed": 0,
+      "passed": 187
+    },
+    {
+      "junit": "voice/voice-prepend.xml",
+      "cases": 187,
+      "failed": 0,
+      "passed": 187
+    },
+    {
+      "junit": "audio/38f9-three-modules.xml",
+      "cases": 194,
+      "failed": 0,
+      "passed": 194
+    },
+    {
+      "junit": "reader/junit.xml",
+      "cases": 142,
+      "failed": 0,
+      "passed": 142
+    }
+  ],
+  "runtime_change": false,
+  "tests": "Linux CPython 3.12.16. Primary logs capture the tested superset. Integrated scope excludes three paths assigned to #3919. No installed Windows results inferred.",
+  "owner_workflow": "Restore tests/audio/test_res01_copy_enrollment.py and tests/audio/test_voice_profiles.py in source and installed commands. Preserve every prior selector and all other workflow bytes. No duplicate selectors within either command. Source 39 to 41; installed 297 to 299.",
+  "evidence": {
+    "audio/38f9-three-modules.json": "1db26eef88d28d57955624bb28741bd2422867c48fbeb297d1f358815d2867a9",
+    "audio/38f9-three-modules.log": "48b57a863a83f648faf01597939c96b07406b16898ba8a24b7da499775dd59b3",
+    "audio/38f9-three-modules.xml": "d9a6320082c64b5b40c689f31d37eab10879f9a9abaa5d756d54c8b74b757a62",
+    "audio/shared-inputs.json": "d4fe10a0f8fb54e9f04a8c137f684a957318a10f81e95771247af2421601cd38",
+    "audio-final-product-38f9-review.json": "aa30236d69d056b6fc07fa1d0d41ed9a990e4017a91c2ac7283712d8c3ed41de",
+    "final-product-studio-delta.json": "9d28d7c2d2e3b45459cf84ebc686fc69d8a1432b9af658fc450d757fda05acf9",
+    "reader/decisions.json": "c4b0a4fc726d5d7e5042f2503db89f635386f2adae21430a298412f3c7552600",
+    "reader/execution.json": "31b3eaac5fc68738b54ffec62dfc18b962c7fd0cfc017942debeefc3a88d45b0",
+    "reader/input-bindings.json": "d3d3615516d89923beab80532a43ba8b289291dbcbcdcd2c00bc2949361a4b7d",
+    "reader/junit.xml": "5cae2ecde856e3e4dc1cfeb56b018636eb3d887f8638d723dfd9634ed80ede7d",
+    "reader/primary.log": "85ca4d5a9434994e67f2ed1828adf5f6e58b2db83040c7a4e44d14db4394f1f8",
+    "voice/commands.json": "303cd0f48402dd89a2e87104728aa2de45379c2301bce3465f59f3a6e724e03a",
+    "voice/voice-importlib.log": "98b2f9a5a423a2d68b3e4b75bc884377804d87a4cbaddeac553d94b8ba741627",
+    "voice/voice-importlib.xml": "f8bc4b4bb9689ccbb927310856c6c6981240b424472c759bd679fa85bab78bcc",
+    "voice/voice-initial.log": "d4f19f12383411abcecfc29b388343e9528851470680ca7f0616d645b1b2bed5",
+    "voice/voice-initial.xml": "c4d3a0bbb71ad5ec05c69ba183d96fc4cb2da5ada621a0cf001864f7a0c3bcb4",
+    "voice/voice-prepend.log": "41e62bf00222dccc6137436cbfc87bfc8681cb09602dacad4ccee9b85b8b1d56",
+    "voice/voice-prepend.xml": "078a086d92ee53f817a75e7e4fb7bb9400cf48233e1b13f9b2d97ef5f7f00d1e"
+  },
+  "separate_intake": {
+    "pr": 3919,
+    "scope": "Three paths independently reviewed in the earlier local composition also belong to the active, separate #3919. This change does not replace them or claim delivery of those files.",
+    "paths": {
+      "carr-library/tests/audio/test_omnivoice_output_authority.py": {
+        "before": "3f7a38e194e8887220f9f6ac8571beda6b2c1e10",
+        "after": "27ef50e741ad9fdd7b8e72fa8b2b2f38358ac566",
+        "sha256": "b4c2bf2bfa07e9b76ca398c0c864d32635124ac9b2a077fa1f04e7c1e55899f6"
+      },
+      "carr-library/tests/audio/test_omnivoice_runtime_union.py": {
+        "before": "51b8cd46772b47737b8e2d99e1973e9db37f019c",
+        "after": "53a7fa272a147e86b1f2061fee62764f96bf2674",
+        "sha256": "88debbefd0a61c724d36f4af7d4585a9c5295445a151cf4668bfec4038ad0781"
+      },
+      "carr-library/tests/ui/test_res11_empty_ranked_guidance.py": {
+        "before": "5669b6e09f007a5ef6b4fa039fa5612ba4795108",
+        "after": "a9f8d1dd7b737623cb4f189960dd89cf75ecc39b",
+        "sha256": "dc160181ce039802183a6e1ae05da26fb850ecab789252efaf8aca47f43fc06a"
+      }
+    }
+  },
+  "integrated_scope": {
+    "tests.audio.test_res04_loudness_measurement": 71,
+    "tests.test_reader_document_admission": 25,
+    "tests.loopback.test_translation_qwen_adapter": 68,
+    "tests.audio.test_res01_copy_enrollment": 17,
+    "tests.audio.test_voice_profiles": 170
+  },
+  "scope_distinct_cases": 351,
+  "unique_passing_cases_in_prepared_superset": 523
+}

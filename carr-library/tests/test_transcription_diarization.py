@@ -302,6 +302,38 @@ def test_postprocess_stale_or_cancelled_result_is_not_accepted(environment, chan
     assert_clean(env)
 
 
+
+@pytest.mark.parametrize('restore', [False, True])
+def test_native_rttm_observer_cannot_replace_child_output(environment, restore):
+    env = environment
+    original_project = deepcopy(env['project'])
+    attempted = []
+
+    def progress(phase):
+        if phase != 'validating_speakers':
+            return
+        assert len(env['calls']) == 1
+        args, _ = env['calls'][0]
+        output = Path(args[args.index('--output') + 1])
+        original = output.read_bytes()
+        observed = output.stat()
+        changed = original.replace(b'speaker_1', b'speaker_8')
+        assert changed != original and len(changed) == len(original)
+        attempted.append(True)
+        # Windows can refuse the write at the retained read lease. On POSIX,
+        # valid same-size RTTM replacement (even restored bytes/mtime) must fail.
+        output.write_bytes(changed)
+        if restore:
+            output.write_bytes(original)
+            os.utime(output, ns=(observed.st_atime_ns, observed.st_mtime_ns))
+
+    with pytest.raises((ValueError, RuntimeError, OSError)):
+        env['run'](progress=progress)
+    assert attempted == [True] and len(env['calls']) == 1
+    assert env['project'] == original_project
+    assert_clean(env)
+
+
 def test_actual_native_child_cancellation_settles_before_temp_and_resource_release(environment, monkeypatch):
     env = environment
     pin = env['seal']('sleep')
@@ -531,6 +563,74 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
     assert len(decoded_calls) == len(env['calls']) == 1
     assert_clean(env)
 
+
+
+
+@pytest.mark.parametrize('restore_mtime', [False, True])
+def test_encoded_capture_observer_cannot_substitute_decoder_input(
+        environment, tmp_path, monkeypatch, restore_mtime):
+    """Actual product decoder dispatch and owned synthetic child, not neural inference."""
+    from types import SimpleNamespace
+    env = environment
+    original = b'encoded synthetic M4A fixture'
+    changed = original.replace(b'M4A', b'BAD')
+    assert changed != original and len(changed) == len(original)
+    env['media'].write_bytes(original)
+    env['project']['source']['input_sha256'] = sha256(original).hexdigest()
+    before = deepcopy(env['project'])
+    decoder, probe = tmp_path / 'ffmpeg', tmp_path / 'ffprobe'
+    script = tmp_path / 'decode.py'
+    script.write_text(
+        "import sys,wave\n"
+        "from pathlib import Path\n"
+        "source = Path(sys.argv[sys.argv.index('-i') + 1]).read_bytes()\n"
+        "assert source == b'encoded synthetic BAD fixture'\n"
+        "with wave.open(sys.argv[-1], 'wb') as out:\n"
+        "    out.setnchannels(1)\n"
+        "    out.setsampwidth(2)\n"
+        "    out.setframerate(16000)\n"
+        "    out.writeframes(b'\\x01\\0' * 80000)\n", encoding='utf-8')
+    @contextmanager
+    def processors(**kwargs):
+        yield decoder, probe, ('1' * 64, '2' * 64)
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media',
+        lambda *args, **kwargs: ('mov', True, (SimpleNamespace(index=4),)))
+    native_runner = native.capture_process.run_process
+    decoded = []
+    def routed(args, **kwargs):
+        if args[0] == str(decoder):
+            result = env['process_runner'](
+                [sys.executable, '-B', str(script), *args[1:]], **python_child_options(kwargs))
+            decoded.append(True)
+            return result
+        return native_runner(args, **kwargs)
+    monkeypatch.setattr(native.capture_process, 'run_process', routed)
+    attempted = []
+    capture = []
+    def progress(phase):
+        if phase == 'decoding':
+            path, = (env['root'] / 'runtime').glob('diarization-*/recording.wav')
+            observed = path.stat()
+            assert path.read_bytes() == original
+            capture.append((path, observed))
+            attempted.append(True)
+            # A Windows read lease may refuse this write immediately.
+            path.write_bytes(changed)
+        elif phase == 'detecting_speakers':
+            assert decoded == [True]
+            path, observed = capture[0]
+            assert path.read_bytes() == changed
+            path.write_bytes(original)
+            if restore_mtime:
+                os.utime(path, ns=(observed.st_atime_ns, observed.st_mtime_ns))
+
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+        env['run'](progress=progress)
+    assert attempted == [True]
+    assert env['project'] == before
+    assert env['media'].read_bytes() == original
+    assert_clean(env)
 
 def test_shared_or_linked_runtime_files_are_refused_before_execution(environment):
     env = environment
@@ -780,4 +880,105 @@ def test_long_full_attention_refusal_cannot_fallback_or_launch(environment):
         env['run'](inference_mode='full-attention')
     assert env['project'] == before
     assert env['calls'] == []
+    assert_clean(env)
+
+
+@pytest.mark.parametrize('indexes', [(1, 2), (1, 2, 3)])
+def test_ambiguous_audio_tracks_never_decode_or_apply_labels(environment, tmp_path, monkeypatch, indexes):
+    from types import SimpleNamespace
+    env = environment
+    env['media'].write_bytes(b'encoded synthetic multitrack MOV fixture')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    @contextmanager
+    def processors(**kwargs):
+        yield tmp_path / 'ffmpeg', tmp_path / 'ffprobe', ('1' * 64, '2' * 64)
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', lambda *args, **kwargs:
+        ('mov', True, tuple(SimpleNamespace(index=i) for i in indexes)))
+    def forbidden(*args, **kwargs):
+        pytest.fail('ambiguous track reached decoder or native engine')
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(native.AmbiguousDiarizationAudio, match='multiple audio tracks'):
+        env['run']()
+    assert env['project'] == original and env['calls'] == []
+    assert_clean(env)
+
+
+@pytest.mark.parametrize('container,stop_at', [('asf', 1), ('asf', 2), ('asf', 5), ('ogg', 2), ('mp3', 2)])
+def test_stop_inside_media_extent_uses_public_cancellation_contract(
+        environment, monkeypatch, container, stop_at):
+    from types import SimpleNamespace
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring media validation')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    stop = threading.Event()
+    checks = []
+
+    @contextmanager
+    def processors(**kwargs):
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+
+    def extent(stream, *, cancelled):
+        for i in range(1, 6):
+            checks.append(i)
+            if i == stop_at:
+                stop.set()
+            native.media_worker.check(cancelled)
+
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', lambda *args, **kwargs:
+        (container, False, (SimpleNamespace(index=0),)))
+    monkeypatch.setattr(native.media_worker, 'check_' + container + '_extent', extent)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Cancelled media validation reached decoder or native engine')
+
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run'](cancelled=stop.is_set)
+    assert isinstance(captured.value.__cause__, InterruptedError)
+    assert str(captured.value.__cause__) == 'Media conversion stopped; completed results are retained.'
+    assert checks == list(range(1, stop_at + 1))
+    assert env['project'] == original and env['calls'] == []
+    assert_clean(env)
+
+@pytest.mark.parametrize('phase', ['processors', 'probe', 'unrelated'])
+def test_media_preparation_interruption_preserves_cancel_or_original_error(
+        environment, monkeypatch, phase):
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring media preparation')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    stop = threading.Event()
+    unrelated = InterruptedError('unrelated I/O interruption')
+
+    @contextmanager
+    def processors(**kwargs):
+        if phase == 'processors':
+            stop.set()
+            native.media_worker.check(kwargs['cancelled'])
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+
+    def probe(*args, **kwargs):
+        if phase == 'unrelated':
+            raise unrelated
+        stop.set()
+        native.media_worker.check(kwargs['cancelled'])
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Interrupted media preparation reached decoder or native engine')
+
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', probe)
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(InterruptedError) as captured:
+        env['run'](cancelled=stop.is_set)
+    if phase == 'unrelated':
+        assert captured.value is unrelated
+    else:
+        assert 'project was not changed' in str(captured.value)
+        assert str(captured.value.__cause__) == 'Media conversion stopped; completed results are retained.'
+    assert env['project'] == original and env['calls'] == []
     assert_clean(env)

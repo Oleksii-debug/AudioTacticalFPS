@@ -423,3 +423,20 @@ def test_native_orientation_classifies_failure_without_private_exception_text(er
     assert result['failure_type'] == type(error).__name__
     assert 'raw_text' not in result and 'synthetic-private-path' not in repr(result)
     assert Config().timeout == 30
+
+@pytest.mark.parametrize('report', [b'', b'\r\n', b'tesseract \n', b'other engine 1.0\n'])
+def test_installation_check_rejects_invalid_version_before_recognition(monkeypatch, report):
+    from carr_library.extract import ocr_process
+    calls = []
+    monkeypatch.setattr(runtime, 'discover_ocr_runtime',
+                        lambda *args, **kwargs: runtime.OcrRuntime('tesseract'))
+
+    def execute(selected, args, **kwargs):
+        calls.append(tuple(args[1:]))
+        assert args[1:] == ['--version']
+        return subprocess.CompletedProcess(args, 0, stdout=report, stderr=b'')
+
+    monkeypatch.setattr(ocr_process, 'run_ocr', execute)
+    with pytest.raises(runtime.OcrRuntimeError, match='unexpected version'):
+        runtime.check_runtime()
+    assert calls == [('--version',)]

@@ -3,6 +3,7 @@ from functools import lru_cache
 from math import isfinite
 from numbers import Real
 import re
+import unicodedata
 
 
 # Same upper bound as the live reader source. LangID is not a document importer.
@@ -19,14 +20,39 @@ def language_base(locale):
 def _ranker():
     try:
         from langid.langid import LanguageIdentifier, model
+    except ModuleNotFoundError as exc:
+        # Only an absent legacy package permits selecting the reviewed FULL
+        # runtime. Never mask a broken installed classifier or its dependency.
+        if exc.name == 'langid':
+            try:
+                from ..extract import language_detection
+                rank = language_detection.reader_raw_ranker()
+            except Exception as fallback_exc:
+                from importlib.metadata import PackageNotFoundError
+                if isinstance(fallback_exc.__cause__, PackageNotFoundError):
+                    raise ValueError('Automatic language switching needs the local LangID component. '
+                                     'Use an explicitly selected voice to continue reading.') from fallback_exc
+                raise ValueError('The local language identifier could not initialize. '
+                                 'Use an explicitly selected voice to continue reading.') from fallback_exc
+        elif exc.name is None:
+            raise ValueError('Automatic language switching needs the local LangID component. '
+                             'Use an explicitly selected voice to continue reading.') from exc
+        else:
+            raise ValueError('The local language identifier could not initialize. '
+                             'Use an explicitly selected voice to continue reading.') from exc
     except ImportError as exc:
-        raise ValueError('Automatic language switching needs the local LangID component. '
+        raise ValueError('The local language identifier could not initialize. '
                          'Use an explicitly selected voice to continue reading.') from exc
     except Exception as exc:
         raise ValueError('The local language identifier could not initialize. '
                          'Use an explicitly selected voice to continue reading.') from exc
+    else:
+        try:
+            rank = LanguageIdentifier.from_modelstring(model).rank
+        except Exception as exc:
+            raise ValueError('The local language identifier could not initialize. '
+                             'Use an explicitly selected voice to continue reading.') from exc
     try:
-        rank = LanguageIdentifier.from_modelstring(model).rank
         if not callable(rank):
             raise TypeError('Invalid local language identifier rank method.')
     except Exception as exc:
@@ -45,23 +71,8 @@ def _ranker():
     return rank_with_recovery
 
 
-def _rank_entry(entry):
-    if not isinstance(entry, (tuple, list)) or len(entry) != 2:
-        raise ValueError(_INVALID_RANKING)
-    code, score = entry
-    # LangID returns lowercase ISO 639 codes and real-valued log scores,
-    # including NumPy floating scalars. A boolean is not a score.
-    if (not isinstance(code, str) or re.fullmatch('[a-z]{2,3}', code) is None
-            or isinstance(score, bool) or not isinstance(score, Real)):
-        raise ValueError(_INVALID_RANKING)
-    try:
-        score = float(score)
-    except (OverflowError, TypeError, ValueError) as exc:
-        raise ValueError(_INVALID_RANKING) from exc
-    if not isfinite(score):
-        raise ValueError(_INVALID_RANKING)
-    return code, score
-
+# Keep eviction independent of the classifier-call test seam.
+_clear_ranker_cache = _ranker.cache_clear
 
 def _rank_entry(entry):
     if not isinstance(entry, (tuple, list)) or len(entry) != 2:
@@ -94,6 +105,16 @@ def detect_language(text):
     except Exception as exc:
         raise ValueError('The local language identifier could not analyze the reading text. '
                          'Use an explicitly selected voice to continue reading.') from exc
+    try:
+        return _validated_language(ranked)
+    except ValueError:
+        # Invalid protocol data is also a failed classifier instance, not
+        # ambiguity. Retry only on a later explicit reading request.
+        _clear_ranker_cache()
+        raise
+
+
+def _validated_language(ranked):
     # The unfiltered local classifier always has multiple candidate languages.
     # A missing/invalid ranking is a component failure, not linguistic ambiguity.
     # There are only 26**2 + 26**3 distinct admitted language codes.
@@ -118,15 +139,64 @@ def detect_language(text):
 
 
 def resolve_language(text, default_locale, routes):
-    """Return an explicit additional route, or None for the default voice.
+    """Return an explicit additional route, or None for the default voice."""
+    return resolve_detected_language(detect_language(text), default_locale, routes)
 
-    A confidently identified, unassigned language is not an ambiguous sample.
-    Stop before synthesis instead of silently reading it with another language.
-    """
-    language = detect_language(text)
+
+def resolve_detected_language(language, default_locale, routes):
+    """Resolve a validated detection; a confident unassigned language must stop."""
     if language is None or language == language_base(default_locale):
         return None
     if language not in routes:
         raise ValueError(f'No automatic reading voice is selected for language {language}. '
                          'Choose a voice for it or turn off automatic language switching.')
     return language
+
+def mixed_language_prefix(text):
+    """Return (exclusive source offset, language) for a clear EN/UK clause prefix.
+
+    Only explicit clause separators (colon, semicolon, spaced en/em dash) are
+    considered. Script alone cannot establish language. All script groups must
+    independently pass the existing offline classifier's confidence threshold.
+    Ambiguous clauses retain the ordinary whole-utterance routing policy.
+    The live-reader 1200-character and eight-group bounds limit model work.
+    """
+    if not isinstance(text, str) or not 1 <= len(text) <= 1200:
+        return None
+    cuts = [match.end() for match in re.finditer(r'(?:[;:]|(?<=\s)[–—])(?=\s)', text)]
+    if not cuts:
+        return None
+    groups = []
+    start = 0
+    for end in (*cuts, len(text)):
+        # U+02BC is a normal Ukrainian apostrophe, despite Unicode's Lm
+        # category. Treat it like ASCII/right-curly apostrophes for script
+        # geometry only; never strip it from the original classifier input.
+        letters = [char for char in text[start:end]
+                   if char.isalpha() and char != '\u02bc']
+        scripts = set()
+        for char in letters:
+            name = unicodedata.name(char, '')
+            if name.startswith('LATIN '):
+                scripts.add('en')
+            elif name.startswith('CYRILLIC '):
+                scripts.add('uk')
+            else:
+                return None
+        if len(scripts) != 1:
+            return None
+        code = scripts.pop()
+        if groups and groups[-1][2] == code:
+            groups[-1] = (groups[-1][0], end, code, groups[-1][3] + len(letters))
+        else:
+            groups.append((start, end, code, len(letters)))
+        if len(groups) > 8:
+            return None
+        start = end
+    if len(groups) < 2 or any(count < 20 for _, _, _, count in groups):
+        return None
+    for start, end, code, _ in groups:
+        if detect_language(text[start:end].strip()) != code:
+            return None
+    return groups[0][1], groups[0][2]
+

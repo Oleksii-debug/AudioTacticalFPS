@@ -1,0 +1,66 @@
+{
+  "scope": "Backend provider-history full snapshot merge; not current UI/TaskPolicy/native acceptance",
+  "source_unchanged": true,
+  "source_modules": 497,
+  "rows": [
+    {
+      "verdict": "PASS",
+      "module": "tests/e2e/test_provider_jobs.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.57
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/storage/test_provider_jobs_backup.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.37
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/storage/test_backup_merge_provider_preferences.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.82
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/storage/test_backup_merge_provider_history.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.43
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/storage/test_backup_merge.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 23.73
+    }
+  ],
+  "passed": 61,
+  "baseline": "Actual original B refused both selected-history cases on missing typed owner; original before-owner-mapping.log retained.",
+  "leaf": "0eacdb93091c4a699359bf9127eaff521bfdc5c5",
+  "dependencies": "Existing 5a47 jobs/history/job_backup plus four canonical provider_ocr bindings, actual 4785 staged backup hook; frozen5f OCR/gateway/audio; prior a581 B+elected v1 preferences.",
+  "exact_local_assembly_commit": "c249f1bf818e3634bc572ec420aaafe0026fa74d",
+  "exact_local_assembly_tree": "ad36c5751c1498c0712c1ece3e7008d766d9a5ad",
+  "dependency_policy": "Local exact qualification assembly only. Do not publish dependency receive commit as product or merge its synthetic ancestry; receive elected producer separately and compare postimages.",
+  "evidence_sha256": {
+    "backend-composition.log": "f5564ca648b284f5549aaa7076a72010bf7c731c00eac4ed6b6d25574a93a331",
+    "backend-source-before.json": "85a4752a63a57223cd623fcf5a7fd825060f877c2910489009563a7379b0d1f1",
+    "backend-source-after.json": "85a4752a63a57223cd623fcf5a7fd825060f877c2910489009563a7379b0d1f1",
+    "before-owner-mapping.log": "be45482c96f97c94771df794f5962b0e94c5eabc0603e91cb78c8d0b6bc83a98",
+    "provider-backup-owner.patch": "9fb3af7355ebe76325ad249973401a934b56aa2697022060b6164999ac50def8"
+  }
+}

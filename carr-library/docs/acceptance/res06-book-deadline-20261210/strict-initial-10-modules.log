@@ -1,0 +1,456 @@
+RUN: required suite: tests/audio/test_res06_book_deadline.py
+RUN: required suite: tests/audio/test_res03_book_dispatch_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-3t5w2_er/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 17 items
+
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-stop] PASSED [  5%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-close] PASSED [ 11%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[retained-progress-export-stop] PASSED [ 17%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[retained-progress-export-close] PASSED [ 23%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[unlock-ffmpeg-stop] PASSED [ 29%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[unlock-ffmpeg-close] PASSED [ 35%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-project-stop] PASSED [ 41%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-project-close] PASSED [ 47%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-missing-project-stop] PASSED [ 52%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-missing-project-close] PASSED [ 58%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[project-engine-stop] PASSED [ 64%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[project-engine-close] PASSED [ 70%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[engine-render-stop] PASSED [ 76%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[engine-render-close] PASSED [ 82%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[render-export-stop] PASSED [ 88%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[render-export-close] PASSED [ 94%]
+tests/audio/test_res03_book_dispatch_stop.py::test_without_stop_dispatches_all_parts PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3t5w2_er/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-stop]
+0.00s call     tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-stop]
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-close]
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[render-export-close]
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[project-engine-stop]
+============================== 17 passed in 0.35s ==============================
+PASS: tests/audio/test_res03_book_dispatch_stop.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/audio/test_res03_resource_cancel.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-u8koe630/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 12 items
+
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-1] PASSED [  8%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-2] PASSED [ 16%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-3] PASSED [ 25%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-1] PASSED [ 33%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-2] PASSED [ 41%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-3] PASSED [ 50%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-1] PASSED [ 58%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-2] PASSED [ 66%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-3] PASSED [ 75%]
+tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[reserve/cache] PASSED [ 83%]
+tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[render] PASSED [ 91%]
+tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[export] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-u8koe630/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-1]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-3]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-2]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-2]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-3]
+============================== 12 passed in 0.45s ==============================
+PASS: tests/audio/test_res03_resource_cancel.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+RUN: required suite: tests/audio/test_res03_batch_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-5ipk2dox/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 35 items
+
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[33] PASSED [  2%]
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[34] PASSED [  5%]
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[128] PASSED [  8%]
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[10000] PASSED [ 11%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[None] PASSED [ 14%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[42] PASSED [ 17%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[False] PASSED [ 20%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[2.5] PASSED [ 22%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[value4] PASSED [ 25%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[value0] PASSED [ 28%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[value1] PASSED [ 31%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[value2] PASSED [ 34%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[not a plan] PASSED [ 37%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[source-1] PASSED [ 40%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[source-2] PASSED [ 42%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[source-3] PASSED [ 45%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[cache-1] PASSED [ 48%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[cache-2] PASSED [ 51%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[cache-3] PASSED [ 54%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[render-1] PASSED [ 57%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[render-2] PASSED [ 60%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[render-3] PASSED [ 62%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[export-1] PASSED [ 65%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[export-2] PASSED [ 68%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[export-3] PASSED [ 71%]
+tests/audio/test_res03_batch_stop.py::test_unexpected_interrupted_error_is_not_swallowed[source] PASSED [ 74%]
+tests/audio/test_res03_batch_stop.py::test_unexpected_interrupted_error_is_not_swallowed[cache] PASSED [ 77%]
+tests/audio/test_res03_batch_stop.py::test_unexpected_interrupted_error_is_not_swallowed[render] PASSED [ 80%]
+tests/audio/test_res03_batch_stop.py::test_unexpected_interrupted_error_is_not_swallowed[export] PASSED [ 82%]
+tests/audio/test_res03_batch_stop.py::test_service_close_preserves_completed_parts[source] PASSED [ 85%]
+tests/audio/test_res03_batch_stop.py::test_service_close_preserves_completed_parts[cache] PASSED [ 88%]
+tests/audio/test_res03_batch_stop.py::test_service_close_preserves_completed_parts[render] PASSED [ 91%]
+tests/audio/test_res03_batch_stop.py::test_service_close_preserves_completed_parts[export] PASSED [ 94%]
+tests/audio/test_res03_batch_stop.py::test_successful_run_keeps_all_acknowledgements PASSED [ 97%]
+tests/audio/test_res03_batch_stop.py::test_actual_multichapter_retry_keeps_first_export_and_render_cache PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5ipk2dox/junit.xml --------------
+============================= slowest 5 durations ==============================
+10.21s call     tests/audio/test_res03_batch_stop.py::test_actual_multichapter_retry_keeps_first_export_and_render_cache
+0.00s teardown tests/audio/test_res03_batch_stop.py::test_actual_multichapter_retry_keeps_first_export_and_render_cache
+0.00s setup    tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[source-1]
+0.00s setup    tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[render-3]
+0.00s setup    tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[export-2]
+============================= 35 passed in 10.60s ==============================
+PASS: tests/audio/test_res03_batch_stop.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.85
+RUN: required suite: tests/audio/test_res03_render_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-3i3nd53c/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 12 items
+
+tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-saved] PASSED [  8%]
+tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-render] PASSED [ 16%]
+tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-export] PASSED [ 25%]
+tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-saved] PASSED [ 33%]
+tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-render] PASSED [ 41%]
+tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-export] PASSED [ 50%]
+tests/audio/test_res03_render_stop.py::test_unexpected_native_cancellation_is_not_swallowed[saved] PASSED [ 58%]
+tests/audio/test_res03_render_stop.py::test_unexpected_native_cancellation_is_not_swallowed[render] PASSED [ 66%]
+tests/audio/test_res03_render_stop.py::test_unexpected_native_cancellation_is_not_swallowed[export] PASSED [ 75%]
+tests/audio/test_res03_render_stop.py::test_prior_stop_contract_remains[InterruptedError] PASSED [ 83%]
+tests/audio/test_res03_render_stop.py::test_prior_stop_contract_remains[ResourceCancelled] PASSED [ 91%]
+tests/audio/test_res03_render_stop.py::test_all_parts_acknowledged_without_stop PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3i3nd53c/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-saved]
+0.00s call     tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-export]
+0.00s setup    tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-saved]
+0.00s call     tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-saved]
+0.00s call     tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-render]
+============================== 12 passed in 0.39s ==============================
+PASS: tests/audio/test_res03_render_stop.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64
+RUN: required suite: tests/audio/test_res03_batch_run.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-yuwe7drm/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 59 items
+
+tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[False-review] PASSED [  1%]
+tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[False-prepare] PASSED [  3%]
+tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[False-run] PASSED [  5%]
+tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[True-review] PASSED [  6%]
+tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[True-prepare] PASSED [  8%]
+tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[True-run] PASSED [ 10%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[load-0] PASSED [ 11%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[load-1] PASSED [ 13%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[validate] PASSED [ 15%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[review-0] PASSED [ 16%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[review-1] PASSED [ 18%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[source-0] PASSED [ 20%]
+tests/audio/test_res03_batch_run.py::test_review_stops_at_boundary[source-1] PASSED [ 22%]
+tests/audio/test_res03_batch_run.py::test_prepare_stops_without_next_write[save-0] PASSED [ 23%]
+tests/audio/test_res03_batch_run.py::test_prepare_stops_without_next_write[save-1] PASSED [ 25%]
+tests/audio/test_res03_batch_run.py::test_prepare_stops_without_next_write[save-batch] PASSED [ 27%]
+tests/audio/test_res03_batch_run.py::test_prepare_stops_without_next_write[prepare-0] PASSED [ 28%]
+tests/audio/test_res03_batch_run.py::test_prepare_stops_without_next_write[prepare-1] PASSED [ 30%]
+tests/audio/test_res03_batch_run.py::test_run_stops_before_output_directory FAILED [ 32%]
+tests/audio/test_res03_batch_run.py::test_guard_revocation_prevents_first_read PASSED [ 33%]
+tests/audio/test_res03_batch_run.py::test_stop_after_first_publication_keeps_row_without_status_scan[pause-paused] PASSED [ 35%]
+tests/audio/test_res03_batch_run.py::test_stop_after_first_publication_keeps_row_without_status_scan[cancel-cancelled] PASSED [ 37%]
+tests/audio/test_res03_batch_run.py::test_interruption_of_second_book_keeps_first[InterruptedError] PASSED [ 38%]
+tests/audio/test_res03_batch_run.py::test_interruption_of_second_book_keeps_first[ResourceCancelled] PASSED [ 40%]
+tests/audio/test_res03_batch_run.py::test_unrelated_interruption_not_mislabeled_as_user_stop[InterruptedError] PASSED [ 42%]
+tests/audio/test_res03_batch_run.py::test_unrelated_interruption_not_mislabeled_as_user_stop[ResourceCancelled] PASSED [ 44%]
+tests/audio/test_res03_batch_run.py::test_late_stop_does_not_retract_completed_exports[run-1] PASSED [ 45%]
+tests/audio/test_res03_batch_run.py::test_late_stop_does_not_retract_completed_exports[status] PASSED [ 47%]
+tests/audio/test_res03_batch_run.py::test_normal_run_loads_plans_once_and_scans_recorded_status PASSED [ 49%]
+tests/audio/test_res03_batch_run.py::test_review_rejects_casefold_collision PASSED [ 50%]
+tests/audio/test_res03_batch_run.py::test_unapproved_run_never_allocates_output FAILED [ 52%]
+tests/audio/test_res03_batch_run.py::test_failed_passive_status_scan_retains_accepted_receipts[ValueError] PASSED [ 54%]
+tests/audio/test_res03_batch_run.py::test_failed_passive_status_scan_retains_accepted_receipts[OSError] PASSED [ 55%]
+tests/audio/test_res03_batch_run.py::test_failed_passive_status_scan_retains_accepted_receipts[PermissionError] PASSED [ 57%]
+tests/audio/test_res03_batch_run.py::test_unexpected_status_programming_error_is_not_suppressed PASSED [ 59%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-before-False] PASSED [ 61%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-before-True] PASSED [ 62%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-scope-enter-False] PASSED [ 64%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-scope-enter-True] PASSED [ 66%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-scope-exit-False] PASSED [ 67%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-scope-exit-True] PASSED [ 69%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-store-False] PASSED [ 71%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-store-True] PASSED [ 72%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-store-return-False] PASSED [ 74%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-store-return-True] PASSED [ 76%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-none-False] PASSED [ 77%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[False-none-True] PASSED [ 79%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-before-False] PASSED [ 81%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-before-True] PASSED [ 83%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-scope-enter-False] PASSED [ 84%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-scope-enter-True] PASSED [ 86%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-scope-exit-False] PASSED [ 88%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-scope-exit-True] PASSED [ 89%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-store-False] PASSED [ 91%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-store-True] PASSED [ 93%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-store-return-False] PASSED [ 94%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-store-return-True] PASSED [ 96%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-none-False] PASSED [ 98%]
+tests/audio/test_res03_batch_run.py::test_saved_book_inventory_stop_boundaries[True-none-True] PASSED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_run_stops_before_output_directory ____________________
+
+scenario = namespace(service=<carr_library.audio.book_batch.BookBatchService object at 0x7fc6ffc2c590>, batch=namespace(id='batch...ario.<locals>.cancelled at 0x7fc6ff237600>, approval=<function scenario.<locals>.approval at 0x7fc6ff23c5e0>, saved=[])
+
+    def test_run_stops_before_output_directory(scenario):
+        s = scenario
+        approval = s.approval()
+        s.stop.add('source-1')
+        with pytest.raises(InterruptedError):
+            s.service.run(s.batch.id, s.outputs, approval=approval, cancelled=s.cancelled)
+>       assert 'directory' not in s.events and 'run-0' not in s.events
+E       AssertionError: assert ('directory' not in ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'])
+E        +  where ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'] = namespace(service=<carr_library.audio.book_batch.BookBatchService object at 0x7fc6ffc2c590>, batch=namespace(id='batch', fingerprint='batch-fingerprint', items=(namespace(plan_id='0'), namespace(plan_id='1'))), plans=(namespace(id='0', parts=(1,), source={'title': '0'}), namespace(id='1', parts=(1,), source={'title': '1'})), outputs=('out-0', 'out-1'), events=['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'], stop={'source-1'}, close=<threading.Event at 0x7fc6ffc2cf50: unset>, cancelled=<function scenario.<locals>.cancelled at 0x7fc6ff237600>, approval=<function scenario.<locals>.approval at 0x7fc6ff23c5e0>, saved=[]).events
+
+tests/audio/test_res03_batch_run.py:116: AssertionError
+__________________ test_unapproved_run_never_allocates_output __________________
+
+scenario = namespace(service=<carr_library.audio.book_batch.BookBatchService object at 0x7fc6ffa57a10>, batch=namespace(id='batch...ario.<locals>.cancelled at 0x7fc6ff23d3a0>, approval=<function scenario.<locals>.approval at 0x7fc6ff182020>, saved=[])
+
+    def test_unapproved_run_never_allocates_output(scenario):
+        s = scenario
+        with pytest.raises(ValueError, match='review'):
+            s.service.run(s.batch.id, s.outputs, approval='wrong')
+>       assert 'directory' not in s.events and 'run-0' not in s.events
+E       AssertionError: assert ('directory' not in ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'])
+E        +  where ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'] = namespace(service=<carr_library.audio.book_batch.BookBatchService object at 0x7fc6ffa57a10>, batch=namespace(id='batch', fingerprint='batch-fingerprint', items=(namespace(plan_id='0'), namespace(plan_id='1'))), plans=(namespace(id='0', parts=(1,), source={'title': '0'}), namespace(id='1', parts=(1,), source={'title': '1'})), outputs=('out-0', 'out-1'), events=['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'], stop=set(), close=<threading.Event at 0x7fc6ffa57620: unset>, cancelled=<function scenario.<locals>.cancelled at 0x7fc6ff23d3a0>, approval=<function scenario.<locals>.approval at 0x7fc6ff182020>, saved=[]).events
+
+tests/audio/test_res03_batch_run.py:202: AssertionError
+------------- generated xml file: /tmp/carr-ci-yuwe7drm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/audio/test_res03_batch_run.py::test_pre_stop_no_reads_or_writes[False-run]
+0.03s call     tests/audio/test_res03_batch_run.py::test_late_stop_does_not_retract_completed_exports[status]
+0.01s call     tests/audio/test_res03_batch_run.py::test_unrelated_interruption_not_mislabeled_as_user_stop[ResourceCancelled]
+0.01s call     tests/audio/test_res03_batch_run.py::test_interruption_of_second_book_keeps_first[ResourceCancelled]
+0.01s call     tests/audio/test_res03_batch_run.py::test_stop_after_first_publication_keeps_row_without_status_scan[pause-paused]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res03_batch_run.py::test_run_stops_before_output_directory - AssertionError: assert ('directory' not in ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'])
+ +  where ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'] = namespace(service=<carr_library.audio.book_batch.BookBatchService object at 0x7fc6ffc2c590>, batch=namespace(id='batch', fingerprint='batch-fingerprint', items=(namespace(plan_id='0'), namespace(plan_id='1'))), plans=(namespace(id='0', parts=(1,), source={'title': '0'}), namespace(id='1', parts=(1,), source={'title': '1'})), outputs=('out-0', 'out-1'), events=['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'], stop={'source-1'}, close=<threading.Event at 0x7fc6ffc2cf50: unset>, cancelled=<function scenario.<locals>.cancelled at 0x7fc6ff237600>, approval=<function scenario.<locals>.approval at 0x7fc6ff23c5e0>, saved=[]).events
+FAILED tests/audio/test_res03_batch_run.py::test_unapproved_run_never_allocates_output - AssertionError: assert ('directory' not in ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'])
+ +  where ['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'] = namespace(service=<carr_library.audio.book_batch.BookBatchService object at 0x7fc6ffa57a10>, batch=namespace(id='batch', fingerprint='batch-fingerprint', items=(namespace(plan_id='0'), namespace(plan_id='1'))), plans=(namespace(id='0', parts=(1,), source={'title': '0'}), namespace(id='1', parts=(1,), source={'title': '1'})), outputs=('out-0', 'out-1'), events=['directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'directory', 'batch', 'scope', 'load-0', 'load-1', 'validate', 'scope', 'validate', 'review-0', 'review-1', 'source-0', 'source-1'], stop=set(), close=<threading.Event at 0x7fc6ffa57620: unset>, cancelled=<function scenario.<locals>.cancelled at 0x7fc6ff23d3a0>, approval=<function scenario.<locals>.approval at 0x7fc6ff182020>, saved=[]).events
+========================= 2 failed, 57 passed in 0.56s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/audio/test_res03_batch_run.py: junit_passed=57, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=0.83
+RUN: required suite: tests/audio/test_res03_book_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-dpljs951/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 28 items
+
+tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[cancel-first] PASSED [  3%]
+tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[cancel-last] PASSED [  7%]
+tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[cancel-last-name] PASSED [ 10%]
+tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[close-first] PASSED [ 14%]
+tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[close-last] PASSED [ 17%]
+tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[close-last-name] PASSED [ 21%]
+tests/audio/test_res03_book_admission.py::test_review_rejects_replaced_export_parent PASSED [ 25%]
+tests/audio/test_res03_book_admission.py::test_review_revalidates_source_after_last_part PASSED [ 28%]
+tests/audio/test_res03_book_admission.py::test_review_normal PASSED      [ 32%]
+tests/audio/test_res03_book_admission.py::test_save_forwards_service_close PASSED [ 35%]
+tests/audio/test_res03_book_admission.py::test_prepare_stops_before_managed_write[document-cancel] PASSED [ 39%]
+tests/audio/test_res03_book_admission.py::test_prepare_stops_before_managed_write[document-close] PASSED [ 42%]
+tests/audio/test_res03_book_admission.py::test_prepare_stops_before_managed_write[serialize-cancel] PASSED [ 46%]
+tests/audio/test_res03_book_admission.py::test_prepare_stops_before_managed_write[serialize-close] PASSED [ 50%]
+tests/audio/test_res03_book_admission.py::test_prepare_propagates_close_to_write PASSED [ 53%]
+tests/audio/test_res03_book_admission.py::test_measured_requires_integer_schema[True] PASSED [ 57%]
+tests/audio/test_res03_book_admission.py::test_measured_requires_integer_schema[1.0] PASSED [ 60%]
+tests/audio/test_res03_book_admission.py::test_measured_requires_integer_schema[False] PASSED [ 64%]
+tests/audio/test_res03_book_admission.py::test_measured_requires_integer_schema[2] PASSED [ 67%]
+tests/audio/test_res03_book_admission.py::test_measured_requires_integer_schema[1] PASSED [ 71%]
+tests/audio/test_res03_book_admission.py::test_measured_requires_integer_schema[None] PASSED [ 75%]
+tests/audio/test_res03_book_admission.py::test_measured_late_stop[document] PASSED [ 78%]
+tests/audio/test_res03_book_admission.py::test_measured_late_stop[journal] PASSED [ 82%]
+tests/audio/test_res03_book_admission.py::test_measured_rejects_numeric_equivalent_journal_change[schema_version-True] PASSED [ 85%]
+tests/audio/test_res03_book_admission.py::test_measured_rejects_numeric_equivalent_journal_change[counter-1.0] PASSED [ 89%]
+tests/audio/test_res03_book_admission.py::test_measured_rejects_numeric_equivalent_journal_change[counter-True] PASSED [ 92%]
+tests/audio/test_res03_book_admission.py::test_measured_unchanged_journal PASSED [ 96%]
+tests/audio/test_res03_book_admission.py::test_measured_current_late_stop PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dpljs951/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res03_book_admission.py::test_review_stops_at_boundary[cancel-first]
+0.00s call     tests/audio/test_res03_book_admission.py::test_measured_rejects_numeric_equivalent_journal_change[schema_version-True]
+0.00s setup    tests/audio/test_res03_book_admission.py::test_prepare_stops_before_managed_write[serialize-close]
+0.00s call     tests/audio/test_res03_book_admission.py::test_measured_unchanged_journal
+0.00s call     tests/audio/test_res03_book_admission.py::test_measured_rejects_numeric_equivalent_journal_change[counter-1.0]
+============================== 28 passed in 0.44s ==============================
+PASS: tests/audio/test_res03_book_admission.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/audio/test_res03_book_error_receipts.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-lofs89ys/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 9 items
+
+tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[book] PASSED [ 11%]
+tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[batch] PASSED [ 22%]
+tests/audio/test_res06_book_deadline.py::test_policy_preflight_consumes_allowance_before_saved_plan_read[book] PASSED [ 33%]
+tests/audio/test_res06_book_deadline.py::test_policy_preflight_consumes_allowance_before_saved_plan_read[batch] PASSED [ 44%]
+tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[deadline] PASSED [ 55%]
+tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[manual-stop] PASSED [ 66%]
+tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[disabled] PASSED [ 77%]
+tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[book] PASSED [ 88%]
+tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-lofs89ys/junit.xml --------------
+============================= slowest 5 durations ==============================
+10.14s call     tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[book]
+9.88s call     tests/audio/test_res06_book_deadline.py::test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export[batch]
+2.52s call     tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch]
+1.75s call     tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[disabled]
+1.69s call     tests/audio/test_res06_book_deadline.py::test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy[deadline]
+============================== 9 passed in 30.30s ==============================
+PASS: tests/audio/test_res06_book_deadline.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=30.65
+RUN: required suite: tests/audio/test_res03_retained_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-ygsv8cdy/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 24 items
+
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-render-journal.json] PASSED [  4%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[read-render-journal.json] PASSED [  8%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[project] PASSED [ 12%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[read-plan-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json] PASSED [ 16%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[digest-1] PASSED [ 20%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[digest-2] PASSED [ 25%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 29%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[check-directory] PASSED [ 33%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-complete.json] PASSED [ 37%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[job-id] PASSED [ 41%]
+tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[public] PASSED [ 45%]
+tests/audio/test_res03_retained_stop.py::test_pre_cancel_has_no_io PASSED [ 50%]
+tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-render-journal.json-journal] PASSED [ 54%]
+tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-complete.json-marker] PASSED [ 58%]
+tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-directory] PASSED [ 62%]
+tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[journal] PASSED [ 66%]
+tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[marker] PASSED [ 70%]
+tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[directory] PASSED [ 75%]
+tests/audio/test_res03_retained_stop.py::test_valid_receipt_is_reused PASSED [ 79%]
+tests/audio/test_res03_retained_stop.py::test_malformed_state_still_fails PASSED [ 83%]
+tests/audio/test_res03_retained_stop.py::test_mismatched_typed_plan_still_fails PASSED [ 87%]
+tests/audio/test_res03_retained_stop.py::test_incomplete_state_still_cache_miss PASSED [ 91%]
+tests/audio/test_res03_retained_stop.py::test_existing_resource_cancellation_preserved[reserve] PASSED [ 95%]
+tests/audio/test_res03_retained_stop.py::test_existing_resource_cancellation_preserved[verify] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ygsv8cdy/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-render-journal.json]
+0.00s setup    tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[read-plan-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json]
+0.00s setup    tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[marker]
+0.00s setup    tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-render-journal.json-journal]
+0.00s setup    tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[public]
+============================== 24 passed in 0.50s ==============================
+PASS: tests/audio/test_res03_retained_stop.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+RUN: required suite: tests/audio/test_book_batch.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-xeg1c2yd/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 21 items
+
+tests/audio/test_res03_book_error_receipts.py::test_native_part_lock_failure_keeps_actual_fresh_or_retained_export[OSError-False] PASSED [  4%]
+tests/audio/test_res03_book_error_receipts.py::test_native_part_lock_failure_keeps_actual_fresh_or_retained_export[OSError-True] PASSED [  9%]
+tests/audio/test_res03_book_error_receipts.py::test_native_part_lock_failure_keeps_actual_fresh_or_retained_export[KeyboardInterrupt-False] PASSED [ 14%]
+tests/audio/test_res03_book_error_receipts.py::test_native_part_lock_failure_keeps_actual_fresh_or_retained_export[KeyboardInterrupt-True] PASSED [ 19%]
+tests/audio/test_res03_book_error_receipts.py::test_native_part_lock_failure_keeps_actual_fresh_or_retained_export[SystemExit-False] PASSED [ 23%]
+tests/audio/test_res03_book_error_receipts.py::test_native_part_lock_failure_keeps_actual_fresh_or_retained_export[SystemExit-True] PASSED [ 28%]
+tests/audio/test_res03_book_error_receipts.py::test_later_part_lock_failure_keeps_both_parts_without_starting_third PASSED [ 33%]
+tests/audio/test_res03_book_error_receipts.py::test_later_book_failure_keeps_earlier_book_and_current_partial_book PASSED [ 38%]
+tests/audio/test_res03_book_error_receipts.py::test_outer_batch_lock_failure_retains_all_exports_and_original_failure[OSError] PASSED [ 42%]
+tests/audio/test_res03_book_error_receipts.py::test_outer_batch_lock_failure_retains_all_exports_and_original_failure[KeyboardInterrupt] PASSED [ 47%]
+tests/audio/test_res03_book_error_receipts.py::test_failure_before_first_export_has_no_false_receipt[lock-entry] PASSED [ 52%]
+tests/audio/test_res03_book_error_receipts.py::test_failure_before_first_export_has_no_false_receipt[before-export] PASSED [ 57%]
+tests/audio/test_res03_book_error_receipts.py::test_later_part_preexport_failure_retains_only_earlier_acknowledgement PASSED [ 61%]
+tests/audio/test_res03_book_error_receipts.py::test_reused_error_does_not_carry_previous_invocation_receipts[before-export] PASSED [ 66%]
+tests/audio/test_res03_book_error_receipts.py::test_reused_error_does_not_carry_previous_invocation_receipts[book-preflight] PASSED [ 71%]
+tests/audio/test_res03_book_error_receipts.py::test_reused_error_does_not_carry_previous_invocation_receipts[batch-preflight] PASSED [ 76%]
+tests/audio/test_res03_book_error_receipts.py::test_reused_error_does_not_carry_previous_invocation_receipts[batch-loop] PASSED [ 80%]
+tests/audio/test_res03_book_error_receipts.py::test_visible_durability_unconfirmed_part_is_never_an_acknowledged_receipt[1] PASSED [ 85%]
+tests/audio/test_res03_book_error_receipts.py::test_visible_durability_unconfirmed_part_is_never_an_acknowledged_receipt[2] PASSED [ 90%]
+tests/audio/test_res03_book_error_receipts.py::test_export_rechecks_managed_source_after_destination_validation[False] PASSED [ 95%]
+tests/audio/test_res03_book_error_receipts.py::test_export_rechecks_managed_source_after_destination_validation[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xeg1c2yd/junit.xml --------------
+============================= slowest 5 durations ==============================
+5.37s call     tests/audio/test_res03_book_error_receipts.py::test_later_book_failure_keeps_earlier_book_and_current_partial_book
+5.03s call     tests/audio/test_res03_book_error_receipts.py::test_visible_durability_unconfirmed_part_is_never_an_acknowledged_receipt[2]
+4.70s call     tests/audio/test_res03_book_error_receipts.py::test_outer_batch_lock_failure_retains_all_exports_and_original_failure[OSError]
+4.69s call     tests/audio/test_res03_book_error_receipts.py::test_outer_batch_lock_failure_retains_all_exports_and_original_failure[KeyboardInterrupt]
+4.38s call     tests/audio/test_res03_book_error_receipts.py::test_later_part_preexport_failure_retains_only_earlier_acknowledgement
+============================= 21 passed in 51.75s ==============================
+PASS: tests/audio/test_res03_book_error_receipts.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=51.99
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-lpibcu2r/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 33 items
+
+tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status PASSED [  3%]
+tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten PASSED [  6%]
+tests/audio/test_book_batch.py::test_retained_plan_and_managed_doc_have_no_output_permission PASSED [  9%]
+tests/audio/test_book_batch.py::test_source_revoked_after_engine_work_blocks_final_publication PASSED [ 12%]
+tests/audio/test_book_batch.py::test_completed_resume_revalidates_source_before_engine_cache_return PASSED [ 15%]
+tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies PASSED [ 18%]
+tests/audio/test_book_batch.py::test_stop_after_completed_export_does_not_start_next_book PASSED [ 21%]
+tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg PASSED [ 24%]
+tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan] PASSED [ 27%]
+tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio] PASSED [ 30%]
+tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade PASSED [ 33%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[paused] PASSED [ 36%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[running] PASSED [ 39%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[cancelled] PASSED [ 42%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[failed] PASSED [ 45%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[complete] PASSED [ 48%]
+tests/audio/test_book_batch.py::test_recorded_journal_state_is_not_verified[unknown] PASSED [ 51%]
+tests/audio/test_book_batch.py::test_paused_journal_without_project_is_unknown PASSED [ 54%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[pause-False] PASSED [ 57%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[pause-True] PASSED [ 60%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[cancel-False] PASSED [ 63%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[cancel-True] PASSED [ 66%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[stale-False] PASSED [ 69%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[stale-True] PASSED [ 72%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[None-False] PASSED [ 75%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[None-True] PASSED [ 78%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[raise-False] PASSED [ 81%]
+tests/audio/test_book_batch.py::test_completed_batch_does_not_consult_stop_action[raise-True] PASSED [ 84%]
+tests/audio/test_book_batch.py::test_incomplete_batch_still_consults_stop_action[pause-paused] PASSED [ 87%]
+tests/audio/test_book_batch.py::test_incomplete_batch_still_consults_stop_action[cancel-cancelled] PASSED [ 90%]
+tests/audio/test_book_batch.py::test_incomplete_batch_rejects_invalid_action PASSED [ 93%]
+tests/audio/test_book_batch.py::test_explicit_pure_stop_reaches_book_content_verification[False] PASSED [ 96%]
+tests/audio/test_book_batch.py::test_explicit_pure_stop_reaches_book_content_verification[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-lpibcu2r/junit.xml --------------
+============================= slowest 5 durations ==============================
+9.68s call     tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg
+9.61s call     tests/audio/test_book_batch.py::test_explicit_pure_stop_reaches_book_content_verification[True]
+6.80s call     tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio]
+6.41s call     tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status
+6.30s call     tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade
+======================== 33 passed in 75.13s (0:01:15) =========================
+PASS: tests/audio/test_book_batch.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=75.59
+Required suites complete: 10; passed=9; failed=1

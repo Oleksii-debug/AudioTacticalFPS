@@ -354,3 +354,100 @@ def test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_rec
     assert {path: path.read_bytes() for path in originals} == originals
     with pytest.raises(ValueError, match='Unsupported clip consolidation receipt'):
         consolidation.decode_receipt({**receipt, 'clip_revision': 999})
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+@pytest.mark.parametrize('boundary', ['entry', 'first', 'second', 'none'])
+def test_editor_consolidation_stop_before_dispatch(tmp_path, monkeypatch, reverse, boundary):
+    """Stop at the editor's selection boundary must precede worker dispatch."""
+    root, first, second, script, originals = fixture(tmp_path)
+    editor = ClipEditor(script, root)
+    order = [second.id, first.id] if reverse else [first.id, second.id]
+    stopped = boundary == 'entry'
+    calls = []
+    original_lookup = editor._clip
+
+    class ReachedWorker(Exception):
+        pass
+
+    def lookup(identity):
+        nonlocal stopped
+        calls.append(identity)
+        value = original_lookup(identity)
+        if (boundary == 'first' and len(calls) == 1
+                or boundary == 'second' and len(calls) == 2):
+            stopped = True
+        return value
+
+    def worker(*args, **kwargs):
+        calls.append('worker')
+        raise ReachedWorker
+
+    monkeypatch.setattr(editor, '_clip', lookup)
+    monkeypatch.setattr(consolidation, 'consolidate_clips', worker)
+    with pytest.raises(ReachedWorker if boundary == 'none' else RenderCancelled):
+        editor.consolidate(*order, ffmpeg='unused', cancelled=lambda: stopped)
+    assert calls == {'entry': [], 'first': order[:1], 'second': order,
+                     'none': order + ['worker']}[boundary]
+    assert editor.original == script
+    assert {path: path.read_bytes() for path in originals} == originals
+    assert not list(root.glob('clip-consolidation-*.json'))
+    assert not (root / '.render.lock').exists()
+
+
+@pytest.mark.parametrize('missing_first', [True, False])
+def test_cancelled_editor_consolidation_with_stale_selection(tmp_path, missing_first):
+    """An already stopped action must not surface a stale-selection error."""
+    root, first, second, script, originals = fixture(tmp_path)
+    editor = ClipEditor(script, root)
+    pair = ('missing', second.id) if missing_first else (first.id, 'missing')
+    with pytest.raises(RenderCancelled):
+        editor.consolidate(*pair, ffmpeg='unused', cancelled=lambda: True)
+    assert editor.original == script
+    assert {path: path.read_bytes() for path in originals} == originals
+    assert not list(root.glob('clip-consolidation-*.json'))
+    assert not (root / '.render.lock').exists()
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+@pytest.mark.parametrize('boundary', ['worker', 'first-line', 'second-line', 'draft', 'none'])
+def test_res04_editor_consolidation_stop_before_draft_receipt(tmp_path, monkeypatch, reverse, boundary):
+    """A completed worker is not permission to accept a cancelled draft edit."""
+    root, first, second, script, originals = fixture(tmp_path)
+    editor = ClipEditor(script, root)
+    stopped = False
+    calls = []
+    real_line, real_replace = editor._clip_line, editor._replace
+    def reached(point):
+        nonlocal stopped
+        calls.append(point)
+        if boundary == point:
+            stopped = True
+    def worker(*args, **kwargs):
+        reached('worker')
+        return {'clip': first, 'receipt': 'retained-receipt.json'}
+    def lookup(identity):
+        reached('first-line' if identity == first.id else 'second-line')
+        return real_line(identity)
+    def rewrite(edits):
+        result = real_replace(edits)
+        reached('draft')
+        return result
+    monkeypatch.setattr(consolidation, 'consolidate_clips', worker)
+    monkeypatch.setattr(editor, '_clip_line', lookup)
+    monkeypatch.setattr(editor, '_replace', rewrite)
+    order = (second.id, first.id) if reverse else (first.id, second.id)
+    expected = ['worker', 'first-line', 'second-line', 'draft']
+    if boundary == 'none':
+        result = editor.consolidate(*order, ffmpeg='unused', cancelled=lambda: stopped)
+        assert result['clip_id'] == first.id
+        assert result['consolidation_receipt'] == 'retained-receipt.json'
+        assert result['script'].count('[clip ') == 1
+        assert calls == expected
+    else:
+        with pytest.raises(RenderCancelled):
+            editor.consolidate(*order, ffmpeg='unused', cancelled=lambda: stopped)
+        assert calls == expected[:expected.index(boundary) + 1]
+    assert editor.original == script
+    assert {path: path.read_bytes() for path in originals} == originals
+    assert not (root / '.render.lock').exists()

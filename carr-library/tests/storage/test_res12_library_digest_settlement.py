@@ -1,9 +1,10 @@
 """Windows timestamp collisions cannot admit changed published library bytes."""
 from pathlib import Path
+from threading import Event
 
 import pytest
 
-from carr_library import library_backup as backup, native_file_metadata
+from carr_library import library_backup as backup, native_file_metadata, pending_backup as pending
 from .test_res12_combined_final_settlement import (
     _assert_clean, _committed, _perform, _prepare,
 )
@@ -125,3 +126,63 @@ def test_final_library_digest_pass_is_once_per_member_and_dispatches_no_stop(
     assert late_hashes == early_hashes
     assert len(late_hashes) == len(set(late_hashes))
     _assert_clean(app, archive, target, digest, route, result, relative)
+
+
+@pytest.mark.parametrize('route', ['backup', 'restore'])
+@pytest.mark.parametrize('component', ['library', 'pending'])
+@pytest.mark.parametrize('query', ['direct-event', 'explicit-pure'])
+def test_pure_stop_during_final_streaming_prevents_commit(
+        library, tmp_path, monkeypatch, route, component, query):
+    app, relative, _, _, archive, target, digest = _prepare(
+        library, tmp_path, True, route)
+    # Exercise the actual final Windows digest route on both hosts.
+    monkeypatch.setattr(backup, '_needs_final_library_digest', lambda: True)
+    monkeypatch.setattr(pending, '_needs_final_pending_digest', lambda: True)
+    event = Event()
+    final = False
+    interrupted = []
+    real_verify = backup._verify_published_payloads
+    real_hash = backup.sha256_file
+    real_entry = pending._entry
+
+    def final_verify(*args, **kwargs):
+        settle = real_verify(*args, **kwargs)
+
+        def final_settle():
+            nonlocal final
+            final = True
+            return settle()
+        return final_settle
+
+    def hash_library(path, *args, **kwargs):
+        if final and component == 'library' and Path(path).is_relative_to(target):
+            interrupted.append(Path(path))
+            event.set()
+        return real_hash(path, *args, **kwargs)
+
+    def hash_pending(path, name, cancelled):
+        if final and component == 'pending' and name != 'imports.sqlite':
+            interrupted.append(path)
+            event.set()
+        return real_entry(path, name, cancelled)
+
+    def legacy_observer():
+        assert not final, 'mutation-capable observer invoked in final content fence'
+        return False
+
+    monkeypatch.setattr(backup, '_verify_published_payloads', final_verify)
+    monkeypatch.setattr(backup, 'sha256_file', hash_library)
+    monkeypatch.setattr(pending, '_entry', hash_pending)
+    options = ({'cancelled': event.is_set} if query == 'direct-event' else
+               {'cancelled': legacy_observer, 'content_cancelled': event.is_set})
+    with pytest.raises(InterruptedError, match='cancelled'):
+        if route == 'backup':
+            backup.create_backup(app, target, **options)
+        else:
+            backup.restore_backup(archive, target, digest, **options)
+    assert final and event.is_set() and len(interrupted) == 1
+    assert not _committed(target, route)
+    assert (app.root / relative).is_file()
+    if route == 'restore':
+        assert (target / backup.INCOMPLETE).is_file()
+        backup.verify_backup(archive, digest)

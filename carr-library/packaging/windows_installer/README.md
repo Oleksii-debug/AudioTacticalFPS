@@ -133,3 +133,41 @@ Keep setup/runtime/model/compiler binaries outside the repository and
 outside public artifact uploads. The workflow may upload only its exact
 JSON/text evidence allowlist. A final private installer is created only
 from the reviewed final source and approved private inputs.
+
+## Admitting an externally signed final candidate
+
+Keep the original `compiled/ResonanceSetup.exe` and its `setup-build.json`
+unchanged. Pin that completed build receipt's SHA256 and application commit
+before handing a **separate copy** to the authorized publisher's signing
+process. Signing credentials and the actual signing operation remain outside
+this repository.
+
+On Windows, verify the returned copy with the exact selected public signing
+certificate SHA256 and full certificate subject:
+
+```text
+python -I -B -X utf8 packaging/windows_installer/verify_signed_setup.py --original-setup <original-unsigned.exe> --signed-setup <externally-signed.exe> --build-receipt <original-setup-build.json> --build-receipt-sha256 <selected-receipt-sha256> --source-commit <selected-application-commit> --signer-certificate-sha256 <selected-certificate-sha256> --signer-subject <exact-full-subject>
+```
+
+The verifier retains read-only snapshots, verifies the original compiled
+bytes against the pinned receipt, and compares every executable and appended
+installer-payload byte. Only the PE checksum, security-directory fields, zero
+alignment padding and one appended embedded certificate may differ. The
+ordinary Windows Authenticode result must be `Valid`, embedded, and match both
+selected certificate identities. A valid signature from the same publisher
+cannot substitute another executable. The native verifier has an owned process
+family and bounded time/output; it does not execute the selected setup, import
+private keys or change certificate trust stores.
+
+The JSON result binds the complete signed file's SHA256 and byte count to the
+original source, bundle and compiler receipt. `SIGNED_ARTIFACT_VERIFIED_NOT_ACCEPTED`
+is only this artifact check: installation, NVDA and release acceptance remain
+false, and no production signing is claimed. Save this result with the exact
+signed bytes; use their identity for the separately required final installation,
+update and rollback acceptance.
+
+This explicit whole-file comparison also retains installer data outside PE
+sections. Microsoft's [signature format explanation](https://learn.microsoft.com/en-us/windows/win32/secbp/understanding-pe-signatures)
+describes why an Authenticode signature is not a flat-file checksum.
+[Get-AuthenticodeSignature](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature?view=powershell-5.1)
+can prefer catalog signatures; this admission requires an embedded signature.

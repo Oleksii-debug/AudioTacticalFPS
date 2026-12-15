@@ -191,5 +191,6 @@ def test_ranked_search_reports_local_window_order_without_global_claim(tmp_path,
     result, = report.results
     assert result['next_cursor'] and not result['complete']
     assert result['ordering'] == (
-        'Source windows in edition/segment order; relevance is local to each window.')
+        'Source windows in edition/segment order; relevance is local to each window.'
+        ' Work diversity first.')
     assert len(result['results']) <= 1

@@ -1,0 +1,180 @@
+{
+  "scope": "V3-12 optional legal music/SFX library, favorites and reusable retained selections",
+  "status": "SOURCE_VERIFIED; INDEPENDENT_REVIEW_AND_NATIVE_PENDING",
+  "base_commit": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+  "requirement": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+    "blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+    "section": "V3-12",
+    "text": "Include optional legal music/SFX asset library, favorites, reusable project motifs, license notices and provenance."
+  },
+  "source_sha256": {
+    ".github/workflows/res05-receiver-music-source.yml": "b33082af46a4a309f522f9473328ca9eade8f833b43e49de331507fd276510dc",
+    "carr-library/docs/AUDIO_STUDIO_V3.md": "554d9fe1cd6dd251f54a95a6fdde3bc26a67df08ff271b8a86bd31423c787486",
+    "carr-library/src/carr_library/audio/backup.py": "2de134c45be10aed31b70322686af55610da20d0baf39dd66cc5a2be4b48a913",
+    "carr-library/src/carr_library/audio/clips.py": "88b0cbcdc680028be31c7a3166bedf2f1bfed2470b35cf262e3c7e2788108675",
+    "carr-library/src/carr_library/audio/managed.py": "2a7c77cf64396f0eafe33a9f8927ef69ed8767d53bd41cd5460f9e103b969a88",
+    "carr-library/src/carr_library/audio/studio_document.py": "c13e669b4a15d24529abc07db6870f889a3cd5d941d14d0c4149c48c43ced982",
+    "carr-library/src/carr_library/ui/audio_clips.py": "78fc8d18b32c13f48c72e6d6b9e04e8132805a578486548ac094fe4bbdcf959f",
+    "carr-library/src/carr_library/ui/audio_studio.py": "260fb2ee15d97e0ee0e227ea47a278a3bf88882a6863f28ac061f84f1e324c86",
+    "carr-library/src/carr_library/ui/clip_labels.py": "d7ab8391f3a55d9eec2bce9d87dfd4bc03708c10bea2145d6a3020a01cf238cd",
+    "carr-library/src/carr_library/ui/studio_labels.py": "3ba18846ce32684db55b35acae5c8e6d484f32a2afff8ea6ea23a39e1fc5712e",
+    "carr-library/tests/audio/test_res03_clip_scope.py": "abbfef05db3b6e50f72642f3dfa2c2c92d4467e0e065d5dafb636f39addf7962",
+    "carr-library/tests/ui/test_res13_marker_publication.py": "22820232c45b464e8e8358af75a1893108659e9b6cf78c0fcc1cdaa461c8a117",
+    "carr-library/src/carr_library/audio/asset_favorites.py": "3aa9847e82b7371b58d3cae6a418875224c307e71b8899a024f02cfddd7136b6",
+    "carr-library/tests/audio/test_res05_asset_favorites.py": "205878a1ad470f646625c8e5d5fb1273454651d2fbd02bd50f3ec11baa3ccfcc",
+    "carr-library/tests/ui/test_res05_favorite_picker.py": "542263272fdbb79323df5c37a1b30206f9a06513b8ed87f49cf81155bb71eb4e"
+  },
+  "acceptance_map": [
+    {
+      "section": "Opt-in library",
+      "status": "SOURCE_PASS",
+      "behavior": "Explicit Use saved audio derives selections from existing managed project documents; no parallel database or automatic import."
+    },
+    {
+      "section": "Favorite persistence and removal",
+      "status": "SOURCE_PASS",
+      "behavior": "Save as favorite freezes existing PCM selection and full controls; ordinary Save project commits it. Remove favorite deletes metadata only; clips and retained audio stay."
+    },
+    {
+      "section": "Reusable project motifs",
+      "status": "SOURCE_PASS",
+      "behavior": "Use saved audio rechecks exact source document and PCM hash, retains independent destination copy, applies original controls at chosen chapter/start, and preserves notices/recipe. Existing whole-plan templates remain separate."
+    },
+    {
+      "section": "Rights and provenance",
+      "status": "SOURCE_PASS",
+      "behavior": "Required nonempty bounded rights/source notices plus optional exact checksum-matching raw recipe. Ordinary native picker presents full notices and asks explicit Use/Cancel."
+    },
+    {
+      "section": "Old projects and complete backup",
+      "status": "SOURCE_PASS",
+      "behavior": "Versions 1-3 retain their prior exact fields and unknown-field refusals; version 4 is additive for favorites. Favorite-only PCM remains a required backup asset after clip deletion. Restored library derives paths from its new root."
+    },
+    {
+      "section": "Keyboard and bilingual dialogs",
+      "status": "SOURCE_PASS_NATIVE_NOT_RUN",
+      "behavior": "EN/UK native control callbacks and modal ownership covered with controlled wx; true native keyboard/NVDA will be a separate bounded extension."
+    },
+    {
+      "section": "Failure integrity",
+      "status": "SOURCE_PASS",
+      "behavior": "Changed/missing/symlinked PCM, stale metadata or worker owner, invalid recipes/notices and cancellation fail before draft acceptance; save failure retains previous saved bytes."
+    }
+  ],
+  "verification": {
+    "direct_pytest": {
+      "tests": 501,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 10.47,
+      "artifact": "local-contracts.xml",
+      "sha256": "e2052b01c211b2c16afd2463fcc2713a453e0d63298fc67ef30118ceb231a907"
+    },
+    "required_controller": {
+      "modules": 10,
+      "tests": 501,
+      "failures": 0,
+      "skipped": 0,
+      "artifact": "local-required-suites.txt",
+      "sha256": "752b4c016f1afaea7b812002e7b92781bdfa318b9ca4de1616a587bd15901c6a",
+      "per_module": [
+        {
+          "path": "tests/ui/test_res05_favorite_picker.py",
+          "tests": 7,
+          "seconds": 0.33
+        },
+        {
+          "path": "tests/ui/test_res13_marker_publication.py",
+          "tests": 151,
+          "seconds": 0.45
+        },
+        {
+          "path": "tests/audio/test_res03_clip_scope.py",
+          "tests": 34,
+          "seconds": 0.4
+        },
+        {
+          "path": "tests/audio/test_res05_asset_favorites.py",
+          "tests": 21,
+          "seconds": 1.45
+        },
+        {
+          "path": "tests/ui/test_res13_studio_action_locale.py",
+          "tests": 23,
+          "seconds": 0.38
+        },
+        {
+          "path": "tests/ui/test_audio_clips.py",
+          "tests": 9,
+          "seconds": 0.79
+        },
+        {
+          "path": "tests/audio/test_managed_projects.py",
+          "tests": 11,
+          "seconds": 0.62
+        },
+        {
+          "path": "tests/ui/test_audio_studio.py",
+          "tests": 66,
+          "seconds": 0.6
+        },
+        {
+          "path": "tests/audio/test_input_asset_backup.py",
+          "tests": 17,
+          "seconds": 2.39
+        },
+        {
+          "path": "tests/audio/test_clips.py",
+          "tests": 162,
+          "seconds": 6.61
+        }
+      ]
+    },
+    "counts_overlap": "The two 501-case results are the same scope and must not be added.",
+    "workflow_selection": "Existing res05-receiver-music-source.yml adds the active receiver PR branch and exact affected paths with a Windows/Linux favorites matrix. Historical push music jobs retain their previous trigger and suites.",
+    "workflow_yaml_and_exact_selector_check": "PASS",
+    "diff_check": "PASS",
+    "remote_ci": "NOT_RUN",
+    "actual_windows_nvda": "NOT_RUN"
+  },
+  "initial_failures_retained": [
+    "Sparse local checkout initially omitted bootstrap; restored the existing bootstrap directory for collection.",
+    "New test fixture used unsupported [chapter First] grammar; corrected to canonical # First.",
+    "New cancellation assertion expected InterruptedError; corrected to existing RenderCancelled contract.",
+    "New NativeDialogs test doubles lacked self; corrected fixture signatures.",
+    "Existing exact button expected set and synthetic Controller needed additive favorite buttons/field; all prior assertions retained.",
+    "Initial make_favorite imported local_path from audio.jobs; production import corrected to its actual assistant.models owner before final verification."
+  ],
+  "donor_overlap": {
+    "result": "No existing equivalent asset favorite/catalog route found. Existing voice favorites and whole-plan templates do not cover the V3-12 asset collection.",
+    "read_only_searches": [
+      "favorites PR search: old #112 is voice preferences",
+      "motif/motifs PR searches: no matches",
+      "music library results #857/#168/#2472/#157 describe runtime inventory",
+      "sound library results #3006/#2204 describe assembly"
+    ],
+    "source_review": "Managed audio/assets, immutable clip retention, generated recipes and whole-plan templates were reused or retained."
+  },
+  "coordination": {
+    "backup_hook": "Only _asset_references changed; locate_saved_plans approved its disjoint _allowed LRC suffix change.",
+    "shared_labels": "One favorite status string near clip edit text; Plan2 EQ block remains distant.",
+    "excluded_owner_paths": [
+      "audio/production.py",
+      "audio/publishing.py",
+      "audio/media_metadata.py",
+      "ui/media_metadata.py",
+      "ui/desktop_app.py",
+      "ui/menu_localization.py"
+    ]
+  },
+  "not_claimed": [
+    "Whole Plan3 DONE",
+    "D05B/C or D06C closure",
+    "Human listening or physical keyboard/Braille",
+    "2-4 hour real neural generation",
+    "Rights ownership independently verified",
+    "Application build/install",
+    "Paid/model calls"
+  ]
+}

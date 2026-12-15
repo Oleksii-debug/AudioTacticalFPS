@@ -1,0 +1,66 @@
+{
+  "status": "ACCEPT_SCOPED_SOURCE",
+  "source_identities": {
+    "carr-library/src/carr_library/ui/document_conversion.py": {
+      "git_blob": "1509cd6c2ceed64778931700f943b582ac53b3df",
+      "sha256": "2721093feb1299a7c995dddd7c5abcf1bf5d5b1bc5e44e1880722e0fa3d21340"
+    },
+    "carr-library/tests/conversion/test_conversion_ui.py": {
+      "git_blob": "7cc6da0f155185dca22b5056cf26bd93ca3f57a8",
+      "sha256": "ee996b8a99923b26f83dcc1a9a5b1fd32e4b0a0491f38cefe2ca36d522278a6c"
+    }
+  },
+  "initial_review_finding": "Post-modal current() reported old owner errors into successor status. Exact helper source reproduced library/workspace/busy status overwrite.",
+  "resolution": "Silent post-entry readiness check; initial user entry alone may explain an already-busy frame. Six original new assertions cover library/workspace/busy with ordinary and error exits.",
+  "independent_exact_helper_observations": [
+    {
+      "case": "library",
+      "status": "PASS",
+      "successor_status_preserved": true
+    },
+    {
+      "case": "workspace",
+      "status": "PASS",
+      "successor_status_preserved": true
+    },
+    {
+      "case": "busy",
+      "status": "PASS",
+      "successor_status_preserved": true
+    },
+    {
+      "case": "no_library_allowed",
+      "status": "PASS"
+    },
+    {
+      "case": "initial_busy_explanation_retained",
+      "status": "PASS"
+    }
+  ],
+  "source_review": [
+    "Owner tuple retains library object, private root, active workspace and cancellation event identity.",
+    "Scope checks follow source/output/tool constructors, modal return, value retrieval through finally, and Destroy. OCR configuration return is rechecked.",
+    "Single modal latch rejects nested convert menu dispatch and resets in finally.",
+    "Queued operation checks original scope before broker or converter extraction; cancellation closure remains bound to original event and scope.",
+    "Completion/error callbacks suppress output for replaced scope. No-library route retains its original standalone behavior.",
+    "No converter, supported format, parsing limit, OCR configuration or model policy changed."
+  ],
+  "remaining": {
+    "producer_full_five_module_gate": "PASS; producer JUnit independently inspected: 267 tests, 0 failures, 0 errors, 0 skipped; reviewed production/test blobs unchanged.",
+    "native_windows_nvda": "NOT_RUN",
+    "actual_optional_tools_in_this_review": "NOT_RUN",
+    "whole_plan5": "NOT_ACCEPTED_BY_THIS_SCOPE"
+  },
+  "producer_full_five_module_evidence": {
+    "junit_path": "/workspace/scratch/ac2e24efb669/plan5-full-after-ready.xml",
+    "junit_sha256": "f21339e6852ebc45296b10366aadcdae494558d1db08fbff0b77216b6bf4d338",
+    "counts": {
+      "tests": 267,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reviewed_blobs_unchanged": true,
+    "git_diff_check": "PASS"
+  }
+}

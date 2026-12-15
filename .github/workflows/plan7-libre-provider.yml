@@ -1,0 +1,194 @@
+name: Plan 7 actual LibreTranslate provider on receiver
+
+# Reviewed public assets and disposable source runtime only.
+# This branch qualifies an already-supported optional provider; no application build or install.
+on:
+  push:
+    branches: [resonance/plan7-libre-provider-20261209]
+permissions:
+  contents: read
+concurrency:
+  group: plan7-libre-provider-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire the previously reviewed public models and isolated source dependencies
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p plan7-libre-provider-results
+          evidence="$PWD/plan7-libre-provider-results"
+          git rev-parse HEAD > "$evidence/commit.txt"
+          git rev-parse HEAD:carr-library | tee "$evidence/product-tree.txt"
+          test "$(cat "$evidence/product-tree.txt")" = af267e0cf9ed9d2f18e96e7f09ffcbdd614cb40f
+          stage="$RUNNER_TEMP/plan7-libre-provider"
+          mkdir "$stage"
+          echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
+          fetch() { curl --fail --silent --show-error --location --max-redirs 4 --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 240 --max-filesize 2147483648 --output "$2" "$1"; }
+          fetch https://argos-net.com/v1/translate-en_uk-1_4.argosmodel "$stage/en-uk.argosmodel"
+          fetch https://argos-net.com/v1/translate-uk_en-1_9.argosmodel "$stage/uk-en.argosmodel"
+          en=037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3
+          uk=374fd797fd403875c241d018398c77f239b092c6ba5ed7488320838fa1532850
+          printf '%s  %s\n%s  %s\n' "$en" "$stage/en-uk.argosmodel" "$uk" "$stage/uk-en.argosmodel" | sha256sum -c
+          python scripts/res09_argos_archive_evidence.py --en-uk "$stage/en-uk.argosmodel" --uk-en "$stage/uk-en.argosmodel" --en-uk-sha256 "$en" --uk-en-sha256 "$uk" > "$evidence/archive-evidence.json"
+          mkdir -p "$stage/packages" "$stage/data/argos-translate/minisbd" "$stage/config" "$stage/cache"
+          # Only extract the exact audited archives into an empty disposable directory.
+          python - "$stage" "$evidence" <<'PY'
+          from pathlib import Path
+          import sys, zipfile, json
+          s, e = map(Path, sys.argv[1:])
+          roots = {}
+          for direction in ('en-uk', 'uk-en'):
+              with zipfile.ZipFile(s / (direction + '.argosmodel')) as z:
+                  metadata = [x for x in z.namelist() if x.endswith('/metadata.json') or x == 'metadata.json']
+                  if len(metadata) != 1 or '/' not in metadata[0]:
+                      raise SystemExit('Expected one named package directory')
+                  root = metadata[0].rsplit('/', 1)[0]
+                  z.extractall(s / 'packages')
+                  roots[direction] = str(s / 'packages' / root)
+                  notice = s / 'packages' / root / 'README.md'
+                  if notice.is_file():
+                      print(direction, 'README:', notice.read_text(encoding='utf-8', errors='replace')[:8000])
+          (s / 'roots.json').write_text(json.dumps(roots))
+          PY
+          enroot=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["en-uk"])' "$stage/roots.json")
+          ukroot=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["uk-en"])' "$stage/roots.json")
+          python scripts/res09_argos_installed_evidence.py --en-uk "$stage/en-uk.argosmodel" --uk-en "$stage/uk-en.argosmodel" --en-uk-installed "$enroot" --uk-en-installed "$ukroot" --en-uk-sha256 "$en" --uk-en-sha256 "$uk" > "$evidence/installed-before.json"
+          for lang in en uk; do
+            fetch "https://github.com/LibreTranslate/MiniSBD/releases/download/v0.0.1/$lang.onnx" "$stage/data/argos-translate/minisbd/$lang.onnx"
+          done
+          printf '%s  %s\n%s  %s\n' 6fa9f3a3b201687bd43e329b2b0736789efc97b37883b5b759b31988dca9f353 "$stage/data/argos-translate/minisbd/en.onnx" e4ef6e40816766834f7a7f39b068e733fe842e70babfdab699950ef01131a158 "$stage/data/argos-translate/minisbd/uk.onnx" | tee "$evidence/minisbd-sha256.txt" | sha256sum -c
+          python -m venv "$stage/server"
+          python -m venv "$stage/client"
+          "$stage/server/bin/python" -m pip download --only-binary=:all: --no-deps -d "$stage" libretranslate==1.10.0 argos-translate-lt==1.12.1 minisbd==0.9.5
+          printf '%s  %s\n%s  %s\n%s  %s\n' 0a246734c254e288926f65ecf1f1982d538748f560b25acc05703c6a99a59d3d "$stage/libretranslate-1.10.0-py3-none-any.whl" bc0649c67f59c6417909b30ccd3b7f7fbe5c6958515a6a46c4762f9bf90977f8 "$stage/argos_translate_lt-1.12.1-py3-none-any.whl" a573a3bb62349a5a7f22f6e12c8305814dbe6765d83bcb034c6f780d1e69d1df "$stage/minisbd-0.9.5-py3-none-any.whl" | tee "$evidence/engine-sha256.txt" | sha256sum -c
+          "$stage/server/bin/python" -m pip install --report "$evidence/server-install.json" "$stage/libretranslate-1.10.0-py3-none-any.whl" "$stage/argos_translate_lt-1.12.1-py3-none-any.whl" "$stage/minisbd-0.9.5-py3-none-any.whl"
+          "$stage/server/bin/python" -m pip check
+          "$stage/server/bin/python" -m pip list --format=json > "$evidence/server-packages.json"
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('plan7-libre-provider-results/client-requirements.txt').write_text('\n'.join(dict.fromkeys(reqs))+'\n')
+          PY
+          "$stage/client/bin/python" -m pip install -r "$evidence/client-requirements.txt" --report "$evidence/client-install.json"
+          "$stage/client/bin/python" -m pip check
+          "$stage/client/bin/python" -m pip list --format=json > "$evidence/client-packages.json"
+      - name: Require strict current and historical export verification
+        run: |
+          set -euo pipefail
+          "$RES09_STAGE/client/bin/python" -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_probe_current_export.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_quality_capture.py tests/assistant/test_res09_observer_schema.py tests/assistant/test_res09_wire_response_binding.py 2>&1 | tee plan7-libre-provider-results/export-contracts.txt
+      - name: Require retained Hy-MT chunk policy and offline receipt authority
+        run: |
+          set -euo pipefail
+          "$RES09_STAGE/client/bin/python" -B scripts/ci_check.py --allow-loopback --jobs 1 tests/loopback/test_translation_local_adapter.py 2>&1 | tee plan7-libre-provider-results/local-adapter-contracts.txt
+      - name: Run existing application adapter with CPU inference and network namespace
+        run: |
+          set -euo pipefail
+          stage="$RES09_STAGE"
+          evidence="$PWD/plan7-libre-provider-results"
+          user="$(id -un)"
+          # Fail closed if network namespace cannot be created. Only lo is enabled.
+          cat > "$stage/inside.sh" <<'SH'
+          set -euo pipefail
+          ip -br addr
+          ip route
+          # sysfs is mounted in the original network namespace; use netlink.
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+          export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+          "$STAGE/server/bin/libretranslate" --host 127.0.0.1 --port 5000 --load-only en,uk > "$EVIDENCE/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:5000/languages > "$EVIDENCE/live-languages.json"; then break; fi
+            kill -0 "$server"
+            sleep 1
+          done
+          test -s "$EVIDENCE/live-languages.json"
+          # Independent short engine smoke before the existing application path.
+          "$STAGE/client/bin/python" - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          evidence = Path(os.environ['EVIDENCE'])
+          cases = [('en', 'uk', 'Olena read 17 books in Kyiv.'),
+                   ('uk', 'en', 'Олена прочитала 17 книжок у Києві.')]
+          results = []
+          for src, dst, text in cases:
+              data = json.dumps(dict(q=text, source=src, target=dst, format='text')).encode()
+              req = urllib.request.Request('http://127.0.0.1:5000/translate', data=data,
+                  headers={'Content-Type': 'application/json'}, method='POST')
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = json.load(response)
+                  assert response.status == 200 and isinstance(result.get('translatedText'), str)
+              assert result['translatedText'].strip() and result['translatedText'] != text
+              results.append(dict(source=src, target=dst, original=text, response=result))
+          (evidence / 'engine-smoke.json').write_text(json.dumps(results, ensure_ascii=False, indent=2))
+          print('Two explicit real loopback engine smoke translations completed.')
+          PY
+          "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label argos-en-uk-1.4_uk-en-1.9 --output "$EVIDENCE/probe" --allow-loopback
+          SH
+          # Namespace setup uses root; server and client run as ordinary runner user, empty environment.
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin XDG_DATA_HOME="$2/data" XDG_CONFIG_HOME="$2/config" XDG_CACHE_HOME="$2/cache" ARGOS_PACKAGES_DIR="$2/packages" ARGOS_MODEL_PROVIDER=OPENNMT ARGOS_DEVICE_TYPE=cpu PYTHONPATH="$3/src:$3" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$user" "$stage" "$PWD" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
+          enroot=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["en-uk"])' "$stage/roots.json")
+          ukroot=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["uk-en"])' "$stage/roots.json")
+          python scripts/res09_argos_installed_evidence.py --en-uk "$stage/en-uk.argosmodel" --uk-en "$stage/uk-en.argosmodel" --en-uk-installed "$enroot" --uk-en-installed "$ukroot" --en-uk-sha256 037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3 --uk-en-sha256 374fd797fd403875c241d018398c77f239b092c6ba5ed7488320838fa1532850 > "$evidence/installed-after.json"
+      - name: Require actual current provider completion and unchanged model inventory
+        run: |
+          set -euo pipefail
+          python - <<'PYVERIFY'
+          import json, hashlib, subprocess
+          from pathlib import Path
+          root = Path('plan7-libre-provider-results')
+          before = (root / 'installed-before.json').read_bytes()
+          after = (root / 'installed-after.json').read_bytes()
+          assert before == after, 'The installed model inventory changed during execution.'
+          smoke = json.loads((root / 'engine-smoke.json').read_bytes())
+          report = json.loads((root / 'probe/runtime-evidence.json').read_bytes())
+          assert report['status'] == 'APPLICATION_PATH_PASS'
+          assert {row['direction'] for row in report['directions']} == {'en-uk', 'uk-en'}
+          assert len(smoke) == 2
+          assert all(row['posts'] > 1 and row['accepted_before_resume'] == 1 for row in report['directions'])
+          assert report['module_sha256']['carr_library.providers'] == hashlib.sha256(
+              Path('src/carr_library/providers.py').read_bytes()).hexdigest()
+          result = {'schema': 'resonance.plan7-libretranslate-provider/1',
+              'status': 'PASS', 'source_commit': subprocess.check_output(
+                  ['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'actual_service': 'LibreTranslate 1.10.0 / Argos 1.12.1',
+              'application_build': 'NOT_RUN', 'application_install': 'NOT_RUN',
+              'model_inventory_unchanged': True, 'network': 'isolated network namespace with only loopback',
+              'directions': report['directions'], 'module_sha256': report['module_sha256'],
+              'linguistic_quality': 'NOT_ACCEPTED_BY_THIS_PROVIDER_GATE',
+              'native_windows_vault': 'SEPARATE_EVIDENCE', 'nvda': 'SEPARATE_EVIDENCE'}
+          (root / 'provider-verdict.json').write_text(
+              json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, ensure_ascii=False))
+          PYVERIFY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan7-libre-provider-${{ github.sha }}
+          path: carr-library/plan7-libre-provider-results/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,84 @@
+name: RES-12 schema12 protected snapshot and merge
+
+on:
+  push:
+    branches: [res12/schema12-protected-merge-20261209]
+    paths:
+      - '.github/workflows/res12-schema12-protected-merge.yml'
+      - 'carr-library/tests/loopback/test_res09_context_gateway.py'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONPATH: src
+      TESTED_SHA: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Exact source and dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p schema12-results
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          git rev-parse HEAD > schema12-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > schema12-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+      - name: Exact bilingual schema12 protected and merge routes
+        run: |
+          set -euo pipefail
+          python -m pytest -vv tests/loopback/test_res09_context_gateway.py -k 'test_terminology_job_protected_snapshot_retains_history_not_authority or test_terminology_job_backup_merge_retains_history_not_authority' --junitxml=schema12-results/junit.xml 2>&1 | tee schema12-results/source.log
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('schema12-results/junit.xml')
+          cases = root.findall('.//testcase')
+          assert {c.attrib['name'] for c in cases} == {
+              'test_terminology_job_protected_snapshot_retains_history_not_authority',
+              'test_terminology_job_backup_merge_retains_history_not_authority'}
+          assert len(cases) == 2 and not any(c.find(tag) is not None for c in cases for tag in ('failure','error','skipped'))
+          PY
+          git diff --exit-code -- src
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: schema12-protected-merge-${{ matrix.os }}
+          path: carr-library/schema12-results

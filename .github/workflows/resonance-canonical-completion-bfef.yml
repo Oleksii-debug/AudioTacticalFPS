@@ -1,0 +1,115 @@
+name: Resonance canonical completion source compatibility
+on:
+  push:
+    branches: ['work/resonance-canonical-completion-bfef']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-canonical-completion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and prepare declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p canonical-completion-results
+          python - <<'PY'
+          import hashlib, json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['GITHUB_SHA']
+          record = dict(source_commit=head,
+              source_tree=subprocess.check_output(
+                  ['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),
+              files={p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                  for name in ('src', 'tests', 'scripts', 'bootstrap', 'packaging')
+                  for p in sorted(Path(name).rglob('*')) if p.is_file()})
+          Path('canonical-completion-results/source-before.json').write_text(
+              json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], 'pytest==9.0.2'])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
+          PY
+          python -m pip check
+          python -m pip list --format=json > canonical-completion-results/dependencies.json
+      - name: Plan 4 section 1 - literal pronunciation
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/reader/test_scoped_pronunciation.py tests/reader/test_pronunciation_worker_contract.py 2>&1 | tee canonical-completion-results/pronunciation.log
+      - name: Plan 4 section 2 - saved keyboard settings and export
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/ui/test_keyboard_manager.py tests/ui/test_res13_structured_keymap_conflicts.py tests/ui/test_res13_keyboard_live_selection.py tests/ui/test_res13_keyboard_refresh_guide.py 2>&1 | tee canonical-completion-results/keyboard.log
+      - name: Plan 5 section 1 - translation literals and saved schemas
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_translation_checkpoint_validation.py tests/assistant/test_translation.py tests/storage/test_res12_qwen_export_provenance.py 2>&1 | tee canonical-completion-results/translation-source.log
+      - name: Plan 5 section 2 - local pause, replay and backup
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 --allow-loopback tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_res12_qwen_versioned_backup.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_res09_context_gateway.py tests/loopback/test_translation_schema_convergence.py 2>&1 | tee canonical-completion-results/translation-loopback.log
+      - name: Plan 8 section 1 - staged-health content deadline
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/security/test_schema_health_content_deadline.py tests/security/test_schema_transition_health.py tests/storage/test_incremental_media_cancellation.py 2>&1 | tee canonical-completion-results/staged-health.log
+      - name: Verify unchanged qualified source
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          record = json.loads(Path('canonical-completion-results/source-before.json').read_text(encoding='utf-8'))
+          after = {p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+              for name in ('src', 'tests', 'scripts', 'bootstrap', 'packaging')
+              for p in sorted(Path(name).rglob('*')) if p.is_file()}
+          assert record['files'] == after, 'Qualified source or test inputs changed.'
+          Path('canonical-completion-results/source-after.json').write_text(
+              json.dumps(dict(status='PASS', source_commit=record['source_commit'],
+                  source_tree=record['source_tree'], unchanged_files=len(after)), indent=2) + '\n',
+              encoding='utf-8')
+          PY
+          git diff --exit-code
+      - name: Retain exact source results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-completion-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/canonical-completion-results/
+          if-no-files-found: error
+          retention-days: 7

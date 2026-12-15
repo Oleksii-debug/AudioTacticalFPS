@@ -1,0 +1,108 @@
+FFFF......                                                               [100%]
+=================================== FAILURES ===================================
+_________ test_selected_voice_feedback_survives_real_autosave[True-en] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-82/test_selected_voice_feedback_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f93772613a0>
+locale = 'en', saved = True
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    @pytest.mark.parametrize('saved', (True, False))
+    def test_selected_voice_feedback_survives_real_autosave(tmp_path, monkeypatch, locale, saved):
+        view = selected_voice_view(tmp_path, monkeypatch, locale, saved=saved)
+        controller = view.controller
+        expected_feedback = view.status.GetValue()
+        expected_record = controller.span_voices
+        original = controller.draft.to_dict()
+        previous_saved = controller.project_path.read_bytes() if saved else None
+    
+        for _ in range(3):
+            view.autosave()
+>           assert view.status.GetValue() == expected_feedback
+E           AssertionError: assert 'Recovery dra... the project.' == 'Selected-tex...to retain it.'
+E             
+E             - Selected-text voice assigned. Save the project to retain it.
+E             + Recovery draft saved. Ctrl+S commits the project.
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:80: AssertionError
+_________ test_selected_voice_feedback_survives_real_autosave[True-uk] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-82/test_selected_voice_feedback_s1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9376a6dbb0>
+locale = 'uk', saved = True
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    @pytest.mark.parametrize('saved', (True, False))
+    def test_selected_voice_feedback_survives_real_autosave(tmp_path, monkeypatch, locale, saved):
+        view = selected_voice_view(tmp_path, monkeypatch, locale, saved=saved)
+        controller = view.controller
+        expected_feedback = view.status.GetValue()
+        expected_record = controller.span_voices
+        original = controller.draft.to_dict()
+        previous_saved = controller.project_path.read_bytes() if saved else None
+    
+        for _ in range(3):
+            view.autosave()
+>           assert view.status.GetValue() == expected_feedback
+E           AssertionError: assert 'Чернетку від...рігає проєкт.' == 'Голос виділе... призначення.'
+E             
+E             - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.
+E             + Чернетку відновлення збережено. Ctrl+S зберігає проєкт.
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:80: AssertionError
+________ test_selected_voice_feedback_survives_real_autosave[False-en] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-82/test_selected_voice_feedback_s2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9376a71850>
+locale = 'en', saved = False
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    @pytest.mark.parametrize('saved', (True, False))
+    def test_selected_voice_feedback_survives_real_autosave(tmp_path, monkeypatch, locale, saved):
+        view = selected_voice_view(tmp_path, monkeypatch, locale, saved=saved)
+        controller = view.controller
+        expected_feedback = view.status.GetValue()
+        expected_record = controller.span_voices
+        original = controller.draft.to_dict()
+        previous_saved = controller.project_path.read_bytes() if saved else None
+    
+        for _ in range(3):
+            view.autosave()
+>           assert view.status.GetValue() == expected_feedback
+E           AssertionError: assert 'New audio pr...urrent draft.' == 'Selected-tex...to retain it.'
+E             
+E             - Selected-text voice assigned. Save the project to retain it.
+E             + New audio project saved in the library, including its current draft.
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:80: AssertionError
+________ test_selected_voice_feedback_survives_real_autosave[False-uk] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-82/test_selected_voice_feedback_s3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9376a73200>
+locale = 'uk', saved = False
+
+    @pytest.mark.parametrize('locale', ('en', 'uk'))
+    @pytest.mark.parametrize('saved', (True, False))
+    def test_selected_voice_feedback_survives_real_autosave(tmp_path, monkeypatch, locale, saved):
+        view = selected_voice_view(tmp_path, monkeypatch, locale, saved=saved)
+        controller = view.controller
+        expected_feedback = view.status.GetValue()
+        expected_record = controller.span_voices
+        original = controller.draft.to_dict()
+        previous_saved = controller.project_path.read_bytes() if saved else None
+    
+        for _ in range(3):
+            view.autosave()
+>           assert view.status.GetValue() == expected_feedback
+E           AssertionError: assert 'Новий аудіоп...ою чернеткою.' == 'Голос виділе... призначення.'
+E             
+E             - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.
+E             + Новий аудіопроєкт збережено в бібліотеці разом із поточною чернеткою.
+
+carr-library/tests/ui/test_res03_studio_autosave_feedback.py:80: AssertionError
+=========================== short test summary info ============================
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_selected_voice_feedback_survives_real_autosave[True-en]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_selected_voice_feedback_survives_real_autosave[True-uk]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_selected_voice_feedback_survives_real_autosave[False-en]
+FAILED carr-library/tests/ui/test_res03_studio_autosave_feedback.py::test_selected_voice_feedback_survives_real_autosave[False-uk]
+4 failed, 6 passed in 0.47s

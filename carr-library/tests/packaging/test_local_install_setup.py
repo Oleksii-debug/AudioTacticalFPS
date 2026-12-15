@@ -451,11 +451,165 @@ def test_optional_audio_failure_keeps_successful_installation_honest(composition
     assert (composition.output / "bundle/.venv/.installation-complete").exists()
 
 
+@pytest.mark.parametrize("native_launcher", [False, True], ids=["cmd", "exe"])
+def test_audio_failure_cli_preserves_verified_app_and_offers_only_audio_retry(
+        composition, monkeypatch, capsys, native_launcher):
+    if native_launcher:
+        root = composition.plan["root"]
+        (root / "ResearchLibrary.exe").write_bytes(b"Nonexecuted native launcher fixture")
+        (root / "native-launcher-build.json").write_text("{}", encoding="utf-8")
+        reseal(root, bundled_launcher=True)
+        composition.plan = setup._admit(root)
+    composition.control["fail"] = "local-audio"
+    monkeypatch.setattr(setup, "HERE", composition.plan["root"] / "tools/install-setup")
+    assert setup.main(["--download", "--with-audio", "--output", str(composition.output)]) == 1
+    output = capsys.readouterr()
+    bundle = composition.output / "bundle"
+    report_path = composition.output / "local-install-receipt.json"
+    report = json.loads(report_path.read_bytes())
+    assert report["status"] == "FAIL" and report["installation"] == "PASS"
+    assert report["audio"] == "FAIL" and report["launch_recovery"] == "VERIFIED"
+    assert report["process_cleanup"] == "CONFIRMED"
+    assert "Resonance встановлено" in output.err and "Resonance is installed" in output.err
+    launcher = "ResearchLibrary.exe" if native_launcher else "ResearchLibrary.cmd"
+    assert str(bundle / launcher) in output.err
+    assert str(bundle / "SetupLocalAudio.cmd") in output.err
+    assert str(report_path) in output.err
+    assert "FFmpeg setup failed" in output.err and "Injected local-audio failure" in output.err
+    assert "Retry only audio setup" in output.err
+    assert "Choose a new folder for a retry" not in output.err
+    installer.verify(bundle)
+    assert report["installed_manifest_sha256"] == digest(bundle / "bundle-manifest.json")
+
+
+@pytest.mark.parametrize("failure", ["missing-marker", "changed-launcher", "changed-interpreter",
+                                     "changed-manifest", "cleanup-pending", "receipt-failure"])
+def test_audio_failure_cli_does_not_offer_unverified_or_unsettled_installation(
+        composition, monkeypatch, capsys, failure):
+    original_run = setup._run
+    bundle = composition.output / "bundle"
+
+    def run(arguments, **kwargs):
+        if kwargs["stage"] != "local-audio":
+            return original_run(arguments, **kwargs)
+        if failure == "missing-marker":
+            (bundle / ".venv/.installation-complete").unlink()
+        elif failure == "changed-launcher":
+            (bundle / "ResearchLibrary.cmd").write_bytes(b"changed after installation")
+        elif failure == "changed-interpreter":
+            (bundle / ".venv/Scripts/python.exe").write_bytes(b"changed after installation")
+        elif failure == "changed-manifest":
+            path = bundle / "bundle-manifest.json"
+            path.write_bytes(path.read_bytes() + b"\n")
+        elif failure == "cleanup-pending":
+            kwargs["receipt"]["process_cleanup"] = "UNCONFIRMED"
+        elif failure == "receipt-failure":
+            def no_receipt(*args):
+                raise OSError("Injected receipt publication failure")
+            monkeypatch.setattr(setup, "_receipt", no_receipt)
+        raise RuntimeError("Injected local-audio failure")
+
+    monkeypatch.setattr(setup, "_run", run)
+    monkeypatch.setattr(setup, "HERE", composition.plan["root"] / "tools/install-setup")
+    assert setup.main(["--download", "--with-audio", "--output", str(composition.output)]) == 1
+    output = capsys.readouterr()
+    assert "Resonance is installed" not in output.err
+    assert "Retry only audio setup" not in output.err
+    assert str(bundle / "ResearchLibrary.cmd") not in output.err
+    assert "Local installation failed" in output.err
+    if failure != "receipt-failure":
+        report = json.loads((composition.output / "local-install-receipt.json").read_bytes())
+        assert report["status"] == "FAIL" and report["audio"] == "FAIL"
+        assert report.get("launch_recovery") != "VERIFIED"
+
+
+def test_core_installation_failure_cli_never_claims_application_is_installed(
+        composition, monkeypatch, capsys):
+    composition.control["fail"] = "offline-install"
+    monkeypatch.setattr(setup, "HERE", composition.plan["root"] / "tools/install-setup")
+    assert setup.main(["--download", "--with-audio", "--output", str(composition.output)]) == 1
+    output = capsys.readouterr()
+    report = json.loads((composition.output / "local-install-receipt.json").read_bytes())
+    assert report["status"] == report["installation"] == "FAIL"
+    assert report["audio"] == "NOT_RUN" and "launch_recovery" not in report
+    assert "Resonance is installed" not in output.err
+    assert "Retry only audio setup" not in output.err
+    assert "Local installation failed" in output.err
+
+
 def test_source_change_after_confirmation_stops_before_output(composition):
     (composition.plan["root"] / "application-source.json").write_text("{}")
     with pytest.raises(ValueError):
         setup._install(composition.plan, composition.output)
     assert not composition.output.exists()
+
+
+def test_helper_environment_replaces_hostile_python_encoding_without_relaxing_isolation(monkeypatch):
+    inherited = {
+        "PYTHONUTF8": "0", "PYTHONIOENCODING": "ascii:strict",
+        "PYTHONPATH": "untrusted-python-path", "PYTHONHOME": "untrusted-python-home",
+        "PIP_INDEX_URL": "https://untrusted.invalid/simple", "PIP_TRUSTED_HOST": "untrusted.invalid",
+        "PIP_CONFIG_FILE": "untrusted-pip.ini", "VIRTUAL_ENV": "untrusted-venv",
+        "SSLKEYLOGFILE": "untrusted-keylog.txt",
+        "HTTPS_PROXY": "http://existing-proxy.invalid", "SSL_CERT_FILE": "existing-ca.pem",
+    }
+    for key, value in inherited.items():
+        monkeypatch.setenv(key, value)
+    environment = setup._clean_environment()
+    assert environment["PYTHONUTF8"] == "1"
+    for key in ("PYTHONIOENCODING", "PYTHONPATH", "PYTHONHOME", "PIP_INDEX_URL",
+                "PIP_TRUSTED_HOST", "VIRTUAL_ENV", "SSLKEYLOGFILE"):
+        assert key not in environment
+    assert environment["PIP_NO_INDEX"] == "1"
+    assert environment["PIP_CONFIG_FILE"] == os.devnull
+    assert environment["PYTHONNOUSERSITE"] == environment["PYTHONSAFEPATH"] == "1"
+    assert environment["HTTPS_PROXY"] == inherited["HTTPS_PROXY"]
+    assert environment["SSL_CERT_FILE"] == inherited["SSL_CERT_FILE"]
+    assert {key: os.environ[key] for key in inherited} == inherited
+
+
+def test_owned_helper_nested_python_keeps_unicode_without_forwarded_utf8_flag(tmp_path, monkeypatch):
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+
+    monkeypatch.setenv("PYTHONUTF8", "0")
+    monkeypatch.setenv("PYTHONIOENCODING", "ascii:strict")
+    work = tmp_path / "Резонанс temporary Ω"
+    work.mkdir()
+    monkeypatch.setenv("TEMP", str(work))
+    monkeypatch.setenv("TMP", str(work))
+    monkeypatch.setenv("TMPDIR", str(work))
+
+    class Process:
+        def __init__(self, arguments, **kwargs):
+            self.child = start_owned_process(arguments, **kwargs)
+
+        def wait(self, *, timeout):
+            return self.child.wait(timeout=timeout)
+
+        def close(self):
+            stop_owned_process(self.child)
+
+    nested = """import os, pathlib, sys, tempfile
+assert sys.flags.utf8_mode == 1
+assert 'PYTHONIOENCODING' not in os.environ
+folder = pathlib.Path(tempfile.gettempdir())
+assert folder == pathlib.Path.cwd()
+path = folder / 'Вкладений Ω.txt'
+with path.open('x', encoding='utf-8') as stream:
+    stream.write('Резонанс Ω')
+print(path.read_text(encoding='utf-8'))
+print(path)
+"""
+    # Match ensurepip's child boundary: the parent has -X utf8, its child does not.
+    parent = "import subprocess, sys; subprocess.run([sys.executable, '-c', sys.argv[1]], check=True, timeout=10)"
+    report = {"steps": [], "process_cleanup": "CONFIRMED"}
+    setup._run([sys.executable, "-B", "-X", "utf8", "-s", "-P", "-c", parent, nested],
+               stage="nested-helper", work=work, factory=Process, receipt=report, timeout=20)
+    output = (work / "nested-helper.log").read_bytes().decode("utf-8")
+    assert "Резонанс Ω" in output and str(work / "Вкладений Ω.txt") in output
+    assert (work / "Вкладений Ω.txt").read_text(encoding="utf-8") == "Резонанс Ω"
+    assert report["steps"][0]["status"] == "PASS"
+    assert report["process_cleanup"] == "CONFIRMED" and not setup._RETAINED_PROCESSES
 
 
 def test_uncertain_process_cleanup_is_not_success(tmp_path):

@@ -12,7 +12,7 @@ from .models import SAMPLE_RATES, master_chain, number
 from .master_loudness import correct_master_loudness
 
 
-MASTER_REVISION = 4
+MASTER_REVISION = 5
 
 
 def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
@@ -20,8 +20,9 @@ def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
     """Blend the full processed programme without changing its sample timeline.
 
     Mixing is linear. Only a terminal loudness effect at full wet may receive
-    a bounded, independently measured gain correction. The
-    existing 0.95 safety limiter only reduces peaks beyond its ceiling. Tails
+    a bounded, independently measured gain correction, prioritizing its
+    explicitly selected true-peak ceiling. The existing 0.95 safety limiter
+    only reduces sample peaks beyond its ceiling. Tails
     are deliberately trimmed at the final measured programme boundary.
     """
     check_cancelled(cancelled)

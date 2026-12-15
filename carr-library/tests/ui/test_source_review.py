@@ -390,7 +390,7 @@ def test_successful_review_invalidates_stale_result_labels(pdf_case):
 def fake_wx():
     wx = SimpleNamespace(ID_OK=1, ID_CANCEL=2, ID_YES=3, ID_NO=4, VERTICAL=8,
         HORIZONTAL=16, TE_MULTILINE=32, TE_READONLY=64, EXPAND=128, ALL=256,
-        LEFT=512, RIGHT=1024, EVT_BUTTON='button', EVT_TEXT='text',
+        LEFT=512, RIGHT=1024, TOP=16384, EVT_BUTTON='button', EVT_TEXT='text',
         EVT_CHECKBOX='checkbox', YES_NO=2048, NO_DEFAULT=4096, ICON_WARNING=8192)
     wx.created = []
 
@@ -452,6 +452,48 @@ def test_dialog_accept_still_checks_source_before_returning_confirmation(pdf_cas
     assert reviews(pdf_case) == ()
 
 
+@pytest.mark.parametrize('expected, visible', [
+    ('ґ', 'г'), ('Ґ', 'Г'), ('\u02bc', '\u2019'), ('\u2019', "'"),
+    ('\u2013', '\u2014'), ('\u2014', '-'), ('page ending', 'page end'),
+    ('two  spaces', 'two spaces'),
+])
+def test_review_refuses_changed_or_truncated_displayed_page(expected, visible):
+    wx = fake_wx()
+    preview = 'Page 1\n\n' + expected
+    current = SimpleNamespace(page=SimpleNamespace(
+        preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+    dialog = ReviewDialog(wx, SimpleNamespace(ui_language='uk'), current, Mock())
+    reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Повний вилучений текст сторінки PDF')
+    dialog.reviewer.SetValue('Synthetic reviewer')
+    dialog.confirmed.SetValue(True)
+    dialog._update()
+    assert dialog.record.enabled
+    # Simulate a control returning text different from the unchanged page.
+    reader.SetValue('Page 1\n\n' + visible)
+    dialog._accept()
+    assert dialog.decision is None and dialog.dialog.modal_result == wx.ID_CANCEL
+    assert not dialog.confirmed.GetValue() and not dialog.record.enabled
+    assert dialog.status.focused and 'Попередній перегляд джерела змінився' in dialog.status.GetValue()
+    assert current.page.preview == preview
+
+
+@pytest.mark.parametrize('display_break', ['\r\n', '\n'])
+def test_review_accepts_exact_unchanged_unicode_with_native_line_endings(display_break):
+    wx = fake_wx()
+    preview = 'Page 1\r\nҐрунт ґанок п\u02bcять п\u2019ять – —'
+    current = SimpleNamespace(page=SimpleNamespace(
+        preview=preview, state='unverified', status='Unverified.'), validate=Mock())
+    dialog = ReviewDialog(wx, object(), current, Mock())
+    reader = next(c for c in wx.created if getattr(c, 'name', '') == 'Full extracted PDF page text')
+    reader.SetValue(preview.replace('\r\n', display_break))
+    dialog.reviewer.SetValue('Synthetic reviewer')
+    dialog.confirmed.SetValue(True)
+    dialog._accept()
+    assert dialog.decision == 'Synthetic reviewer' and dialog.dialog.modal_result == wx.ID_OK
+    current.validate.assert_called_once_with()
+    assert current.page.preview == preview
+
+
 def test_opening_new_viewing_copy_resets_previous_confirmation(pdf_case):
     wx = fake_wx()
     wx.LaunchDefaultApplication = Mock(return_value=True)
@@ -494,3 +536,71 @@ def test_native_revocation_action_can_withdraw_after_original_disappears(pdf_cas
     assert reviews(pdf_case) == (('Synthetic reviewer', 0),)
     panel.model.clear.assert_called_once()
     assert 'revoked' in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('scenario', ['partial', 'retry', 'reentry', 'cancel', 'normal'])
+def test_pdf_review_modal_settlement_preserves_explicit_reviewer(pdf_case, language, scenario):
+    """The actual review command must not queue an unacknowledged decision."""
+    frame, _panel = frame_for(pdf_case)
+    frame.ui_language = language
+    wx = fake_wx()
+    retained = pdf_case.app.assets.resolve(pdf_case.imported['asset'])
+    original = retained.read_bytes()
+    first = 'First reviewer' if language == 'en' else 'Перший рецензент'
+    retry = 'Explicit retry reviewer' if language == 'en' else 'Рецензент повторної спроби'
+    alternate = 'Unaccepted nested reviewer' if language == 'en' else 'Непідтверджений рецензент'
+    end_calls = []
+    opened = []
+
+    def factory(toolkit, parent, current, guard):
+        modal = ReviewDialog(toolkit, parent, current, guard)
+        opened.append(modal)
+        modal.reviewer.SetValue(first)
+        modal.confirmed.SetValue(True)
+        modal._update()
+        assert modal.record.enabled
+
+        def end_modal(code):
+            end_calls.append(code)
+            # A native failure can occur after setting the return code.
+            modal.dialog.modal_result = code
+            if scenario in ('partial', 'retry', 'cancel') and len(end_calls) == 1:
+                raise RuntimeError('Native dismissal failed')
+            if scenario == 'reentry' and len(end_calls) == 1:
+                modal.reviewer.SetValue(alternate)
+                modal._accept()
+
+        def show_modal():
+            modal._accept()
+            if scenario == 'retry':
+                assert modal.status.focused
+                modal.reviewer.SetValue(retry)
+                modal._accept()
+            if scenario == 'cancel':
+                return wx.ID_CANCEL
+            return modal.dialog.modal_result
+
+        modal.dialog.EndModal = end_modal
+        modal.dialog.ShowModal = show_modal
+        return modal
+
+    SourceReviewActions(frame, wx, dialog_factory=factory).review()
+    modal, = opened
+    assert modal.dialog.destroyed
+    assert retained.read_bytes() == original == pdf_case.source.read_bytes()
+    assert reviews(pdf_case) == ()
+    if scenario in ('partial', 'cancel'):
+        frame.run_job.assert_not_called()
+        assert modal.decision is None
+        assert modal.status.focused
+        assert end_calls == [wx.ID_OK]
+    else:
+        expected = retry if scenario == 'retry' else first
+        frame.run_job.assert_called_once()
+        assert end_calls == [wx.ID_OK] * (2 if scenario == 'retry' else 1)
+        assert modal.decision == expected
+        _, operation, finished = frame.run_job.call_args.args
+        finished(operation())
+        assert reviews(pdf_case) == ((expected, 1),)
+        assert retained.read_bytes() == original == pdf_case.source.read_bytes()

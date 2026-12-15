@@ -64,8 +64,11 @@ class DryMonitor:
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled while opening an output.')
             self.device = device
-        except BaseException:
-            self.close()
+        except BaseException as opening_error:
+            try:
+                self.close()
+            except Exception as cleanup_error:
+                raise opening_error from cleanup_error
             raise
 
     def poll(self):
@@ -109,10 +112,12 @@ class DryMonitor:
         self.started = False
 
 
-def _capture_header(stream, sample_rate, channels):
+def _capture_header(stream, sample_rate, channels, cancelled=lambda: False):
     """Inspect a bounded, still-growing RIFF header written by our owned child."""
     stream.seek(0)
     data = stream.read(_MAX_HEADER_BYTES)
+    if cancelled():
+        raise AudioCancelled('Monitoring cancelled.')
     if len(data) < 12:
         return None
     if data[:4] != b'RIFF' or data[8:12] != b'WAVE':
@@ -126,9 +131,9 @@ def _capture_header(stream, sample_rate, channels):
         if name == b'data':
             if not format_seen:
                 raise AudioError('The monitoring capture has no preceding PCM format.')
+            if size != 0xffffffff and size % (channels * 2):
+                raise AudioError('The monitoring capture declares an incomplete PCM frame.')
             return offset, size
-        if size == 0xffffffff:
-            return None  # Our writer has not yet finalized this non-data header.
         # A non-data chunk must leave room for the next eight-byte header.
         # Otherwise even a growing capture can never expose its data header.
         if offset + size + (size & 1) + 8 > _MAX_HEADER_BYTES:
@@ -195,14 +200,17 @@ class RecordingMonitorTap:
                     raise AudioError('The private recording changed while monitoring opened it.')
                 if cancelled():
                     raise AudioCancelled('Monitoring cancelled.')
-            except BaseException:
-                self.close()
+            except BaseException as opening_error:
+                try:
+                    self.close()
+                except Exception as cleanup_error:
+                    raise opening_error from cleanup_error
                 raise
             self.identity = (before.st_dev, before.st_ino)
         opened = self._same()
         if cancelled():
             raise AudioCancelled('Monitoring cancelled.')
-        header = _capture_header(self.stream, self.sample_rate, self.channels)
+        header = _capture_header(self.stream, self.sample_rate, self.channels, cancelled)
         if cancelled():
             raise AudioCancelled('Monitoring cancelled.')
         if header is None:
@@ -228,7 +236,19 @@ class RecordingMonitorTap:
             if cancelled():
                 raise AudioCancelled('Monitoring cancelled.')
             count = min(remaining, block_frames)
-            data = self.stream.read(count * width)
+            try:
+                data = self.stream.read(count * width)
+            except OSError as read_error:
+                if cancelled():
+                    cancellation = AudioCancelled('Monitoring cancelled.')
+                    cancellation.add_note(
+                        'The private recording PCM read also failed: '
+                        + type(read_error).__name__
+                    )
+                    raise cancellation from read_error
+                raise
+            if cancelled():
+                raise AudioCancelled('Monitoring cancelled.')
             if len(data) != count * width:
                 raise AudioError('The private recording changed while monitoring a PCM block.')
             self._same()

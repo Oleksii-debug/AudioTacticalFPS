@@ -185,3 +185,105 @@ def test_normal_inventory_and_scope(tmp_path, monkeypatch):
     assert store.saved(workspace='w') == (value,)
     assert store.saved(workspace='other') == ()
     assert store.saved(workspace='w', batches=True) == (value,)
+
+
+@pytest.mark.parametrize('phase,signal', [
+    (phase, signal)
+    for phase in ('inventory', 'load', 'existing-sync', 'new-sync', 'after-publish')
+    for signal in ('stop', 'guard')
+] + [('existing-success', 'stop'), ('new-success', 'stop'), ('stat', 'stop')])
+def test_review_save_retry_and_staging_boundaries(tmp_path, monkeypatch, phase, signal):
+    stop = Stop()
+    reads, stages, stats = [], [], []
+
+    class Plan:
+        id = 'a' * 32
+        fingerprint = 'b' * 64
+        def to_dict(self):
+            return {}
+
+    @contextmanager
+    def lock(*args, **kwargs):
+        yield
+
+    monkeypatch.setattr(m, 'BookPlan', Plan)
+    monkeypatch.setattr(m, 'exclusive_writer', lock)
+    monkeypatch.setattr(m, 'project_lock', lock)
+    store = m.BookStore(tmp_path)
+    path = store.path(Plan.id, 'plans')
+    existing = phase not in ('new-sync', 'new-success', 'after-publish', 'stat')
+    if existing:
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b'original')
+
+    def trigger(where):
+        if where == phase:
+            stop.value = True
+
+    def cancelled():
+        return stop.value and signal == 'stop'
+
+    def guard():
+        if stop.value and signal == 'guard':
+            raise ValueError('stale guard')
+
+    class Entry:
+        def stat(self):
+            stats.append(True)
+            trigger('stat')
+            return SimpleNamespace(st_size=1)
+
+    def inventory(*args, **kwargs):
+        trigger('inventory')
+        if phase == 'stat':
+            return (Entry(), Entry())
+        return (path,) if existing else ()
+
+    def load(*args):
+        reads.append(True)
+        trigger('load')
+        return Plan()
+
+    def sync(directory):
+        if directory == path.parent:
+            trigger('existing-sync')
+        if directory == store.root:
+            trigger('new-sync')
+
+    real_temporary = m.NamedTemporaryFile
+    def temporary(*args, **kwargs):
+        stages.append(True)
+        return real_temporary(*args, **kwargs)
+
+    def publish(source, target, *, cancelled):
+        if cancelled():
+            raise InterruptedError('Stop before publication')
+        source.rename(target)
+        trigger('after-publish')
+
+    monkeypatch.setattr(m, 'state_paths', inventory)
+    monkeypatch.setattr(store, 'load', load)
+    monkeypatch.setattr(m, '_sync_directory', sync)
+    monkeypatch.setattr(m, 'NamedTemporaryFile', temporary)
+    monkeypatch.setattr(m, 'publish_noreplace', publish)
+    plan = Plan()
+    if phase.endswith('success') or phase == 'after-publish':
+        assert store.save(plan, cancelled=cancelled, guard=guard) is plan
+        assert path.exists()
+    else:
+        with pytest.raises(InterruptedError if signal == 'stop' else ValueError):
+            store.save(plan, cancelled=cancelled, guard=guard)
+    if existing:
+        assert path.read_bytes() == b'original'
+        assert not stages
+    if phase == 'inventory' and signal == 'stop':
+        assert not reads
+    if phase == 'new-sync':
+        assert not path.exists()
+        if signal == 'stop':
+            assert not stages
+    if phase == 'stat':
+        assert stats == [True]
+        assert not stages
+        assert not path.exists()
+    assert not list(path.parent.glob('.book-write-*'))

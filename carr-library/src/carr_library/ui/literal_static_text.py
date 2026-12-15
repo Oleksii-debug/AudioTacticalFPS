@@ -124,8 +124,8 @@ def set_literal_static_text(label, text):
     label.SetLabelText(text)
     if sys.platform != "win32":
         return
-    # An actual wx control necessarily comes from an already loaded wx module.
-    # Portable control doubles must not import the optional desktop dependency.
+    # An actual wx control already requires the wx module to be loaded.
+    # Headless source tests and portable controls must not import optional wx.
     wx = sys.modules.get("wx")
     static_type = getattr(wx, "StaticText", None)
     if (getattr(wx, "Platform", None) == "__WXMSW__"

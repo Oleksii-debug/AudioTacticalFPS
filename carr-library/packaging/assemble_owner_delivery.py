@@ -1,8 +1,10 @@
 """Compose existing builders into the owner-local installation base.
 
-Run only on an explicit Windows build host. The transferred base excludes the
-supplemental Microsoft runtime and FFmpeg; SetupOnThisPC prepares them locally.
-The completed local installation is never passed to the delivery archiver.
+Run only after build authorization on an explicit Windows build host.
+The local-only route obtains the locked dependencies on the owner's PC and
+creates a non-transferable base. SetupOnThisPC prepares native/audio inputs
+locally. A local base is never a delivery archive or redistribution clearance.
+The transfer route retains the independent archive admission gate.
 """
 from __future__ import annotations
 
@@ -55,9 +57,76 @@ def extract_toolchain(archive: Path, target: Path, expected: dict):
             packed.extractall(target)
 
 
-def assemble(work: Path, commit: str):
+def _admit_base(base, commit, *, local_only):
+    """Reuse the same manifest, payload and owner-local setup admission.
+
+    Local assembly is not transfer. Actual delivery/update publication still
+    independently invokes the fail-closed redistribution gate.
+    """
+    delivery = load("owner_delivery", HERE / "create_delivery.py")
+    manifest_raw = (base / "bundle-manifest.json").read_bytes()
+    manifest = delivery._manifest(manifest_raw, commit)
+    if not local_only:
+        delivery._require_transferable_runtime_inventory(manifest)
+    delivery._trusted_verify(base, manifest_bytes=manifest_raw)
+    delivery._require_owner_local_setup(manifest)
+
+
+def _local_preflight(work: Path, commit: str) -> Path:
+    """Refuse an accidental dirty/mismatched owner checkout before acquiring inputs."""
+    if not isinstance(commit, str) or len(commit) != 40 or any(
+            character not in "0123456789abcdef" for character in commit):
+        raise ValueError("Select the exact approved 40-character source commit.")
+    actual = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
+    if actual != commit:
+        raise ValueError("The checkout must match the selected exact source commit.")
+    repository = Path(subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], cwd=ROOT, text=True,
+        encoding="utf-8").rstrip("\r\n")).resolve(strict=True)
+    if work.is_symlink():
+        raise ValueError("Choose a new non-link build directory outside the checkout.")
+    destination = work.resolve()
+    if destination == repository or repository in destination.parents:
+        raise ValueError("Choose a new build directory outside the checkout.")
+    if subprocess.check_output(
+            ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all",
+             "--ignore-submodules=none", "--ignored=matching"], cwd=ROOT):
+        raise ValueError("Use a clean checkout: tracked changes, untracked or ignored files remain.")
+    return destination
+
+
+def _require_transferable_planned_profile():
+    """Reject the actual sealed lock before any acquisition or package creation.
+
+    This early negative gate does not certify a different lock as transferable.
+    The completed manifest must still pass independent admission.
+    The existing private assembler and final owner base use this same lock.
+    """
+    builder = load("owner_delivery_lock", HERE / "build_windows_bundle.py")
+    pins = builder.read_lock(HERE / "windows-semantic-cp311.lock")
+    delivery = load("owner_delivery_rights", HERE / "create_delivery.py")
+    delivery._require_transferable_wheel_projects(pins)
+
+
+def assemble(work: Path, commit: str, *, local_only=False, defer_dependencies=False):
+    if type(local_only) is not bool:
+        raise ValueError("Explicit local-only mode must be a boolean.")
+    if type(defer_dependencies) is not bool:
+        raise ValueError("Explicit deferred-dependency mode must be a boolean.")
+    if local_only and defer_dependencies:
+        raise ValueError("Choose either local-only assembly or the deferred-dependency bootstrap.")
+    if local_only and (os.environ.get("GITHUB_ACTIONS") or os.environ.get("CI")):
+        raise RuntimeError("Local-only assembly must run on the owner's PC, not CI.")
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
+    if local_only:
+        work = _local_preflight(work, commit)
+    elif defer_dependencies:
+        deferred = load("owner_deferred_delivery", HERE / "create_deferred_delivery.py")
+        deferred.require_profile()
+    else:
+        _require_transferable_planned_profile()
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()
@@ -119,7 +188,8 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     spelling_wheel = spelling / repacker.OUTPUT_NAME
     repacker.repack(upstream, spelling_wheel)
 
-    base = work / "transfer-base"
+    base = work / ("local-only-base" if local_only else
+                   "deferred-local-base" if defer_dependencies else "transfer-base")
     existing.tool("build_windows_bundle.py", "--wheel", wheels[0],
                   "--wheelhouse", inputs / "wheelhouse", "--lock", HERE / "windows-semantic-cp311.lock",
                   "--sbom", HERE / "windows-semantic-sbom.cdx.json",
@@ -128,13 +198,19 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
                   "--ocr-dir", inputs / "ocr", "--ocr-source-archive", inputs / "ocr-corresponding-source.tar",
                   "--launcher-dir", launcher, "--spellcheck-wheel", spelling_wheel,
                   "--source-commit", commit, "--output", base)
-    delivery = load("owner_delivery", HERE / "create_delivery.py")
-    manifest_raw = (base / "bundle-manifest.json").read_bytes()
-    manifest = delivery._manifest(manifest_raw, commit)
-    delivery._require_transferable_runtime_inventory(manifest)
-    delivery._trusted_verify(base, manifest_bytes=manifest_raw)
-    delivery._require_owner_local_setup(manifest)
-    receipt = {"schema": 1, "status": "ASSEMBLED_NOT_QUALIFIED", "source_commit": commit,
+    if defer_dependencies:
+        # This complete intermediate is local build material, never a transfer
+        # input. The separate builder physically omits the two reviewed wheels
+        # and reuses the unchanged redistribution gate for all retained bytes.
+        deferred.validate_base(base, commit)
+    else:
+        _admit_base(base, commit, local_only=local_only)
+    receipt = {"schema": 1,
+               "status": ("LOCAL_ONLY_ASSEMBLED_NOT_QUALIFIED" if local_only else
+                          "ASSEMBLED_NOT_QUALIFIED"),
+               "distribution": ("PROHIBITED_LOCAL_ONLY" if local_only else
+                                "DEFERRED_BOOTSTRAP_REQUIRED" if defer_dependencies else "TRANSFER_GATE_PASSED"),
+               "source_commit": commit,
                "bundle": str(base), "manifest_sha256": existing.digest(base / "bundle-manifest.json"),
                "installation_route": "owner-local", "setup_entrypoint": "SetupOnThisPC.cmd",
                "source_wheel": str(wheels[0]), "local_native_runtime": "NOT_TRANSFERRED",
@@ -147,8 +223,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--local-only", action="store_true",
+                        help="After build authorization, acquire and assemble on the owner's PC only; never transfer the resulting bundle.")
+    parser.add_argument("--defer-dependencies", action="store_true",
+                        help="Build a local intermediate for create_deferred_delivery.py; never transfer the complete intermediate.")
     args = parser.parse_args(argv)
-    print(json.dumps(assemble(args.work, args.source_commit), sort_keys=True))
+    options = dict(local_only=args.local_only)
+    if args.defer_dependencies:
+        options["defer_dependencies"] = True
+    print(json.dumps(assemble(args.work, args.source_commit, **options), sort_keys=True))
 
 
 if __name__ == "__main__":

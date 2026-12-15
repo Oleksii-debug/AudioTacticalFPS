@@ -232,7 +232,7 @@ class Tests(unittest.TestCase):
         children = self.f.host.children
         self.assertEqual(children[:3], [self.f.citation_credit, self.f.scope_caption, self.f.choice])
         self.assertEqual([child for child in children if child not in
-                          (self.f.citation_credit, self.f.scope_caption)],
+                          (self.f.citation_credit, self.f.scope_caption, self.f.status_caption)],
                          [self.f.choice, *(button for button, _ in self.f._shell_buttons), self.f.status])
         self.f.choice.SetSelection(1)
         self.f.choice.SetFocus()
@@ -247,6 +247,26 @@ class Tests(unittest.TestCase):
                 self.assertEqual(self.f.choice.GetSelection(), 1)
                 self.assertTrue(self.f.choice.focused)
                 self.assertEqual(self.f.scopes, [('a', 't'), ('b', 't'), ('b', None)])
+
+    def test_native_status_label_is_adjacent_and_language_switch_keeps_external_result_and_focus(self):
+        children = self.f.host.children
+        self.assertIs(children[children.index(self.f.status) - 1], self.f.status_caption)
+        self.assertEqual(self.f.status_caption.label, self.f.status.name)
+        value = 'Literal {result} & Україна — C:/exports/Copy.json'
+        self.f.status.SetValue(value)
+        self.f.status.SetFocus()
+        self.f.choice.SetSelection(1)
+        before = tuple(self.f.scopes)
+        for language, caption in (('uk', 'Стан операцій бібліотеки'), ('en', 'Library operation status')):
+            with self.subTest(language=language):
+                self.switch(language)
+                self.assertEqual(self.f.status_caption.label, caption)
+                self.assertEqual(self.f.status.name, caption)
+                self.assertEqual(self.f.status.GetValue(), value)
+                self.assertTrue(self.f.status.focused)
+                self.assertFalse(self.f.status_caption.focused)
+                self.assertEqual(self.f.choice.GetSelection(), 1)
+                self.assertEqual(tuple(self.f.scopes), before)
 
     def test_locale_round_trip_preserves_identity_and_focus(self):
         self.open(0)
@@ -366,6 +386,89 @@ class Tests(unittest.TestCase):
         self.assertTrue(self.f.choice.items[2].startswith(self.scopes[2][2]))
         self.f.open_selected()
         self.assertEqual(self.f.active, ('a', 'none'))
+
+
+    def test_refresh_preserves_pending_scope_identity_across_reorder(self):
+        for language in ('en', 'uk'):
+            with self.subTest(language=language):
+                self.setUp()
+                self.switch(language)
+                self.open(0)
+                book = self.f.book
+                note = self.f.evidence.note
+                note.SetValue('Незбережений draft')
+                self.f.choice.SetSelection(1)
+                self.f.choice.SetFocus()
+                self.scopes[:] = [self.scopes[2], self.scopes[0], self.scopes[1]]
+                self.f.refresh_scopes()
+                self.assertEqual(self.f.choice.GetSelection(), 2)
+                self.assertEqual(self.f.scopes[2], ('b', 't'))
+                self.assertEqual(self.f.active, ('a', 't'))
+                self.assertIs(self.f.book, book)
+                self.assertEqual(note.GetValue(), 'Незбережений draft')
+                self.assertTrue(self.f.choice.focused)
+                self.assertFalse(book.destroyed)
+
+    def test_refresh_unchanged_does_not_replace_native_choices(self):
+        for language in ('en', 'uk'):
+            with self.subTest(language=language):
+                self.setUp()
+                self.switch(language)
+                choice = self.f.choice
+                choice.SetSelection(2)
+                choice.SetFocus()
+                with patch.object(choice, 'Clear', wraps=choice.Clear) as clear, \
+                        patch.object(choice, 'Append', wraps=choice.Append) as append, \
+                        patch.object(choice, 'SetSelection', wraps=choice.SetSelection) as select:
+                    self.f.refresh_scopes()
+                    clear.assert_not_called()
+                    append.assert_not_called()
+                    select.assert_not_called()
+                self.assertEqual(choice.GetSelection(), 2)
+                self.assertTrue(choice.focused)
+
+    def test_refresh_revoked_pending_scope_never_selects_another(self):
+        for language, status in (('en', 'Choose a library or topic first.'),
+                                 ('uk', 'Спочатку виберіть бібліотеку або тему.')):
+            with self.subTest(language=language):
+                self.setUp()
+                self.switch(language)
+                self.open(0)
+                book = self.f.book
+                self.f.choice.SetSelection(1)
+                self.scopes.pop(1)
+                self.f.refresh_scopes()
+                self.assertEqual(self.f.choice.GetSelection(), -1)
+                with patch.object(self.f, 'bind_scope', side_effect=AssertionError('unexpected scope opening')) as bind:
+                    self.f.open_selected()
+                    bind.assert_not_called()
+                self.assertEqual(self.f.status.value, status)
+                self.assertEqual(self.f.active, ('a', 't'))
+                self.assertIs(self.f.book, book)
+
+    def test_refresh_revoked_active_scope_remains_fail_closed(self):
+        for language in ('en', 'uk'):
+            with self.subTest(language=language):
+                self.setUp()
+                self.switch(language)
+                self.open(0)
+                book = self.f.book
+                self.scopes.pop(0)
+                self.f.refresh_scopes()
+                self.assertTrue(book.destroyed)
+                self.assertIsNone(self.f.active)
+                self.assertEqual(self.f.choice.GetSelection(), -1)
+                self.f.refresh_scopes()
+                self.assertEqual(self.f.choice.GetSelection(), -1)
+
+    def test_refresh_first_admitted_scope_keeps_existing_startup_default(self):
+        self.assertEqual(self.f.choice.GetSelection(), 0)
+        self.scopes.clear()
+        self.f.refresh_scopes()
+        self.assertEqual(self.f.choice.GetSelection(), -1)
+        self.scopes.append(('a', None, 'Library'))
+        self.f.refresh_scopes()
+        self.assertEqual(self.f.choice.GetSelection(), 0)
 
 
 if __name__ == '__main__':

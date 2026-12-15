@@ -585,3 +585,293 @@ def test_held_receipt_keeps_strict_json_and_size_admission(completed, damage, ma
     with pytest.raises(ValueError, match=match):
         service.verify(job.name)
     assert (job / 'job.json').read_bytes() == before
+
+
+@pytest.mark.parametrize('damage', ['audio', 'manifest', 'foreign-file'])
+def test_export_rechecks_complete_stage_after_last_observer(completed, tmp_path, damage):
+    service, job, _, hashed, _ = completed
+    destination = tmp_path / 'експорт'
+    before = {path: path.read_bytes() for path in job.rglob('*') if path.is_file()}
+    changed = []
+
+    def cancelled():
+        if changed:
+            return False
+        stage = next(iter(tmp_path.glob('.media-export-*')), None)
+        if stage is None:
+            return False
+        audio = next((p for p in hashed if p.parent == stage
+                      and p.name != 'media-export.json'), None)
+        if damage == 'manifest':
+            path = stage / 'media-export.json'
+            if not path.exists():
+                return False
+        elif audio is None:
+            return False
+        elif damage == 'foreign-file':
+            path = stage / 'unregistered.txt'
+            path.write_bytes(b'foreign')
+            changed.append(path)
+            return False
+        else:
+            path = audio
+        raw = path.read_bytes()
+        path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.export(job.name, destination, cancelled=cancelled)
+    assert len(changed) == 1
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.media-export-*'))
+    assert {path: path.read_bytes() for path in before} == before
+
+
+def test_export_stage_replacement_is_not_deleted(completed, tmp_path):
+    service, job, _, hashed, _ = completed
+    destination = tmp_path / 'export'
+    moved = tmp_path / 'displaced'
+    replacement = []
+
+    def cancelled():
+        if replacement:
+            return False
+        stage = next(iter(tmp_path.glob('.media-export-*')), None)
+        if stage is not None and (stage / 'media-export.json').exists():
+            stage.rename(moved)
+            stage.mkdir()
+            marker = stage / 'foreign.txt'
+            marker.write_bytes(b'preserve')
+            replacement.append(marker)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.export(job.name, destination, cancelled=cancelled)
+    assert len(replacement) == 1 and replacement[0].read_bytes() == b'preserve'
+    assert moved.is_dir() and not destination.exists()
+
+
+@pytest.mark.parametrize('stop_at_fence', [False, True])
+def test_export_uses_pure_stop_after_final_observer(completed, tmp_path, monkeypatch, stop_at_fence):
+    service, job, _, _, _ = completed
+    destination = tmp_path / 'export'
+    stop = Event()
+    fence = []
+    original = conversion._recheck_results
+
+    def observer():
+        assert not fence, 'Mutation-capable observer called after export byte fence'
+        return False
+
+    def sweep(files, directories, **options):
+        if any(path.name.startswith('.media-export-') for path in directories):
+            fence.append(True)
+            if stop_at_fence:
+                stop.set()
+        return original(files, directories, **options)
+
+    monkeypatch.setattr(conversion, '_recheck_results', sweep)
+    if stop_at_fence:
+        with pytest.raises(InterruptedError):
+            service.export(job.name, destination, cancelled=observer, content_cancelled=stop.is_set)
+        assert not destination.exists()
+    else:
+        assert service.export(job.name, destination, cancelled=observer,
+                              content_cancelled=stop.is_set) == destination
+        manifest = json.loads((destination / 'media-export.json').read_text(encoding='utf-8'))
+        assert len(manifest['outputs']) == 3
+        assert {p.name for p in destination.iterdir()} == {
+            'media-export.json', *(row['output']['path'] for row in manifest['outputs'])}
+        for row in manifest['outputs']:
+            output = row['output']
+            raw = (destination / output['path']).read_bytes()
+            assert len(raw) == output['bytes']
+            assert sha256(raw).hexdigest() == output['sha256']
+    assert fence == [True]
+    assert not list(tmp_path.glob('.media-export-*'))
+
+
+@pytest.mark.parametrize('boundary', ['pre-stop', 'empty-stat-stop', 'valid-stat-stop',
+    'empty-read-stop', 'empty-read', 'read-stop', 'read-error', 'normal'])
+def test_res08_worker_hash_honors_stop_before_classification(tmp_path, monkeypatch, boundary):
+    from carr_library.audio import media_worker as worker
+
+    path = tmp_path / 'Контроль Ω.media'
+    payload = b'' if boundary == 'empty-stat-stop' else b'AB' * (1024**2 + 17)
+    path.write_bytes(payload)
+    stopped = Event()
+    if boundary == 'pre-stop':
+        stopped.set()
+    fault = OSError('Controlled primary media read failure')
+    calls = []
+    with path.open('rb') as raw:
+        descriptor = raw.fileno()
+        original_stat = os.fstat
+
+        class Reader:
+            def fileno(self):
+                calls.append('fileno')
+                return descriptor
+
+            def read(self, size):
+                calls.append('read')
+                data = raw.read(size)
+                if boundary in ('empty-read-stop', 'read-stop', 'read-error'):
+                    stopped.set()
+                if boundary == 'read-error':
+                    raise fault
+                if boundary in ('empty-read-stop', 'empty-read'):
+                    return b''
+                return data
+
+        def observe_stat(fd):
+            value = original_stat(fd)
+            if fd == descriptor:
+                calls.append('stat')
+                if boundary in ('empty-stat-stop', 'valid-stat-stop'):
+                    stopped.set()
+            return value
+
+        with monkeypatch.context() as patch:
+            patch.setattr(worker.os, 'fstat', observe_stat)
+            if boundary.endswith('stop'):
+                with pytest.raises(InterruptedError):
+                    worker.stream_hash(Reader(), stopped.is_set)
+            elif boundary == 'empty-read':
+                with pytest.raises(ValueError, match='truncated'):
+                    worker.stream_hash(Reader(), stopped.is_set)
+            elif boundary == 'read-error':
+                with pytest.raises(OSError) as caught:
+                    worker.stream_hash(Reader(), stopped.is_set)
+                assert caught.value is fault
+            else:
+                assert worker.stream_hash(Reader(), stopped.is_set) == sha256(payload).hexdigest()
+        if boundary == 'pre-stop':
+            assert calls == []
+        elif boundary in ('empty-stat-stop', 'valid-stat-stop'):
+            assert calls == ['fileno', 'stat']
+        elif boundary != 'normal':
+            assert calls == ['fileno', 'stat', 'read']
+        else:
+            assert calls == ['fileno', 'stat', 'read', 'read', 'read']
+        raw.seek(0)
+        assert raw.read() == payload
+    assert path.read_bytes() == payload
+
+
+@pytest.mark.parametrize('fault', ['empty-read-stop', 'empty-read', 'read-error'])
+def test_res08_retained_hash_stop_survives_reopen(tmp_path, monkeypatch, fault):
+    import struct
+    import wave
+    from carr_library.application import LibraryApp
+    from carr_library.audio import media_worker as worker
+    from carr_library.audio.media_types import ConversionAllowance, ConversionPreset, MediaChoice
+    from carr_library.audio.runtime import resolve_ffmpeg
+    from carr_library.operations.broker import ResourceBroker
+    from carr_library.operations.models import ResourceLimits
+
+    app = LibraryApp(tmp_path / 'Бібліотека Ω')
+    app.create_workspace('Synthetic media hash recovery')
+    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(cpu_slots=2,
+        memory_bytes=1024**3, disk_bytes=256 * 1024**2, min_free_disk_bytes=0))
+    ffmpeg = resolve_ffmpeg()
+    assert ffmpeg is not None
+    service = conversion.MediaConversionService(app.root, ffmpeg=ffmpeg, broker=broker)
+    inputs = [tmp_path / 'Перший Ω.wav', tmp_path / 'Другий Ω.wav']
+    for path, value in zip(inputs, (1000, 3000)):
+        with wave.open(str(path), 'wb') as out:
+            out.setparams((1, 2, 24000, 0, 'NONE', ''))
+            out.writeframes(struct.pack('<h', value) * 4800)
+    originals = [p.read_bytes() for p in inputs]
+    preset = ConversionPreset(sample_rate=24000, channels=1)
+    job_id = service.prepare([MediaChoice(i, i.streams[0].index, preset)
+        for i in service.inspect(inputs)], allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
+    job = service.root / job_id
+    retained = [job / row['retained'] for row in service.definition(job_id)['inputs']]
+    definition = (job / 'definition.json').read_bytes()
+    stopped, observed = Event(), []
+    primary = OSError('Controlled primary media read failure')
+    native_reader, native_convert, native_run = worker.verified_reader, worker.convert_item, worker._run
+    active, encoded, processes = [], [], []
+
+    class Reader:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            self.stream.read(size)
+            observed.append(size)
+            if fault == 'empty-read-stop':
+                stopped.set()
+            if fault == 'read-error':
+                raise primary
+            return b''
+
+    @contextmanager
+    def reader(path, **options):
+        with native_reader(path, **options) as stream:
+            yield Reader(stream) if Path(path) == retained[1] else stream
+
+    def convert(job_path, definition, row, *args, **kwargs):
+        active.append(row['index'])
+        try:
+            result = native_convert(job_path, definition, row, *args, **kwargs)
+            encoded.append(row['index'])
+            return result
+        finally:
+            active.pop()
+
+    def run(*args, **kwargs):
+        processes.extend(active)
+        return native_run(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, 'verified_reader', reader)
+        patch.setattr(worker, 'convert_item', convert)
+        patch.setattr(worker, '_run', run)
+        with pytest.raises(Exception) as caught:
+            service.run(job_id, cancelled=stopped.is_set)
+    error = caught.value
+    result = service.verify(job_id)
+    assert result['completed'] == 1 and not (job / 'results/000002').exists()
+    assert observed == [len(originals[1])] and encoded == [1] and 2 not in processes
+    first_dir = job / 'results/000001'
+    first_audio = first_dir / result['outputs'][0]['path']
+    first_bytes, first_receipt = first_audio.read_bytes(), (first_dir / 'receipt.json').read_bytes()
+    assert broker.snapshot()['leases'] == []
+    assert not list(job.glob('.work-*'))
+    del app, service
+    reopened_app = LibraryApp(job.parent.parent)
+    reopened = conversion.MediaConversionService(reopened_app.root, ffmpeg=ffmpeg, broker=broker)
+    assert reopened.verify(job_id) == result
+    resumed = []
+
+    def resume(job_path, definition, row, *args, **kwargs):
+        resumed.append(row['index'])
+        return native_convert(job_path, definition, row, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, 'convert_item', resume)
+        assert reopened.run(job_id)['completed'] == 2
+    final = reopened.verify(job_id)
+    assert resumed == [2] and final['status'] == 'complete'
+    assert first_audio.read_bytes() == first_bytes
+    assert (first_dir / 'receipt.json').read_bytes() == first_receipt
+    assert (job / 'definition.json').read_bytes() == definition
+    assert [p.read_bytes() for p in inputs] == [p.read_bytes() for p in retained] == originals
+    destination = reopened.export(job_id, tmp_path / 'Готовий Ω експорт')
+    for row in final['outputs']:
+        assert sha256((destination / row['path']).read_bytes()).hexdigest() == row['sha256']
+    assert broker.snapshot()['leases'] == []
+    # Classify the original failure only after proving durable recovery.
+    if fault == 'empty-read-stop':
+        assert isinstance(error, InterruptedError) and result['status'] == 'cancelled'
+    elif fault == 'empty-read':
+        assert isinstance(error, ValueError) and 'truncated' in str(error)
+        assert result['status'] == 'failed'
+    else:
+        assert error is primary and result['status'] == 'failed'

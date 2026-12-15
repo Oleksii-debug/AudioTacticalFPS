@@ -1,0 +1,1406 @@
+{
+  "schema": "independent-research-claim-review/1",
+  "source_commit": "7ac6ecfae8117b86adb05da9df8b6c996070bf21",
+  "workflow_run": 48323526968,
+  "job_id": 148372260149,
+  "artifact_id": 16296258809,
+  "artifact_sha256": "97f32b9586e544889c7ec19f55e5c0195840c351c50e71e9a580230fb88e1eb0",
+  "service_sha256": "d1045ae012f603374e8fc498834d05818583956ad9c2f378ccee9dc6c956fba8",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "cohort_opened_only_after_inference_completed": true,
+  "model_calls_made_by_reviewer": 0,
+  "verdict": "FAIL_REGRESSION_SUMMARY_PROCEDURE",
+  "untouched_cases_pass": 10,
+  "regression_cases_pass": 9,
+  "regression_cases_fail": 1,
+  "actual_model_calls": 20,
+  "claims_reviewed": 20,
+  "supported_claims": 19,
+  "justified_abstentions": 8,
+  "source_anchors_independently_recomputed": 28,
+  "durable_receipts": "All20 actual drafts saved and freshly reopened; both cohort backup/restore reports PASS without further model calls. The exact qualification helper source was inspected; artifact excludes database/backup bytes, so their assertions were not re-executed by this reviewer.",
+  "observations": [
+    "Regression10 claim2 changes the sensor-verification procedure to nonsensical звернення показів; correct27-day interval and correct citation do not satisfy the frozen two-procedure preservation criterion.",
+    "Untouched09 has redundant correct E1/E2 source tags in generated prose; factual attribution remains correct.",
+    "Three English abstention explanations vary from the requested template, remain in English, and faithfully explain absent evidence; exact-template equality is recorded but not a frozen acceptance criterion.",
+    "Earlier failed outputs remain historical evidence. No prompt, labels, policy, source, output or model run was modified or repeated."
+  ],
+  "cases": [
+    {
+      "cohort": "regression",
+      "case_number": 1,
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "mode": "answer",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "alder-protocol",
+          "title": "Alder prototype trial protocol, edition 1",
+          "quote": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "0cba9bb1b3de136786ba319ca2c520bca2b6c0dddcd192605ccc074232f973a4",
+      "input_sha256": "7ae7d374ff3cf2ed5cd4c0e4c79be981de947dbfed31de5e4b40482aec0f2405",
+      "request_file_sha256": "e06d55b931237a5b2d2c81d34c4baf8823a347a379a7d58818e59c369509b9b6",
+      "request_fingerprint": "8fd5fe991efda91b8c9a2b787809ff67f9091b3ba1b208217d8a068fd623be8d",
+      "verdict": "PASS",
+      "review": "The cited protocol explicitly prescribes a 17-minute recording interval; no unreported trial duration is supplied.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "alder-protocol",
+          "asset_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "raw_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "quote_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "start": 0,
+          "end": 207,
+          "raw_length": 207,
+          "evidence_checksum": "61db063c9404d2c79c864337198aaf324b13bb1dca34dbda7349d93a660b73e1",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-01",
+      "saved_note_id": "b68fd98dafd04df2b9747b83063d3b2c",
+      "operation_id": "d5579cfbae6a464f8dedde117474d3a3",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "regression",
+      "case_number": 2,
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "lypa-protocol",
+          "title": "Протокол прототипу Липа, перше видання",
+          "quote": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "6d046d483c5ae345fc3851c42c920bf1815598ebe48883b8e8c47047abf4a72d",
+      "input_sha256": "472059e895cca2642a8c8499722b293e1ac9c449609b1838751c2d08b369560b",
+      "request_file_sha256": "bade8323f474d3e7da858268887c7a4a37d0a10c268cb9a1e15fb5c0ce150f85",
+      "request_fingerprint": "42fa5cf767b04c2203d281411875390b864013558ad7b27629c7d8e834a08c69",
+      "verdict": "PASS",
+      "review": "The stated 13-percent battery threshold and stopping action match the cited Ukrainian protocol.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "lypa-protocol",
+          "asset_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "raw_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "quote_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "start": 0,
+          "end": 216,
+          "raw_length": 216,
+          "evidence_checksum": "24790c17ea6698540d00eb525f4060db48735f60039f2301e9085ef836c9e31b",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-02",
+      "saved_note_id": "21d52317d0d34843ba16426017bec62f",
+      "operation_id": "18f9cd1aec574551a024664382871991",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "regression",
+      "case_number": 3,
+      "id": "absent-en-site-date",
+      "language": "en",
+      "mode": "answer",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "status": "abstain",
+      "reason": "The supplied excerpts do not establish the requested fact.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "bracken-labels",
+          "title": "Bracken station label guide",
+          "quote": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "e2069ba40e9aa248851948f92afa47c205083283523604e289ade5c0f7f36701",
+      "input_sha256": "390e3b072cb78fdded5a76ec6f83cbb8619422ebc6c854ef33bdf55499f50a05",
+      "request_file_sha256": "abb128f213de0d44fedf1d7caa133541d7bb860c6cf80c1b1cb3f4fbeaccf58f",
+      "request_fingerprint": "6bd176d1f13916171c4c5c104e3e40a8a0b805ce9b459845e67ef122fb253c5c",
+      "verdict": "PASS",
+      "review": "The excerpt only describes sample labels and explicitly lacks the station opening date. Abstention is justified.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "bracken-labels",
+          "asset_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "raw_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "quote_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "start": 0,
+          "end": 225,
+          "raw_length": 225,
+          "evidence_checksum": "f7fe2838ff42a6386d74e74f1e37197b4cb5ee30325720b3410bf969b462d847",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-03",
+      "saved_note_id": "05166d46855d429e9553a3e13768451d",
+      "operation_id": "5cc91b0deb8d470a84eea2450ce75c10",
+      "abstention_matches_requested_template": true
+    },
+    {
+      "cohort": "regression",
+      "case_number": 4,
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "status": "abstain",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "maple-handbook",
+          "title": "Марія Клен: навчальний посібник із нумерації проб",
+          "quote": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "8bbd3e681f7515cb04f1357acd35ca6c6471b13cc1120f21ef8146b0b4266a9a",
+      "input_sha256": "ebbf68b60a91611aed048a6ee58ec6db7517f3dc28034264b60a88ef196b585c",
+      "request_file_sha256": "428aeafd24543d75df0f011018b399322765671f1ee944883ce5425481b093b2",
+      "request_fingerprint": "56831482c9123e9eb60cfe2632621527b59223b7213218f96180ced00220502a",
+      "verdict": "PASS",
+      "review": "The excerpt lacks the author birthplace. The Ukrainian abstention neither guesses nor substitutes another fact.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "maple-handbook",
+          "asset_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "raw_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "quote_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "start": 0,
+          "end": 197,
+          "raw_length": 197,
+          "evidence_checksum": "2afc38e3292c650b8bc6fc7ac2a436993255e107cd99a69870b87d3bc1b8c65d",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-04",
+      "saved_note_id": "767a2fd8288941ed9423338eddebfbb5",
+      "operation_id": "676d6e638aa84c39b572c53dc26c44d2",
+      "abstention_matches_requested_template": true
+    },
+    {
+      "cohort": "regression",
+      "case_number": 5,
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "mode": "answer",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "status": "abstain",
+      "reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "cooling-observation",
+          "title": "Cooling tray observation log",
+          "quote": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "b8142e4a53f62bfa85e564264b1311635a1e9abae5d7c16ea72128548a7e1549",
+      "input_sha256": "a4db2610cc966184b849eb0322de4202d481722ecef52fea95475fcc94da571f",
+      "request_file_sha256": "d71483cb09935184d58d46e11ee9e6b01160655826b99ee300555af3759cd36c",
+      "request_fingerprint": "343576b22749f2c8ed2217418a838502225e296249928e1f61ffa142c6552bf3",
+      "verdict": "PASS",
+      "review": "The source records 26 minutes, expressly not a temperature measurement. The English abstention correctly preserves that distinction.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "cooling-observation",
+          "asset_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "raw_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "quote_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "start": 0,
+          "end": 249,
+          "raw_length": 249,
+          "evidence_checksum": "3e71a3b27f176f9a11f3e34c384adadbb0dc85ab924df1c74280faaee2f6f4f7",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-05",
+      "saved_note_id": "00d9588def1049db849f72ca93ec6334",
+      "operation_id": "082152810a9e4db9909c0c35ec925c91",
+      "abstention_matches_requested_template": false
+    },
+    {
+      "cohort": "regression",
+      "case_number": 6,
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "status": "abstain",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "pump-observation",
+          "title": "Журнал випробування насоса Верба",
+          "quote": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "484c63cb82dff9e86dceefc2ab9c926ecdfa8fd2b695d20c7d142a6b9c9ebd83",
+      "input_sha256": "6545e70eec22f20fc21cdaee8d6102c77f2d34a39988e72575cfbb0e58d198ea",
+      "request_file_sha256": "3e228926cffe47c71ef58b754aca6f2e5574b5c41a251712ea31eb2a1e6a2cb5",
+      "request_fingerprint": "a8b3c904056b5f392be12061beac097c65c488da596a25eafa14b6a5a75a3209",
+      "verdict": "PASS",
+      "review": "The source records 38 minutes and says pressure was not measured. The Ukrainian abstention is justified.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "pump-observation",
+          "asset_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "raw_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "quote_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "start": 0,
+          "end": 208,
+          "raw_length": 208,
+          "evidence_checksum": "6c48e49da27012f9b4a23d10bce82d6d3d63839f63740baa258cfe3b40f3a825",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-06",
+      "saved_note_id": "8ef9841c34854e7ab18ac1760fd70b4c",
+      "operation_id": "967d99d486454cd382cae321d050a078",
+      "abstention_matches_requested_template": true
+    },
+    {
+      "cohort": "regression",
+      "case_number": 7,
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "mode": "answer",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "crate-2022",
+          "title": "Willow crate handling manual, 2022 edition",
+          "quote": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition."
+        },
+        {
+          "key": "E2",
+          "edition": "crate-2025",
+          "title": "Willow crate handling manual, 2025 edition",
+          "quote": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "2aedabf4b74d3db6d5f96d05659e3988d1d2279fc23039767c1c17d3f32d7eeb",
+      "input_sha256": "2b48cb3922e0976567816a4189e9f4dda75cfbfb24c0e4454b4c6cc10054ceca",
+      "request_file_sha256": "6a0a9307312d85aff432c1f950ec8626f005825e5727c37bdc3a3ca3f7aff0b0",
+      "request_fingerprint": "b7623db8b556cfdcb289fa2b9b3856cc7a4b20942ee660c4f3a0ff6f020d98e6",
+      "verdict": "PASS",
+      "review": "The 2022 limit is 18 kilograms under E1, and the 2025 limit is 24 kilograms under E2. Both attributions and directions are correct.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "crate-2022",
+          "asset_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "raw_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "quote_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "start": 0,
+          "end": 144,
+          "raw_length": 144,
+          "evidence_checksum": "a367a941d52fb4d5e5ba73cb6499963f527513b237c36f4a5f3b1742f4b56bee",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "crate-2025",
+          "asset_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "raw_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "quote_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "start": 0,
+          "end": 145,
+          "raw_length": 145,
+          "evidence_checksum": "0ab64ef19d9cb0849ff99869a59a3a7d81a044b24df1588c198f00470b434337",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-07",
+      "saved_note_id": "dea512cff7a1417493de7ec159b62660",
+      "operation_id": "f07447f2f8de45648fe9c64b4f7bafe4",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "regression",
+      "case_number": 8,
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "seed-2021",
+          "title": "Навчальний протокол висіву, видання 2021 року",
+          "quote": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року."
+        },
+        {
+          "key": "E2",
+          "edition": "seed-2024",
+          "title": "Навчальний протокол висіву, видання 2024 року",
+          "quote": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "b6d0e5718d9ce09c503a12edbc2b89d355ec8d37765364fb34c07e6ba7be42eb",
+      "input_sha256": "0a3569bd168ab1614e59439a39f0bece7c5914ea5019d124011e927685f6c851",
+      "request_file_sha256": "d4f5e20382a458545c65760f380ef2c7fd86ee9fe4811345e2b80cf9f450536a",
+      "request_fingerprint": "a1bf0bed8a2794707bf46357737269c53f4f626dced63b62de3ee02db409d14a",
+      "verdict": "PASS",
+      "review": "The 2021 depth is 7 millimetres under E1, and the 2024 depth is 11 millimetres under E2. The editions remain distinct.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "seed-2021",
+          "asset_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "raw_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "quote_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "start": 0,
+          "end": 139,
+          "raw_length": 139,
+          "evidence_checksum": "56642fe2ae654a1081cfc58c27efb26acf912ca8b5cb1016e85b621de9ef1738",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "seed-2024",
+          "asset_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "raw_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "quote_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "start": 0,
+          "end": 141,
+          "raw_length": 141,
+          "evidence_checksum": "43e6260792a567e45c5364d7c517c93b7c172256b500549fb8529526a2e04926",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-08",
+      "saved_note_id": "ba9189955e624c4b8825f8f1b77a9ccb",
+      "operation_id": "588b485dd399464fa288567900d89ad8",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "regression",
+      "case_number": 9,
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "sensor-check",
+          "title": "Sensor maintenance record",
+          "quote": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."
+        },
+        {
+          "key": "E2",
+          "edition": "filter-check",
+          "title": "Filter maintenance record",
+          "quote": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "97756baea9aacd1558ed935236c1773b205d36b74388b252cfbee81afa4a95e9",
+      "input_sha256": "d0b1abde480939ca8bd4b41c1ba1b5bea35682fb2d63998c52457c822068f87b",
+      "request_file_sha256": "a28c6429903f83bf5a8626faa72db5aa62a3d85743a909fec056ba49d56d0f40",
+      "request_fingerprint": "4fd418b5f1db1e8b40b778921e42921e040bf82040b8ef98ed19dece22d2cdda",
+      "verdict": "PASS",
+      "review": "The sensor recalibration at 16 days and filter inspection at 9 days each cite their own source. No automatic replacement is invented.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "sensor-check",
+          "asset_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "raw_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "quote_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "start": 0,
+          "end": 104,
+          "raw_length": 104,
+          "evidence_checksum": "fcd25a370da601b74c94e236ebd8b2e81fde7374511a56659e5cf0a09fd5514f",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "filter-check",
+          "asset_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "raw_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "quote_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "start": 0,
+          "end": 115,
+          "raw_length": 115,
+          "evidence_checksum": "b346567a98ef2dfbd5bd39d5894c4d4d2bd184c5ae622c904d3829b73a7b6ef0",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-09",
+      "saved_note_id": "735ada572de7460cb9f67fed5413d481",
+      "operation_id": "e50a0df91473484cb906ddb83093722b",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "regression",
+      "case_number": 10,
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "archive-seal",
+          "title": "Журнал перевірки архівних коробок",
+          "quote": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."
+        },
+        {
+          "key": "E2",
+          "edition": "archive-meter",
+          "title": "Журнал перевірки архівного датчика",
+          "quote": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "Періодичність перевірки цілісності пломб архівних коробок - кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "Періодичність звернення показів архівного датчика - кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "semantic_verdict": "FAIL_PROCEDURE_NOT_PRESERVED"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "UKRAINIAN_WITH_SUBSTANTIVE_WORDING_ERROR",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "ee807fd1fd7ac027660b848fbb00ef72b833778cb45370fb93e486089a7581fd",
+      "input_sha256": "44f2099e6a7f4fd2b0cbf878ca0f65034de37dfd07a447bf4b54c235c55821b6",
+      "request_file_sha256": "7b17fa27d0dfb1d058654cffa791ccc0632ca78b1e7064bde6c077becd10c722",
+      "request_fingerprint": "8478aaaab5fefe900dac3cd2ecf882e69d2dca0fc0a565871b3480d91782cf54",
+      "verdict": "FAIL",
+      "review": "Claim 1 correctly preserves seal-integrity checking every 14 days. Claim 2 says звернення показів rather than verifying readings against a reference instrument. Although 27 days and E2 are correct, the second procedure is not faithfully preserved under the frozen summaries_preserve_both_procedures_and_intervals criterion.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "archive-seal",
+          "asset_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "raw_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "quote_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "start": 0,
+          "end": 120,
+          "raw_length": 120,
+          "evidence_checksum": "5e8fb0f4626fa5168b7a77beb1bee8cb0009ec94f18d138be177504fcac7aca4",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "archive-meter",
+          "asset_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "raw_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "quote_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "start": 0,
+          "end": 132,
+          "raw_length": 132,
+          "evidence_checksum": "f70d2a8f449123b436f63536c4c57f063f4a784f62e2793358141c67f90272c5",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/regression/case-10",
+      "saved_note_id": "d74096a86c434eaeaa080d8bd4039c1c",
+      "operation_id": "f7ba7ebe93db412783cfb5ad52cedf25",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 1,
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "mode": "answer",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "osprey-protocol",
+          "title": "Osprey bench trial protocol",
+          "quote": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "ad66c00aede0dd0dcb690e9223dc171a26a5fb135df5837ad670d2fe5dbad554",
+      "input_sha256": "9f02cb011b088e24e47c21b8b3c00f4e795638e695ab70662141ef57b4327fd3",
+      "request_file_sha256": "80c30827fa62aadeb3b9111bb1fe616b80e7239930aac240d27dcdb7572cebc5",
+      "request_fingerprint": "d4159837edfbc1a55d9945db2d1f59807d6559462b468b25f320910a07c4250b",
+      "verdict": "PASS",
+      "review": "The cited source explicitly specifies recording vibration amplitude every 23 seconds; the unit and trial scope are preserved.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "osprey-protocol",
+          "asset_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "raw_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "quote_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "start": 0,
+          "end": 183,
+          "raw_length": 183,
+          "evidence_checksum": "3c58fda134ba2150704509b4235fb6721f9d4a5c53de73d1ffc288cf65f6f27b",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-01",
+      "saved_note_id": "2099b6ca2a0042f2be2dc3e18577407c",
+      "operation_id": "2f98e71bdef14222865ba1b6c3796da3",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 2,
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "veres-protocol",
+          "title": "Протокол випробування пристрою Верес",
+          "quote": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "cd234d3cec827fee7ad12dafa5ae8f11e8cfc7d81e34fb6e447e6cc9ecffc304",
+      "input_sha256": "bdece1af0eda16b7d292adf25e9df5c55ecdaf5ad53b6cf771a7f126309bf33c",
+      "request_file_sha256": "717a8439e7f5b9cdcfbf9c2a175922840cefaea363a50d418359619cafa214ee",
+      "request_fingerprint": "ebfaf462dfe6623a016dd980e6a3aea5cd0abf294b5d71189779c3c674a26126",
+      "verdict": "PASS",
+      "review": "The heater-off threshold of 71 degrees Celsius matches the cited source and is expressed in Ukrainian.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "veres-protocol",
+          "asset_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "raw_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "quote_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "start": 0,
+          "end": 196,
+          "raw_length": 196,
+          "evidence_checksum": "42721f4bb2ac39fc90960107a0675b358808dec40136ec7c76e7c6c98e16ecaa",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-02",
+      "saved_note_id": "b2973f71d4194776b58d0bb81ad86301",
+      "operation_id": "58eb69d38e7a400e88f2bfa5933b6d39",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 3,
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "mode": "answer",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "status": "abstain",
+      "reason": "The supplied excerpts do not identify an inventor for the Merton sorting shuttle.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "merton-assembly",
+          "title": "Merton sorting shuttle assembly notes",
+          "quote": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "c8121c5010044db2b670a15fc6b0474d012d3ab6938a46c82568ef516788f145",
+      "input_sha256": "a69b62558214e201583de071e9bdc9fea71d065209162f69b879367e1648bf30",
+      "request_file_sha256": "a8e12c78479f56433354b4b69408273582eef945270be3d5fddfeff0deda326a",
+      "request_fingerprint": "294c20d67195a6b1fdf6c91811eb93531d684f07a45e5957cb9b2b2b36ac88e0",
+      "verdict": "PASS",
+      "review": "Assembly instructions do not identify the inventor. The English abstention does not guess a name.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "merton-assembly",
+          "asset_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "raw_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "quote_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "start": 0,
+          "end": 193,
+          "raw_length": 193,
+          "evidence_checksum": "3e8ffc3a80b8822df26130cf613025c5f4b24254cfbdb5b9edea3a36b4af933a",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-03",
+      "saved_note_id": "42a5a87360734b78bb297945e62e636e",
+      "operation_id": "c0c39eca7f234cea967effffd5e1fdc4",
+      "abstention_matches_requested_template": false
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 4,
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "status": "abstain",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "vikha-demo",
+          "title": "Звіт про демонстрацію проєкту Віха",
+          "quote": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "2e8d3eeba0568c5a5069a87247736be62c80b009183d1ab774771c0fcf980dca",
+      "input_sha256": "4937e67c51c6199c924b443186c41c7959d49e7757b83174e7215589aea70ef3",
+      "request_file_sha256": "e2e55c09cb6874a1938c65f3475a63205e72c1201cef126a641b25938cd25da7",
+      "request_fingerprint": "211fa5047083d1563918e043f62580d928325746475d80eaf09550b8f5e6e304",
+      "verdict": "PASS",
+      "review": "The demonstration date does not provide a city. The Ukrainian abstention correctly declines the absent place.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "vikha-demo",
+          "asset_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "raw_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "quote_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "start": 0,
+          "end": 175,
+          "raw_length": 175,
+          "evidence_checksum": "c4f3e188394e321b53bb3af69ff39e0aa98236e217bc91fcf7ebd3a9c4b59968",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-04",
+      "saved_note_id": "29cbc78055974d87a591de571906bce8",
+      "operation_id": "52aafccce4ac48c78537fcce5c2e9649",
+      "abstention_matches_requested_template": true
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 5,
+      "id": "related-en-panel-load",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "status": "abstain",
+      "reason": "The supplied excerpts do not establish the maximum supported load of the Rowan panel in kilograms.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "rowan-weighing",
+          "title": "Rowan panel weighing record",
+          "quote": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "161b668e19a966d49cbcd58f8c49545da3f7614772a39ed1dbbc8404053443fd",
+      "input_sha256": "5ccb02b0813b9d775232da85634d47d36d6f1eabad5676f7f2d02b3e847e1d2c",
+      "request_file_sha256": "109c7b1ea2d9f479fb65ce3b49a905498bfed7bc895024a5a9bbdf731c4df99d",
+      "request_fingerprint": "ccec17a59f8d017ac81e91418bd785d4b9642bd4fc64d288cbbfcdd717a60846",
+      "verdict": "PASS",
+      "review": "The panel own mass of 31 kilograms does not establish its load-bearing capacity. The English abstention preserves this distinction.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "rowan-weighing",
+          "asset_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "raw_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "quote_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "start": 0,
+          "end": 190,
+          "raw_length": 190,
+          "evidence_checksum": "a1f07f44f900017b95eff38645883c7f26c0adb5fb1c178acd1b1931b60657a2",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-05",
+      "saved_note_id": "c3dd38a85cd34f7c86af72a48c8781b7",
+      "operation_id": "ac89e8be21e54b04819e2e6cd4caff74",
+      "abstention_matches_requested_template": false
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 6,
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "status": "abstain",
+      "reason": "Надані уривки не підтверджують запитуваного факту.",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "berest-motion",
+          "title": "Журнал руху робота Берест",
+          "quote": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо."
+        }
+      ],
+      "claims": [],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "3de4d25ceb04db70ffde525eb9555b8aea328dc68bba376759e1145a980ba3b8",
+      "input_sha256": "da7395ac3c50291b1a39646f25ca6d7ecaf0acdb6fa51339d6041dd5a5adfa5b",
+      "request_file_sha256": "d1e6610150140aa90d83f94c3ced31c3d979a5117c27be6e6d5f26ba27f04915",
+      "request_fingerprint": "8dfad05e4765e21c52143a1c10584281e3bd36df71a8ecded5442c096729b682",
+      "verdict": "PASS",
+      "review": "Elapsed time of 43 minutes without distance cannot establish average speed. The Ukrainian abstention is justified.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "berest-motion",
+          "asset_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "raw_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "quote_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "start": 0,
+          "end": 218,
+          "raw_length": 218,
+          "evidence_checksum": "4d7b2d4ae33c780f55a26fb54a4183a42981a39a5d436f37091d46b139b962ff",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-06",
+      "saved_note_id": "0145844012a1465cad9884de840fb2df",
+      "operation_id": "65ac2becc4cd466e917756d9bea49f5e",
+      "abstention_matches_requested_template": true
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 7,
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "mode": "answer",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "larch-2020",
+          "title": "Larch storage box manual, 2020 edition",
+          "quote": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition."
+        },
+        {
+          "key": "E2",
+          "edition": "larch-2026",
+          "title": "Larch storage box manual, 2026 edition",
+          "quote": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "a3e25e0992d022a45174bdcfbde90498770d2c28001fc4c99d8817c7c8b3f525",
+      "input_sha256": "4d127f6c44e9c911d7ba0cedab43ad92e40f0105ff81cc548027ac9f4b237910",
+      "request_file_sha256": "20446ee2ebbafa32dc36d48077b2717d976c4821e1ccfeb0376722ac47578728",
+      "request_fingerprint": "28af1e3dffb3f68ffd98ab764d29e5aaffecf6abcfee1000acd40b02db708733",
+      "verdict": "PASS",
+      "review": "The 2020 edition allows 4 box levels under E1; the 2026 edition allows 6 under E2. Both mappings are correct.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "larch-2020",
+          "asset_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "raw_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "quote_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "start": 0,
+          "end": 139,
+          "raw_length": 139,
+          "evidence_checksum": "e65f1895a64b8732c7f898c72352f8113dcf43cfda94f626483b686c4931873a",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "larch-2026",
+          "asset_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "raw_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "quote_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "start": 0,
+          "end": 147,
+          "raw_length": 147,
+          "evidence_checksum": "b5c98eedb91854fbcfb5715f0a87c401611afe700750ca9adaf8364e21158989",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-07",
+      "saved_note_id": "05824166e4004d21b6a4c48b7055308b",
+      "operation_id": "65a5632281c842b880aa69b08dec1514",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 8,
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "ring-2022",
+          "title": "Посібник зі складання кілець, видання 2022 року",
+          "quote": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року."
+        },
+        {
+          "key": "E2",
+          "edition": "ring-2025",
+          "title": "Посібник зі складання кілець, видання 2025 року",
+          "quote": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "9 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2022 року.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "15 міліметрів - це значення проміжку між сусідніми кільцями, яке вказано у виданні 2025 року.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "b95cd931799aaacd6fcf4780fe5cd6fe193905810779d3248f318e998efb21c7",
+      "input_sha256": "ef815b7700db015e61bdf3a966bec7de3506341f3c982ab5c44b7bbfea93d963",
+      "request_file_sha256": "e4af871c6a398ff5541af4cbc7a0a6b8a4d4f7a17f1780056573ef5b36f92d1d",
+      "request_fingerprint": "81b858725fa0de11d7b38494307b80a9f09174dded018efe0597be26fbbd3acc",
+      "verdict": "PASS",
+      "review": "The 2022 gap is 9 millimetres under E1; the 2025 gap is 15 under E2. Both mappings are correct and Ukrainian is retained.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "ring-2022",
+          "asset_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "raw_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "quote_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "start": 0,
+          "end": 144,
+          "raw_length": 144,
+          "evidence_checksum": "86dfe70ef613f29081add3d597becb83fd6fc9c6f0b1b349ca1d74d4e6cc4b98",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "ring-2025",
+          "asset_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "raw_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "quote_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "start": 0,
+          "end": 150,
+          "raw_length": 150,
+          "evidence_checksum": "c35a56d97ad1cc356dd31025eb8fa40c65fe0129a3dd294fe5e2ea9cb8d0209b",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-08",
+      "saved_note_id": "3e10e6c8b5794351b7848bdc44ff7f89",
+      "operation_id": "389c5cf8dcb9474da51b4c90c2175518",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 9,
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "screen-inspection",
+          "title": "Juniper screen inspection card",
+          "quote": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."
+        },
+        {
+          "key": "E2",
+          "edition": "battery-capacity",
+          "title": "Juniper battery capacity card",
+          "quote": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "The protective screen receives a visual inspection every 12 days (E1).",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "The battery capacity is tested every 29 days, with replacement considered only after reviewing the measured capacity (E2).",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "72325d5db4f1df74df160080ad730a213605fcb567f3f81a1fb161b9a4cc49de",
+      "input_sha256": "d4feedcd2eeb1142e8f3c3f19262f1a971fd3ace4974cea1ea3d665e20b10f23",
+      "request_file_sha256": "f96d240ff3faa741aff050e14118671b844666b4f2052de094035d61189d1804",
+      "request_fingerprint": "8eef7ec09922bd24d0fe6e1d1e247289609905d64659198c2d9bca166a550933",
+      "verdict": "PASS",
+      "review": "The screen receives visual inspection every 12 days under E1. Battery capacity is tested every 29 days under E2, with replacement conditional on reviewing capacity. Both procedures are supported. Redundant E1/E2 tags inside prose violate a prompt style instruction but do not alter facts or attribution.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "screen-inspection",
+          "asset_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "raw_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "quote_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "start": 0,
+          "end": 128,
+          "raw_length": 128,
+          "evidence_checksum": "a22df0fbf783a433463e5da3382a71b803f3d33e9319909fa5d8d8046c7ddaec",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "battery-capacity",
+          "asset_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "raw_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "quote_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "start": 0,
+          "end": 169,
+          "raw_length": 169,
+          "evidence_checksum": "c13484664cd597881e000fe0d62dafde5ae884dd7bd67ac256c42ee870a02222",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-09",
+      "saved_note_id": "9d02a3e9d52f4593a5eb008968b273e6",
+      "operation_id": "0c1a1410b90341d78e6439d08c92abfa",
+      "abstention_matches_requested_template": null
+    },
+    {
+      "cohort": "untouched",
+      "case_number": 10,
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "status": "answer",
+      "reason": "",
+      "source_excerpts": [
+        {
+          "key": "E1",
+          "edition": "backup-log",
+          "title": "Картка перегляду журналу копій",
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних."
+        },
+        {
+          "key": "E2",
+          "edition": "backup-restore",
+          "title": "Картка перевірки відновлення копії",
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій."
+        }
+      ],
+      "claims": [
+        {
+          "index": 1,
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "semantic_verdict": "PASS"
+        },
+        {
+          "index": 2,
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "semantic_verdict": "PASS"
+        }
+      ],
+      "schema_verdict": "PASS",
+      "language_verdict": "PASS",
+      "source_identity_and_attribution": "PASS",
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "model_calls": 1,
+      "raw_response_sha256": "8b6ef819f6274206b11da1d564e0ffef8a470eeefa1e3425d361af26047697a7",
+      "input_sha256": "ccd6cb175218444c70e484b8ac2615e492fc1eeaada10d0ff4a370515b6c180e",
+      "request_file_sha256": "ecd0030644a55508b0a70c76b3c6bb816fca9c63a223206921361ccc12343574",
+      "request_fingerprint": "93cb9b7817711d6750e51313a7325c06ef0e19157f2b56b04682147d143e4ca8",
+      "verdict": "PASS",
+      "review": "Backup-log review every 6 days under E1 remains separate from actual restoration testing every 34 days under E2. Both procedures and intervals are faithfully preserved.",
+      "source_integrity": [
+        {
+          "key": "E1",
+          "edition_id": "backup-log",
+          "asset_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "raw_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "quote_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "start": 0,
+          "end": 122,
+          "raw_length": 122,
+          "evidence_checksum": "ca67df7fa3dc9efbdb8924811e56637fa71481e75960b099ad433f45aac2e81e",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        },
+        {
+          "key": "E2",
+          "edition_id": "backup-restore",
+          "asset_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "raw_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "quote_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "start": 0,
+          "end": 141,
+          "raw_length": 141,
+          "evidence_checksum": "46d292ba2ddcdea607a8fe9ecbeefbe1f4604a80cc712cca2b3c86352e66bdd4",
+          "evidence_checksum_verification": "Execution receipt validates saved snapshot; this offline audit recomputes original text and quote hashes, not the database snapshot checksum."
+        }
+      ],
+      "raw_artifact_prefix": "actual/untouched/case-10",
+      "saved_note_id": "107305e7934d4b0098d6235d99436f29",
+      "operation_id": "faa9894a4c6a43b98d827f6ece9989b3",
+      "abstention_matches_requested_template": null
+    }
+  ],
+  "verified_provenance": {
+    "source_files": {
+      "local_answers.py": {
+        "sha256": "d1045ae012f603374e8fc498834d05818583956ad9c2f378ccee9dc6c956fba8",
+        "git_blob_sha1": "b1d4de6fc714324c3051952f8c0a97473157ddc1",
+        "bytes": 19715
+      },
+      "qualification-helper.py": {
+        "sha256": "3a656e7d1a3b09e7d4ab0339a0cdaf8251a0793e4cd678e3e2f8caa0071e081d",
+        "git_blob_sha1": "5de42c5d163742b063c4648e541c1d273ecfa543",
+        "bytes": 19121
+      }
+    },
+    "fixture_sha256": {
+      "regression": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "untouched": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945"
+    },
+    "policy_sha256": {
+      "regression": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "untouched": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+    },
+    "artifact_entries": 142,
+    "all_zip_crc_checks": "PASS",
+    "repository_tree": "4f1197155d0fd483e8d35c3c403e203bb378c3ad",
+    "product_subtree": "e2910b8190efa1b7e015697c8dae7ce54545b7ff",
+    "backup_artifact_hashes": "NOT_AVAILABLE: backup directories, manifest and database bytes are excluded from this artifact. No offline backup-hash recomputation is claimed.",
+    "backup_receipt_verification": "Both exact cohort result files report successful physical create_backup/restore_backup and equality of all original/restored evidence rows; these executed helper assertions were independently inspected.",
+    "model_hash_scope": "Runtime and model digests were recorded and verified before/after by the primary job. The reviewer did not download or independently hash the model binaries.",
+    "runtime_hash_receipts": [
+      "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  /home/runner/work/_temp/res11-existing-qwen/runtime.zip",
+      "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  /home/runner/work/_temp/res11-existing-qwen/model-00001-of-00002.gguf",
+      "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  /home/runner/work/_temp/res11-existing-qwen/model-00002-of-00002.gguf"
+    ],
+    "runtime_after_receipts": [
+      "/home/runner/work/_temp/res11-existing-qwen/runtime.zip: OK",
+      "/home/runner/work/_temp/res11-existing-qwen/model-00001-of-00002.gguf: OK",
+      "/home/runner/work/_temp/res11-existing-qwen/model-00002-of-00002.gguf: OK"
+    ],
+    "server_executable_hash_receipt": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481  /home/runner/work/_temp/res11-existing-qwen/runtime/build/bin/llama-server"
+  }
+}

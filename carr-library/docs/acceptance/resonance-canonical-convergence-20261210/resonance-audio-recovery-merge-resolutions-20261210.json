@@ -1,0 +1,1871 @@
+{
+  "schema_version": 1,
+  "reviewer": "finish_recovery_delivery",
+  "scope": "67 assigned audio/reader/security/keyboard/Studio UI test conflicts and 4 audio/native qualification scripts",
+  "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "status": "ALL_71_SOURCE_RESOLUTIONS_PREPARED_FOCUSED_PASS",
+  "counts": {
+    "receiver": 65,
+    "replacement": 2,
+    "canonical": 4
+  },
+  "workflow_dependency": "Canonical CI selector requires both test_omnivoice_cpu_runtime.py and test_omnivoice_runtime_union.py in res01-omnivoice-receiver-source.yml test command and path filters; root owns workflow resolution.",
+  "execution": {
+    "status": "PASS",
+    "passed": 90,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 6.35,
+    "source_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "worktree": "/workspace/scratch/6f8cfb1a8034/recovery-merge-check",
+    "overlays": [
+      {
+        "path": "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+        "resolution": "replacement",
+        "sha": "5f0e2fe5467b026f2ffdd98790d428aa1e6ca4487d6ee1da204144ba1529fb2f"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_ci_scope.py",
+        "resolution": "canonical",
+        "sha": "412b4606f3073638bc32ff84d59c5df92aa36150"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_dialog_manifest_authority.py",
+        "resolution": "canonical",
+        "sha": "db1f5f6517f7542f2bed4dfb692e84ff53cfa4c0"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res12_cache_final_inventory.py",
+        "resolution": "canonical",
+        "sha": "8408164020e914b5b1aa67f4cb2bf25a1f60b01a"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res12_cache_miss_admission.py",
+        "resolution": "canonical",
+        "sha": "838a066a85cd192237ccaa48bb8f385318142ad8"
+      },
+      {
+        "path": "carr-library/tests/security/test_schema_transition_health.py",
+        "resolution": "replacement",
+        "sha": "8e425c44b431bf5c7669837aba73428b1e9cc9acc16c71272380cf2002e851fa"
+      }
+    ],
+    "python": "/workspace/scratch/6f8cfb1a8034/resonance-test-env/bin/python",
+    "command": "python -m pytest -q tests/audio/test_omnivoice_cpu_runtime.py::test_portable_cpu_worker_retains_verified_affinity_budget tests/security/test_schema_transition_health.py::test_staged_health_deadline_stops_actual_canonical_media_read tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes tests/audio/test_res12_cache_final_inventory.py tests/audio/test_res12_cache_miss_admission.py --junitxml=/workspace/scratch/6f8cfb1a8034/recovery-merge-union-tests.xml",
+    "junit_file": "/workspace/scratch/6f8cfb1a8034/recovery-merge-union-tests.xml",
+    "junit_sha256": "402fc3b99880392347247d9b51bf641d39e8ef9dfcbe26ad6bd211771226cb35",
+    "groups": {
+      "tests.audio.test_omnivoice_cpu_runtime": 6,
+      "tests.security.test_schema_transition_health": 1,
+      "tests.audio.test_res01_dialog_manifest_authority": 64,
+      "tests.audio.test_res12_cache_final_inventory": 5,
+      "tests.audio.test_res12_cache_miss_admission": 14
+    },
+    "native_qualification_claimed": false,
+    "limitation": "Focused source-level union verification at receiver 59d with six overlays; does not claim full integration-tree or native Windows/model execution. CI scope test awaits root-owned workflow union."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualify_piper_studio.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "0da02a58a39276a8f4f8c388b79c23cee009c8f0",
+      "canonical_blob_sha1": "d348a5878bac3acd20c3f99b35c6ad3c9b917ed2",
+      "resolution": "receiver",
+      "blob_sha1": "0da02a58a39276a8f4f8c388b79c23cee009c8f0",
+      "rationale": "ObservedRegistry._observe replaces _observe_synthesis and its inner admitted wrapper. It forwards the actual resource lease and retains text, voice, language, PCM digest, and elapsed-time observations.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [
+          "ObservedRegistry._observe_synthesis",
+          "ObservedRegistry.synthesize_admitted.admitted"
+        ],
+        "modified_symbols_reviewed": [
+          "ObservedRegistry",
+          "ObservedRegistry.synthesize",
+          "ObservedRegistry.synthesize_admitted"
+        ],
+        "receiver_only_symbols_retained": [
+          "ObservedRegistry._observe"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/scripts/res01_omnivoice_acceptance.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "a29c343fcdc1a41968cf5e9aeb4291ce06caa582",
+      "canonical_blob_sha1": "249b3d5601684da29dad218b3229fedc3a013b5e",
+      "resolution": "receiver",
+      "blob_sha1": "a29c343fcdc1a41968cf5e9aeb4291ce06caa582",
+      "rationale": "Preserves chapter, timeline, embedded-output, native-output, and first-chapter Stop assertions. Extracted cancellation helper preserves the same checks; segment limits now follow actual runtime policy and admitted synthesis forwards the real lease.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [
+          "run.progress"
+        ],
+        "modified_symbols_reviewed": [
+          "CountingRegistry",
+          "run",
+          "run.open_registry",
+          "verify_chapter_metadata",
+          "verify_embedded_chapters",
+          "verify_scene_render"
+        ],
+        "receiver_only_symbols_retained": [
+          "CountingRegistry.synthesize_admitted",
+          "cancel_after_first_chapter",
+          "cancel_after_first_chapter.progress"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "1f14827168195f02f0d7047b17a6b3938fe4987d",
+      "canonical_blob_sha1": "21cc6e48d4886f641080031a085e020e32d9f590",
+      "resolution": "receiver",
+      "blob_sha1": "1f14827168195f02f0d7047b17a6b3938fe4987d",
+      "rationale": "Retains owned-process, bounded wait, and zero-exit checks. Uses the actual NVDA wxWindowNR main frame with WM_CLOSE; early successful closure requires a complete production shutdown/desktop retirement receipt and absent HWND.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "finish_owned_reader",
+          "shutdown_owned_nvda"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "365559056507867195999800e21403663b1b293e",
+      "canonical_blob_sha1": "5bba8694e265a8e9f107d8335cbd22ebf745d436",
+      "resolution": "receiver",
+      "blob_sha1": "365559056507867195999800e21403663b1b293e",
+      "rationale": "Expands the existing two-device native Studio output checks to both English and Ukrainian marker labels, preserving exact master path, device, chapter frames, and absence of errors/cancellations.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "main"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_batch.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "f6734b9ed1c2ce26db0e86cfae3d9720b3ee4d3a",
+      "canonical_blob_sha1": "269cf65ca8a06ca2fb8f70fda8bb8e1fe94c6763",
+      "resolution": "receiver",
+      "blob_sha1": "f6734b9ed1c2ce26db0e86cfae3d9720b3ee4d3a",
+      "rationale": "Retains original render/resume/export assertions and adds subtitle receipt hashes plus rejection of consulting a stale Stop action for an already complete retained batch.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_actual_render_resume_independent_export_and_recorded_status"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_actual_render_resume_independent_export_and_recorded_status.stale_stop_action",
+          "test_explicit_pure_stop_reaches_book_content_verification",
+          "test_explicit_pure_stop_reaches_book_content_verification.observer",
+          "test_explicit_pure_stop_reaches_book_content_verification.stop_inside_content"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_clip_crossfade.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "9d5993e059d755ba11d327b5ada54b24d5dcab91",
+      "canonical_blob_sha1": "5f0c3ad22e59510b9b7c2f69c575d5a83ba007c3",
+      "resolution": "receiver",
+      "blob_sha1": "9d5993e059d755ba11d327b5ada54b24d5dcab91",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_kx47_omnivoice.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "be68d5bd3b32512dbae6b5feb2839bbd93a5c2e3",
+      "canonical_blob_sha1": "ec35a1cf8cdce693da4e42387913bc42054417cd",
+      "resolution": "receiver",
+      "blob_sha1": "be68d5bd3b32512dbae6b5feb2839bbd93a5c2e3",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_omnivoice_rechecks_revocation_inside_final_publication",
+          "test_omnivoice_rechecks_revocation_inside_final_publication.cancelled",
+          "test_omnivoice_rechecks_revocation_inside_final_publication.publish",
+          "test_omnivoice_rechecks_revocation_inside_final_publication.worker",
+          "test_omnivoice_rejects_revocation_after_admission",
+          "test_omnivoice_rejects_revocation_after_admission.revoke",
+          "test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides",
+          "test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides.mutate",
+          "test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides.publish",
+          "test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides.publish.callback",
+          "test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides.worker"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_kx47_voice_profile.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "5aae2cbc55d266b735bda504a2c35ab6df9dc357",
+      "canonical_blob_sha1": "b9d7f5455b051019d7cee29f0b1aeb1376370535",
+      "resolution": "receiver",
+      "blob_sha1": "5aae2cbc55d266b735bda504a2c35ab6df9dc357",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_named_openvoice_metadata_rechecks_carriers_after_runtime",
+          "test_named_openvoice_metadata_rechecks_carriers_after_runtime.Carrier",
+          "test_named_openvoice_metadata_rechecks_carriers_after_runtime.Carrier.__init__",
+          "test_named_openvoice_metadata_rechecks_carriers_after_runtime.Carrier.cache_identity",
+          "test_named_openvoice_metadata_rechecks_carriers_after_runtime.Carrier.voices",
+          "test_named_openvoice_metadata_rechecks_carriers_after_runtime.mutate_after_review",
+          "test_named_openvoice_rechecks_carrier_at_publication",
+          "test_named_openvoice_rechecks_carrier_at_publication.Carrier",
+          "test_named_openvoice_rechecks_carrier_at_publication.Carrier.__init__",
+          "test_named_openvoice_rechecks_carrier_at_publication.Carrier.cache_identity",
+          "test_named_openvoice_rechecks_carrier_at_publication.Carrier.synthesize",
+          "test_named_openvoice_rechecks_carrier_at_publication.Carrier.voices",
+          "test_named_openvoice_rechecks_carrier_at_publication.mutate_on_publication",
+          "test_named_openvoice_rechecks_carrier_at_publication.mutate_on_publication.probe",
+          "test_named_openvoice_rechecks_carrier_at_publication.prepare",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.Carrier",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.Carrier.cache_identity",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.Carrier.synthesize",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.Carrier.voices",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.revoke",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.revoke_after_review",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.revoke_on_publication",
+          "test_named_voice_refuses_registration_revoked_at_final_boundary.revoke_on_publication.probe",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.Carrier",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.Carrier.cache_identity",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.Carrier.synthesize",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.Carrier.voices",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.revoke",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.revoke_after_review",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.revoke_on_publication",
+          "test_named_voice_revalidates_saved_profile_bytes_at_final_boundary.revoke_on_publication.probe",
+          "test_openvoice_scratch_follows_native_cleanup_owner",
+          "test_openvoice_scratch_follows_native_cleanup_owner.Carrier",
+          "test_openvoice_scratch_follows_native_cleanup_owner.Carrier.cache_identity",
+          "test_openvoice_scratch_follows_native_cleanup_owner.Carrier.synthesize",
+          "test_openvoice_scratch_follows_native_cleanup_owner.Carrier.voices",
+          "test_openvoice_scratch_follows_native_cleanup_owner.fail",
+          "test_openvoice_scratch_follows_native_cleanup_owner.invoke",
+          "test_openvoice_scratch_follows_native_cleanup_owner.prepare"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_conversion.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e5930a44cbbfee107ece07e748424ae5fb0899db",
+      "canonical_blob_sha1": "4293730423d58e0389ffed6b49edb6d942150adb",
+      "resolution": "receiver",
+      "blob_sha1": "e5930a44cbbfee107ece07e748424ae5fb0899db",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "_rf64_wave_fixture",
+          "test_rf64_extent_cancel_restores_position",
+          "test_rf64_finite_data_header",
+          "test_rf64_truncated_data_extent",
+          "test_rf64_truncated_source_cannot_publish",
+          "test_rf64_valid_or_unknown_extent",
+          "test_run_rechecks_complete_result_stage_after_last_observer",
+          "test_run_rechecks_complete_result_stage_after_last_observer.cancelled",
+          "test_run_rechecks_complete_result_stage_after_last_observer.observe",
+          "test_run_uses_pure_stop_after_final_result_observer",
+          "test_run_uses_pure_stop_after_final_result_observer.observer",
+          "test_run_uses_pure_stop_after_final_result_observer.sweep",
+          "test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix",
+          "test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix.observed_convert",
+          "test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix.observed_process",
+          "test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix.observed_process.stop_after_acquisition",
+          "test_unindexed_mp3_frame_extent",
+          "test_unindexed_mp3_frame_extent.cancelled",
+          "test_unindexed_mp3_partial_frame_cannot_publish"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "fda2a80a9c21430266c80905d78a239ce2855913",
+      "canonical_blob_sha1": "3b08c0acfdf6c19356f7e22ac942f46a94bdf7ac",
+      "resolution": "receiver",
+      "blob_sha1": "fda2a80a9c21430266c80905d78a239ce2855913",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_export_rechecks_complete_stage_after_last_observer",
+          "test_export_rechecks_complete_stage_after_last_observer.cancelled",
+          "test_export_stage_replacement_is_not_deleted",
+          "test_export_stage_replacement_is_not_deleted.cancelled",
+          "test_export_uses_pure_stop_after_final_observer",
+          "test_export_uses_pure_stop_after_final_observer.observer",
+          "test_export_uses_pure_stop_after_final_observer.sweep"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_music.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "886fb90618801901441c6b7a615670c4d744c37f",
+      "canonical_blob_sha1": "95f7700e52dc265ad209295e81936859e92c6874",
+      "resolution": "receiver",
+      "blob_sha1": "886fb90618801901441c6b7a615670c4d744c37f",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_neural_worker_seed_preserves_existing_mapping",
+          "test_res05_actual_sound_cue_maximum_duration",
+          "test_res05_credited_chunk_cannot_be_regenerated_under_reduced_reservation",
+          "test_res05_credited_chunk_cannot_be_regenerated_under_reduced_reservation.stop",
+          "test_res05_disk_loss_at_assembly_retains_all_chunks",
+          "test_res05_disk_loss_at_assembly_retains_all_chunks.exhaust_after_last",
+          "test_res05_disk_loss_at_assembly_retains_all_chunks.unexpected",
+          "test_res05_disk_loss_before_fade_retains_all_chunks",
+          "test_res05_disk_loss_before_fade_retains_all_chunks.assemble_then_exhaust",
+          "test_res05_insufficient_disk_for_new_score_does_not_claim_workspace",
+          "test_res05_low_disk_before_missing_chunk_preserves_checkpoint",
+          "test_res05_low_disk_before_missing_chunk_preserves_checkpoint.stop",
+          "test_res05_low_disk_before_missing_chunk_preserves_checkpoint.unexpected",
+          "test_res05_manual_resume_credit_real_broker_and_ffmpeg",
+          "test_res05_manual_resume_credit_real_broker_and_ffmpeg.stop",
+          "test_res05_resume_credit_is_cancelled_before_inspection",
+          "test_res05_resume_does_not_budget_already_verified_chunks",
+          "test_res05_resume_does_not_budget_already_verified_chunks.stop_after_last",
+          "test_res05_resume_does_not_budget_already_verified_chunks.unexpected",
+          "test_res05_sound_cue_outside_duration_range_never_claims_stem",
+          "test_res05_sound_cue_outside_duration_range_never_claims_stem.unexpected",
+          "test_res05_two_hour_stream_copy_assembly"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_music_adapters.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "bb359d7f9ecccf1e648a69fab8bf11e512a54691",
+      "canonical_blob_sha1": "0362b8088a6d0175c3a88661e0a3f5942e5ffc64",
+      "resolution": "receiver",
+      "blob_sha1": "bb359d7f9ecccf1e648a69fab8bf11e512a54691",
+      "rationale": "Adapts synthetic ACE-Step output to required wav32 float samples; retains egress/path rejection and geometry checks, adds integer fallback refusal, and verifies four bytes per float sample.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "fake_ace_package",
+          "test_ace_step_worker_path_mutations",
+          "test_isolated_ace_step_contract_and_pcm_receipt_without_weights",
+          "test_isolated_ace_step_worker_blocks_egress_and_escaped_results"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_float_parent.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "ad54194ea8af8947b389847cd7d4ff8e1da7bb12",
+      "canonical_blob_sha1": "bd82b1a6895a774ee5a7039e12a865e73779c28f",
+      "resolution": "receiver",
+      "blob_sha1": "ad54194ea8af8947b389847cd7d4ff8e1da7bb12",
+      "rationale": "Moves byte-identical float_wave helper into tests.audio.musicgen_float_fixture. Keeps all canonical cases and PCM ordering checks; adds overload, stereo overload, and integer fallback cases plus independent true-peak measurement.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [
+          "float_wave"
+        ],
+        "modified_symbols_reviewed": [
+          "test_musicgen_float_parent",
+          "test_musicgen_float_parent.run"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "19df1858065b5b46440b64b24184d085cdafe8d7",
+      "canonical_blob_sha1": "9851179e83993aa5cb52f08d8635d6cbdf321546",
+      "resolution": "receiver",
+      "blob_sha1": "19df1858065b5b46440b64b24184d085cdafe8d7",
+      "rationale": "Updates adapter revisions to the accepted runtime revisions and verifies distinct digests for every earlier adapter; existing family coexistence and profile-identity assertions remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family",
+          "test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice",
+          "test_original_default_and_vulkan_profiles_keep_their_own_runtime"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "430642b1ad19e1768c55588e7716b30e95072fb3",
+      "canonical_blob_sha1": "ef3c65dbe812be7bfbd1ed08115866825baf0c64",
+      "resolution": "replacement",
+      "replacement_file": "/workspace/scratch/6f8cfb1a8034/recovery-merge-replacements/carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+      "replacement_sha256": "5f0e2fe5467b026f2ffdd98790d428aa1e6ca4487d6ee1da204144ba1529fb2f",
+      "preserved_canonical_function": "test_portable_cpu_worker_retains_verified_affinity_budget",
+      "rationale": "Receiver plus canonical six-case portable CPU affinity test. Adapt direct helper invocation to the receiver explicit worker parameter instead of monkeypatching _WORKER. This preserves canonical one-slot changed/readback-invalid cases in addition to receiver expanded two-worker affinity coverage and adapter revision 4.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [
+          "test_portable_cpu_worker_retains_verified_affinity_budget"
+        ],
+        "modified_symbols_reviewed": [
+          "test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_output_signal.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "be8cb9a788e7811d8e715cc931c539daae656716",
+      "canonical_blob_sha1": "983cccda2efaeb84162c919b40b5b72ddeab9880",
+      "resolution": "receiver",
+      "blob_sha1": "be8cb9a788e7811d8e715cc931c539daae656716",
+      "rationale": "Supplies an enabled manifest-bound profile store required by current admission. Preserves all canonical numeric cases and runs them for legacy plus optimized policy, checking actual synthesis step counts and expanded cache invalidation.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "quantize_model_result",
+          "test_old_admission_cache_identity_is_not_reused",
+          "test_worker_rejects_non_float_model_output",
+          "test_worker_saturates_float_pcm_without_polarity_wrap"
+        ],
+        "receiver_only_symbols_retained": [
+          "quantize_model_result.synthesize"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_runtime_inventory.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "d2c591d59c0749a4acf425873648abfc4e6557c0",
+      "canonical_blob_sha1": "c3cb66d503046f32dc232aa1f140066fe24c3b90",
+      "resolution": "receiver",
+      "blob_sha1": "d2c591d59c0749a4acf425873648abfc4e6557c0",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_cancel_after_catalog_does_not_admit_runtime",
+          "test_cancel_after_catalog_does_not_admit_runtime.catalog",
+          "test_windows_inventory_rejects_late_extra_dll",
+          "test_windows_inventory_rejects_late_extra_dll.catalog",
+          "test_windows_inventory_rejects_late_extra_dll.digest_file"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_omnivoice_worker_admission.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "2e99aa9fdcfcdca80721397b8106f64d0937d2d6",
+      "canonical_blob_sha1": "1710280439ecad93db40338ad7e6e4cf503999c7",
+      "resolution": "receiver",
+      "blob_sha1": "2e99aa9fdcfcdca80721397b8106f64d0937d2d6",
+      "rationale": "Retains the full canonical affinity matrix and applies it to both legacy and portable sealed worker strings. Adds explicit test IDs only for separator cases. Import adds _PORTABLE_CPU_WORKER without removing prior names.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_catalog_does_not_remove_embedded_language_id_separators",
+          "test_catalog_preserves_standard_line_endings",
+          "test_catalog_rejects_non_tsv_record_separators",
+          "test_windows_worker_cpu_affinity_contract"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "f5f37d5b363a9c8be7dcb0bb51b67a282bee2059",
+      "canonical_blob_sha1": "bd1b10c5d238e1068bbe6af98857914514ee34eb",
+      "resolution": "receiver",
+      "blob_sha1": "f5f37d5b363a9c8be7dcb0bb51b67a282bee2059",
+      "rationale": "Adapts fixture to current enabled/manifest-bound registry admission and expands old adapter invalidation checks; canonical output signal tests and assertions remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_openvoice_cache_identity_invalidates_old_pcm"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b3998fd8f9eba9375f16d30913fc780250fb4c0e",
+      "canonical_blob_sha1": "2a7f6584c5c18fe42d5b9242d9d059f4c39915c3",
+      "resolution": "receiver",
+      "blob_sha1": "b3998fd8f9eba9375f16d30913fc780250fb4c0e",
+      "rationale": "Adds current registration binding and verifies the expensive runtime review occurs once between two carrier checks; preserves canonical identity and carrier/cancellation observations.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_new_admission_has_separate_cache_identity"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_new_admission_has_separate_cache_identity.review_runtime"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_ci_scope.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b7348028aa52ae35285db79ac6cc164b957cbea0",
+      "canonical_blob_sha1": "412b4606f3073638bc32ff84d59c5df92aa36150",
+      "resolution": "canonical",
+      "blob_sha1": "412b4606f3073638bc32ff84d59c5df92aa36150",
+      "rationale": "Restore canonical parameters requiring test_omnivoice_cpu_runtime and test_omnivoice_runtime_union in both workflow selection and trigger paths. Those two removed parameters are the sole source difference.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_received_omnivoice_matrix_is_selected"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_dialog_manifest_authority.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "7570c7a9a64040a3ca874cd5a5affc6238f0fa29",
+      "canonical_blob_sha1": "db1f5f6517f7542f2bed4dfb692e84ff53cfa4c0",
+      "resolution": "canonical",
+      "blob_sha1": "db1f5f6517f7542f2bed4dfb692e84ff53cfa4c0",
+      "rationale": "Restore canonical parent/stage identity assertions and refusal to leave a published profile for pre-publication manifest mutation. Current prepare_profile still binds expected identities and re-verifies prepared bytes in publication callbacks.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_dialog_registration_binds_prepared_bytes",
+          "test_dialog_registration_binds_prepared_bytes.publish"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_direct_stage_authority.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "5b7df2f9bb240863db7c944865045927a06568de",
+      "canonical_blob_sha1": "5168c89d652cf2d95c81be9f6a167585dcf4c02c",
+      "resolution": "receiver",
+      "blob_sha1": "5b7df2f9bb240863db7c944865045927a06568de",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_entry_reader_rejects_child_rewrite_and_restore",
+          "test_entry_reader_rejects_child_rewrite_and_restore.child",
+          "test_progress_cannot_substitute_entry_file",
+          "test_progress_cannot_substitute_entry_file.child",
+          "test_progress_cannot_substitute_entry_file.progress"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_managed_admission.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "798d903eefdb4bd2ffd705c9f44e6e013cb7474b",
+      "canonical_blob_sha1": "f139e3d40aae2449824443a9b9e2929347e58fc1",
+      "resolution": "receiver",
+      "blob_sha1": "798d903eefdb4bd2ffd705c9f44e6e013cb7474b",
+      "rationale": "Updates synthetic admitted publication callback to receive its required final-check closure. Canonical managed synthesis/admission assertions remain unchanged.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "alias",
+          "alias.admitted"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_admitted_alias_preserves_existing_resource_lease",
+          "test_admitted_alias_preserves_existing_resource_lease.admitted"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "6204632450f9ef8fedce70903657f99b56ab5ba0",
+      "canonical_blob_sha1": "d7aeba10fbb057740e2ecb86e9417e4280e53c03",
+      "resolution": "receiver",
+      "blob_sha1": "6204632450f9ef8fedce70903657f99b56ab5ba0",
+      "rationale": "Uses an explicitly owned file handle before Wave_write for Windows denied-open cleanup, and adds current registry manifest binding. Canonical publication authority cases remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "local_voice",
+          "write_pcm"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_named_output_rejects_runtime_mutated_by_publication_callback",
+          "test_named_output_rejects_runtime_mutated_by_publication_callback.cancelled",
+          "test_named_output_rejects_runtime_mutated_by_publication_callback.identity",
+          "test_named_output_rejects_runtime_mutated_by_publication_callback.publish"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_publication.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "242dea3424829327b0844e2820274e17fa5705a7",
+      "canonical_blob_sha1": "3370479c90a969ca6babf6c5788928cf3c3552d5",
+      "resolution": "receiver",
+      "blob_sha1": "242dea3424829327b0844e2820274e17fa5705a7",
+      "rationale": "Adds late runtime mutation injection and new tests; existing canonical publication cases/assertions are retained.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "context",
+          "context.cancelled"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_private_profile_rejects_runtime_mutated_by_publication_callback"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_omnivoice_avx2_guard.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "0c653715001a177fb086b0863fa291bb1e49dcad",
+      "canonical_blob_sha1": "b87cb9e6a40e61100115e606569044394fc4c033",
+      "resolution": "receiver",
+      "blob_sha1": "0c653715001a177fb086b0863fa291bb1e49dcad",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_pack_policy_matches_exact_embedded_worker",
+          "test_registered_avx2_policy_preserves_deadline_and_separates_old_cache",
+          "test_registered_avx2_policy_preserves_deadline_and_separates_old_cache.worker",
+          "test_registered_avx2_policy_preserves_deadline_and_separates_old_cache.write_wave"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_portable_receipt.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "0bbdad6c2331593dd1888c168192f09401ab1e41",
+      "canonical_blob_sha1": "cb906a53780a27b16262af5d6011a5333eef81fc",
+      "resolution": "receiver",
+      "blob_sha1": "0bbdad6c2331593dd1888c168192f09401ab1e41",
+      "rationale": "Preserves relocation/manifest receipt assertions and updates the expected accepted adapter revision from 6 to 7.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_relocation_retains_voice_and_receipt_changes"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_pcm_binding.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e73afe67171ab10c6f66f325287a5b0a834c855a",
+      "canonical_blob_sha1": "c3fe9c0d057c0fc182145da98206f91b9e4ddcd8",
+      "resolution": "receiver",
+      "blob_sha1": "e73afe67171ab10c6f66f325287a5b0a834c855a",
+      "rationale": "Replaces repeating byte-ramp fixture with deterministic nonperiodic PCM to catch source-offset errors; canonical binding assertions remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "_master"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_exact_pcm_at_each_stream_block_boundary"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_export_receipt_identity.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "a188c54a56009c14c4a1245fb72fa9e8abcf5ad7",
+      "canonical_blob_sha1": "93e996e35c1b3cad13cbe891feac9b0002a7ed7d",
+      "resolution": "receiver",
+      "blob_sha1": "a188c54a56009c14c4a1245fb72fa9e8abcf5ad7",
+      "rationale": "Adds an optional distinct per-chapter signal fixture while retaining default geometry and canonical cases; new tests inspect truthful encoded receipts.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "fixture"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_export_receipt_stop_between_validation_steps",
+          "test_export_receipt_stop_between_validation_steps.directory",
+          "test_export_receipt_stop_between_validation_steps.observe",
+          "test_export_receipt_stop_between_validation_steps.read",
+          "test_export_receipt_stop_between_validation_steps.regular",
+          "test_export_receipt_stop_between_validation_steps.sync",
+          "test_export_receipt_stop_between_validation_steps.verify",
+          "test_native_mp3_changed_encoded_bytes_are_not_reused",
+          "test_native_mp3_new_export_and_reuse_twelve_chapters",
+          "test_native_mp3_new_export_and_reuse_twelve_chapters.read_pcm"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_landmark_cancel.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "af2b272d41b7d3534246c2abe76dfe1a8d0df94a",
+      "canonical_blob_sha1": "cffefb2a146ff9dab1d89fec155e8e851b141721",
+      "resolution": "receiver",
+      "blob_sha1": "af2b272d41b7d3534246c2abe76dfe1a8d0df94a",
+      "rationale": "Adds workspace and edition identities required by current ebook snapshot admission; retains catalog-iteration interruption assertions and adds further Stop cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_capture_interrupts_during_catalog_iteration"
+        ],
+        "receiver_only_symbols_retained": [
+          "_heading_inventory",
+          "test_heading_capture_honors_stop_after_io",
+          "test_heading_capture_honors_stop_after_io.guard",
+          "test_heading_capture_honors_stop_after_io.open_ebook",
+          "test_heading_capture_preserves_valid_metadata",
+          "test_heading_capture_rejects_duplicate_ordinal",
+          "test_heading_capture_rejects_mismatched_identity"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_marker_receipt_integration.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e037575273fe17ae2a3603d91d82f12c092f05e8",
+      "canonical_blob_sha1": "d9dda6f62ccf7bbf8130721ca58503123c780f28",
+      "resolution": "receiver",
+      "blob_sha1": "e037575273fe17ae2a3603d91d82f12c092f05e8",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_legacy_receipt_cannot_bypass_chapter_pcm_validation"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_master_playback_preflight.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e4eb0d6148a937f2d4e15b4343d45dd5fbc0d0c3",
+      "canonical_blob_sha1": "c144f3020ec853af15ffb1512fe0af7ce0e61d55",
+      "resolution": "receiver",
+      "blob_sha1": "e4eb0d6148a937f2d4e15b4343d45dd5fbc0d0c3",
+      "rationale": "Retains all canonical output/frame cases, maps marker prefixes to actual English/Ukrainian UI language, and adds literal/long-marker cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_valid_studio_navigation_starts_once"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_render_stop.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "c289769ab550587aa1c043c5c052571d447227b6",
+      "canonical_blob_sha1": "0592d66f0feb072695e3dd87115966abe008967f",
+      "resolution": "receiver",
+      "blob_sha1": "c289769ab550587aa1c043c5c052571d447227b6",
+      "rationale": "Adapts export fixture to receipt_token argument and asserts a distinct non-null token plus the same content cancellation callable; all original Stop boundary checks remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "context",
+          "context.export",
+          "context.saved"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_completed_output_set.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b1e68782abb657fd50bcf482e18b1d386b084729",
+      "canonical_blob_sha1": "b6d66ee6171f079031858fba2f165d1e393bbff3",
+      "resolution": "receiver",
+      "blob_sha1": "b1e68782abb657fd50bcf482e18b1d386b084729",
+      "rationale": "Corrects synthetic completed-master frame count to the sum of its chapter frames, matching mandatory content coherence; canonical artifact admission cases remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "make_output"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_legacy_fixture_covers_measured_master",
+          "test_legacy_receipt_rejects_rehashed_short_master_and_stems"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_crossfade_native.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "73cc6571d0998383f418091c2b8ba8edf2281089",
+      "canonical_blob_sha1": "ad01e1f15be105a9411bd20de60bfb390d32ab45",
+      "resolution": "receiver",
+      "blob_sha1": "73cc6571d0998383f418091c2b8ba8edf2281089",
+      "rationale": "Expands rates from 3 to 7, decodes WAVE_FORMAT_EXTENSIBLE independently through FFmpeg without geometry overrides, and adds full per-frame prediction while preserving original transition/source-hash checks.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_crossfade_outer_fades_native"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_crossfade_outer_fades_native.expected"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_dynamics_native.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "60db03373aed464a1e99be468069bdf15c77d876",
+      "canonical_blob_sha1": "63872e52cfc7523c2a2a66bc31b1b467c9e6bedb",
+      "resolution": "receiver",
+      "blob_sha1": "60db03373aed464a1e99be468069bdf15c77d876",
+      "rationale": "Retains original dynamics assertions and expands each rate matrix to all seven supported rates.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_deesser_reduces_high_band",
+          "test_denoise_reduces_seeded_noise",
+          "test_equalizer_selectivity",
+          "test_gate_and_compressor"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_encoded_receipt_matrix.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "4e22ea301e29343399b155782248f0ed5fd88a7f",
+      "canonical_blob_sha1": "9bdfbe6f3098805b57127513a51e1323cecb6440",
+      "resolution": "receiver",
+      "blob_sha1": "4e22ea301e29343399b155782248f0ed5fd88a7f",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "make_intersample_peak_master",
+          "test_encoded_below_loudness_gate",
+          "test_encoded_candidate_status_boundary",
+          "test_encoded_candidate_status_boundary.status",
+          "test_encoded_measurement_final_stop_boundary",
+          "test_encoded_measurement_final_stop_boundary.cancelled",
+          "test_encoded_measurement_final_stop_boundary.hash_then_arm",
+          "test_measured_copy_final_publication_boundary",
+          "test_measured_copy_final_publication_boundary.inject",
+          "test_measured_copy_final_publication_boundary.publication",
+          "test_measured_copy_final_publication_boundary.publication.cancelled",
+          "test_native_intersample_peak_cancel_before_retry",
+          "test_native_intersample_peak_cancel_before_retry.measure_then_stop",
+          "test_native_intersample_peak_correction"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_loudness_measurement.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b6a455000a18a030aebae5714764f4fae233a9e6",
+      "canonical_blob_sha1": "829b5241812db0b9b43520e2e396255e760bcd02",
+      "resolution": "receiver",
+      "blob_sha1": "b6a455000a18a030aebae5714764f4fae233a9e6",
+      "rationale": "Retains every canonical loudness assertion and fixture; subprocess text decoding follows host locale, and receiver adds additional loudness refusal cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_real_pcm_and_lossless_decoder"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_encoded_metadata_does_not_replace_native_report",
+          "test_missing_or_ambiguous_native_report_fails",
+          "test_native_report_ignores_metadata",
+          "test_real_ffmpeg_metadata_does_not_change_measurements"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_scene_native_matrix.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "a37d03542fdebbc009c645fc85d3a47ee8cbdcb4",
+      "canonical_blob_sha1": "0f5a4f8328c4d7ee841b988d5e7f0c600546bab8",
+      "resolution": "receiver",
+      "blob_sha1": "a37d03542fdebbc009c645fc85d3a47ee8cbdcb4",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_exact_overlapping_four_track_sum"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_stage_output_set.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "26d34e484a639ef42e0b6c4d47088f68edc04287",
+      "canonical_blob_sha1": "8964d10e0bce8b6d9bdaa2a5045d8c9c27f43e9c",
+      "resolution": "receiver",
+      "blob_sha1": "26d34e484a639ef42e0b6c4d47088f68edc04287",
+      "rationale": "Retains canonical overwrite/replace and publication boundaries, adds deterministic metadata-collision corruption, and retains no-native-rename assertions.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_mutated_stage_never_reaches_native_rename",
+          "test_mutated_stage_never_reaches_native_rename.corrupt"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_cancel_during_final_input_recheck_retains_stage",
+          "test_cancel_during_final_input_recheck_retains_stage.input_guard",
+          "test_cancel_during_final_input_recheck_retains_stage.input_guard.recheck_inputs",
+          "test_mutated_stage_never_reaches_native_rename.observed_identity",
+          "test_stage_mutation_during_final_input_recheck_is_refused",
+          "test_stage_mutation_during_final_input_recheck_is_refused.input_guard",
+          "test_stage_mutation_during_final_input_recheck_is_refused.input_guard.recheck_inputs",
+          "test_unchanged_stage_with_final_input_recheck_publishes",
+          "test_unchanged_stage_with_final_input_recheck_publishes.input_guard",
+          "test_unchanged_stage_with_final_input_recheck_publishes.input_guard.recheck_inputs"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_voice_distance_native.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "2b1537301f6fbd9868c2949451aaa956e05c67b8",
+      "canonical_blob_sha1": "1d2f7fb313e1557029e7d2333cee9067f44f495f",
+      "resolution": "receiver",
+      "blob_sha1": "2b1537301f6fbd9868c2949451aaa956e05c67b8",
+      "rationale": "Expands rates and uses independent FFmpeg PCM decoding for extensible WAV support; retains channel silence, geometry, and treatment assertions.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "read_left",
+          "test_manual_voice_treatment"
+        ],
+        "receiver_only_symbols_retained": [
+          "read_pcm16",
+          "test_constant_power_pan_pcm"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_acestep_real_conversion.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b4d5610d3f27e2019dc3992b06e0157870b6c1e0",
+      "canonical_blob_sha1": "ab908b73d2617f6f99974fc29b3b0eb38d27dc79",
+      "resolution": "receiver",
+      "blob_sha1": "b4d5610d3f27e2019dc3992b06e0157870b6c1e0",
+      "rationale": "Adapts synthetic worker result to required float WAV and counts mandatory peak-measurement plus final conversion separately; canonical invalid-result and gain-before-quantization checks remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_float_worker_output_preserves_gain_before_quantization",
+          "test_float_worker_output_preserves_gain_before_quantization.run",
+          "test_real_ffmpeg_boundary",
+          "test_real_ffmpeg_boundary.run"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_float_peak_before_pcm16",
+          "test_float_peak_measurement_failure_preserves_source",
+          "test_float_peak_measurement_failure_preserves_source.run"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_acestep_weight_preflight.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "00d6839c3c7415df5b187e10f45e7bb724284519",
+      "canonical_blob_sha1": "d14eee983a4f6ab02a09cf7d9d1a5422b732faa9",
+      "resolution": "receiver",
+      "blob_sha1": "00d6839c3c7415df5b187e10f45e7bb724284519",
+      "rationale": "Adapts fixture to accepted pinned checkpoint-code, tokenizer, variant, and latent admission. Only expected digest maps are synthesized; validator and canonical malformed/missing-weight cases remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "profile"
+        ],
+        "receiver_only_symbols_retained": [
+          "_revise_inventory",
+          "test_bad_configuration_refused_before_score_ownership",
+          "test_bad_tokenizer_refused_before_score_ownership",
+          "test_bpe_cancel_after_vocabulary_validation",
+          "test_bpe_cancel_after_vocabulary_validation.cancelled",
+          "test_bpe_fallback_without_fast_tokenizer",
+          "test_bpe_merges_changed_after_verified_manifest",
+          "test_checkpoint_code_cancellation_before_access",
+          "test_checkpoint_code_mutation_after_inventory",
+          "test_configuration_cancelled_after_snapshot",
+          "test_configuration_cancelled_after_snapshot.cancelled",
+          "test_configuration_changed_after_verification",
+          "test_exact_selected_checkpoint_code_before_score_ownership",
+          "test_invalid_bpe_fallback_refused_before_score_ownership",
+          "test_selected_silence_latent_before_score_ownership",
+          "test_valid_bpe_merge_text_reaches_binary"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_assembly_identity.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "fb501524449594847316ce092a18af7ca0a3e38f",
+      "canonical_blob_sha1": "c9cecfd19325df3189858444aa87e58cd9000914",
+      "resolution": "receiver",
+      "blob_sha1": "fb501524449594847316ce092a18af7ca0a3e38f",
+      "rationale": "Uses float worker samples and distinguishes mandatory measurement from final conversion attempts; retains publication refusal and existing-output integrity assertions.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_musicgen_conversion_refusal_is_not_success",
+          "test_musicgen_conversion_refusal_is_not_success.run"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_generation_intent.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "d44f1f5f991cc2b8c4dedae2f47fbe1eddc0428c",
+      "canonical_blob_sha1": "3b301a7030e74402f079ddb1841ceaaef8ef1df1",
+      "resolution": "receiver",
+      "blob_sha1": "d44f1f5f991cc2b8c4dedae2f47fbe1eddc0428c",
+      "rationale": "Supplies actual ResourceLimits and a synthetic digest in the intent harness; retains canonical cancellation/admission assertions and adds expanded intent cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "Harness",
+          "Harness.__init__",
+          "Harness.broker",
+          "test_deferred_generation_observes_cancellation_at_admission",
+          "test_deferred_generation_observes_cancellation_at_admission.broker"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_direct_generation_enabled_budget_preserves_explicit_stop",
+          "test_direct_generation_enabled_budget_preserves_explicit_stop.request",
+          "test_direct_generation_measured_deadline_retains_pcm_and_resumes",
+          "test_direct_generation_measured_deadline_retains_pcm_and_resumes.picker",
+          "test_direct_generation_measured_deadline_retains_pcm_and_resumes.status",
+          "test_direct_generation_whole_attempt_budget_before_render",
+          "test_direct_generation_whole_attempt_budget_before_render.broker",
+          "test_direct_generation_whole_attempt_budget_before_render.hit",
+          "test_direct_generation_whole_attempt_budget_before_render.inspect",
+          "test_direct_generation_whole_attempt_budget_before_render.load",
+          "test_direct_generation_whole_attempt_budget_before_render.request",
+          "test_direct_generation_whole_attempt_budget_before_render.reserve",
+          "test_manual_engine_choices_distinguish_neural_continuity",
+          "test_manual_engine_choices_distinguish_neural_continuity.choose",
+          "test_picker_revoked_during_construction_or_path_read",
+          "test_picker_revoked_during_construction_or_path_read.picker",
+          "test_picker_revoked_during_construction_or_path_read.picker.observed_read",
+          "test_picker_revoked_during_construction_or_path_read.picker.observed_show",
+          "test_picker_revoked_during_construction_or_path_read.revoke",
+          "test_picker_revoked_during_construction_or_path_read.validate_path",
+          "test_res05_huge_integer_duration_rejected_as_value_error",
+          "test_res05_invalid_procedural_resume_credit_refused",
+          "test_res05_manual_fluidsynth_resume_credit_reaches_broker_and_renderer",
+          "test_res05_manual_fluidsynth_resume_credit_reaches_broker_and_renderer.inspect",
+          "test_res05_manual_fluidsynth_resume_credit_reaches_broker_and_renderer.request",
+          "test_res05_manual_resume_credit_reaches_broker_and_renderer",
+          "test_res05_manual_resume_credit_reaches_broker_and_renderer.inspect",
+          "test_res05_manual_resume_credit_reaches_broker_and_renderer.request",
+          "test_res05_manual_route_preserves_cue_admission_identity",
+          "test_res05_manual_route_preserves_cue_admission_identity.request",
+          "test_res05_maximum_cue_fits_a_declared_budget_that_rejects_music",
+          "test_res05_maximum_cue_real_broker_and_ffmpeg",
+          "test_res05_music_admission_retains_existing_budget_and_gpu_policy",
+          "test_res05_neural_manual_resume_credit_reaches_broker_and_renderer",
+          "test_res05_neural_manual_resume_credit_reaches_broker_and_renderer.inspect",
+          "test_res05_neural_manual_resume_credit_reaches_broker_and_renderer.request",
+          "test_res05_neural_resume_credit_preserves_resource_device",
+          "test_res05_other_engines_cannot_receive_procedural_credit",
+          "test_res05_reviewed_manifest_bytes_survive_manual_dialogs_and_queue",
+          "test_res05_reviewed_manifest_bytes_survive_manual_dialogs_and_queue.hook",
+          "test_res05_reviewed_manifest_bytes_survive_manual_dialogs_and_queue.replace_bytes",
+          "test_res05_sound_admission_matches_renderer_geometry",
+          "test_res05_sound_admission_rejects_invalid_renderer_inputs",
+          "test_seed_label_matches_selected_engine",
+          "test_seed_label_matches_selected_engine.fields"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_native_fluidsynth_profile.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "a04153ac2f17a5d70b5c37464255ec568db3b3a6",
+      "canonical_blob_sha1": "c86978da46fbad248057e63ef813c9cbde735648",
+      "resolution": "receiver",
+      "blob_sha1": "a04153ac2f17a5d70b5c37464255ec568db3b3a6",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_real_two_hour_fluidsynth_resume_and_pcm_identity",
+          "test_real_two_hour_fluidsynth_resume_and_pcm_identity.digest",
+          "test_real_two_hour_fluidsynth_resume_and_pcm_identity.stop_after_four",
+          "test_res05_real_fluidsynth_credited_chunk_and_asset_refusal",
+          "test_res05_real_fluidsynth_credited_chunk_and_asset_refusal.stop",
+          "test_res05_real_fluidsynth_manual_resume_credit",
+          "test_res05_real_fluidsynth_manual_resume_credit.stop"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_neural_checkpoint_revision.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "8f4adb5da95606daa553341879bb2f6a6e0827d7",
+      "canonical_blob_sha1": "53b96fae50b98cf319f813c444133b64d29a661f",
+      "resolution": "receiver",
+      "blob_sha1": "8f4adb5da95606daa553341879bb2f6a6e0827d7",
+      "rationale": "Retains prior checkpoint/context assertions and adds MusicGen/ACE-Step float-peak revision refusal with unchanged parts and receipts.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_receipt_revision_and_continuation"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_res05_neural_resume_credit_verified_prefix",
+          "test_res05_neural_resume_credit_verified_prefix.stop",
+          "test_res05_neural_resume_credit_verified_prefix.worker"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_duration_disclosure.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "516331710c0b96717da23d4cb8575ae301edb15f",
+      "canonical_blob_sha1": "fcc090dbe46e5f763d28398c2e158c00914654e8",
+      "resolution": "receiver",
+      "blob_sha1": "516331710c0b96717da23d4cb8575ae301edb15f",
+      "rationale": "Runs real production translation for both languages. Preserves WMA/AAC/PCM disclosure matrix, exact decoded-frame reporting, and expands literal Unicode/braced filename checks.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "dialog",
+          "test_prepared_report",
+          "test_verified_report"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_repeat_arming.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "22d9444e5f2257286268f051ea01e29dcffce375",
+      "canonical_blob_sha1": "095ec85bcdfba2aaa76886fb434e7f3cde71c023",
+      "resolution": "receiver",
+      "blob_sha1": "22d9444e5f2257286268f051ea01e29dcffce375",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_explicit_seek_resumes_playlist_after_idle",
+          "test_refused_seek_after_stop_does_not_arm_playlist",
+          "test_seek_after_stop_keeps_explicit_one_shot_endpoint"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_audio_snapshot_reads.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "fd9c32e31f3a0cf761914437a8627f6c131c4cde",
+      "canonical_blob_sha1": "b7fcbe8ff1891c8adb463414ea44c152e5f7bd7d",
+      "resolution": "receiver",
+      "blob_sha1": "fd9c32e31f3a0cf761914437a8627f6c131c4cde",
+      "rationale": "Retains admitted-byte read bounds; observes each owned stream across current repeated verification and asserts all are closed instead of assuming exactly one opener invocation.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_reads_only_admitted_bytes_plus_one",
+          "test_reads_only_admitted_bytes_plus_one.Wrapper",
+          "test_reads_only_admitted_bytes_plus_one.Wrapper.__init__",
+          "test_reads_only_admitted_bytes_plus_one.observe"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_reads_only_admitted_bytes_plus_one.observe_payload"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_cache_final_inventory.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e84b07667e2f1343f62cb4825deaa410359cbfe7",
+      "canonical_blob_sha1": "8408164020e914b5b1aa67f4cb2bf25a1f60b01a",
+      "resolution": "canonical",
+      "blob_sha1": "8408164020e914b5b1aa67f4cb2bf25a1f60b01a",
+      "rationale": "Only source difference is a helper import. Keep canonical tests.audio-qualified import, consistent with the tests package and independent of pytest path insertion.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_cache_miss_admission.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "eeea7ff517c7593cbc1b13a2f9ac7144088f73fc",
+      "canonical_blob_sha1": "838a066a85cd192237ccaa48bb8f385318142ad8",
+      "resolution": "canonical",
+      "blob_sha1": "838a066a85cd192237ccaa48bb8f385318142ad8",
+      "rationale": "Only source difference is a helper import. Keep canonical tests.audio-qualified import, consistent with the tests package and independent of pytest path insertion.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_restore_tree_integrity.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "0fcbb6dc8dd750283c2c30623158c0e0704b9918",
+      "canonical_blob_sha1": "145d3e52202b3463a997578dff5dcd9651ab6550",
+      "resolution": "receiver",
+      "blob_sha1": "0fcbb6dc8dd750283c2c30623158c0e0704b9918",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "_seal_child_at_receipt",
+          "_seal_child_at_receipt.interrupt",
+          "test_audio_chunk_receipt_real_process_death"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e18625a7e1918a86bfc1e0a7786e585c1b77a643",
+      "canonical_blob_sha1": "d5a4b6b0791dab1f68f71bb5a4934b4abfdac704",
+      "resolution": "receiver",
+      "blob_sha1": "e18625a7e1918a86bfc1e0a7786e585c1b77a643",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "rank_script",
+          "test_explicit_voice_does_not_invoke_mixed_clause_classifier",
+          "test_mixed_clause_language_retained_across_engine_segment_cap",
+          "test_mixed_clause_language_routes_survive_stop_and_durable_cursor",
+          "test_mixed_clause_language_routes_survive_stop_and_durable_cursor.make",
+          "test_mixed_clause_missing_route_never_synthesizes_confident_unassigned_prefix"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_pronunciation_worker_contract.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "3dcd5d23ba73c858c3287fd5f0b2a6b2cb088d84",
+      "canonical_blob_sha1": "f0fcd576b409e4a1dcd36e0d8da578c58a725665",
+      "resolution": "receiver",
+      "blob_sha1": "3dcd5d23ba73c858c3287fd5f0b2a6b2cb088d84",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_literal_overlaps_preserve_established_regex_iteration"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_desk_admission.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "6309845cbfbd74d4f408d8eb80f9d0737f0e1d58",
+      "canonical_blob_sha1": "2956f5f7c1b71c33ca6dd6e77c4bc824f3a2ec01",
+      "resolution": "receiver",
+      "blob_sha1": "6309845cbfbd74d4f408d8eb80f9d0737f0e1d58",
+      "rationale": "Only readable parametrization IDs change; all canonical digest values, assertions, and functions remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_invalid_digest_is_not_transferred_to_python"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_langid_startup.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "ec060f262e4da2542db7dd3c6eae81301689e3ed",
+      "canonical_blob_sha1": "dc9c65b49c93899ecb73e65eb85cb5e4647a9d5c",
+      "resolution": "receiver",
+      "blob_sha1": "ec060f262e4da2542db7dd3c6eae81301689e3ed",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "missing_legacy",
+          "missing_legacy.fake_import",
+          "test_broken_full_fallback_preserves_initialization_status",
+          "test_broken_full_fallback_preserves_initialization_status.broken",
+          "test_broken_legacy_import_never_falls_back",
+          "test_full_fallback_reconstructed_after_failed_ranking",
+          "test_full_fallback_reconstructed_after_failed_ranking.factory",
+          "test_full_fallback_used_only_when_legacy_absent",
+          "test_full_fallback_used_only_when_legacy_absent.factory",
+          "test_invalid_rank_instance_evicted_and_next_request_recovers",
+          "test_invalid_rank_instance_evicted_and_next_request_recovers.factory",
+          "test_invalid_rank_instance_evicted_and_next_request_recovers.factory.rank",
+          "test_missing_both_classifiers_preserves_explicit_voice_status",
+          "test_missing_both_classifiers_preserves_explicit_voice_status.absent",
+          "test_persistent_malformed_rank_does_not_retry_in_same_request",
+          "test_persistent_malformed_rank_does_not_retry_in_same_request.factory",
+          "test_raw_loader_reuses_pins_but_not_ocr_classifier_instance",
+          "test_raw_loader_reuses_pins_but_not_ocr_classifier_instance.construct",
+          "test_raw_loader_reuses_pins_but_not_ocr_classifier_instance.verify",
+          "test_valid_ambiguous_rank_retains_healthy_instance",
+          "test_valid_ambiguous_rank_retains_healthy_instance.factory"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_language_ranking.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "d05e9ad09ab36d883f1972f294278951a74341cb",
+      "canonical_blob_sha1": "cc0d61819cf223ef0494e8eb80769a68a8d54c6c",
+      "resolution": "receiver",
+      "blob_sha1": "d05e9ad09ab36d883f1972f294278951a74341cb",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "rank_script",
+          "test_confident_mixed_clause_retains_exact_boundary",
+          "test_confident_mixed_clause_retains_exact_boundary.rank",
+          "test_mixed_clause_apostrophe_preserves_exact_source",
+          "test_mixed_clause_apostrophe_preserves_exact_source.rank",
+          "test_mixed_prefix_merges_same_script_clauses_and_rechecks_later_group",
+          "test_modifier_apostrophe_does_not_expand_unsupported_shapes",
+          "test_modifier_apostrophe_does_not_replace_classifier_confidence",
+          "test_modifier_apostrophe_does_not_replace_classifier_confidence.rank",
+          "test_modifier_apostrophe_keeps_group_merge_and_resume_offsets",
+          "test_modifier_apostrophe_keeps_group_merge_and_resume_offsets.rank",
+          "test_script_alone_cannot_choose_language",
+          "test_unsupported_mixed_shapes_keep_existing_policy_without_extra_model_calls"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_speech_normalization.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "19d331b735a77e11facb6d3b2f3c360cb2335b63",
+      "canonical_blob_sha1": "68270a6ca9fd2c2831fc84c504f4f88e354ca479",
+      "resolution": "receiver",
+      "blob_sha1": "19d331b735a77e11facb6d3b2f3c360cb2335b63",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_res02_abbreviation_casefold_keeps_reviewed_forms",
+          "test_res02_abbreviation_ranges_exclude_combining_boundaries",
+          "test_res02_abbreviation_ranges_keep_plain_boundaries",
+          "test_res02_abbreviation_regex_does_not_admit_unmapped_casefold",
+          "test_res02_combining_boundary_preserves_neighboring_number_and_exact_span",
+          "test_res02_combining_numeric_tokens_are_not_partially_rewritten",
+          "test_res02_parenthesized_compound_does_not_change_finite_units",
+          "test_res02_standalone_temperature_and_existing_compound_semantics",
+          "test_res02_unsupported_parenthesized_compound_preserves_exact_source",
+          "test_res02_unsupported_symbolic_and_parenthesized_unit_exponents",
+          "test_res02_unsupported_temperature_compound_keeps_exact_source",
+          "test_res02_web_and_unicode_mailbox_spans_are_literal"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_ukrainian_stress_integrity.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "a3f2022867dc9c082383e260ace357edca1d1a2d",
+      "canonical_blob_sha1": "d40036b6dfa3bbc65e4ee099bff5f364507976a1",
+      "resolution": "receiver",
+      "blob_sha1": "a3f2022867dc9c082383e260ace357edca1d1a2d",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_extended_unicode_mark_preserves_complete_token",
+          "test_host_unknown_codepoint_remains_opaque_to_newer_worker",
+          "test_independent_ukrainian_words_remain_eligible",
+          "test_known_text_keeps_existing_worker_wire",
+          "test_mixed_lexical_token_is_not_stressed"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/security/test_academic_managed_migration.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b230c18e25ddb7c6c615dcc9f37b2a41452327a5",
+      "canonical_blob_sha1": "e563c5af59365f6ee6c1cce2110648bcff4f4a5e",
+      "resolution": "receiver",
+      "blob_sha1": "b230c18e25ddb7c6c615dcc9f37b2a41452327a5",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_snapshot_final_check.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "d54e43463fd7c149510f0ec3c32fe7fccf27de67",
+      "canonical_blob_sha1": "d475c83ad0d3203e78b1ae3abd023356cbe582ad",
+      "resolution": "receiver",
+      "blob_sha1": "d54e43463fd7c149510f0ec3c32fe7fccf27de67",
+      "rationale": "Only explicit readable parametrization IDs are added; all canonical empty/small/two-block payload cases and assertions remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "test_unchanged_snapshot_and_checkpoint_count"
+        ],
+        "receiver_only_symbols_retained": [],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/security/test_schema_transition_health.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "1624312ca9571a3e0b86a355d90032eb35120ab7",
+      "canonical_blob_sha1": "92f1f2af68ee980bca9907238af8cc439dee1704",
+      "resolution": "replacement",
+      "replacement_file": "/workspace/scratch/6f8cfb1a8034/recovery-merge-replacements/carr-library/tests/security/test_schema_transition_health.py",
+      "replacement_sha256": "8e425c44b431bf5c7669837aba73428b1e9cc9acc16c71272380cf2002e851fa",
+      "preserved_canonical_function": "test_staged_health_deadline_stops_actual_canonical_media_read",
+      "rationale": "Receiver plus canonical staged-health deadline test exercising the genuine three-item media graph and content reader. Retains all receiver privacy-safe CLI parsing/help cases. The canonical test and nested exception observers are copied unchanged.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [
+          "test_staged_health_deadline_stops_actual_canonical_media_read",
+          "test_staged_health_deadline_stops_actual_canonical_media_read.observed_deadline",
+          "test_staged_health_deadline_stops_actual_canonical_media_read.observed_deadline.checked"
+        ],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_cli_help_never_echoes_ambient_program_name",
+          "test_cli_parse_error_never_echoes_private_arguments"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/security/test_update_https.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "823b71b6dd14043f8d4400c7bbed9a5451320a8e",
+      "canonical_blob_sha1": "4dfe31daa89421fca749251d0b861d709ce9585f",
+      "resolution": "receiver",
+      "blob_sha1": "823b71b6dd14043f8d4400c7bbed9a5451320a8e",
+      "rationale": "All canonical top-level functions/classes (including decorators and bodies) and non-definition AST statements are present unchanged in receiver. Receiver only adds or reorders coverage; choose receiver to retain the complete union.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [],
+        "receiver_only_symbols_retained": [
+          "test_invalid_update_worker_cli_is_private",
+          "test_invalid_update_worker_cli_is_private.forbidden",
+          "test_raw_update_authority_preserves_supported_endpoint",
+          "test_raw_update_authority_rejected_before_client_setup",
+          "test_update_worker_help_has_fixed_program_name",
+          "test_valid_worker_cli_preserves_receipt_and_digest_check",
+          "test_valid_worker_cli_preserves_receipt_and_digest_check.decode",
+          "test_valid_worker_cli_preserves_receipt_and_digest_check.read",
+          "test_valid_worker_cli_preserves_receipt_and_digest_check.transfer"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "cc23082b0ba2cdc562ec82d41a2a1b2289872cee",
+      "canonical_blob_sha1": "03f23b7d35fc86ced0d1a362c935ea479e18b0fb",
+      "resolution": "receiver",
+      "blob_sha1": "cc23082b0ba2cdc562ec82d41a2a1b2289872cee",
+      "rationale": "Adds original store/override snapshot required by accepted conflict detection; canonical export-race and dialog assertions remain and receiver adds conflict cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "dialog_double",
+          "test_keymap_export_keeps_file_changed_during_validation"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_missing_import_keeps_unsaved_draft_and_saved_shortcuts",
+          "test_missing_import_keeps_unsaved_draft_and_saved_shortcuts.RemovedSelection",
+          "test_missing_import_keeps_unsaved_draft_and_saved_shortcuts.RemovedSelection.GetPath"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_conversion.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "4a8b2c1058b4d74685956c0ff40237dcb8c4a318",
+      "canonical_blob_sha1": "1b2fc0aaa27bd0842fb4e070dbd183919b5aeded",
+      "resolution": "receiver",
+      "blob_sha1": "4a8b2c1058b4d74685956c0ff40237dcb8c4a318",
+      "rationale": "Adds realistic shared focus and live modal APIs to test controls. Keeps canonical final-content cancellation checks and adds focus/session cases; removed object() override would erase required live dialog behavior.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "Control",
+          "Control.__init__",
+          "test_native_handlers_keep_final_content_checks_cancellable",
+          "view_fixture"
+        ],
+        "receiver_only_symbols_retained": [
+          "Control.HasFocus",
+          "Control.IsEnabled",
+          "Control.SetFocus",
+          "export_focus_fixture",
+          "export_focus_fixture.Choice",
+          "export_focus_fixture.Choice.Destroy",
+          "export_focus_fixture.Choice.GetPath",
+          "export_focus_fixture.Choice.GetValue",
+          "export_focus_fixture.Choice.ShowModal",
+          "export_focus_fixture.Choice.__init__",
+          "export_focus_fixture.submit",
+          "export_view",
+          "export_view.Picker",
+          "export_view.Picker.Destroy",
+          "export_view.Picker.GetPath",
+          "export_view.Picker.GetValue",
+          "export_view.Picker.ShowModal",
+          "export_view.Picker.__init__",
+          "test_export_completion_respects_user_focus_and_current_owner",
+          "test_export_focus_callback_cannot_replace_the_review_before_dispatch",
+          "test_export_focus_callback_cannot_replace_the_review_before_dispatch.dispatched_focus",
+          "test_export_focus_callback_reentry_cannot_open_another_pair_of_pickers",
+          "test_export_focus_callback_reentry_cannot_open_another_pair_of_pickers.dispatched_focus",
+          "test_export_modal_teardown_cannot_focus_an_inactive_or_retired_owner",
+          "test_export_modal_teardown_cannot_focus_an_inactive_or_retired_owner.chooser",
+          "test_export_modal_teardown_cannot_focus_an_inactive_or_retired_owner.chooser.dismissed",
+          "test_export_retires_both_modals_before_dispatch_and_returns_owned_focus",
+          "test_export_retires_both_modals_before_dispatch_and_returns_owned_focus.immediate",
+          "test_media_export_cancellation_releases_modal_for_next_explicit_attempt",
+          "test_media_export_modal_reentry_dispatches_only_one_reviewed_job",
+          "test_media_export_modal_reentry_dispatches_only_one_reviewed_job.reenter",
+          "test_media_export_never_adopts_another_review_during_modal_selection",
+          "test_media_export_never_adopts_another_review_during_modal_selection.replace",
+          "test_media_export_refuses_unavailable_or_incomplete_review_before_picker",
+          "test_stale_export_completion_cannot_replace_newer_status_or_focus"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_paced_reading.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "9207f5ba03bd17b0026551ee3b70acdd920f7ff9",
+      "canonical_blob_sha1": "b101cc954648cfd252280062182253004479c64e",
+      "resolution": "receiver",
+      "blob_sha1": "9207f5ba03bd17b0026551ee3b70acdd920f7ff9",
+      "rationale": "Adds controllable highlight delay/reentrant hook to fixture; retains canonical pacing/focus checks and adds timing/reentrancy coverage.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "paced",
+          "paced.highlight"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_due_tick_does_not_advance_changed_pacing_owner",
+          "test_due_tick_does_not_advance_changed_pacing_owner.change",
+          "test_nested_timer_during_highlight_cannot_skip_unpublished_group",
+          "test_pacing_highlight_rechecks_model_after_initial_source_check",
+          "test_pacing_highlight_rechecks_model_after_initial_source_check.change",
+          "test_slow_highlight_does_not_consume_visible_group_duration"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_braille_dialog.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "e04f1b3aa664ef34fb9dd941698d1cb126f78d29",
+      "canonical_blob_sha1": "1be91d24536985016ad9f04e983df65a8ca1cfe3",
+      "resolution": "receiver",
+      "blob_sha1": "e04f1b3aa664ef34fb9dd941698d1cb126f78d29",
+      "rationale": "Adapts fixture to ExportReceipt, failure callback, format/layout selection, and localized job labels. Retains canonical table/path/approval checks and expands modal stages, export formats, and lifecycle cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "route",
+          "route.FileDialog",
+          "route.FileDialog.Destroy",
+          "route.FileDialog.GetPath",
+          "route.FileDialog.ShowModal",
+          "route.FileDialog.__init__",
+          "route.NativeDialogs",
+          "route.NativeDialogs.choose",
+          "test_decline_at_every_stage_does_not_schedule",
+          "test_locale_does_not_change_table_identity_or_approved_path",
+          "test_modal_state_change_prevents_job"
+        ],
+        "receiver_only_symbols_retained": [
+          "route.NativeDialogs.fields",
+          "test_actual_destination_guards_keep_files_and_localize_only_owned_diagnostics",
+          "test_actual_destination_guards_keep_files_and_localize_only_owned_diagnostics.opaque_error",
+          "test_brf_uses_exact_selected_table_layout_destination_and_captured_locale",
+          "test_decline_releases_modal_guard_for_next_export",
+          "test_declined_new_format_stage_cannot_create_output_authority",
+          "test_invalid_format_selection_is_refused_before_save_dialog",
+          "test_invalid_page_dimensions_cannot_open_destination_or_start_translation",
+          "test_layout_modal_cannot_resume_after_its_owning_scope_is_revoked",
+          "test_layout_modal_cannot_resume_after_its_owning_scope_is_revoked.mutate",
+          "test_layout_modal_reentry_is_ignored_and_does_not_duplicate_a_job",
+          "test_native_failure_is_reported_and_next_export_can_start",
+          "test_native_failure_is_reported_and_next_export_can_start.mutate",
+          "test_publication_receipt_uses_path_and_preserves_cleanup_warning",
+          "test_reentrant_menu_event_does_not_open_another_export",
+          "test_reentrant_menu_event_does_not_open_another_export.mutate",
+          "test_revoked_picker_is_not_shown_or_queried_after_native_boundary",
+          "test_revoked_picker_is_not_shown_or_queried_after_native_boundary.mutate",
+          "test_worker_brf_refusal_keeps_captured_language_and_literal_values"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "a39953073c8e5f0742d050464abcd35d9ccdf7b4",
+      "canonical_blob_sha1": "75d3c6f9d9766e0d478e7eca784bb0fd69fcfafa",
+      "resolution": "receiver",
+      "blob_sha1": "a39953073c8e5f0742d050464abcd35d9ccdf7b4",
+      "rationale": "Adds live visibility API and favorites actions/mnemonics while retaining all existing clip actions and publication assertions; receiver adds lifecycle and favorites cases.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "Widget",
+          "test_res13_clip_fields_and_mnemonics_keep_canonical_edit",
+          "test_res13_clip_fields_and_mnemonics_keep_canonical_edit.ready"
+        ],
+        "receiver_only_symbols_retained": [
+          "Widget.IsShown",
+          "msw_hidden_modal",
+          "msw_hidden_modal.end_modal",
+          "test_audio_favorite_actions_are_named_native_requests",
+          "test_audio_favorite_actions_are_named_native_requests.ready",
+          "test_audio_favorite_nested_cancel_cannot_commit_a_late_request",
+          "test_audio_favorite_nested_cancel_cannot_commit_a_late_request.fields",
+          "test_audio_favorite_nested_cancel_cannot_commit_a_late_request.ready",
+          "test_clip_delayed_ready_after_destroy",
+          "test_clip_failed_setup_destroys_owned_window",
+          "test_clip_failed_setup_destroys_owned_window.fail",
+          "test_clip_hidden_msw_cancel_rejects_late_action",
+          "test_clip_hidden_msw_cancel_rejects_late_action.ready",
+          "test_clip_hidden_msw_settles_once",
+          "test_clip_hidden_msw_settles_once.ready",
+          "test_clip_nested_picker_after_parent_cancel",
+          "test_clip_nested_picker_after_parent_cancel.Picker",
+          "test_clip_nested_picker_after_parent_cancel.Picker.Destroy",
+          "test_clip_nested_picker_after_parent_cancel.Picker.GetPath",
+          "test_clip_nested_picker_after_parent_cancel.Picker.ShowModal",
+          "test_clip_nested_picker_after_parent_cancel.Picker.__init__",
+          "test_clip_nested_picker_after_parent_cancel.ready",
+          "test_clip_nested_picker_does_not_allow_reentrant_action",
+          "test_clip_nested_picker_does_not_allow_reentrant_action.Picker",
+          "test_clip_nested_picker_does_not_allow_reentrant_action.Picker.Destroy",
+          "test_clip_nested_picker_does_not_allow_reentrant_action.Picker.GetPath",
+          "test_clip_nested_picker_does_not_allow_reentrant_action.Picker.ShowModal",
+          "test_clip_nested_picker_does_not_allow_reentrant_action.Picker.__init__",
+          "test_clip_nested_picker_does_not_allow_reentrant_action.ready",
+          "test_hidden_msw_selection_cannot_mutate_editor",
+          "test_hidden_msw_selection_cannot_mutate_editor.ready",
+          "test_marker_hidden_msw_deferred_action",
+          "test_marker_hidden_msw_deferred_action.ready",
+          "test_marker_hidden_msw_during_current_check",
+          "test_marker_hidden_msw_during_current_check.current",
+          "test_marker_hidden_msw_during_current_check.ready",
+          "test_publication_cancel_during_validation_does_not_touch_closed_dialog",
+          "test_publication_cancel_during_validation_does_not_touch_closed_dialog.cancel_during_text",
+          "test_publication_cancel_during_validation_does_not_touch_closed_dialog.ready",
+          "test_publication_hidden_msw_dialog_cannot_settle_again",
+          "test_publication_hidden_msw_dialog_cannot_settle_again.cancel_during_text",
+          "test_publication_hidden_msw_dialog_cannot_settle_again.end_modal",
+          "test_publication_hidden_msw_dialog_cannot_settle_again.ready",
+          "test_publication_setup_failure_destroys_owned_dialog",
+          "test_publication_setup_failure_destroys_owned_dialog.fail",
+          "test_publication_setup_failure_destroys_owned_dialog.record_destroy"
+        ],
+        "top_level_statements_checked": true
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_control_language.py",
+      "receiver_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "canonical_commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "receiver_blob_sha1": "b1405a4ef76b59c270bb77b830f2eab30a408ab7",
+      "canonical_blob_sha1": "75d8462027d5a35b6efdc2909a9d1fa74e67fbe0",
+      "resolution": "receiver",
+      "blob_sha1": "b1405a4ef76b59c270bb77b830f2eab30a408ab7",
+      "rationale": "Makes choice double match native SetItems selection reset and copy semantics; canonical device/segment/language identity assertions remain.",
+      "review": {
+        "canonical_only_symbols_before_resolution": [],
+        "modified_symbols_reviewed": [
+          "Control",
+          "Control.GetItems",
+          "Control.SetItems",
+          "Control.__init__",
+          "test_device_names_and_segment_identity"
+        ],
+        "receiver_only_symbols_retained": [
+          "test_localized_choice_refresh_preserves_pending_selection"
+        ],
+        "top_level_statements_checked": true
+      }
+    }
+  ]
+}

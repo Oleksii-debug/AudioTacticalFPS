@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="16" time="1.142" timestamp="2026-12-09T22:07:13.620384+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[workspace-export]" time="0.087"><failure message="AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading positions and page bookmarks exported.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc1927b0aa0&gt;, 'f9fc39ef6f1d4419b6fd85e131603144', {'asset': '7eeba4...eadingDesk object at 0x7fc1923e5c70&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm0')
+action = 'export', change = 'workspace'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading positions and page bookmarks exported.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[workspace-import]" time="0.050"><failure message="AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc1925e7710&gt;, '88e245be0c46482e948429bc58ce28ae', {'asset': '7eeba4...eadingDesk object at 0x7fc19269bcb0&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm1')
+action = 'import', change = 'workspace'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[topic-export]" time="0.026"><failure message="AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading positions and page bookmarks exported.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc192081d00&gt;, 'b0d492fdd4b041a9a90a2073cb2a12b3', {'asset': '7eeba4...eadingDesk object at 0x7fc192082f60&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm2')
+action = 'export', change = 'topic'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading positions and page bookmarks exported.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[topic-import]" time="0.050"><failure message="AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc1920823f0&gt;, 'a9f8a180689c4ef5b06078994dd54e63', {'asset': '7eeba4...eadingDesk object at 0x7fc19269e9c0&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm3')
+action = 'import', change = 'topic'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[library-export]" time="0.025"><failure message="AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading positions and page bookmarks exported.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc1920811c0&gt;, '2c0b339362304de58406688a835430f3', {'asset': '7eeba4...eadingDesk object at 0x7fc1920871d0&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm4')
+action = 'export', change = 'library'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading positions and page bookmarks exported.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[library-import]" time="0.043"><failure message="AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc192087ef0&gt;, '3880e36ff78a49fd947444b8a3ce421f', {'asset': '7eeba4...eadingDesk object at 0x7fc192085340&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm5')
+action = 'import', change = 'library'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[closed-export]" time="0.035"><failure message="AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading positions and page bookmarks exported.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc192087890&gt;, '60e0e5d73c63457182463b70e0c01fa3', {'asset': '7eeba4...eadingDesk object at 0x7fc192420170&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm6')
+action = 'export', change = 'closed'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...ks exported.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading positions and page bookmarks exported.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context[closed-import]" time="0.046"><failure message="AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']&#10;  &#10;  Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc192084110&gt;, '6058db94b82741a79e0e9c5bfb54463a', {'asset': '7eeba4...eadingDesk object at 0x7fc1920852b0&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_state_transfer_keeps_comm7')
+action = 'import', change = 'closed'
+
+    @pytest.mark.parametrize('action', ['export', 'import'])
+    @pytest.mark.parametrize('change', ['workspace', 'topic', 'library', 'closed'])
+    def test_state_transfer_keeps_committed_result_without_reporting_to_a_new_context(
+            source, tmp_path, action, change):
+        app, workspace, book, desk, raw = source
+        frame, target, (operation, done), bookmark = _queued_state_transfer(source, tmp_path, action)
+        result = operation()
+        exported_bytes = target.read_bytes()
+        state_bytes = (app.root / 'reading-state.json').read_bytes()
+        if change == 'workspace':
+            frame.active = ('another-library', None)
+        elif change == 'topic':
+            frame.active = (workspace, 'another-topic')
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'another-root')
+        else:
+            frame._closing = True
+        frame.report('Current context has its own status.')
+        done(result)
+&gt;       assert frame.messages == ['Current context has its own status.']
+E       AssertionError: assert ['Current con...s were kept.'] == ['Current con... own status.']
+E         
+E         Left contains one more item: 'Reading state imported: 1 entries. Existing bookmarks were kept.'
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:442: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_reports_a_committed_result_after_late_cancel[export]" time="0.166" /><testcase classname="tests.ui.test_reading_desk_actions" name="test_state_transfer_reports_a_committed_result_after_late_cancel[import]" time="0.051" /><testcase classname="tests.ui.test_reading_desk_actions" name="test_reading_export_rechecks_context_before_final_publication[new]" time="0.022"><failure message="AssertionError: assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_export_rechecks_c0/reading-state.json').exists">source = (&lt;carr_library.application.LibraryApp object at 0x7fc192087830&gt;, '47f016982974486eb7c63d9681dca517', {'asset': '7eeba4...eadingDesk object at 0x7fc1923fb380&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_export_rechecks_c0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fc192084680&gt;
+existing = False
+
+    @pytest.mark.parametrize('existing', [False, True], ids=['new', 'approved-replacement'])
+    def test_reading_export_rechecks_context_before_final_publication(
+            source, tmp_path, monkeypatch, existing):
+        from carr_library.research import export_file
+    
+        app, workspace, book, desk, raw = source
+        state = ReadingState(app.root)
+        state.remember(desk.page(2).location)
+        frame = Frame(app, workspace)
+        target = tmp_path / 'reading-state.json'
+        previous = b'Approved existing external bytes'
+        if existing:
+            target.write_bytes(previous)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+        original = export_file.os.fsync
+        switched = []
+    
+        def flush_then_switch(descriptor):
+            original(descriptor)
+            if not switched:
+                switched.append(True)
+                frame.active = (workspace, 'different-topic')
+    
+        monkeypatch.setattr(export_file.os, 'fsync', flush_then_switch)
+        ReadingActions(frame, dialogs=Dialogs(path=target)).export_state()
+        assert switched
+        if existing:
+            assert target.read_bytes() == previous
+        else:
+&gt;           assert not target.exists()
+E           AssertionError: assert not True
+E            +  where True = exists()
+E            +    where exists = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_export_rechecks_c0/reading-state.json').exists
+
+tests/ui/test_reading_desk_actions.py:494: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_reading_export_rechecks_context_before_final_publication[approved-replacement]" time="0.022"><failure message="assert b'{\n  &quot;bookm...eb286e4&quot;\n}\n' == b'Approved ex...xternal bytes'&#10;  &#10;  At index 0 diff: b'{' != b'A'&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc1920817c0&gt;, 'bf5c747905364362b1b113162eb286e4', {'asset': '7eeba4...eadingDesk object at 0x7fc1920839b0&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_export_rechecks_c1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fc192081820&gt;
+existing = True
+
+    @pytest.mark.parametrize('existing', [False, True], ids=['new', 'approved-replacement'])
+    def test_reading_export_rechecks_context_before_final_publication(
+            source, tmp_path, monkeypatch, existing):
+        from carr_library.research import export_file
+    
+        app, workspace, book, desk, raw = source
+        state = ReadingState(app.root)
+        state.remember(desk.page(2).location)
+        frame = Frame(app, workspace)
+        target = tmp_path / 'reading-state.json'
+        previous = b'Approved existing external bytes'
+        if existing:
+            target.write_bytes(previous)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+        original = export_file.os.fsync
+        switched = []
+    
+        def flush_then_switch(descriptor):
+            original(descriptor)
+            if not switched:
+                switched.append(True)
+                frame.active = (workspace, 'different-topic')
+    
+        monkeypatch.setattr(export_file.os, 'fsync', flush_then_switch)
+        ReadingActions(frame, dialogs=Dialogs(path=target)).export_state()
+        assert switched
+        if existing:
+&gt;           assert target.read_bytes() == previous
+E           assert b'{\n  "bookm...eb286e4"\n}\n' == b'Approved ex...xternal bytes'
+E             
+E             At index 0 diff: b'{' != b'A'
+E             Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:492: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_reading_state_import_uses_the_bounded_document_snapshot_before_state_changes" time="0.044"><failure message="AssertionError: assert [] == [(PosixPath('...n'), 8388608)]&#10;  &#10;  Right contains one more item: (PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_state_import_uses0/reading-state.json'), 8388608)&#10;  Use -v to get more diff">source = (&lt;carr_library.application.LibraryApp object at 0x7fc192081e50&gt;, '09f172b1c756479d9c096e6aed55980e', {'asset': '7eeba4...eadingDesk object at 0x7fc192804b30&gt;, 'Перший сегмент.\r\nPreserved line.\x0cSecond source segment.\x0cTretí segment.')
+tmp_path = PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_state_import_uses0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fc192081d90&gt;
+
+    def test_reading_state_import_uses_the_bounded_document_snapshot_before_state_changes(
+            source, tmp_path, monkeypatch):
+        from carr_library.reader import narration_text
+        from carr_library.reader.reading_state import MAX_BYTES
+    
+        app, workspace, book, desk, _ = source
+        state = ReadingState(app.root)
+        bookmark = state.add_bookmark(desk.page(3).location, 'Exact selected state')
+        target = tmp_path / 'reading-state.json'
+        target.write_text(state.export_state(workspace), encoding='utf-8')
+        state.delete_bookmark(workspace, book['edition'], bookmark.id)
+        before = state.path.read_bytes()
+        reads = []
+    
+        def changed_document(path, *, byte_budget):
+            reads.append((path, byte_budget))
+            raise ValueError('The selected document changed while reading.')
+    
+        monkeypatch.setattr(narration_text, 'read_document', changed_document)
+        frame = Frame(app, workspace)
+        ReadingActions(frame, dialogs=Dialogs(path=target)).import_state()
+&gt;       assert reads == [(target, MAX_BYTES)]
+E       AssertionError: assert [] == [(PosixPath('...n'), 8388608)]
+E         
+E         Right contains one more item: (PosixPath('/dev/shm/res4eda-plan4/pytest-of-agent/pytest-0/test_reading_state_import_uses0/reading-state.json'), 8388608)
+E         Use -v to get more diff
+
+tests/ui/test_reading_desk_actions.py:522: AssertionError</failure></testcase><testcase classname="tests.ui.test_reading_desk_actions" name="test_reading_state_import_keeps_current_state_after_invalid_selected_bytes[]" time="0.021" /><testcase classname="tests.ui.test_reading_desk_actions" name="test_reading_state_import_keeps_current_state_after_invalid_selected_bytes[\xff]" time="0.021" /><testcase classname="tests.ui.test_reading_desk_actions" name="test_reading_state_import_keeps_current_state_after_invalid_selected_bytes[{}]" time="0.027" /></testsuite></testsuites>

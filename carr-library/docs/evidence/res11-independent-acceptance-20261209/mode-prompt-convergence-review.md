@@ -1,0 +1,22 @@
+## One converged correction before the next actual qualification
+
+The canonical product prompt is the separately frozen **05a24527e66c6368f1269e797f97c03a8765038f**, parent **784c2952e36e2dc859726e1b3568bfe3fc505181**. Its service SHA256 is **1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074**. It preserves the exact accepted 7ac English/Ukrainian answer prefixes and adds general preservation of restrictions, negation, exceptions, quantifiers and necessary-versus-sufficient conditions only to summary mode. Independent source/AST review confirms that only prompt selection and request construction change; the parser, evidence authority, provider transport, Stop handling and accepted 784 native probe remain unchanged.
+
+Receive only the complementary mode-aware qualification reporting from **f5e0a67e8798810a0aa6c2b4637cb742dd6af307**. Do not adopt its unchanged-dd58 summary prompt or relabel its service as05. The exact four-file composition is:
+
+| File | Source commit | Required Git blob |
+|---|---|---|
+| `carr-library/src/carr_library/research/local_answers.py` | `05a24527e66c6368f1269e797f97c03a8765038f` | `7a4e261435dafde2c0dd7c06e51a47d4f580ec0a` |
+| `carr-library/tests/research/test_local_answers.py` | `05a24527e66c6368f1269e797f97c03a8765038f` | `1066656c0697ea6c3d6966019a21b0b4986efc74` |
+| `carr-library/scripts/qualify_local_research_answers.py` | `f5e0a67e8798810a0aa6c2b4637cb742dd6af307` | `1ccf825954e095105addd034928f0be8a0ccfb0f` |
+| `carr-library/tests/research/test_local_answer_qualification.py` | `f5e0a67e8798810a0aa6c2b4637cb742dd6af307` | `8085ea3428151d540dca7301af0477637f644033` |
+
+The f5 qualifier SHA256 is **fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade**. Its per-case hash calls `research_prompt(selected.language, mode=selected.mode)`; its aggregate map records both language and mode. Its focused real-library reporter test checks the actual wire prefix against that map for both modes, retains raw failures and confirms labels stay out of requests. Keep the 05 core tests, including wrong-mode approval rejection without dispatch. The competing f5 core test freezes the old summary hashes and must not overwrite those 05 tests.
+
+This four-file composition is a source/reporting correction, not a model-quality receipt. The existing qualification owner must still compose the explicitly required fourth-cohort execution: all three exposed ten-case cohorts remain REGRESSION and the independently authored fresh ten cases remain UNTOUCHED. Each case gets one first call; no retry or replacement of failed first output. Any final helper/workflow changes for that additional regression must receive their own exact final hashes; do not describe the modified helper as byte-identical to f5.
+
+First215 remains **23 PASS /7 FAIL** under the unchanged policy: six required-abstention cases chose the answer branch, and v3 summary09 changed “only when both” into “when”, losing necessary restrictive force. Automatic24/30 is a separate structural result. The correctly quoted original cannot repair that generated claim. The automatic784 repeat also retains the conditional failure and cannot replace first215. Therefore **f5 unchanged is not the complete remedy**. The existing PR body already records this seventh failure; older comments saying independent24/30 require this correction.
+
+Before publishing or executing the combined candidate, the fresh-cohort provenance must identify the actual **05 freeze** and the actual independent authoring/label-review chronology. The earlier f5 freeze and its authoring authorization are distinct: f5 was committed15:44:57UTC and its comment authorized authoring at15:48:18UTC;05 was committed15:50:31UTC and announced15:50:33UTC. These metadata alone do not prove when concrete v4 authoring began. Reconcile that chronology without exposing new facts to the prompt implementer or reviewer; do not merely rename f5 provenance as05. Preserve the final prompt freeze as a parent of the eventual candidate and use fresh-head composition onto the existing branch.
+
+The public branch remains **784c2952e36e2dc859726e1b3568bfe3fc505181** as of this review. The existing owner scope is `RES-11-PLAN6-SOURCE-ANSWERS-20261209`; the active narrow prompt scope is `RES-11-PLAN6-MODE-PROMPT-20261209` in comment7556592271. Keep this one core/UI route, the accepted784 native F10/UIA evidence, all prior failures and the unchanged policy. No additional inference was initiated during this review, and no new v4 facts were read.

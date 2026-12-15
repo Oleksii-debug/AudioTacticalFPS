@@ -1,0 +1,59 @@
+{
+  "schema": "provider-history-snapshot-review/1",
+  "review": "PASS for interrupted-RESERVED canonical snapshot; other producer/UI/passive reader work remains open",
+  "published_commit": "810a83817e58af1b708086be683a6ac0f4c17018",
+  "published_parent": "5f48571b2b8cfd3c25272095f66a87fe10febce6",
+  "published_tree": "d2660f66d054c00fb713fd08b5ff3c4f803f361a",
+  "local_equivalent_commit": "5dddae63893892051d6b43c7a74569f10542054a",
+  "local_core_parent": "8c39240a965496154891e9b4c9b8d3b0fcc31329",
+  "six_files": {
+    "carr-library/src/carr_library/library_backup.py": {
+      "git_blob": "8d03213ede404079379af1119efe1a762a552965",
+      "sha256": "85681983ed984f4188e3dc3c0a8171a2b4ca44416788864936ec9f0658c6138f",
+      "bytes": 126393
+    },
+    "carr-library/src/carr_library/provider_history.py": {
+      "git_blob": "b30e29f551f3534fb7a3e4b6161edf5306c0451f",
+      "sha256": "e3e003f5d296142f521a7f91189287193acea9a5fecbe5fb7ea335f13fea31a8",
+      "bytes": 24463
+    },
+    "carr-library/src/carr_library/provider_job_backup.py": {
+      "git_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+      "sha256": "1cbaf53a06fd2c3b13cc7057e41072eeb223daf752ce90976996039273012654",
+      "bytes": 6949
+    },
+    "carr-library/src/carr_library/provider_jobs.py": {
+      "git_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+      "sha256": "065a5ada0631f9def32d25dad10c877b89dfb5f4622e22677d63b69a79478fca",
+      "bytes": 25960
+    },
+    "carr-library/tests/e2e/test_provider_jobs.py": {
+      "git_blob": "a06097bfe3a033ef977bbefcc64b426eda24dbf3",
+      "sha256": "9459c3c49531e6881d9e7f4b07e5148c2eb974ee6b1a2e1b1d27390786112a58",
+      "bytes": 22035
+    },
+    "carr-library/tests/storage/test_provider_jobs_backup.py": {
+      "git_blob": "97c87d1c6de627e00741f433ec869294c740eada",
+      "sha256": "2487e9a3052bba34a865174a62c2d3257b9ea8794288817c24ce1a9dd08c542e",
+      "bytes": 13332
+    }
+  },
+  "primary_log_sha256": "b1ac53fee4d076c9d06b556f863ccab14921ffb468f52efc4db2cf2e88ef7a3c",
+  "source_cases_consumed": {
+    "tests/e2e/test_provider_jobs.py": 25,
+    "tests/storage/test_provider_jobs_backup.py": 11
+  },
+  "source_rerun": false,
+  "native_or_provider_request_run": false,
+  "new_snapshot_cases": [
+    "test_real_reservation_death_full_backup_restore_rebackup_preserves_uncertainty",
+    "test_snapshot_does_not_observe_unrelated_ledger_or_rebind_copied_history",
+    "test_snapshot_refuses_changed_original_operation_binding_without_mutating_history"
+  ],
+  "limitations": [
+    "Read-only source review and owner primary source log consumption; no independent execution.",
+    "Six committed core/test files match exact public tree; UI/controller is still a separate working continuation.",
+    "Ordinary ProviderHistory construction still creates a fresh BudgetLedger in this revision; existing owner correction is separate.",
+    "Current-row reconciliation binding and currency/root checks are separately assigned corrections; no blanket acceptance."
+  ]
+}

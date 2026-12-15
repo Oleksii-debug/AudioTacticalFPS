@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "base_commit": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+  "scope": "Correct actual initial source dependency setup and native chooser input cancellation; preserve all initial failures.",
+  "product_modules_changed": false,
+  "changed_source": [
+    {
+      "path": ".github/workflows/res05-receiver-music-source.yml",
+      "base_blob": "414e685689ebd0ec99bf2e3c1fd80a31b04d0c8f",
+      "final_blob": "073832bd2b72f4079f7b2e401dfeab0086b3e032",
+      "sha256": "58abb66bb7adbb37b1dc8659214020dd95709650726cf962074a542441bc6794",
+      "bytes": 19943
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "base_blob": "628b24ead3e3397382c8536e07ff8d2b2e34e30a",
+      "final_blob": "81999f80c634711825e5955b4e3db2699ac0d487",
+      "sha256": "c5a94f91567ad615889482e3113216ef7dcec161dfbdc9321f7581c1dea9b863",
+      "bytes": 119711
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+      "base_blob": "42b899ad4b7460d1e4c44cccbf5dd08c9738e4b2",
+      "final_blob": "7992b99c9cbf7ae0222cb898e9f070e72e633d35",
+      "sha256": "2fe132ff9ad8cd08852c39fde7c18cd3af63e40612d8d9ca7968e74ed5d0060c",
+      "bytes": 87026
+    }
+  ],
+  "verification": {
+    "native_contract_testcases": 115,
+    "successful_unittest_subtests": 77,
+    "junit_reported_test_units": 192,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "actual_native": "NOT_RUN_ON_CORRECTION",
+    "actual_windows_linux_ci": "NOT_RUN_ON_CORRECTION",
+    "expected_red": {
+      "original_probe": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+      "testcases": 1,
+      "failing_subcases": 2,
+      "counted_as_pass": false
+    },
+    "workflow": "Exact accepted #3783 runtime provisioning except local folder names; YAML parsed and every Bash run block syntax checked.",
+    "preserved_native_asts": [
+      "director_voice_discovery_snapshot",
+      "director_modal_to_close",
+      "director_unwind_step",
+      "fail",
+      "step",
+      "close_choice",
+      "retire_director_nvda",
+      "speech_since",
+      "spoken",
+      "speech",
+      "walk"
+    ],
+    "favorite_synth_assertions": 8,
+    "speech_timeout_seconds": 12,
+    "discovery_timeout_seconds": 30,
+    "required_source_modules": 10
+  },
+  "primary_evidence": [
+    {
+      "path": "README_UK.md",
+      "sha256": "8586341b687cc21a517ce3f6c9a1b9e61ca101fce327b5fb123ee32143cc5766",
+      "bytes": 6211
+    },
+    {
+      "path": "corrected-native-contracts.xml",
+      "sha256": "5bbd0b704fe4ba95c5c3b80b522468d6121940036d82f84f6609e2e3eb065abc",
+      "bytes": 19347
+    },
+    {
+      "path": "initial-failures-text.zip",
+      "sha256": "f5c4f78e1546b491ccbe1e248ff61c15ec49c2ef57f91a94ef17c75664e65686",
+      "bytes": 2807987
+    },
+    {
+      "path": "initial-primary.json",
+      "sha256": "4b4bd0344176ebd34964e56497f6e037a716265c9f2d9390cf6714df63ca158c",
+      "bytes": 24770
+    },
+    {
+      "path": "selection-red-proof.txt",
+      "sha256": "33d8d9d262875efe803d3729a450823a2b17fc58f75062d80e8378a445de0e77",
+      "bytes": 2701
+    }
+  ],
+  "independent_review": "PENDING exact frozen candidate",
+  "root_publication": "HOLD until independent/root review; no rerun or remote update performed by this correction"
+}

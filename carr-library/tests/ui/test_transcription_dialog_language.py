@@ -133,7 +133,7 @@ def test_progress_and_output_templates_do_not_translate_worker_payloads(tmp_path
     view._progress(3, 1, 2, phase)
     assert view.status.GetValue() == 'Файлів: 1/2. ' + phase
     summary = dict(input_count=1, output_count=1, historical=True,
-        outputs=[dict(path='Local transcription {output}&.json', format='json', bytes=17)])
+        outputs=[dict(path='Local transcription {output}&.json', format='json', bytes=17, source_indexes=[0])])
     before = deepcopy(summary)
     view.session.busy = False
     view._verified(summary)
@@ -189,3 +189,89 @@ def test_unselected_typed_choice_has_a_localized_setting_name():
     controls['task'].SetSelection(-1)
     with pytest.raises(ValueError, match='Виберіть значення параметра «Завдання обробки мовлення»'):
         ui.settings_from_controls(controls, translate=translator('uk'))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_oversized_verified_output_exposes_limit_without_disabling_export(tmp_path, language):
+    from carr_library.transcription_service import READING_COPY_MAX_BYTES
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.t = translator(language)
+    view.session.t = view.t
+    view.current_job = 'a' * 32
+    view.service.reading_copy = Mock()
+    summary = dict(input_count=1, output_count=2, completion_sha256='c' * 64,
+        outputs=[dict(path='Large {raw}&.txt', format='txt', bytes=READING_COPY_MAX_BYTES + 1),
+                 dict(path='Small.txt', format='txt', bytes=READING_COPY_MAX_BYTES)])
+    before = deepcopy(summary)
+    view._verified(summary)
+    assert summary == before
+    assert view.outputs.items[0].startswith('Large {raw}&.txt')
+    assert view.outputs.items[0].endswith(view.t(' — unavailable for reading copy (8 MiB text limit)'))
+    assert not view.buttons['reading'].enabled and not view.buttons['compare'].enabled
+    assert view.buttons['export'].enabled
+    view.reading()
+    view.compare_words()
+    assert not view.frame.calls and not view.session.busy
+    view.service.reading_copy.assert_not_called()
+    assert view.status.GetValue() == view.t('Choose a verified text output of at most 8 MiB for the reading editor.')
+    view.outputs.SetSelection(1)
+    view.controls()
+    assert view.buttons['reading'].enabled and view.buttons['compare'].enabled
+    assert view.buttons['export'].enabled
+
+
+@pytest.mark.parametrize('message,expected', [
+    ('The reviewed transcription changed. Verify the current outputs first.',
+     'Переглянуте розпізнавання змінилося. Спочатку перевірте поточні результати.'),
+    ('Choose a verified text output of at most 8 MiB for the reading editor.',
+     'Виберіть перевірений текстовий результат розміром до 8 МіБ для редактора читання.'),
+    ('The selected transcript changed before opening the editor.',
+     'Вибраний розпізнаний текст змінився перед відкриттям редактора.'),
+])
+def test_known_reading_copy_refusals_are_actionable_in_both_ui_languages(message, expected):
+    assert ui._error_text(ValueError(message), translator('en')) == message
+    assert ui._error_text(ValueError(message), translator('uk')) == expected
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_timed_output_admission_is_localized_and_preserves_verified_export(tmp_path, language):
+    from carr_library.transcription_subtitles import MAX_BYTES
+    view, _ = view_fixture(tmp_path)
+    view.frame.ui_language = language
+    view.t = translator(language)
+    view.session.t = view.t
+    view.current_job = 'a' * 32
+    summary = dict(input_count=2, output_count=3, completion_sha256='c' * 64,
+        outputs=[dict(path='Group {raw}&.json', format='json', bytes=100, source_indexes=[0, 1]),
+                 dict(path='Large.json', format='json', bytes=MAX_BYTES + 1, source_indexes=[0]),
+                 dict(path='Bounded.json', format='json', bytes=MAX_BYTES, source_indexes=[1])])
+    before = deepcopy(summary)
+    view._verified(summary)
+    assert summary == before
+    for index in (0, 1):
+        view.outputs.SetSelection(index)
+        view.controls()
+        assert view.outputs.items[index].endswith(view.t(' — unavailable for timed editing or comparison (one recording, 16 MiB limit)'))
+        assert not view.buttons['subtitles'].enabled and not view.buttons['compare'].enabled
+        assert view.buttons['export'].enabled
+        view.subtitles()
+        view.compare_words()
+        assert not view.session.busy and not view.frame.calls
+        assert view.status.GetValue() == view.t('Verify and select one per-recording JSON transcript of at most 16 MiB to edit timed subtitles.')
+    view.outputs.SetSelection(2)
+    view.controls()
+    assert view.buttons['subtitles'].enabled and view.buttons['compare'].enabled
+    assert not view.buttons['reading'].enabled and view.buttons['export'].enabled
+    assert '16 MiB limit)' not in view.outputs.items[2]
+
+
+@pytest.mark.parametrize('message,expected', [
+    ('Verify and select one per-recording JSON transcript first.', 'Спочатку перевірте та виберіть один результат JSON для окремого запису.'),
+    ('Choose a subtitle file of at most 16 MiB.', 'Виберіть файл субтитрів розміром до 16 МіБ.'),
+    ('The subtitle file grew beyond 16 MiB.', 'Розмір файла субтитрів перевищив 16 МіБ під час читання.'),
+    ('The verified transcript changed before the editor opened.', 'Перевірений розпізнаний текст змінився перед відкриттям редактора.'),
+])
+def test_timed_transcript_refusals_localized(message, expected):
+    assert ui._error_text(ValueError(message), translator('en')) == message
+    assert ui._error_text(ValueError(message), translator('uk')) == expected

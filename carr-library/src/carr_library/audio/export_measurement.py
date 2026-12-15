@@ -9,7 +9,7 @@ from .loudness_measurement import parse_loudnorm_input
 from .jobs import check_cancelled, file_identity, regular_file, sha256_file, verified_reader
 
 
-ENCODED_MEASUREMENT_REVISION = 1
+ENCODED_MEASUREMENT_REVISION = 2
 _DEMUXERS = {'flac': 'flac', 'mp3': 'mp3', 'opus': 'ogg', 'm4a': 'mov',
              'm4b': 'mov', 'aiff': 'aiff', 'ogg': 'ogg', 'aac': 'aac', 'wma': 'asf'}
 
@@ -26,26 +26,42 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
         raise ValueError('Choose a supported encoded audio format.')
     path = Path(path).absolute()
     info = regular_file(path)
+    check_cancelled(cancelled)
     if info.st_size == 0:
         raise ValueError('The encoded output is empty.')
     identity = file_identity(info)
     with verified_reader(path, expected_identity=identity):
         check_cancelled(cancelled)
-        log = audio.run_ffmpeg(ffmpeg, ['-nostats', '-xerror', '-protocol_whitelist', 'file',
-            '-f', _DEMUXERS[format], '-i', str(path), '-map', '0:a:0', '-vn', '-sn', '-dn',
-            '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-            cancelled=cancelled, loglevel='info')
-        check_cancelled(cancelled)
-        measured = parse_loudnorm_input(log)
+        meter = 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json'
+        def measure(filters):
+            log = audio.run_ffmpeg(ffmpeg, ['-nostats', '-xerror', '-protocol_whitelist', 'file',
+                '-f', _DEMUXERS[format], '-i', str(path), '-map', '0:a:0', '-vn', '-sn', '-dn',
+                '-af', filters, '-f', 'null', '-'], cancelled=cancelled, loglevel='info')
+            check_cancelled(cancelled)
+            return parse_loudnorm_input(log)
+
+        measured = measure(meter)
+        method = 'FFmpeg loudnorm decoded input measurements'
+        # Extremely short decoder output may not drain the oversampling meter.
+        # Pad only in analysis; do not replace the original LUFS or LRA.
+        # No sample-rate or duration inference from container metadata is needed.
+        if measured['true_peak_dbfs'] is None:
+            padded = measure('apad=whole_dur=1,' + meter)
+            if padded['true_peak_dbfs'] is not None:
+                measured['true_peak_dbfs'] = padded['true_peak_dbfs']
+                method += '; true peak only uses zero padding to one second'
         level, peak, loudness_range = (measured[key] for key in
             ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu'))
         checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+        # Settle the final Stop probe before the verified reader checks identity.
+        check_cancelled(cancelled)
+    # Successful reader cleanup is part of the measurement boundary.
     check_cancelled(cancelled)
     return {'artifact': path.name, 'format': format, 'sha256': checksum, 'integrated_lufs': level,
             'true_peak_dbfs': peak, 'loudness_range_lu': loudness_range,
             'status': 'measured' if level is not None and peak is not None else 'unmeasurable',
             'true_peak_over_full_scale': None if peak is None else peak > 0,
-            'measurement': 'FFmpeg loudnorm decoded input measurements'}
+            'measurement': method}
 
 
 def encoded_measurement_matches(report, artifact, files):
@@ -84,4 +100,6 @@ def encoded_measurement_matches(report, artifact, files):
     over = None if peak is None else peak > 0
     return (report.get('status') == status and 'true_peak_over_full_scale' in report
             and report['true_peak_over_full_scale'] is over
-            and report.get('measurement') == 'FFmpeg loudnorm decoded input measurements')
+            and (report.get('measurement') == 'FFmpeg loudnorm decoded input measurements'
+                 or (peak is not None and report.get('measurement') ==
+                     'FFmpeg loudnorm decoded input measurements; true peak only uses zero padding to one second')))

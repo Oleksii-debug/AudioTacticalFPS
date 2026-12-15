@@ -1,0 +1,950 @@
+{
+  "schema": "resonance-scoped-canonical-completion/1",
+  "recorded_at_utc": "2026-12-09T22:26:54.118632+00:00",
+  "user_date": "2026-12-09",
+  "user_timezone": "Europe/Budapest",
+  "status": "HISTORICAL_LOCAL_SCOPED_PASS_CI_AND_RECONCILIATION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_revision": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "canonical_donor_revision": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "historical_local_snapshot": "e589f12d947d4ebba69b748b35261625e54a9dbc",
+  "commits_in_order": [
+    "044d7892bfcf797d95404136ec07d1aa1510f359",
+    "9248831aade808b28d909f62e409514184902e0e",
+    "d1b31410d397dd7e1dc16ee93f7259b3eec94d4c",
+    "9f3aea8a97fa510ffa0afd5bc0aeda4de31fd7a0",
+    "e589f12d947d4ebba69b748b35261625e54a9dbc"
+  ],
+  "workflow_commit": "e589f12d947d4ebba69b748b35261625e54a9dbc",
+  "workflow_path": ".github/workflows/resonance-canonical-completion-bfef.yml",
+  "attribution": "Local receipt/adaptation/validation of canonical behavior. No claim to originating donor code or to concurrent third-party merged corrections.",
+  "qualification": {
+    "platform": "Linux source checkout",
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "working_directory": "/workspace/scratch/bfef16850b5e/resonance/carr-library",
+    "interpreter": "/tmp/resonance-bfef-venv/bin/python",
+    "aggregation": "Final strict runs of 18 distinct full modules; 844 cases counted once. Earlier trials, direct reruns and unittest subtests are not added. No claim of one fresh joint run at the snapshot SHA.",
+    "total_modules": 18,
+    "passed": 844,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scopes": [
+    {
+      "id": "pronunciation",
+      "plan": "Plan 4",
+      "local_commit": "044d7892bfcf797d95404136ec07d1aa1510f359",
+      "result": "LOCAL_SOURCE_PASS",
+      "passed": 82,
+      "change": "Enumerate overlapping case-insensitive literal candidates so a later valid match survives displacement by an earlier rule; retain regex iteration.",
+      "canonical_reuse": "Exact canonical worker blob ee5c2472acf24985a5eb96554bc36e3ace722c27.",
+      "baseline": [
+        {
+          "stage": "unchanged receiver + targeted regression",
+          "failed": 7,
+          "passed": 1,
+          "deselected": 74,
+          "cause": "Later overlapping literal candidates were absent; unchanged regex control passed."
+        }
+      ],
+      "modules": [
+        "tests/reader/test_scoped_pronunciation.py",
+        "tests/reader/test_pronunciation_worker_contract.py"
+      ],
+      "logs": [
+        "plan4-pronunciation/strict.log"
+      ],
+      "production": [
+        "carr-library/src/carr_library/reader/pronunciation_worker.py"
+      ],
+      "qualification": "Real isolated matching subprocess on Linux; synthetic text, no TTS model or acoustic-quality evidence.",
+      "final_strict_suites": [
+        {
+          "module": "tests/reader/test_scoped_pronunciation.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.49
+        },
+        {
+          "module": "tests/reader/test_pronunciation_worker_contract.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.4
+        }
+      ],
+      "failed": 0,
+      "skipped": 0,
+      "commands": [
+        {
+          "argv": [
+            "/tmp/resonance-bfef-venv/bin/python",
+            "scripts/ci_check.py",
+            "tests/reader/test_scoped_pronunciation.py",
+            "tests/reader/test_pronunciation_worker_contract.py"
+          ],
+          "environment": {
+            "TMPDIR": "/tmp"
+          }
+        }
+      ],
+      "historical_status": "DONE_SOURCE"
+    },
+    {
+      "id": "keyboard",
+      "plan": "Plan 4",
+      "local_commit": "9248831aade808b28d909f62e409514184902e0e",
+      "result": "LOCAL_SOURCE_PASS",
+      "passed": 200,
+      "change": "Preserve shipped engines.audio_setup aliases in memory, retain stored-byte identity, and capture export destination authority before validation so concurrent replacements are refused.",
+      "canonical_reuse": "Received canonical alias behavior; preserved receiver late-registration, ownership and concurrent-update checks.",
+      "baseline": [
+        {
+          "stage": "unchanged receiver + shipped-keymap regression",
+          "failed": 9,
+          "passed": 0,
+          "deselected": 44
+        },
+        {
+          "stage": "intermediate alias-only change, full keyboard module",
+          "failed": 2,
+          "passed": 51,
+          "cause": "Existing concurrent-export assertions exposed late destination binding; fixed before final acceptance."
+        },
+        {
+          "stage": "intermediate strict run before existing dialog-double repair",
+          "failed": 25,
+          "passed": 175,
+          "cause": "Live-selection doubles omitted real constructor overrides snapshots; repaired setup only, existing test-function AST/assertions unchanged."
+        }
+      ],
+      "modules": [
+        "tests/ui/test_keyboard_manager.py",
+        "tests/ui/test_res13_structured_keymap_conflicts.py",
+        "tests/ui/test_res13_keyboard_live_selection.py",
+        "tests/ui/test_res13_keyboard_refresh_guide.py"
+      ],
+      "logs": [
+        "keyboard/strict.log"
+      ],
+      "production": [
+        "carr-library/src/carr_library/ui/keyboard_settings.py"
+      ],
+      "qualification": "Explicit wx/menu doubles; no physical keyboard, native wx or NVDA acceptance.",
+      "final_strict_suites": [
+        {
+          "module": "tests/ui/test_keyboard_manager.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "module": "tests/ui/test_res13_structured_keymap_conflicts.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "module": "tests/ui/test_res13_keyboard_live_selection.py",
+          "passed": 94,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "module": "tests/ui/test_res13_keyboard_refresh_guide.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.4
+        }
+      ],
+      "failed": 0,
+      "skipped": 0,
+      "commands": [
+        {
+          "argv": [
+            "/tmp/resonance-bfef-venv/bin/python",
+            "-B",
+            "scripts/ci_check.py",
+            "--jobs",
+            "1",
+            "tests/ui/test_keyboard_manager.py",
+            "tests/ui/test_res13_structured_keymap_conflicts.py",
+            "tests/ui/test_res13_keyboard_live_selection.py",
+            "tests/ui/test_res13_keyboard_refresh_guide.py"
+          ],
+          "environment": {
+            "TMPDIR": "/tmp",
+            "PYTHONDONTWRITEBYTECODE": "1"
+          }
+        }
+      ],
+      "historical_status": "DONE_SOURCE"
+    },
+    {
+      "id": "translation",
+      "plan": "Plan 5",
+      "local_commit": "9f3aea8a97fa510ffa0afd5bc0aeda4de31fd7a0",
+      "result": "LOCAL_SOURCE_PASS",
+      "passed": 490,
+      "change": "Preserve exact HTTP(S) URL multiplicity and standalone identifiers; protect URL boundaries in new Qwen /8 jobs; keep /5 legacy and /6-/7 identifier boundaries and all Hy-MT3 routes; restore typed admission before request memoization.",
+      "canonical_reuse": "translation_qwen.py matches donor blob ac7089bd16e775805a429bf4ccad5cc0906ea769 except historical /6-and-/7 docstring; receiver schema routing and terms-aware memo key retained.",
+      "baseline": [
+        {
+          "stage": "unchanged receiver + canonical receipt module",
+          "failed": 88,
+          "passed": 77
+        },
+        {
+          "stage": "existing nonbuiltin-string checkpoint test against unchanged HEAD",
+          "failed": 1,
+          "passed": 0,
+          "cause": "Request memoization invoked subclass hashing before typed admission."
+        },
+        {
+          "stage": "intermediate loopback run before historical splitter assertion update",
+          "failed": 1,
+          "passed": 145,
+          "cause": "Old /6 identity assertion named current split_text; corrected to unchanged historical identifier_split_text."
+        }
+      ],
+      "modules": [
+        "tests/assistant/test_res09_qwen_receipt_json.py",
+        "tests/assistant/test_res09_qwen_control_preflight.py",
+        "tests/assistant/test_translation_checkpoint_validation.py",
+        "tests/assistant/test_translation.py",
+        "tests/storage/test_res12_qwen_export_provenance.py",
+        "tests/loopback/test_res12_qwen_versioned_backup.py",
+        "tests/loopback/test_translation_qwen_adapter.py",
+        "tests/loopback/test_translation_local_adapter.py",
+        "tests/loopback/test_res09_context_gateway.py"
+      ],
+      "logs": [
+        "translation/offline_final.log",
+        "translation/loopback_final.log"
+      ],
+      "production": [
+        "carr-library/src/carr_library/assistant/translation_qwen.py",
+        "carr-library/src/carr_library/assistant/translation_state.py"
+      ],
+      "qualification": "344 offline cases and 146 loopback cases; actual gateway with a synthetic local echo protocol, no model inference or translation-quality acceptance.",
+      "final_strict_suites": [
+        {
+          "module": "tests/assistant/test_res09_qwen_receipt_json.py",
+          "passed": 165,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.57
+        },
+        {
+          "module": "tests/assistant/test_res09_qwen_control_preflight.py",
+          "passed": 95,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.61
+        },
+        {
+          "module": "tests/assistant/test_translation_checkpoint_validation.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "module": "tests/assistant/test_translation.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.92
+        },
+        {
+          "module": "tests/storage/test_res12_qwen_export_provenance.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.16
+        },
+        {
+          "module": "tests/loopback/test_res12_qwen_versioned_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.37
+        },
+        {
+          "module": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 23.48
+        },
+        {
+          "module": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 78,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 29.45
+        },
+        {
+          "module": "tests/loopback/test_res09_context_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.62
+        }
+      ],
+      "failed": 0,
+      "skipped": 0,
+      "commands": [
+        {
+          "command": "/tmp/resonance-bfef-venv/bin/python scripts/ci_check.py --jobs 2 tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_translation_checkpoint_validation.py tests/assistant/test_translation.py tests/storage/test_res12_qwen_export_provenance.py"
+        },
+        {
+          "command": "/tmp/resonance-bfef-venv/bin/python scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_res12_qwen_versioned_backup.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_res09_context_gateway.py"
+        }
+      ],
+      "historical_status": "DONE_SOURCE"
+    },
+    {
+      "id": "staged_health",
+      "plan": "Plan 8",
+      "local_commit": "d1b31410d397dd7e1dc16ee93f7259b3eec94d4c",
+      "result": "LOCAL_SOURCE_PASS",
+      "passed": 72,
+      "change": "Carry one pure monotonic deadline callback into both verify_backup cancellation channels, stopping retained PCM reads before staged migration or receipt publication.",
+      "canonical_reuse": "Minimal canonical callback carry; private parser, native owner, installed-origin, paired V5 source and final receipt gates unchanged.",
+      "baseline": [
+        {
+          "stage": "unchanged receiver + new content-deadline regression",
+          "failed": 1,
+          "passed": 0,
+          "cause": "After the actual first 1 MiB read expired the clock, the verifier attempted a second PCM read."
+        }
+      ],
+      "modules": [
+        "tests/security/test_schema_health_content_deadline.py",
+        "tests/security/test_schema_transition_health.py",
+        "tests/storage/test_incremental_media_cancellation.py"
+      ],
+      "logs": [
+        "schema-health/strict.log"
+      ],
+      "production": [
+        "carr-library/src/carr_library/security/schema_transition_health.py"
+      ],
+      "qualification": "Actual archive/profile/media verification; explicitly doubled outer native admission, no installed-health acceptance. Original source and archive bytes unchanged.",
+      "final_strict_suites": [
+        {
+          "module": "tests/security/test_schema_health_content_deadline.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.33
+        },
+        {
+          "module": "tests/security/test_schema_transition_health.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.16
+        },
+        {
+          "module": "tests/storage/test_incremental_media_cancellation.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.78
+        }
+      ],
+      "failed": 0,
+      "skipped": 0,
+      "commands": [
+        {
+          "argv": [
+            "/tmp/resonance-bfef-venv/bin/python",
+            "scripts/ci_check.py",
+            "--jobs",
+            "2",
+            "tests/security/test_schema_health_content_deadline.py",
+            "tests/security/test_schema_transition_health.py",
+            "tests/storage/test_incremental_media_cancellation.py"
+          ],
+          "environment": {},
+          "invocation_confirmed_by": "root agent; no special TMPDIR recorded"
+        }
+      ],
+      "historical_status": "DONE_SOURCE"
+    }
+  ],
+  "production_files": {
+    "carr-library/src/carr_library/reader/pronunciation_worker.py": {
+      "bytes": 8465,
+      "sha256": "789b3c2c644505a67860af184d3cb387bb8e24dfeaf2e402520e6733e9cd92bf",
+      "local_commit": "044d7892bfcf797d95404136ec07d1aa1510f359",
+      "git_blob": "ee5c2472acf24985a5eb96554bc36e3ace722c27"
+    },
+    "carr-library/src/carr_library/ui/keyboard_settings.py": {
+      "bytes": 41360,
+      "sha256": "e260ebd2ad7dee78b46688330cb71287fdc890756a4786b3e815119427714dbb",
+      "local_commit": "9248831aade808b28d909f62e409514184902e0e",
+      "git_blob": "0a541dd8cb63537d7d5f72b7aecc28ef5f1fdadb"
+    },
+    "carr-library/src/carr_library/assistant/translation_qwen.py": {
+      "bytes": 17504,
+      "sha256": "a7708287db7c9416d6803c2c0e785b2da56dbfd0ba73ca7ee685666d822cd4a8",
+      "local_commit": "9f3aea8a97fa510ffa0afd5bc0aeda4de31fd7a0",
+      "git_blob": "a7372d2e16d164909207a8f3fd34ebf92a2973d4"
+    },
+    "carr-library/src/carr_library/assistant/translation_state.py": {
+      "bytes": 37685,
+      "sha256": "e3cbea7ea3a1dd43cdf5ef2634593cda547909fdab2de75a3a66b2e28e26eb1d",
+      "local_commit": "9f3aea8a97fa510ffa0afd5bc0aeda4de31fd7a0",
+      "git_blob": "2aeced01f524f7ba7bb2f486df38ecfa2efdbd19"
+    },
+    "carr-library/src/carr_library/security/schema_transition_health.py": {
+      "bytes": 20291,
+      "sha256": "edbdecdde10efc2a0be8d81c3746c8170e6dc0fac33034ff5941666ce2d3c525",
+      "local_commit": "d1b31410d397dd7e1dc16ee93f7259b3eec94d4c",
+      "git_blob": "0dc301de0b75411f4820a605633178ecc813f2f7"
+    }
+  },
+  "evidence": {
+    "original_local_directory": "/workspace/scratch/bfef16850b5e/evidence",
+    "retention": "Exact original local JSON, XML and log bytes retained in local-evidence.tar.gz; no repeated tests added to totals.",
+    "fingerprints": {
+      "plan4-pronunciation/summary.json": {
+        "bytes": 2175,
+        "sha256": "2b2a4d37ac329c89eb2a8087f34e5975f2e9ebfbb8f53abae019773448983c7e"
+      },
+      "plan4-pronunciation/before.xml": {
+        "bytes": 12209,
+        "sha256": "b9e9fca7be2542843ce52129d3453b18316cc1b9abac42495d032f1f4453ae5c"
+      },
+      "plan4-pronunciation/strict.log": {
+        "bytes": 13555,
+        "sha256": "6bfee484055a7e17e935148a3cf9a1da4e11f151fe5a0228e33973463c73f3d5"
+      },
+      "keyboard/keymap-before.xml": {
+        "bytes": 13427,
+        "sha256": "4c3343f94fe58a9f834c7932ff143593cf395b7b82cbd652a3cd4c4b893e5685"
+      },
+      "keyboard/keymap-after.xml": {
+        "bytes": 13397,
+        "sha256": "8ff7fffca5edc19f49732559c19db1929fbda992b13e9af3c9f5ede32a5790bb"
+      },
+      "keyboard/strict-before-fixture-repair-summary.json": {
+        "bytes": 2383,
+        "sha256": "3a0ba67ea66490dba001515ba6b7b9cd1f68623bc8ddd47eaaf6092b8eaeec56"
+      },
+      "keyboard/strict-summary.json": {
+        "bytes": 2992,
+        "sha256": "f9cdfcad9b5ac0e3621b9c289228b0a4da3e507dbf2fadf892995212e5adf038"
+      },
+      "keyboard/strict.log": {
+        "bytes": 43482,
+        "sha256": "5c72961ad643fea1fdd8568b41b024ed9de6ea35d0b1c6e04d0339587516460b"
+      },
+      "translation/receipt_before.xml": {
+        "bytes": 152564,
+        "sha256": "989b9b16b103a3250f1a78ac1a52f1e4eb051c3e89b8874381b29791e110a05b"
+      },
+      "translation/checkpoint_baseline.log": {
+        "bytes": 2710,
+        "sha256": "b594e9c2da0ada219c4e05e8c70181d80409e6b79945cbeb349d71fbba8f8c8b"
+      },
+      "translation/before-after.json": {
+        "bytes": 1331,
+        "sha256": "daa2e0c6f20ba0ba7837768740dc860f1d59c2a9d9d5fa8b8fcf905e5b78f41d"
+      },
+      "translation/acceptance.json": {
+        "bytes": 7909,
+        "sha256": "b46acde94dbc68b1e6ba9084de6e2b2c64c5261135795c18a492ae93291caeff"
+      },
+      "translation/offline_final.log": {
+        "bytes": 158092,
+        "sha256": "50b3a4bb0e10b1566fb5fea0bc00eca91c1824e7db07fe29045320db9725ee3a"
+      },
+      "translation/loopback_final.log": {
+        "bytes": 131536,
+        "sha256": "b957e45d8d8cfd47a2daa8dda89f6ed286ed38a75427ceaa725a75e344254199"
+      },
+      "schema-health/before.xml": {
+        "bytes": 5224,
+        "sha256": "5b8f22cf2f7601f8033e1bda3720914b016f56c7a02f0d8befef2c0f3842c689"
+      },
+      "schema-health/after.xml": {
+        "bytes": 12054,
+        "sha256": "adf090131dadbf8e5c0d78e4088f056a15b1c15e38096cb22c9264e23d7a87d3"
+      },
+      "schema-health/strict.log": {
+        "bytes": 14154,
+        "sha256": "1a797351a88749aed760c671e7e97073a2b2c93bf1b508e7089424bbf40521c5"
+      }
+    },
+    "archive": {
+      "path": "local-evidence.tar.gz",
+      "bytes": 90063,
+      "sha256": "a51f46920b73946e85ab0415f8e2c895a9a8391fda09566a28d38efbb8ac236f",
+      "files": {
+        "keyboard/keyboard-source-review.json": "ffb95e47ea1dff8e4baeb6b265d9371e301da662ebeddf254daba8bedd4baf5c",
+        "keyboard/keymap-after-command.json": "3436a1668f12bf1a0dd2e1ee2977b08800dde6947fa7232f43f0a09bf568c119",
+        "keyboard/keymap-after.log": "faea72bee6649f5524d954112ea92a6b043c6495cd07fcb6a66f54074b346b01",
+        "keyboard/keymap-after.xml": "8ff7fffca5edc19f49732559c19db1929fbda992b13e9af3c9f5ede32a5790bb",
+        "keyboard/keymap-before-command.json": "60c6ba813dcb1dbcf669c4a186c794981c29cec40d100d4311703b63eb70960e",
+        "keyboard/keymap-before.log": "ceade1a7da88580205ec9864ace7a4c78ad9311ebb7ca4a9f85b838bef741625",
+        "keyboard/keymap-before.xml": "4c3343f94fe58a9f834c7932ff143593cf395b7b82cbd652a3cd4c4b893e5685",
+        "keyboard/keymap-qualified-command.json": "89b6c1c00ed01695a9613eec27323facbc783ce5432e2ebbbb55a80ce8b42014",
+        "keyboard/keymap-qualified.log": "9a7a076e05094be08940a902c16e04d3f085e1f2d189a9ab23b32b989fe38a77",
+        "keyboard/keymap-qualified.xml": "db150ae4065e2d04c97683daabeb8a2c6fed748138d5f3e6344f338006affc95",
+        "keyboard/live-selection-fixture-review.json": "061666f83ddbc368631e4be81f900aaec296307bd1bcfa6952a8c910c745bd0a",
+        "keyboard/merged-preservation.json": "4061aade05e4915ed4188445ce933a84e8c1211ccfefe0d15844a6aed67939d9",
+        "keyboard/merged-strict-command.json": "dfe0143cfa1a0ef80840ebed519f70e95a7a5f105c232bd007ee53c09a737b4a",
+        "keyboard/merged-strict-summary.json": "110795442e3a8651cf970f1daa2b36b78eeddbc39c1e5d875aefd5ee630fef12",
+        "keyboard/merged-strict.log": "42242214a39095ee3dfe5a7175ccbf756108055571624b6def8a2e01d80ff6b4",
+        "keyboard/strict-before-fixture-repair-command.json": "443714effa078fc2c3451b996ab8c4d7151458a3dbd392753d12e2e7269f5d37",
+        "keyboard/strict-before-fixture-repair-summary.json": "3a0ba67ea66490dba001515ba6b7b9cd1f68623bc8ddd47eaaf6092b8eaeec56",
+        "keyboard/strict-before-fixture-repair.log": "f507a431735ce440f1fa18756323e83a6bb335acffaf219c19aa5ea598ea9c33",
+        "keyboard/strict-command.json": "ca2298be4f6a8e60a17ab902891d6976e1cce04025dab9f5ba07d0179a318ebe",
+        "keyboard/strict-summary.json": "f9cdfcad9b5ac0e3621b9c289228b0a4da3e507dbf2fadf892995212e5adf038",
+        "keyboard/strict.log": "5c72961ad643fea1fdd8568b41b024ed9de6ea35d0b1c6e04d0339587516460b",
+        "plan4-pronunciation/after.log": "fcf699b838048fc9a6da87bae60f93c6ff60a586d860e1bb263960be1f59e125",
+        "plan4-pronunciation/after.xml": "b845c749f7a5e9cdf1a8b7efcecf763c783639d118d27ed76f26ea69f3c2dec6",
+        "plan4-pronunciation/before.log": "235b7f9d25e638edf950e5de024fddea10ffb7f1e16953746d1b094534f50075",
+        "plan4-pronunciation/before.xml": "b9e9fca7be2542843ce52129d3453b18316cc1b9abac42495d032f1f4453ae5c",
+        "plan4-pronunciation/strict.log": "6bfee484055a7e17e935148a3cf9a1da4e11f151fe5a0228e33973463c73f3d5",
+        "plan4-pronunciation/summary.json": "2b2a4d37ac329c89eb2a8087f34e5975f2e9ebfbb8f53abae019773448983c7e",
+        "schema-health/after.log": "292738da5b667b3bf71f82c6ba8a789e3e222c7fb2b317c1d468669530b8cee0",
+        "schema-health/after.xml": "adf090131dadbf8e5c0d78e4088f056a15b1c15e38096cb22c9264e23d7a87d3",
+        "schema-health/before.log": "8db9ae6b12fc8a8f6936c318c95476482b9bcc19fa271a1a58160791d7f1a952",
+        "schema-health/before.xml": "5b8f22cf2f7601f8033e1bda3720914b016f56c7a02f0d8befef2c0f3842c689",
+        "schema-health/strict.log": "1a797351a88749aed760c671e7e97073a2b2c93bf1b508e7089424bbf40521c5",
+        "translation/acceptance.json": "b46acde94dbc68b1e6ba9084de6e2b2c64c5261135795c18a492ae93291caeff",
+        "translation/before-after.json": "daa2e0c6f20ba0ba7837768740dc860f1d59c2a9d9d5fa8b8fcf905e5b78f41d",
+        "translation/checkpoint_baseline.log": "b594e9c2da0ada219c4e05e8c70181d80409e6b79945cbeb349d71fbba8f8c8b",
+        "translation/loopback_after.log": "5339d44966c7a3d05849991551348132b57a52f602b0fe779e39b0f2c9e8bd34",
+        "translation/loopback_final.log": "b957e45d8d8cfd47a2daa8dda89f6ed286ed38a75427ceaa725a75e344254199",
+        "translation/merge-source-identities.json": "67156f4f8df6df6acb16f439a64904ea7d0a590ace041941ccf146cfa79e52be",
+        "translation/merge_acceptance.json": "7e8d2c00b34251d0a034b82337889ecc3033236ef923c2432f0e950de1efd2d6",
+        "translation/merge_loopback_final.log": "9c14996a33d64c71ddabfef434e28fafd173515ed2ccb0e1f0f9f2a3a067cf10",
+        "translation/merge_loopback_five_final.log": "770f41ba38212f75a76f49eceb0868fe3fee933722245d9b56e161f657e72243",
+        "translation/merge_offline_final.log": "ca1d578f7258c9b04301e923feca3750f388b9e76af7f3cb1a3d482995134d03",
+        "translation/offline_after.log": "b552017ed7774c875d742000db86068f22fd44954ecfbf4cd5c51b0ff2dfada9",
+        "translation/offline_final.log": "50b3a4bb0e10b1566fb5fea0bc00eca91c1824e7db07fe29045320db9725ee3a",
+        "translation/receipt_before.log": "14657445976bb21bbaa0a6fc09819a3901d78bfef2791e869cbaddf2c09d61e3",
+        "translation/receipt_before.xml": "989b9b16b103a3250f1a78ac1a52f1e4eb051c3e89b8874381b29791e110a05b",
+        "whole-plan-readiness-review.json": "7e9cd93e130dc6e788f9d84d8183fa999dddf46e1029fc0b10b499859b407b17"
+      }
+    }
+  },
+  "whole_plans": {
+    "newly_completed": 0,
+    "already_done": [
+      {
+        "plan": "Original Plan 7: Data and optional APIs",
+        "status": "ALREADY_DONE",
+        "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+        "release_snapshot_updated_utc": "2026-12-09T21:19:51Z",
+        "original_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4/carr-library/docs/release-control/evidence/plan7-completed-956/ORIGINAL_PLAN7_COMPLETED.json",
+        "original_receipt_blob": "da292b778807dcb21bd81e9d9283169bf863e60f",
+        "carry_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4/carr-library/docs/release-control/evidence/plan7-completed-956/FINAL_CANDIDATE_CARRY.json",
+        "carry_receipt_blob": "62b7ee6186ce659af72ba3ae8bcf8ac2329c1f02",
+        "mandatory_remaining": [],
+        "clauses_accounted": 35,
+        "implementation_clauses_accepted": 33,
+        "conditional_not_run_clauses": [
+          "V3-06.07",
+          "V3-11.18"
+        ],
+        "status_effect": "Reuse the pre-existing completion fact only; no new native execution or final-product release acceptance is inferred."
+      }
+    ],
+    "scope_limit": "No whole Plan 3/4 completion and no claim that three plans or the complete deliverable product are finished."
+  },
+  "reused_evidence": {
+    "canonical_source": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "existing_test_modules_reexecuted": 17,
+    "newly_added_test_modules": 1,
+    "plan7_native_execution_identities": [
+      {
+        "scope": "settings",
+        "executed_revision": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+        "this_run": "NOT_RUN",
+        "evidence": "REUSED through immutable Plan7 carry receipt"
+      },
+      {
+        "scope": "original recovery",
+        "executed_revision": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+        "this_run": "NOT_RUN",
+        "evidence": "REUSED through immutable Plan7 carry receipt"
+      },
+      {
+        "scope": "finite provider jobs",
+        "executed_revision": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+        "this_run": "NOT_RUN",
+        "evidence": "REUSED through immutable Plan7 carry receipt"
+      },
+      {
+        "scope": "merge/captions",
+        "executed_revision": "f2e5ef134db99801124128bc0b93dc827ec96394",
+        "this_run": "NOT_RUN",
+        "evidence": "REUSED through immutable Plan7 carry receipt"
+      }
+    ]
+  },
+  "not_run": [
+    {
+      "check": "Actual installed Windows, native wx, physical keyboard and manual NVDA",
+      "status": "NOT_RUN"
+    },
+    {
+      "check": "Real Qwen / Hy-MT3 / TTS model inference, language or acoustic quality",
+      "status": "NOT_RUN"
+    },
+    {
+      "check": "Physical power-loss and manual recovery acceptance",
+      "status": "NOT_RUN"
+    },
+    {
+      "check": "Live paid vendor/API execution requiring user credentials",
+      "status": "NOT_RUN"
+    },
+    {
+      "check": "Final whole-product build, installation and distribution acceptance",
+      "status": "NOT_RUN"
+    }
+  ],
+  "concurrent_receiver_reconciliation": {
+    "status": "PENDING",
+    "observed_receiver_prefix": "11a68bd",
+    "other_qwen_pr": 3756,
+    "exact_receiver_sha": null,
+    "note": "Concurrent receiver includes overlapping Qwen and keyboard corrections. Root is reconciling; this historical snapshot does not credit or accept those merges. A new common-source head and verification are required.",
+    "expected_common_source_validation": {
+      "status": "PENDING",
+      "head_sha": null,
+      "passed": null,
+      "expected_cases": 884,
+      "expected_scope_counts": {
+        "pronunciation": 82,
+        "keyboard": 204,
+        "translation": 526,
+        "staged_health": 72
+      },
+      "expected_additions": [
+        {
+          "scope": "keyboard",
+          "cases": 4,
+          "origin": "receiver missing-import cases"
+        },
+        {
+          "scope": "translation",
+          "cases": 1,
+          "origin": "receiver /8 schema case"
+        },
+        {
+          "scope": "translation",
+          "cases": 35,
+          "module": "test_translation_schema_convergence.py",
+          "origin": "peer schema-convergence suite; strict allowlist/workflow inclusion pending"
+        }
+      ],
+      "note": "Expected inventory only, not a PASS count. Receiver translation guard/cache/alias and keyboard changes need merged-source qualification. Historical 844 remains separate."
+    }
+  },
+  "ci": {
+    "windows": {
+      "status": "PENDING",
+      "head_sha": null,
+      "run_url": null
+    },
+    "linux": {
+      "status": "PENDING",
+      "head_sha": null,
+      "run_url": null
+    },
+    "note": "Root will add exact reconciled remote revision and run identities. Linux local results above do not stand in for remote Linux CI."
+  },
+  "integration": {
+    "status": "PENDING",
+    "remote_branch": null,
+    "pull_request": null,
+    "remote_head": null
+  },
+  "historical_scope_status": "DONE_SOURCE",
+  "concurrent_merge_local_results": {
+    "receiver": "11a68bd01b4965c95ef2648e04d1334dd07cfd3b",
+    "keyboard": {
+      "command": [
+        "/tmp/resonance-bfef-venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/ui/test_keyboard_manager.py",
+        "tests/ui/test_res13_structured_keymap_conflicts.py",
+        "tests/ui/test_res13_keyboard_live_selection.py",
+        "tests/ui/test_res13_keyboard_refresh_guide.py"
+      ],
+      "cwd": "/workspace/scratch/bfef16850b5e/resonance/carr-library",
+      "started_utc": "2026-12-09T22:27:18.298807+00:00",
+      "finished_utc": "2026-12-09T22:27:20.015207+00:00",
+      "elapsed_seconds": 1.716,
+      "exit_code": 0,
+      "ours": "e589f12d947d4ebba69b748b35261625e54a9dbc",
+      "receiver": "11a68bd01b4965c95ef2648e04d1334dd07cfd3b",
+      "suites": [
+        {
+          "suite": "tests/ui/test_keyboard_manager.py",
+          "status": "PASS",
+          "junit_passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "suite": "tests/ui/test_res13_structured_keymap_conflicts.py",
+          "status": "PASS",
+          "junit_passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "suite": "tests/ui/test_res13_keyboard_live_selection.py",
+          "status": "PASS",
+          "junit_passed": 94,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "suite": "tests/ui/test_res13_keyboard_refresh_guide.py",
+          "status": "PASS",
+          "junit_passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.38
+        }
+      ],
+      "expected_suite_count": 4,
+      "observed_suite_count": 4,
+      "junit_passed_total": 204,
+      "failed_total": 0,
+      "skipped_total": 0,
+      "sha256_before": {
+        "carr-library/src/carr_library/ui/keyboard_settings.py": "63a6764af75a81e3f15c05ce4781b75142976e75537bd1c282247e22dffe6031",
+        "carr-library/tests/ui/test_keyboard_manager.py": "0e6335f9eb473ecfddd9f3624ff272140b413a195f4328a53abfc70bbc038eb9",
+        "carr-library/tests/ui/test_res13_keyboard_live_selection.py": "cddeb8fb02fc84e6fb39d873aacb3326156e99cc92fa7d2f197c986ec890eec1",
+        "carr-library/src/carr_library/keyboard_preferences.py": "6a590dcb55318d289978468e793b6e3f4fac0311378d9801b917930f23410730",
+        "carr-library/src/carr_library/ui/keyboard_labels.py": "897c770aa40c60b7617e9535e03e1aced7e74cb0a35c69455e279d97d9fdec1e"
+      },
+      "sha256_after": {
+        "carr-library/src/carr_library/ui/keyboard_settings.py": "63a6764af75a81e3f15c05ce4781b75142976e75537bd1c282247e22dffe6031",
+        "carr-library/tests/ui/test_keyboard_manager.py": "0e6335f9eb473ecfddd9f3624ff272140b413a195f4328a53abfc70bbc038eb9",
+        "carr-library/tests/ui/test_res13_keyboard_live_selection.py": "cddeb8fb02fc84e6fb39d873aacb3326156e99cc92fa7d2f197c986ec890eec1",
+        "carr-library/src/carr_library/keyboard_preferences.py": "6a590dcb55318d289978468e793b6e3f4fac0311378d9801b917930f23410730",
+        "carr-library/src/carr_library/ui/keyboard_labels.py": "897c770aa40c60b7617e9535e03e1aced7e74cb0a35c69455e279d97d9fdec1e"
+      },
+      "source_unchanged_during_check": true,
+      "qualification": "Merged source-checkout strict ci_check with explicit wx/menu doubles; no native Windows/NVDA or full-plan acceptance claim.",
+      "status": "PASS"
+    },
+    "translation": {
+      "scope": "Concurrent receiver translation merge and exact historical compatibility requalification",
+      "incoming_receiver": "11a68bd01b4965c95ef2648e04d1334dd07cfd3b",
+      "head_before_merge": "e589f12",
+      "working_directory": "/workspace/scratch/bfef16850b5e/resonance/carr-library",
+      "commands": [
+        "/tmp/resonance-bfef-venv/bin/python scripts/ci_check.py --jobs 2 tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_translation_checkpoint_validation.py tests/assistant/test_translation.py tests/storage/test_res12_qwen_export_provenance.py",
+        "/tmp/resonance-bfef-venv/bin/python scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_res12_qwen_versioned_backup.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_res09_context_gateway.py tests/loopback/test_translation_schema_convergence.py"
+      ],
+      "attribution": "The previous 490-case local receipt is historical retention evidence. The same canonical URL/identifier correction and regression cases were concurrently added by another receiver peer; they are not an exclusive new feature of this task and must not be counted twice. The merged receiver also includes one additional schema /8 case and 35 independent historical convergence cases. This task resolved four textual conflicts, kept the receiver QWEN_SHARED_SCHEMA alias and equivalent typed guard, kept the clarified /6 and /7 docstring, and explicitly admitted only the new convergence module to the existing strict numeric-loopback allowlist.",
+      "source_identities": [
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "sha256": "a7708287db7c9416d6803c2c0e785b2da56dbfd0ba73ca7ee685666d822cd4a8",
+          "identical_to_incoming_receiver": false
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "sha256": "547886b1f2405c64c6e103fa2dde5839657faed239fa55fc2934ae6c8ffae4a2",
+          "identical_to_incoming_receiver": true
+        },
+        {
+          "path": "carr-library/tests/assistant/test_translation.py",
+          "sha256": "5633a5128a0e9ee05226210ed9a404b2ea739bb8a88e14f92f6ff3b6ef60f8df",
+          "identical_to_incoming_receiver": true
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+          "sha256": "5463fa3c6c6e66f9b571e08147204c5c8cb27cb7c933883f44c21c7aad480678",
+          "identical_to_incoming_receiver": true
+        },
+        {
+          "path": "carr-library/tests/assistant/test_res09_qwen_receipt_json.py",
+          "sha256": "ec3c890435963de854591a286844ac4fa129016e69e7ee8d2a301a991bfab5d4",
+          "identical_to_incoming_receiver": true
+        },
+        {
+          "path": "carr-library/tests/assistant/test_res09_qwen_control_preflight.py",
+          "sha256": "1e21d9f01594a44af51c1a97242eb424b0cd2c98258056f2ce1efbf982032069",
+          "identical_to_incoming_receiver": true
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+          "sha256": "21cb6342eab4a2aeb5321029e84c6bbd13ef804c5d45d2e51b5ae7ee500d6b94",
+          "identical_to_incoming_receiver": true
+        },
+        {
+          "path": "carr-library/scripts/ci_check.py",
+          "sha256": "363557c35a6bcc6b55a8d0286cb0479b3ea6a8658785e9a50383a463dc703644",
+          "identical_to_incoming_receiver": false
+        }
+      ],
+      "evidence": {
+        "merge_offline_final.log": {
+          "sha256": "ca1d578f7258c9b04301e923feca3750f388b9e76af7f3cb1a3d482995134d03",
+          "summary": [
+            "PASS: tests/assistant/test_res09_qwen_receipt_json.py: junit_passed=165, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56",
+            "PASS: tests/assistant/test_res09_qwen_control_preflight.py: junit_passed=95, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70",
+            "PASS: tests/assistant/test_translation_checkpoint_validation.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42",
+            "PASS: tests/assistant/test_translation.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.27",
+            "PASS: tests/storage/test_res12_qwen_export_provenance.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.45",
+            "Required suites complete: 5; passed=5; failed=0"
+          ]
+        },
+        "merge_loopback_five_final.log": {
+          "sha256": "770f41ba38212f75a76f49eceb0868fe3fee933722245d9b56e161f657e72243",
+          "summary": [
+            "PASS: tests/loopback/test_res12_qwen_versioned_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.32",
+            "PASS: tests/loopback/test_translation_qwen_adapter.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=22.00",
+            "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=78, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=26.68",
+            "PASS: tests/loopback/test_translation_schema_convergence.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.71",
+            "PASS: tests/loopback/test_res09_context_gateway.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.57",
+            "Required suites complete: 5; passed=5; failed=0"
+          ]
+        }
+      },
+      "suites": [
+        {
+          "module": "tests/assistant/test_res09_qwen_receipt_json.py",
+          "passed": "165",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "0.56"
+        },
+        {
+          "module": "tests/assistant/test_res09_qwen_control_preflight.py",
+          "passed": "95",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "0.70"
+        },
+        {
+          "module": "tests/assistant/test_translation_checkpoint_validation.py",
+          "passed": "14",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "0.42"
+        },
+        {
+          "module": "tests/assistant/test_translation.py",
+          "passed": "55",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "2.27"
+        },
+        {
+          "module": "tests/storage/test_res12_qwen_export_provenance.py",
+          "passed": "16",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "7.45"
+        },
+        {
+          "module": "tests/loopback/test_res12_qwen_versioned_backup.py",
+          "passed": "2",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "1.32"
+        },
+        {
+          "module": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": "48",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "22.00"
+        },
+        {
+          "module": "tests/loopback/test_translation_local_adapter.py",
+          "passed": "78",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "26.68"
+        },
+        {
+          "module": "tests/loopback/test_translation_schema_convergence.py",
+          "passed": "35",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "5.71"
+        },
+        {
+          "module": "tests/loopback/test_res09_context_gateway.py",
+          "passed": "18",
+          "failed": "0",
+          "skipped": "0",
+          "exit": "0",
+          "seconds": "13.57"
+        }
+      ],
+      "not_run": [
+        "real model inference",
+        "translation linguistic acceptance",
+        "Windows native or installed acceptance",
+        "whole-plan acceptance"
+      ],
+      "total_passed": 526,
+      "total_modules": 10,
+      "total_failed": 0,
+      "total_skipped": 0
+    },
+    "full_common_source_ci": "PENDING"
+  }
+}

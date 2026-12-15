@@ -1,7 +1,7 @@
 """Reader presentation labels using the existing desktop language inheritance.
 
-Only fixed UI messages are translated. Authored text, source locators, voice
-identifiers and saved command/range identifiers remain canonical.
+Only fixed UI messages are translated. Authored text, stored source locators,
+voice identifiers and saved command/range identifiers remain canonical.
 """
 from .studio_dialog_language import dialog_translator
 
@@ -32,6 +32,9 @@ UK = {
     "Cancel reader operation": "Скасувати операцію читання",
     "Close reader": "Закрити читач",
     "{title}; author {author}.\nReading position {ordinal} of {total}. {locator}.\n{status}\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.": "{title}; автор: {author}.\nПозиція читання {ordinal} з {total}. {locator}.\n{status}\nПродовження читання та закладки зберігають цю сторінку або фрагмент джерела, а не курсор програми екранного доступу.",
+    "Segment {index} (unpaginated)": "Сегмент {index} (без поділу на сторінки)",
+    "p. {printed} (PDF page {index})": "с. {printed} (сторінка PDF {index})",
+    "PDF page {index} (printed page unverified)": "Сторінка PDF {index} (друковану сторінку не перевірено)",
     "unknown": "невідомо",
     "Source text verified. Reading does not create or change a quotation.": "Текст джерела перевірено. Читання не створює та не змінює цитат.",
     "Extracted text is unverified and requires independent review before quotation.": "Видобутий текст не перевірено. Перед цитуванням потрібна незалежна перевірка.",
@@ -88,6 +91,10 @@ UK = {
     "Read a book": "Читати книгу",
     "Choose a book.": "Виберіть книгу.",
     " Showing the first 200 books; use Books and Collections for other books.": " Показано перші 200 книг; для решти скористайтеся розділом Книги та колекції.",
+    "Choose a book. List page {page}.": "Виберіть книгу. Сторінка списку {page}.",
+    "Previous page of books": "Попередня сторінка книг",
+    "Next page of books": "Наступна сторінка книг",
+    "This list page is now empty. Return to the previous page.": "Ця сторінка списку вже порожня. Поверніться на попередню сторінку.",
     "Reader not opened: {error}": "Читач не відкрито: {error}",
     "Exporting reading state": "Експорт стану читання",
     "Reading positions and page bookmarks exported.": "Позиції читання та закладки сторінок експортовано.",
@@ -95,6 +102,11 @@ UK = {
     "Importing and validating reading state": "Імпорт і перевірка стану читання",
     "Reading state imported: {count} entries. Existing bookmarks were kept.": "Стан читання імпортовано: {count} записів. Наявні закладки збережено.",
     "Reading state was not imported: {error}": "Стан читання не імпортовано: {error}",
+    "Choose a regular local file without links.": "Виберіть звичайний локальний файл без посилань.",
+    "This document exceeds the configured loading memory budget.": "Цей документ перевищує встановлений ліміт пам’яті для завантаження.",
+    "The selected document could not be opened safely.": "Не вдалося безпечно відкрити вибраний документ.",
+    "The selected document changed while opening.": "Вибраний документ змінився під час відкриття.",
+    "The selected document changed while reading.": "Вибраний документ змінився під час читання.",
     "Wait for the current operation or choose Cancel current operation.": "Дочекайтеся завершення поточної операції або виберіть Скасувати поточну операцію.",
     "The library is closing.": "Бібліотека закривається.",
     "Open a library first.": "Спочатку відкрийте бібліотеку.",
@@ -161,6 +173,9 @@ UK = {
     "Refresh installed voices before choosing automatic language voices.": "Оновіть установлені голоси перед вибором голосів для автоматичного визначення мови.",
     "Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.": "Виберіть один голос для кожної додаткової мови. Короткі або неоднозначні уривки використовують основний голос. Якщо чітко визначеній мові не призначено голос, читання зупиняється. Кожен голос використовує підтримувані ним налаштування синтезу. Швидкість і висота відтворення діють для всіх голосів.",
     "Automatic language voices": "Голоси для автоматичного вибору мови",
+    "Automatic language voice selection cancelled. Existing language voices were kept.": "Вибір голосів для автоматичного перемикання мови скасовано. Наявні голоси збережено.",
+    "The local voice choices changed. Reopen automatic language voices.": "Вибір локальних голосів змінився. Повторно відкрийте голоси для автоматичного перемикання мови.",
+    "Choose valid voices from the current list.": "Виберіть дійсні голоси з поточного списку.",
     "Choose only one automatic voice for each language.": "Виберіть лише один автоматичний голос для кожної мови.",
     "Automatic language switching has {count} additional voices for this reading window.": "Для автоматичного перемикання мови в цьому вікні читання додано голосів: {count}.",
     "Automatic language switching is off.": "Автоматичне перемикання мови вимкнено.",

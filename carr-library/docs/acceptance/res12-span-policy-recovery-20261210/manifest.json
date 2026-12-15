@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "DONE_SCOPED",
+  "scope": "D15 current combined full-library restore and explicit backup merge",
+  "source_commit": "00356891d009fb8854cd20806bd92b27a8056c01",
+  "parent_commit": "7054c8fb84c08aecd39bd0a783721e78953a51bb",
+  "source_tree": "fe35f2b5db203f6faabcd67f732910ddf2b87bef",
+  "test_path": "carr-library/tests/storage/test_res12_span_policy_recovery.py",
+  "test_blob": "5de54f5149db48e361730649b90027e4bd78e8fd",
+  "temporary_workflow_path": ".github/workflows/res12-span-policy-recovery.yml",
+  "temporary_workflow_blob": "a5cd8f27f7a350a164da792a630ea9bfdd317854",
+  "run_id": 48501423835,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501423835",
+  "run_attempt": 1,
+  "event": "push",
+  "conclusion": "success",
+  "platforms": [
+    {
+      "platform": "ubuntu-24.04",
+      "job_id": 148996393858,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501423835/job/148996393858",
+      "conclusion": "success",
+      "python": "3.11.18",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 5.85,
+      "artifact_id": 16380003801,
+      "artifact_file": "res12-span-policy-ubuntu-00356891.zip",
+      "artifact_bytes": 1306,
+      "artifact_sha256": "636d165f55a72a0e6644c259577d40cf1567d849e9357ee9078be56ef75e857c",
+      "archive_crc": "PASS",
+      "exact_entry_set": "PASS",
+      "source_identity": "PASS",
+      "files": {
+        "tested-commit.txt": {
+          "bytes": 41,
+          "sha256": "1da385baf76441d7c7f55e24de9ed0b5f6e8fd0365289c635b059656e2c2c277"
+        },
+        "source.log": {
+          "bytes": 974,
+          "sha256": "9e016fb3af9178d367e629f0310df1d2d14c040e911aa8ac93daefa19ffc16dd"
+        },
+        "source-tree.txt": {
+          "bytes": 41,
+          "sha256": "fb04762af56fefc6d36bd18b1cb94e8d8a6c1df0317785158c76376822d91db6"
+        },
+        "junit.xml": {
+          "bytes": 745,
+          "sha256": "7fad9b7bdae2139dedea8879f6fea6e0073f5ff2e01bc0d4798bcb35285049d5"
+        }
+      },
+      "cases": [
+        "test_full_library_restore_reopens_voice_recovery_and_both_resource_limits",
+        "test_merge_keeps_explicit_voice_and_policy_choices_reopenable[first-second]",
+        "test_merge_keeps_explicit_voice_and_policy_choices_reopenable[second-first]"
+      ]
+    },
+    {
+      "platform": "windows-2022",
+      "job_id": 148996394333,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501423835/job/148996394333",
+      "conclusion": "success",
+      "python": "3.11.9",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 21.15,
+      "artifact_id": 16381183121,
+      "artifact_file": "res12-span-policy-windows-00356891.zip",
+      "artifact_bytes": 1312,
+      "artifact_sha256": "bee5a159297e5786c395c815edc0874332f751cb1d7d6bcb32d94228cb95396d",
+      "archive_crc": "PASS",
+      "exact_entry_set": "PASS",
+      "source_identity": "PASS",
+      "files": {
+        "tested-commit.txt": {
+          "bytes": 41,
+          "sha256": "1da385baf76441d7c7f55e24de9ed0b5f6e8fd0365289c635b059656e2c2c277"
+        },
+        "source.log": {
+          "bytes": 963,
+          "sha256": "bdfa3e8885dea04f8338668b74e7d32bda144bfabb60dbeafc412655b4c8f101"
+        },
+        "source-tree.txt": {
+          "bytes": 41,
+          "sha256": "fb04762af56fefc6d36bd18b1cb94e8d8a6c1df0317785158c76376822d91db6"
+        },
+        "junit.xml": {
+          "bytes": 746,
+          "sha256": "6cc6a0da1c367db30701bdf31a1b6c67cfbf4ac0f5b14668f37d87172fae0c5e"
+        }
+      },
+      "cases": [
+        "test_full_library_restore_reopens_voice_recovery_and_both_resource_limits",
+        "test_merge_keeps_explicit_voice_and_policy_choices_reopenable[first-second]",
+        "test_merge_keeps_explicit_voice_and_policy_choices_reopenable[second-first]"
+      ]
+    }
+  ],
+  "local_current": {
+    "python": "3.12.16",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 4.19,
+    "junit": "local-00356891-junit.xml",
+    "sha256": "cdf62425b3b11c9a760a182eaa14c5b5ae4a698038229abda725b3d835d790f5"
+  },
+  "review": {
+    "reviewer": "independent root agent",
+    "before_execution": "two-file source-only patch accepted",
+    "primary_artifacts": "downloaded and checked against primary job/API digests"
+  },
+  "boundaries": {
+    "synthetic_voice_ids": true,
+    "synthetic_gpu_uuid": true,
+    "production_code_changed": false,
+    "inference": "NOT_RUN",
+    "thermal_hardware": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "installed_application": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "physical_keyboard_or_listening": "NOT_RUN",
+    "original_d15_done_status": "UNCHANGED"
+  }
+}

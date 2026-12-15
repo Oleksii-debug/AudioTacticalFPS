@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import re
 
+from .thermal import ThermalPolicy
+
 
 GIB = 1024 ** 3
 MIB = 1024 ** 2
@@ -63,6 +65,8 @@ class ResourceLimits:
     min_free_disk_bytes: int = 256 * MIB
     gpu_devices: tuple = ()
     max_leases: int = 64
+    thermal: ThermalPolicy | None = None
+    production_seconds: int = 0
 
     def __post_init__(self):
         _count(self.cpu_slots, 'CPU slots', minimum=1, maximum=65536)
@@ -70,6 +74,9 @@ class ResourceLimits:
         _count(self.disk_bytes, 'Declared disk capacity')
         _count(self.min_free_disk_bytes, 'Free disk reserve')
         _count(self.max_leases, 'Active reservation limit', minimum=1, maximum=4096)
+        _count(self.production_seconds, 'Whole audio production time limit', maximum=86400)
+        if self.thermal is not None and type(self.thermal) is not ThermalPolicy:
+            raise ValueError('Use a typed thermal policy or leave thermal monitoring disabled.')
         if not isinstance(self.gpu_devices, (tuple, list)) or len(self.gpu_devices) > 64:
             raise ValueError('GPU capacities must be a bounded sequence of device/byte pairs.')
         devices, names = [], set()
@@ -86,15 +93,25 @@ class ResourceLimits:
         object.__setattr__(self, 'gpu_devices', tuple(sorted(devices)))
 
     def to_dict(self):
-        return {'cpu_slots': self.cpu_slots, 'memory_bytes': self.memory_bytes,
-                'disk_bytes': self.disk_bytes, 'min_free_disk_bytes': self.min_free_disk_bytes,
-                'gpu_devices': [list(item) for item in self.gpu_devices], 'max_leases': self.max_leases}
+        result = {'cpu_slots': self.cpu_slots, 'memory_bytes': self.memory_bytes,
+                  'disk_bytes': self.disk_bytes, 'min_free_disk_bytes': self.min_free_disk_bytes,
+                  'gpu_devices': [list(item) for item in self.gpu_devices], 'max_leases': self.max_leases}
+        # Preserve the exact old portable policy representation when disabled.
+        if self.thermal is not None:
+            result['thermal'] = self.thermal.to_dict()
+        if self.production_seconds:
+            result['production_seconds'] = self.production_seconds
+        return result
 
     @classmethod
     def from_dict(cls, value):
-        if not isinstance(value, dict) or set(value) != set(cls().to_dict()):
+        required = set(cls().to_dict())
+        if not isinstance(value, dict) or not required <= set(value) <= required | {'thermal', 'production_seconds'}:
             raise ValueError('Unsupported resource limit fields.')
-        return cls(**value)
+        fields = dict(value)
+        if 'thermal' in fields:
+            fields['thermal'] = ThermalPolicy.from_dict(fields['thermal'])
+        return cls(**fields)
 
 
 @dataclass(frozen=True)

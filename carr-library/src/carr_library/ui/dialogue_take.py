@@ -9,9 +9,10 @@ from ..audio.ffmpeg import wav_info
 from ..audio.jobs import checked_directory, read_json, regular_file
 from ..audio.models import DELIVERY_BOUNDS, DELIVERY_PROFILES, Delivery
 from ..audio.production import (parse_script, replace_line_delivery, replace_line_language,
-                                replace_line_take, replace_role_voice)
+                                replace_line_take, replace_role_stem_layout, replace_role_voice)
 from .live_reading import selected_source_offsets
 from .research_actions import NativeDialogs
+from .studio_labels import studio_text
 
 
 def _current_line(studio):
@@ -86,6 +87,39 @@ def show_role_voice(studio):
     else:
         studio._run('Discovering installed local voices for this role',
                     lambda: controller.voices(cancelled=studio.cancelled.is_set), select)
+
+
+def show_role_stem_layout(studio):
+    if studio.busy or studio.closed:
+        return
+    controller = studio.controller
+    ui_language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
+    tr = lambda message, **values: studio_text(ui_language, message, **values)
+    try:
+        script, defaults, _, line, plan = _current_line(studio)
+        role = next(role for role in plan.roles if role.name == line.role)
+        identity = controller.project_id
+        modes = {'mono': tr('Mono: one channel'), 'stereo': tr('Stereo: two channels')}
+        choices = (role.stem_layout, 'stereo' if role.stem_layout == 'mono' else 'mono')
+        message = tr('Role {role}. Current stem: {mode}.\n'
+                     'Mono averages left and right equally, without increasing the peak. '
+                     'Opposite-phase sound can cancel. Master pan and other stems stay unchanged.\n'
+                     'Enable WAV stems in Output format and stems to export this choice.',
+                     role=role.name, mode=modes[role.stem_layout])
+        selected = NativeDialogs().choose(studio.dialog, tr('Channels for this role stem'), message,
+                                           tuple(modes[value] for value in choices))
+        if selected is None or studio.closed or getattr(studio, 'close_pending', False):
+            return
+        selected_source_offsets(studio.script, script)
+        if controller.project_id != identity or controller.script != script:
+            raise ValueError(tr('The script changed while choosing stem channels. Choose the role again.'))
+        revised = replace_role_stem_layout(script, role.name, choices[selected], **defaults)
+        if controller.edit_script(revised):
+            studio._refresh_text()
+            studio._message(tr('Stem for {role} set to {mode}. Press Ctrl+S to save.',
+                               role=role.name, mode=modes[choices[selected]]), focus=True)
+    except (OSError, RuntimeError, ValueError) as exc:
+        studio._error(exc)
 
 
 def show_line_language(studio):

@@ -95,8 +95,10 @@ def test_multiline_export_does_not_absorb_fences_or_headings():
     assert '<h2>Translated: Exact heading</h2>' in page
     assert '<pre lang="en">' + first + '</pre>' in page
     assert '<pre lang="en">' + last + '</pre>' in page
-    for line in code.splitlines(keepends=True):
-        assert '<section lang=""><pre>' + html.escape(line) + '</pre>' in page
+    body = ''.join(code.splitlines(keepends=True)[1:-1])
+    assert '<section lang=""><pre><code>' + html.escape(body) + '</code></pre>' in page
+    assert '<pre lang="">' + html.escape(code) + '</pre>' in page
+    assert '<section lang=""><pre>' + html.escape(code.splitlines(keepends=True)[0]) + '</pre>' not in page
     assert ''.join(row['text'] for row in rows) == value
 
 

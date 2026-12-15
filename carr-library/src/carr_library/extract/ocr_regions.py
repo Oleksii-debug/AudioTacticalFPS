@@ -5,6 +5,7 @@ They are never concatenated into a claimed source transcription. A coherent
 whole-page second pass may replace the displayed OCR candidate; all baseline
 bytes and the unverified review state remain explicit.
 """
+from contextlib import closing
 from hashlib import sha256
 import csv
 import json
@@ -207,7 +208,7 @@ def language_candidates(image, raw, tsv, config, remaining, recognize, *,
                     return result, None
                 continue
             total_pixels += pixels
-            with image.crop((left, top, right, bottom)) as crop:
+            with closing(image.crop((left, top, right, bottom))) as crop:
                 observation.update(crop_bbox=[left, top, right - left, bottom - top],
                     crop_rgb_sha256=sha256(crop.tobytes()).hexdigest(),
                     crop_coordinate_frame=('crop_pixels_top_left; add crop_bbox left/top for source pixels'

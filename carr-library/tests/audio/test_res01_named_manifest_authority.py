@@ -154,3 +154,102 @@ def test_named_prepare_keeps_legacy_path_and_opt_in_receipt(tmp_path, inputs, la
         assert isinstance(result, Path)
         path = result
     assert path.is_file()
+
+
+@pytest.mark.parametrize('route', ['voices', 'cache_identity'])
+@pytest.mark.parametrize('boundary', ['carrier', 'profile'])
+def test_named_metadata_final_review_excludes_bound_progress_observer(
+        tmp_path, inputs, monkeypatch, route, boundary):
+    from carr_library.progress import ProgressHub, current_progress, report_progress
+
+    toolkit, library, source, _ = inputs
+    encoder = toolkit / 'encoder.fixture'
+    original = b'reviewed encoder'
+    encoder.write_bytes(original)
+    template = named.openvoice_transfer_identity(toolkit)
+    state = SimpleNamespace(armed=False, verified=False)
+    early, late = [], []
+
+    def identity(root, *, cancelled):
+        named._stopped(cancelled)
+        result = {**template, 'weights': {**template['weights'],
+                  named._ENCODER: sha256(encoder.read_bytes()).hexdigest()}}
+        if state.armed:
+            state.verified = True
+        return result
+
+    def carrier(registry, voice, language, cancelled):
+        named._stopped(cancelled)
+        if boundary == 'carrier':
+            report_progress(phase='Reviewing carrier identity')
+        return SimpleNamespace(controls=('volume',)), sha256((voice+language).encode()).hexdigest()
+
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
+    monkeypatch.setattr(named, '_carrier', carrier)
+    path, receipt = named.prepare_named_voice(source, toolkit, tmp_path / 'profile',
+        name='Voice', registry=None, authorized=True, carrier='base:uk', language='uk',
+        return_manifest_sha=True)
+    store = EngineProfileStore(library)
+    profile = store.register(path, expected_sha256=receipt)
+    engine = named.NamedOpenVoiceEngine(store, profile, None)
+    if boundary == 'profile':
+        original_admit = store.admit
+
+        def admit(*args, **kwargs):
+            report_progress(phase='Reviewing registered profile')
+            return original_admit(*args, **kwargs)
+
+        monkeypatch.setattr(store, 'admit', admit)
+
+    def clock():
+        if state.armed and state.verified:
+            late.append(True)
+            encoder.write_bytes(b'changed encoder!')
+        else:
+            early.append(True)
+        return float(len(early) + len(late))
+
+    reporter = ProgressHub(clock=clock).start('Review OpenVoice')
+    with reporter.bind():
+        initial = len(early)
+        state.armed = True
+        if route == 'voices':
+            voice, = engine.voices()
+            assert voice.id == engine.voice_id and voice.controls == ('volume',)
+        else:
+            assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-8'
+        assert len(early) > initial
+        state.armed = False
+        assert current_progress() is reporter
+        before = len(early)
+        report_progress(phase='Review returned')
+        assert len(early) > before
+    assert not late
+    assert encoder.read_bytes() == original
+    assert identity(toolkit, cancelled=lambda: False) == named.LocalModelManifest.load(path).settings['runtime']
+
+
+@pytest.mark.parametrize('route', ['voices', 'cache_identity'])
+def test_named_metadata_final_review_keeps_runtime_stop(tmp_path, inputs, monkeypatch, route):
+    toolkit, library, source, _ = inputs
+    path = named.prepare_named_voice(source, toolkit, tmp_path / 'profile',
+        name='Voice', registry=None, authorized=True, carrier='base:uk', language='uk')
+    store = EngineProfileStore(library)
+    profile = store.register(path)
+    engine = named.NamedOpenVoiceEngine(store, profile, None)
+    monkeypatch.setattr(named, '_carrier', lambda registry, voice, language, cancelled:
+                        (SimpleNamespace(controls=('volume',)), sha256((voice+language).encode()).hexdigest()))
+    runtime = named.openvoice_transfer_identity(toolkit)
+    active = Event()
+
+    def identity(root, *, cancelled):
+        active.set()
+        named._stopped(cancelled)
+        return runtime
+
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
+    with pytest.raises(InterruptedError):
+        if route == 'voices':
+            engine.voices(cancelled=active.is_set)
+        else:
+            engine.cache_identity(engine.voice_id, cancelled=active.is_set)

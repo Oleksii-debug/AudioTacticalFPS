@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "FAIL_RETAINED",
+  "run_id": 48418487901,
+  "job_id": 148712975493,
+  "source_commit": "7214c1987747c2438178145e3352c47643195683",
+  "source_tree": "480b84552e6e4e59bdb54c06f5419f95355a681e",
+  "artifact_id": 16341048981,
+  "artifact_sha256": "26fa82a7c1605e7c46bf3571edd0b31907ffdf19f896cab89f206d3633074688",
+  "modules": 17,
+  "passed_modules": 16,
+  "failed_modules": 1,
+  "passed_cases": 469,
+  "failed_cases": 1,
+  "skipped_cases": 0,
+  "failed_test": "tests/packaging/test_deferred_owner_delivery.py::test_replaced_output_is_detected_before_next_write",
+  "reason": "The fixture attempted parent directory rename while its first destination stream was open. Actual Windows refused WinError 5 before replacement.",
+  "correction": "Move the actual directory replacement to the existing second ownership check after the first copied stream closes. Preserve the same real ownership refusal and exact foreign-directory assertions. Production checks unchanged.",
+  "application_assembly": "NOT_RUN",
+  "application_installation": "NOT_RUN",
+  "downloadable_product": "NOT_CREATED"
+}

@@ -1,0 +1,2043 @@
+{
+  "schema": "resonance-canonical-completeness-review/1",
+  "review_status": "DONE",
+  "receiver_compatibility_status": "ONE_CONFIRMED_REGRESSION_REPAIRED_IN_SEPARATE_CANDIDATE",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "0a27535ed3462455407383178e911982316f3bf9"
+  },
+  "production_filter": [
+    "carr-library/src/",
+    "carr-library/packaging/",
+    "carr-library/bootstrap/",
+    "carr-library/pyproject.toml",
+    "carr-library/MANIFEST.in"
+  ],
+  "reviewed_paths": 210,
+  "distinct_verified_git_blobs": 324,
+  "initial_three_way_categories": {
+    "exact_received": 101,
+    "overlapping_change_requires_review": 62,
+    "canonical_delta_textually_retained": 42,
+    "missing_canonical_delta": 1,
+    "nonconflicting_canonical_delta_missing": 2,
+    "structural_conflict": 2
+  },
+  "review_results": {
+    "PASS_EXACT_BLOB": 101,
+    "PASS_STATIC_CANONICAL_COMPATIBILITY": 6,
+    "PASS_TEXTUAL_DELTA_RETAINED": 42,
+    "PASS_STATIC_CANONICAL_DELTA_RETENTION": 39,
+    "REGRESSION_REPAIRED_SOURCE_QUALIFICATION_PENDING": 1,
+    "RETAINED_WITH_RECEIVER_EXTENSIONS": 15,
+    "PASS_SOURCE_COMPATIBILITY": 1,
+    "PASS_CANONICAL_VALUES_RETAINED": 3,
+    "PASS_ADDED_BOTH_COMPATIBILITY": 2
+  },
+  "retained_paths": 209,
+  "confirmed_regressions": 1,
+  "repair": {
+    "commit": "5c2d279301717c764f6350e61ce410b415079227",
+    "workflow_run": 48502984052,
+    "linux_job": {
+      "id": 149001670541,
+      "conclusion": "success"
+    },
+    "windows_job": {
+      "id": 149001670191,
+      "status_at_checkpoint": "queued"
+    },
+    "source_validation": "128 local PASS; independent 51 PASS (overlap is not counted as distinct coverage)",
+    "original_reproduction": "Both new meaningful tests failed before the repair; 34 source sections and 3 saved receipts continued despite Stop.",
+    "behavior": "Stop now reaches saved section enumeration and accepted-prefix accounting inside the existing pause settlement; accepted receipts and provider ledger are preserved.",
+    "receiver_integration": "PENDING",
+    "included_in_c717_installer": false
+  },
+  "source_tests": [
+    {
+      "name": "compatibility-tests",
+      "source": "0a27535ed3462455407383178e911982316f3bf9",
+      "environment": "local Linux Python 3.12.16",
+      "tests": 1002,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "resume-stop-after",
+      "source": "5c2d279301717c764f6350e61ce410b415079227",
+      "environment": "local Linux Python 3.12.16",
+      "tests": 128,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "scope_limits": [
+    "Source delta retention only; not whole product, original plan, native model quality or manual accessibility acceptance.",
+    "143 exact/textual matches do not establish all runtime behavior.",
+    "The frozen 0a275 receiver contains the documented Stop defect; it is not represented as fully compatible.",
+    "Later receiver commits require their own carry/adoption record.",
+    "Private ASR evidence and model payload are excluded."
+  ],
+  "rows": [
+    {
+      "path": "carr-library/MANIFEST.in",
+      "base_blob": "52aff1bfb489c21a7e0bbae66c1f366e6d1115ea",
+      "canonical_blob": "1a3338cbf9210ea324c9d4173866f86890513dd4",
+      "receiver_blob": "1a3338cbf9210ea324c9d4173866f86890513dd4",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "base_blob": "002a832fdc47682172e58e57946c90c92c003342",
+      "canonical_blob": "97279bd382ad9afd90b805d39ddb55c1387ce067",
+      "receiver_blob": "065ce791f795a413d84460a4008ed92ac9639a33",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+      "reason": "Canonical _require_owner_local_setup and explicit installation_route/setup_entrypoint retained. Ordinary transfer route preserves manifest, runtime redistribution and trusted-payload gates via _admit_base, and adds pre-acquisition refusal. Explicit local-only route rejects CI and dirty/mismatched owner source, labels distribution prohibited. Deferred route validates exact excluded wheels then retains the same redistribution gate for all transferred bytes; validate_base also retains owner-setup and payload verification (helper blob f989d1ed7b8faa34c26423f45ce132b010d3a3af). No canonical admission silently removed from existing default route."
+    },
+    {
+      "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+      "base_blob": "0d81f3d9aa8acc9b094852eb9f93f2553bd9f28c",
+      "canonical_blob": "d94be57da0f7ffa249779f0392242bb5cc1d20e8",
+      "receiver_blob": "18174e2a0344e337e1679f279cfca67483b9e468",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+      "reason": "Canonical notice path/UTF8 metadata parsing, exact supplemental and embedded notice provenance, reviewed notice tables, strict report publication and NOT_ESTABLISHED clearance retained. Changed copy/license/inventory functions preserve prior identity/final-rehash checks and add finite byte/member/directory budgets, bounded directory enumeration, supported-codec policy and Counter-based identical duplicate handling. Exact shared wheel_metadata supports both new bounded arguments (blob ec09aa7fe94525ef5b32b1ef0290ba794cac3619)."
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "base_blob": "acbf875f6fec93c11f2284bde119aadc9ba60798",
+      "canonical_blob": "464a5f7ed32915a58fff7f1f1cb14b3a37aa8358",
+      "receiver_blob": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "base_blob": "38f60b13e72a4305466fd56a0a4296160ea0efa2",
+      "canonical_blob": "cfd02c96534771900a1b4c4f66ce060cd4fab738",
+      "receiver_blob": "044bbc8a96c4e11b0d4b95604181dbd04a2431bc",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/SOURCES.json",
+      "base_blob": "2319eb12c065ee1631ac279ea4e51c1fb99e0b2b",
+      "canonical_blob": "1592ff407a34e4fccf3585934030fcd83f6414c8",
+      "receiver_blob": "1592ff407a34e4fccf3585934030fcd83f6414c8",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "base_blob": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+      "canonical_blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+      "receiver_blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "base_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "canonical_blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+      "receiver_blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "base_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "canonical_blob": "b572a9800257c0ee365eb38fa658e5402e29e54e",
+      "receiver_blob": "b572a9800257c0ee365eb38fa658e5402e29e54e",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "base_blob": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+      "canonical_blob": "1080173e58f110f9bb2fd6746454341a79a4fc9f",
+      "receiver_blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+      "reason": "Canonical public-diagnostic allowlist and fixed exception classification retained unchanged; receiver adds private argparse diagnostics, argv forwarding and fixed KeyboardInterrupt output. Nested and process loaders optionally accept the independent managed-update host's captured source authority; standalone loader behavior remains available. No canonical diagnostic leakage protection removed."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "base_blob": "e24bfc423ae1d714ade5ebfb5e9e4f841f59aad4",
+      "canonical_blob": "1475d072c4cd80015929925652646489de6540ff",
+      "receiver_blob": "d28816c3078c88388d6861456b075ec4c7ad53ac",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+      "reason": "Canonical _PrivateArgumentParser and _cli are AST-exact, with both parser sites retained. Receiver retains existing owner/independent-host/pre-post identity gates and adds exact-source execution instead of bytecode, finite reviewed helper closure, installed bootstrap binding and strict package import authority. New controls do not replace or bypass canonical CLI privacy behavior."
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "base_blob": "74996be27a1923ba7d2c66b707a7476cae3a3be5",
+      "canonical_blob": "055b6da605ecdaeca63ab0120d0f740939972bbb",
+      "receiver_blob": "727665853a00ad6135a435af464219ef4c25c34c",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "base_blob": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+      "canonical_blob": "931b16465854df8f1444d3f968d1f01572e4b281",
+      "receiver_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical selection hashes, search budget/permission admission and materialization stay present. Receiver uses stricter persisted-label projection and adds explicit validated ranking with cursor binding."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "base_blob": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1",
+      "canonical_blob": "44bb4c111e1b6117e7ab59e5b10f4960ec315a95",
+      "receiver_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical proposal shape, bounded summary, tool arguments, approvals and review boundaries remain. Selected-script handling adds a single exact caller-owned draft route; no model-provided source authority."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "base_blob": "1b36d8fd93c4bf992893034f2551c7270beffc5e",
+      "canonical_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "receiver_blob": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "base_blob": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+      "canonical_blob": "f321e72a312213e954e27449040275e994a1c5f9",
+      "receiver_blob": "f321e72a312213e954e27449040275e994a1c5f9",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "base_blob": "75020bbd0ad9de3239e1d658432b9a13da5e7635",
+      "canonical_blob": "4b99f59bc72a5b6b9ad9b339158663c8c7a5e2c3",
+      "receiver_blob": "4b99f59bc72a5b6b9ad9b339158663c8c7a5e2c3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/production.py",
+      "base_blob": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+      "canonical_blob": "7d8fb9580367425b5e626cf3c0baea589233da8a",
+      "receiver_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Every canonical completion-marker, plan/source/run binding and payload hash/budget check remains. Receiver additionally holds writer-excluding readers, binds native change times, and rehashes after the last callback."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/proposal_review.py",
+      "base_blob": "a1bf9f58aac20a8efc72d3886c062c8eb5dd3512",
+      "canonical_blob": "eb015bd370a1d97139e7e8607ce336ef34efde2b",
+      "receiver_blob": "428ca034cdb2cc178b0aed3d62daef22c2046a65",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "The canonical invisible-character JSON escaping is factored unchanged into a helper and applied to exact goal/settings displays as well. Literal-plan provenance and warning checks remain."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/render_receipt.py",
+      "base_blob": "08d794f586bfaba6909942ff7b75909dfdb4633a",
+      "canonical_blob": "ad1b3426edb83e9d06b7464b528918e41fc7e8ae",
+      "receiver_blob": "ad1b3426edb83e9d06b7464b528918e41fc7e8ae",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/scheduling.py",
+      "base_blob": "b6e5dc70c421f8b59a5f2b3ba407dd5bd2a87c66",
+      "canonical_blob": "6310441e66daeb0f74aac56890203feab57e54b1",
+      "receiver_blob": "6310441e66daeb0f74aac56890203feab57e54b1",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "base_blob": "81e3400e85aa160345d36f85356e12d28d71def5",
+      "canonical_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+      "receiver_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/state.py",
+      "base_blob": "7475995dda031eeb8ef9eb7683ea62036150d968",
+      "canonical_blob": "2377f8c408fc4f288883c31da218ef46de0bcd8a",
+      "receiver_blob": "2377f8c408fc4f288883c31da218ef46de0bcd8a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/studio_handoff.py",
+      "base_blob": "703a79fa37b4d5475c71349780830f918cbee886",
+      "canonical_blob": "dd68cf7675446384b5487188df390da75bfef02c",
+      "receiver_blob": "dd68cf7675446384b5487188df390da75bfef02c",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/templates.py",
+      "base_blob": "3fb55551d1b035f2867a9d1ac50e5426f18fa2a0",
+      "canonical_blob": "41be80dfab3c9046b16b785fca8657127cc36c8a",
+      "receiver_blob": "41be80dfab3c9046b16b785fca8657127cc36c8a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "base_blob": "594d7acd342c585d031cd182703df827e4e5690f",
+      "canonical_blob": "c472a223021140d56fb3b5d3f73be803b3f8c3ea",
+      "receiver_blob": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "REGRESSION_REPAIRED_SOURCE_QUALIFICATION_PENDING",
+      "reason": "Concrete missing Stop propagation found during section-boundary and accepted-prefix preparation. Original two regressions failed (34 sections and 3 receipts still processed after Stop). Correction 5c2d279 restores per-unit cancellation inside existing paused/attention settlement; local 128 PASS and independent 51 PASS, Windows/Linux CI 48502984052 pending."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "base_blob": "7660459bed43f87887fa943c085593459d0babb8",
+      "canonical_blob": "abc389297a544ac9ba8001caae3aa80e6fb1022c",
+      "receiver_blob": "d5530f02a90647c83bfed809e021b03cb748e0ce",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical literal/code/identifier scanner, cancellation and finite span checks remain. Extra terminal/wrapped punctuation policies retain every source slice, and historical flags remain available for saved exports."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "base_blob": "0ac6f4246ef9d76b69e996081132c2c942dcae8e",
+      "canonical_blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+      "receiver_blob": "a7372d2e16d164909207a8f3fd34ebf92a2973d4",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical-to-receiver difference is only the historical /6-and-/7 docstring; executable AST retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "base_blob": "94bbe98a720db27e1b8432117eb4e416cc694881",
+      "canonical_blob": "66cd0e123da15bc93542309098ecdc7130ff8322",
+      "receiver_blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical /4, Qwen /5,/6,/7,/8 and Hy shared versions remain provider/model-bound. Renamed section-boundary helper preserves checks and returns immutable set. Exact incremental seam counts replace conservative recomputation without changing receipts. New context/terminology versions are separately bound."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "base_blob": "3a3c21e3292f86e894bf008297fdc46107cf3553",
+      "canonical_blob": "80f9a9e7f5638bbf615488f47d70f378dafbb071",
+      "receiver_blob": "fd4619fdc47456144733e619e017afa50c5e4dbf",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical source sections, paragraph/heading reconstruction, cancellation, literal text and exact saved-receipt preservation remain. Historical scanner-policy replay is bounded; semantic HTML is emitted only from proven exact spans and escaped owned markup."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "base_blob": "2c6c9925fd3832212228462bfc447bc197448bdc",
+      "canonical_blob": "95905e689878779e2d650954e15b08289129b511",
+      "receiver_blob": "95905e689878779e2d650954e15b08289129b511",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "base_blob": "85e5663866019309604452d073c3f182dc241c22",
+      "canonical_blob": "740eae65d48110084d121fd92af294f60a382f75",
+      "receiver_blob": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical final source rehash with pure content cancellation, exact restored tree/native-change-time settlement, no-replace publication and owned temporary cleanup remain. Receiver adds leased JSON parsing, bounded scandir with cleanup-preserved Stop, favorite assets and LRC inclusion without removing those settlement checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "base_blob": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "canonical_blob": "30d384754a539c79912ef4bbb3163efe992e2560",
+      "receiver_blob": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical pure content Stop propagates through retained completion, export and built-in render; checkpoints surround status callbacks/runtime/engine acquisition and rendering. Receiver factors export into an invocation-token owner that retains only this call's published receipt if cleanup signals occur; reuse and no new synthesis branches remain."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "base_blob": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+      "canonical_blob": "8d7d6fe9acca0ad15ef40b2999cef2abefe1b91b",
+      "receiver_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "base_blob": "d064285074cbade3700d51580eb6c6fc460bfad5",
+      "canonical_blob": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "receiver_blob": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical typed receipt comparison, revalidation of source after destination/stage validation, lease-bound pure content checks, existing-output verification and publication guards remain. Receiver inserts additional Stop checks around each comparison and propagates an exact invocation receipt token after accepted publication."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "base_blob": "2049d5d9d872573d9b314ccc14470463a0c1a236",
+      "canonical_blob": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed",
+      "receiver_blob": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_audio.py",
+      "base_blob": "a132e9dc6ad28967cdf4672be821aadbfe289059",
+      "canonical_blob": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6",
+      "receiver_blob": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "base_blob": "cf3efda74b633b15f6cb03ff2d5270912a57e9fe",
+      "canonical_blob": "4884247a30315b7a0f8bdbbd67bb9f7361fb149c",
+      "receiver_blob": "b9ea5aabc12558a813863638acc928dafef96235",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical ExitStack keeps admitted PCM readers across copy/paste/split/join/edit/cut/move final acknowledgement, and preview source stays leased for warm cache. Receiver retains those paths, extends independent retained-copy/source leasing and preview-result checksum lease, rejects fractional source samples, and adds exact saved-source digest plus more Stop points."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/daisy.py",
+      "base_blob": "c5b79256b54cb23af7f5256043c01c62188b51fb",
+      "canonical_blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+      "receiver_blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "base_blob": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+      "canonical_blob": "b8be804f1654580fd434c90bee715fd452596519",
+      "receiver_blob": "09adb7923084e4b453f36985c8bc6315fb02497c",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "base_blob": "2895e13568f04be6b6627eb71205c50ca9066729",
+      "canonical_blob": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+      "receiver_blob": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical generated-music mix revision, complete trailing sidechain blocks, single filter worker, and bounded explicit finite float32 WAV admission remain. Receiver adds gate hold, reverb pre-delay/damping, exact mono role stems, earlier assemble/silence Stop, retained peak identity, short-output encoding/true-peak handling and MP3 delay revision; no canonical change removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "base_blob": "6b89124903b4faa326fe66470243efdd3a9172d7",
+      "canonical_blob": "86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6",
+      "receiver_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical admitted-length EOF-checked hashing, expected native change time, strict JSON decode, create-only publication, late cache-inventory/Windows digest fences, no overwrite and conservative rollback all remain. Receiver adds final encoded JSON identity verification, lock/root binding before writes and directory-scope checks around cache reserve/get/seal; it wraps original Stop without removing native inventory checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "base_blob": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+      "canonical_blob": "4d984da11ec603a65a73a8c656a9676b0f399268",
+      "receiver_blob": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical base-carrier restriction, bounded independent private profile validation, exact parent/stage publication, adapter7, retained output/native-change-time/content digest fence remain. Receiver adds retained cleanup ownership, runtime/carrier rechecks after callbacks and current registration/manifest authority before every publication boundary."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "base_blob": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+      "canonical_blob": "6a8069a75274fae0251b4f4a883b0d1e63924134",
+      "receiver_blob": "228f64322e211b1404daf544a4da68394b7dc9f7",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical pinned baseline/toolkit AVX2 and sealed portable CPU routes, native per-processor AVX2/OS-state/affinity validation, strict TSV catalog, explicit runtime-family binding, admission CPU slots, resource-lease entry, profile/output content fences remain. Receiver removes only the unused sealed discriminator from the distinct legacy worker, keeping the separate portable worker ABI; adds admitted AVX2 200-character/16-step policy, route-specific cache identities, registration/DLL inventory and nonzero parent PCM checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "base_blob": "d1a527529ef3d79631736ddf68d3c99df163400c",
+      "canonical_blob": "57150c9249b293caac8ee1ce28dbf44a049dc167",
+      "receiver_blob": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+      "base_blob": "41046d29cf47b0c3ca66a95450c64ddf7360fd39",
+      "canonical_blob": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "receiver_blob": "22672fb1005e0389d86b094e4122f56b0174b161",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "base_blob": "3b73aab21800ce27c802c4c2dfebda3e41bee632",
+      "canonical_blob": "fa7d839e7684f8d2f5beaae3909815d3b80a852f",
+      "receiver_blob": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical order-independent standalone report matching and rejection of duplicate/incomplete standalone input reports remain. Receiver distinguishes actual FFmpeg logs by one unindented native loudnorm header, avoiding metadata impersonation while retaining strict member/value parsing; attribution intentionally replaces arbitrary JSON-block discovery for native logs."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/managed.py",
+      "base_blob": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+      "canonical_blob": "737c922e9759bb19c192871d5c416683899e38f9",
+      "receiver_blob": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "base_blob": "6522bc7e36182c190cef1d28e778cb4ebfd6a91c",
+      "canonical_blob": "f93df9225fd6e2b5321ffd5e18f42d290faa782c",
+      "receiver_blob": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/measured_audio.py",
+      "base_blob": "0d0a6582562a70ff30c76cf993a9d7fecb6f8938",
+      "canonical_blob": "d5088c2abb74a40f782e2ac5da8055c89ccab02a",
+      "receiver_blob": "d5088c2abb74a40f782e2ac5da8055c89ccab02a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_backup.py",
+      "base_blob": "68bc5828cdff3d0d4fec85abc92393da37f63b1b",
+      "canonical_blob": "391ede74986bce0670e3eceb1384b43a1d0b4f23",
+      "receiver_blob": "391ede74986bce0670e3eceb1384b43a1d0b4f23",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "base_blob": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+      "canonical_blob": "af23b3ca1a16956b2ebeef5cd1ac61c989967908",
+      "receiver_blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical distinction between mutation-capable Stop observers and pure content cancellation, admitted-length+EOF content rehash, retained receipt digest, pending-input budget, resource-reviewed resume prefix and final post-lock verification remain. Receiver adds metadata operations and strengthens staged result/export publication with output+receipt hash inventories, exact parent and stage ownership, while keeping resource checkpoint cancellation pure."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "base_blob": "5b7d7093421d82705b98439aaa43768ee4805862",
+      "canonical_blob": "68063fc4900c4eceb2e07902cd2f269ea5035791",
+      "receiver_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical selected title/artist/album validation in actual container/stream scope, RIFF finite data extent checks and incomplete ID3 header rejection remain. Receiver extends RF64/BW64/AIFF/ASF and unindexed MP3 extent validation; metadata probe is unchanged. MP3 full-callback polling becomes bounded every32 frames after eager first32, while every frame header is still validated."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "base_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+      "canonical_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "receiver_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "base_blob": "2dc03547d827c82df53f18cd834151bd111c6d8e",
+      "canonical_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "receiver_blob": "d936b47a5730a5db50528145d43ee81f0dfa48f6",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "base_blob": "2918ce6962e3f017f4cd40d359ac4bba4d785c9e",
+      "canonical_blob": "5f202b934e19c52eed805e6e0902e0f2b5614790",
+      "receiver_blob": "3d962bc71315cec1426d926807b2f1c9753578ee",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical stderr-as-error handling, float neural transport before source gain, exact MusicGen text-encoder/cache environment, ACE-Step weight/shard admission and read-only offline worker/device binding, private checkpoint/companion identity, source/runtime rechecks and early cue Stop remain. Receiver strengthens required ACE config/model-code pins, explicitly rejects integer fallback under revised cache identities, adds float/assembly true-peak attenuation, bounded scratch-race polling, exact parent-bound optional right-outpainting, MIDI long-gap encoding and verified resume disk credit. Original independent mode remains default and listening/seamless continuity remains unaccepted."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_devices.py",
+      "base_blob": "fa001a4a3d3f785b7ba24f0cae11b685271f6c73",
+      "canonical_blob": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711",
+      "receiver_blob": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "base_blob": "35112b96eda948f3450efe59c42751468185cd38",
+      "canonical_blob": "6eeb0fcd37a6f70ce43029f58132d0e36d9768cc",
+      "receiver_blob": "e062773610060ca7e2e5a12d7c998ae329599d3c",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "base_blob": "eb81ba192024dee9d8fb7be152fe4e037e4b411a",
+      "canonical_blob": "d0b471234c71947492fff3c75496ea3e9c616ad1",
+      "receiver_blob": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "base_blob": "30aa8a0e222c55804d1563f740dc20a3a7b329f4",
+      "canonical_blob": "553558c98745b7077066da0e35ba20b3aa6e5009",
+      "receiver_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical pure-content cancellation propagation, full admitted-size/EOF rehash of source inputs and output snapshots, hash-bound strict JSON receipts, source/input/inventory checks around no-replace publication, retained-output revalidation, dry stereo music stems and cache revisions, resource-lease synthesis forwarding and cleanup/journal primary-error preservation remain. Receiver adds a whole-attempt production deadline without resetting per segment, more preflight/admission Stop points, optional mono role stems with typed channel validation, versioned bounded VTT/LRC derivatives, and PCM-master measurements bound to the exact published digest."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production_markers.py",
+      "base_blob": "91f7d15e49d209b49d25f1c7f67e8fcfb256a1e6",
+      "canonical_blob": "095cee71d19bb60ed510a5f8401910421b89f762",
+      "receiver_blob": "64e91f78d141e9264888bac1bcefff94b7e44701",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical InterruptedError and TimeoutError propagation is unchanged. Receiver extends legacy unmarked completion checks to positive frame counts and exact summed chapter/master PCM geometry instead of bypassing marker validation."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "base_blob": "cacc766ef0ff78f548024580c321642ecc1cfcae",
+      "canonical_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+      "receiver_blob": "2d43834fb4ce406149a23e5935dfdb4d0f36fbdc",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "base_blob": "019d308fd71a3102f78f534bb4b8d29826497e0c",
+      "canonical_blob": "459d69f2ecabc373ca829e628e9ac3b7c43f401d",
+      "receiver_blob": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "base_blob": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+      "canonical_blob": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+      "receiver_blob": "4bc405060b82102d8ad3507526c671a9ace58980",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "audio-canonical-review.json",
+      "status": "RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "reason": "Canonical synthesize_admitted/resource_lease forwarding to synthesize_with_resources remains. Receiver additionally leases reference/recording receipts, compares recorded audio digests, and binds final consent/carrier/reference plus validated output bytes to the no-replace publication fence."
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/epub_metadata.py",
+      "base_blob": "f006f38332eac1544345f0e384d684c0f0ea5257",
+      "canonical_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+      "receiver_blob": "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/metadata_preview.py",
+      "base_blob": "300732fcc195d6a30dcc1c190eea3b5cc2eb2542",
+      "canonical_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+      "receiver_blob": "083178609ba23cb6c548fc87adb97fddd7bd1d07",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/office_archive.py",
+      "base_blob": "2de9ecd7cd04408cc508ac8033818f5a666b0062",
+      "canonical_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "receiver_blob": "8b691e643c1f7503cf636eeb085dc7ab8dcd6109",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "base_blob": "861f926e10447ba59ae07b75954ee9b27028735f",
+      "canonical_blob": "873d4e0f0649219055b1cf39bca116aa267b701f",
+      "receiver_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical locator kind/index/type/control/label guards preserved. Historical rehydration retains original flags but effective citation authority now requires a visible label base; reserved-only labels cannot gain authority."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_records.py",
+      "base_blob": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
+      "canonical_blob": "b385ef93a257b2d9a117f50a6cad6a26f1b1bc7e",
+      "receiver_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical interchange inventory and explicit locator verification remain. Added page-label validation reuses the strict Locator and rejects noncharacters for passive Word fields."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "base_blob": "96310d6eeaf0ae134c51fa740beb8f7e93322bae",
+      "canonical_blob": "273edc18c73fcf0f2729bba31d391787ef49ff8d",
+      "receiver_blob": "273edc18c73fcf0f2729bba31d391787ef49ff8d",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/models.py",
+      "base_blob": "eedd0780c167f101b7493f0186fc406739c95f0e",
+      "canonical_blob": "a46136eb89241f401591446639dbf74e5c2f0e73",
+      "receiver_blob": "a46136eb89241f401591446639dbf74e5c2f0e73",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "base_blob": "da6f56e3e5624437c85c337b00e689f1274c63ac",
+      "canonical_blob": "a917b5c7f2a3ddfa54d3792b250809f38525725d",
+      "receiver_blob": "a917b5c7f2a3ddfa54d3792b250809f38525725d",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "base_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "canonical_blob": "b6a0368d166cbed592cc498d3c75824b549764ad",
+      "receiver_blob": "b6a0368d166cbed592cc498d3c75824b549764ad",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/delivery_contract.py",
+      "base_blob": "dbba328488f5d17daf27ef87aa140411052a375a",
+      "canonical_blob": "2ac23d94330aacc49604f0e950a0e1109fe66a67",
+      "receiver_blob": "2ac23d94330aacc49604f0e950a0e1109fe66a67",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "base_blob": "d15eaecb3e16ec637b8d82015741e0953d073814",
+      "canonical_blob": "0104931f6825731415cc0ac55643ae7fac0d76e8",
+      "receiver_blob": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "base_blob": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+      "canonical_blob": "725e594d11edb440d003db82b50151b36d28122b",
+      "receiver_blob": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical typed bounded text, MIME and HTML preview admission remains. Receiver strengthens exact charset/XML/MIME declarations, preserves source entity spellings, rejects ambiguous RCDATA/title/root metadata and records provenance revisions."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "base_blob": "e36807e1d579535bc9aa92d934fa3090581f5893",
+      "canonical_blob": "6ec380043080c61bc37f85ac81884d727523bac6",
+      "receiver_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical visible text-path, ordered paragraph/cell geometry and structural rejection gates remain. Authored page/column breaks normalize only the parsed DOM; missing paragraphs/repeated cell properties are rejected."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/epub_ordered.py",
+      "base_blob": "187cd1aff490215e2fb54fed688e4caca82ee400",
+      "canonical_blob": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "receiver_blob": "caad93aa285d10ad7edc801cacf27f2258224099",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "base_blob": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+      "canonical_blob": "dae7d4fa4b13fec81d350a03f36923f73296f56d",
+      "receiver_blob": "15fd2580b676d4ce53c9fff6f934482043a766fc",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "base_blob": "9d2577bd48bd07fd5c8b320ffc289ea1d88882f6",
+      "canonical_blob": "2611544bfb169c6a1fd04292ac491212bb82f970",
+      "receiver_blob": "2611544bfb169c6a1fd04292ac491212bb82f970",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+      "base_blob": "4570018cda3fcbf1f132fea6d560a8b2cb972938",
+      "canonical_blob": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+      "receiver_blob": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "base_blob": "070bf272d67ab87ff7f8ce8c0c1a34c723f208c9",
+      "canonical_blob": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+      "receiver_blob": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/orientation.py",
+      "base_blob": "9b669f1a1bdf885328aacb891245072d1a339aac",
+      "canonical_blob": "7c74ac06511153ce254193f5bf4e54b3d70bad8a",
+      "receiver_blob": "7c74ac06511153ce254193f5bf4e54b3d70bad8a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "base_blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "canonical_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+      "receiver_blob": "cbae8a3935a8f1144e46bddc42558189ccba44a6",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical render limits, white-raster classification, manual rotation and OCR provenance remain. New ExitStacks close both owned PIL images on success and failures without altering page processing."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+      "base_blob": "13541a673d10fec4a9599879e7954ff90ec092e3",
+      "canonical_blob": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "receiver_blob": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "base_blob": "7d3191efd8e6cf9b016d18a799be13a4bdb0ecc9",
+      "canonical_blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+      "receiver_blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/incremental_backup.py",
+      "base_blob": "57fe2d9f25644fbc0cc472355e49537c2298ff7e",
+      "canonical_blob": "3a6627daf9d04b9e8322d152502f54de0e047734",
+      "receiver_blob": "3a6627daf9d04b9e8322d152502f54de0e047734",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/incremental_backup_cli.py",
+      "base_blob": "fc769085370fb44f796205b9d3efd20ed03af7a4",
+      "canonical_blob": "1508711c207d65f3037294e86c7412281a44e45b",
+      "receiver_blob": "1508711c207d65f3037294e86c7412281a44e45b",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batch_scan.py",
+      "base_blob": "fdcccfcf0947d1907dbd29a8c44d50ce44c9d95c",
+      "canonical_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63",
+      "receiver_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "base_blob": "3bbe75257cd0ac4bd4c6457a50ec3df7dc5a1151",
+      "canonical_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+      "receiver_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "base_blob": "53fc899c9d8782b12f061ed867f31aea369ba1cc",
+      "canonical_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+      "receiver_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "base_blob": "a08cc421ca6fdd3ee2224d35edfdcc00c022b2ce",
+      "canonical_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+      "receiver_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+      "base_blob": "5741084ddb79bd94fe4ba97ef960a8fac60e6383",
+      "canonical_blob": "3b691e312af9a077b3655ba8ef799d3edced8eca",
+      "receiver_blob": "3b691e312af9a077b3655ba8ef799d3edced8eca",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "base_blob": "9bb1d4ec9e60b06ac4cf2e33eda91be55db5720e",
+      "canonical_blob": "7ec859d42ec73e8913aebe04f9a91a3d111aff8d",
+      "receiver_blob": "7ec859d42ec73e8913aebe04f9a91a3d111aff8d",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+      "base_blob": "c918b98eabfe207a9ad5d42e2cab697b142e57e7",
+      "canonical_blob": "eb6f9bdf566663d3266de41143fcca6c88dda6d5",
+      "receiver_blob": "eb6f9bdf566663d3266de41143fcca6c88dda6d5",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "base_blob": "465051d14b498b37de0268d7f46fd390b64c912e",
+      "canonical_blob": "947360854a5bb2efefc42e4a7417a165e94962b8",
+      "receiver_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "base_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "canonical_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "receiver_blob": "9fd5fa4519c85595672588deab59225f607615d8",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+      "reason": "All three canonical changed definitions (_handle_change_time, path_change_time, stream_change_time) are AST-exact. Existing global assignments and ctypes API bindings unchanged. Receiver adds contextmanager import and separate read-only snapshot descriptor/selection helpers; no canonical Windows change-time behavior removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "base_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "canonical_blob": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "receiver_blob": "a44220bb2eb13755874d8e9d7429dbe50cdec269",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "base_blob": "7db0208259f6292dca7a60314ffc4a290b036812",
+      "canonical_blob": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "receiver_blob": "d77c55b9e7ea741351be68f3e31af62631a4c236",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "base_blob": "a821ff068a60d153bff45fc91f211ec45d449e72",
+      "canonical_blob": "7c09eaf6f12cfb4de28faf696f90d0c6007e7db8",
+      "receiver_blob": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical cooperative cancellation, admission budget, native lease ownership and release-error preservation remain. Optional thermal monitoring is additive and disabled absent an explicit policy; resource reservations remain held through cleanup."
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "base_blob": "c4869818dd4df14f68452a5e2521270e09a05dd3",
+      "canonical_blob": "77920827f64971160818516f5be6c8e24134402e",
+      "receiver_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "base_blob": "61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee",
+      "canonical_blob": "31941188d7aea3ca2e63670b1c69c9ef4633e30e",
+      "receiver_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "base_blob": "063a6d7b1cc785515fb527244270204494856017",
+      "canonical_blob": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+      "receiver_blob": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/braille_export.py",
+      "base_blob": "adc3c669b2e3240e19f09ef7ed088e60059ae13a",
+      "canonical_blob": "003da58a67acbfc5add21c3e8985127d5695aa5b",
+      "receiver_blob": "81d3a1e97a2473c0157fd8dc92d56f4264da94aa",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_routing.py",
+      "base_blob": "6f218f240d89b4a16edc1ffccc4cf1634c5a003b",
+      "canonical_blob": "94c0f5d1cf22e8fc501f104f3536597a1499b8bc",
+      "receiver_blob": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical ranking protocol, confidence and no-unassigned-language fallback preserved. Duplicate validator removed; damaged classifier evicted. New EN/UK clause splitting requires independently confident classified groups and bounded exact separators."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "base_blob": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+      "canonical_blob": "92e63df683c4aca35ea55544a1d309c7e6353576",
+      "receiver_blob": "83863cbecbfcd75290c995ab26c56357f2cf3791",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical source offsets, logical utterance continuation and unacknowledged PCM ownership retained. Receiver keeps exact route origin across artificial caps, bounded EN/UK overlap and original line/selection boundaries."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "base_blob": "c12977f945c2d57fb030d95c3a621f75c922d62d",
+      "canonical_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "receiver_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/pronunciation_worker.py",
+      "base_blob": "0881666d6667d15ae95448c2c929d15a22ae5065",
+      "canonical_blob": "ee5c2472acf24985a5eb96554bc36e3ace722c27",
+      "receiver_blob": "ee5c2472acf24985a5eb96554bc36e3ace722c27",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "base_blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+      "canonical_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "receiver_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "base_blob": "6881f79a56821c5404a6c8b3dbd1d6484a134dfe",
+      "canonical_blob": "3c8dfd2bf168cbea1d6b872bf8f5b3a46e7fa922",
+      "receiver_blob": "a1335cd288eafd8860730a283f74c65682c8792e",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical pronunciation grammar, original-text retention and explicit choices preserved. Receiver prevents partial rewriting of unsupported compound units, Unicode mailboxes and combining-mark spellings."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spell_worker.py",
+      "base_blob": "c41154915ad3a0871eaa66ecb514ccaa86fe4dae",
+      "canonical_blob": "8a87283e67b50db2589f845d80d88735ef24296e",
+      "receiver_blob": "8a87283e67b50db2589f845d80d88735ef24296e",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "base_blob": "79c89243fced81cbb8f45689dbc3d9496291422b",
+      "canonical_blob": "b3ef618d747ccc0157c36c1e532c2356bc0daf85",
+      "receiver_blob": "b3ef618d747ccc0157c36c1e532c2356bc0daf85",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "base_blob": "6e50b24e2ac171c1099d4cc6781b6d00683aae02",
+      "canonical_blob": "30f6d679e723af1f2cc5b11097218f3621a3af8b",
+      "receiver_blob": "eae2c0bc1f590917a985b8386a6184ed0328cc1c",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical original-character and existing-stress integrity preserved. Host/worker same-length lexical shadows reject foreign compounds and all combining/unknown-codepoint boundaries; only complete Ukrainian words may receive a new acute."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "base_blob": "e17a59e64b91a490611f1fabf12f1065459bed28",
+      "canonical_blob": "0d396956ec6358b12522de43b0f28a3a00a70928",
+      "receiver_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "base_blob": "8767ee77864383426ad5496e8b56c0bc7b72378b",
+      "canonical_blob": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+      "receiver_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/notebook_search.py",
+      "base_blob": "65cfb661be704b50e507267451d482bb8fb78375",
+      "canonical_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+      "receiver_blob": "eb72374269141c8f33f804df3e854909bd332cd0",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "base_blob": "40a8e3f381a264d2c5735c82501185d81127ec75",
+      "canonical_blob": "2a3f2981e6400ab151d9497fa35e8c40cdd325e0",
+      "receiver_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "base_blob": "8619ef7233ee5923cd6aefb697c43dba4045cab5",
+      "canonical_blob": "2195a131a5f32cb61d267a66f92b7b8bf4473433",
+      "receiver_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+      "reason": "Entire EngineProfileStore and canonical changed inspect method AST-exact, including unlinked/bounded OmniVoice reference verification, profile_runtime and declared-language validation. Existing globals unchanged. Receiver adds registered-carrier rechecks and private PCM publication/cleanup handling outside that preserved canonical class."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "base_blob": "49e0dd2e29d77d0baaa2addb721fb15d2d810085",
+      "canonical_blob": "947bf6cd8e83e418a49aef511506a1f4d911e860",
+      "receiver_blob": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical complete source/digest validation and exact quote matching remain. Persisted label projection changes only a disposable snapshot; independent catalog route now retains original metadata/asset identity and finite budgets."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "base_blob": "7f3bc976dd7a3d9e70640d1c7d9937e2f819eb28",
+      "canonical_blob": "c302c61e64818a4a7fed7afbec0590dffd610ce8",
+      "receiver_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical source extent/hash/cursor and cooperative budgets remain. Effective printed-label authority, explicit ranking and truthful lexical-fallback reason are additive."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "base_blob": "f0c2474971d96aae841a9dec822527424db7c491",
+      "canonical_blob": "531678b47383a980bf7acff22451cd2310b6b918",
+      "receiver_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "base_blob": "08085c9d2ed6838cba92e0bf19d1303cdacf2663",
+      "canonical_blob": "c10c092dc5bca679ac08a24718f320a421aa3858",
+      "receiver_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/__main__.py",
+      "base_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+      "canonical_blob": "390619229b4e6a83b5deff731336400a4fa789f3",
+      "receiver_blob": "390619229b4e6a83b5deff731336400a4fa789f3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_files.py",
+      "base_blob": "a9bbef6b387d38bceba11c21861fa0eeaa16086b",
+      "canonical_blob": "ff35a405367f2d1241aa2dc86ffff6b683217e79",
+      "receiver_blob": "ff35a405367f2d1241aa2dc86ffff6b683217e79",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/academic_migration.py",
+      "base_blob": "9475862c076ed65154875f4e9d5669fb85dadd18",
+      "canonical_blob": "4db4a5e06701fcf9815d22cfb4c10fd64f70963f",
+      "receiver_blob": "4db4a5e06701fcf9815d22cfb4c10fd64f70963f",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/installation.py",
+      "base_blob": "1eb7d1ca77c18012a1086eadab92072a0783bc04",
+      "canonical_blob": "feb7c32a683afd16f3091fe0086e5075a59db357",
+      "receiver_blob": "feb7c32a683afd16f3091fe0086e5075a59db357",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "base_blob": "4d4edd8dfa444c3eb1694bb356862724f2381622",
+      "canonical_blob": "678360bb2c291cf1bd7c823b1246488a8a3d2382",
+      "receiver_blob": "678360bb2c291cf1bd7c823b1246488a8a3d2382",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "base_blob": "bd76ab73512254e4efda06b2722ee3080f924f11",
+      "canonical_blob": "7bed3356a133386588877ad6e52aebb839a469b6",
+      "receiver_blob": "7bed3356a133386588877ad6e52aebb839a469b6",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/refresh.py",
+      "base_blob": "f6e3ce273b38fc2faecb88444c1d2e541f64d1a3",
+      "canonical_blob": "0deaf234c3e591c4eda9f809025ce51e1f84103a",
+      "receiver_blob": "abac343ee02d92372aeec7c0ea794df3f661b165",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_health.py",
+      "base_blob": "d227c4f9b0577df516afdc9c2e15772aca73bd7d",
+      "canonical_blob": "ef1e7148ec61bae10c70597b4fcc5658c06fb3a5",
+      "receiver_blob": "0dc301de0b75411f4820a605633178ecc813f2f7",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_records.py",
+      "base_blob": "000bd36714e5fe29201c70a0316e543c909e8975",
+      "canonical_blob": "5a2df90bab0cdcefddc48dcee251f92b21ba173d",
+      "receiver_blob": "5a2df90bab0cdcefddc48dcee251f92b21ba173d",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+      "base_blob": "7745ab621d563ad4f57b1b53c150cc337bdf18b8",
+      "canonical_blob": "c1a41f9674ea1a90f1b47c4ec69e919c2ee9dff6",
+      "receiver_blob": "a8d3160b5fbba331ac61585cb7a5f30033e08c82",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical final checkpoint before descriptor/path sealing preserved. Empty mutex handling additionally compares publication stamps after the exit-time checkpoint without reading the locked byte."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_http_worker.py",
+      "base_blob": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+      "canonical_blob": "505d8ee3a895153d453f9b4b071554cb41bae982",
+      "receiver_blob": "6816ff3346b0134262f6739b92bc6351c7aa353f",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_transport.py",
+      "base_blob": "f18507117ed6597faafa157a2f85ccacffb2286a",
+      "canonical_blob": "31bc640f1db78b1d933ef1062c1a148415840f83",
+      "receiver_blob": "31bc640f1db78b1d933ef1062c1a148415840f83",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "base_blob": "0db5d3e3335510967fc4d5f40faaa87e411b53cd",
+      "canonical_blob": "8fdf23674d9127cc868aabe85590c29c60218521",
+      "receiver_blob": "8fdf23674d9127cc868aabe85590c29c60218521",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/windows_registration.py",
+      "base_blob": "0bc14013a8c689534f39ede564578245f9271440",
+      "canonical_blob": "7063a83fc72b0d2cb8f1c1280e1cce8278e029e4",
+      "receiver_blob": "7063a83fc72b0d2cb8f1c1280e1cce8278e029e4",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "base_blob": "2a91f4a0587ff13b3a845497b3985b65e298571c",
+      "canonical_blob": "c50d4ffed0c64a1c5125b70167e47f31ec2a9201",
+      "receiver_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/streamed_import_cli.py",
+      "base_blob": "bb562a89fe2b9d9c049ee02872451917bc39a7c5",
+      "canonical_blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+      "receiver_blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/sync/service.py",
+      "base_blob": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+      "canonical_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+      "receiver_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_diarization.py",
+      "base_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+      "canonical_blob": "c7a5c5464777b06d83d5599e8d57098274c0bb5a",
+      "receiver_blob": "c7a5c5464777b06d83d5599e8d57098274c0bb5a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_quality.py",
+      "base_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3",
+      "canonical_blob": "568b5169e63e176ec3c932b64890edcc29cc8d3a",
+      "receiver_blob": "568b5169e63e176ec3c932b64890edcc29cc8d3a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "base_blob": "3660bf75ac484301672fc6ec3a76250a3b981750",
+      "canonical_blob": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+      "receiver_blob": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "content-asr-canonical-review.json",
+      "status": "PASS_SOURCE_COMPATIBILITY",
+      "reason": "All substantive base dace07 to canonical c03 changes in this overlapping file remain in exact frozen 0a275. The receiver adds generation-bound saved-result routes, retained-input preparation and controls-ready coordination; none removes the reviewed canonical changes. Full method equality is claimed only where explicitly tested."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_setup.py",
+      "base_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+      "canonical_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+      "receiver_blob": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "base_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+      "canonical_blob": "131a3d0b8b98e6729dcd77d6184bc283cb04281b",
+      "receiver_blob": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_timing.py",
+      "base_blob": "7737f50fef61948a851975988ed2e57c23439b47",
+      "canonical_blob": "7156dba437c80900ddac424157d3a8ff4cb9bdc1",
+      "receiver_blob": "7156dba437c80900ddac424157d3a8ff4cb9bdc1",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_labels.py",
+      "base_blob": "bd2319fb591279855faab5890b4db4af830768eb",
+      "canonical_blob": "2c4b9b5d3f3ae696a7cd7c3d200fcaa4cc6e798a",
+      "receiver_blob": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All 221 canonical mapping keys and values retained exactly; one additive label."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "base_blob": "b56e05f0ea704cef20894fcc1b943998d854fd15",
+      "canonical_blob": "90fdbea4358971651a350e7f26bb6679acbd1970",
+      "receiver_blob": "90fdbea4358971651a350e7f26bb6679acbd1970",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/advanced_search.py",
+      "base_blob": "4efe82abeac0203d2f58c058f655105d2853ecf7",
+      "canonical_blob": "5f894b2d80da4a520fed49cf944643a373f99f52",
+      "receiver_blob": "5f894b2d80da4a520fed49cf944643a373f99f52",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "base_blob": "b08414c2e76f1103a94df1aea584e28f2c367416",
+      "canonical_blob": "b9a640a43930cd631eeaa3d60b3650d01472dd88",
+      "receiver_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "base_blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "canonical_blob": "ca73769b5992c9a229a0fbd28539e0df3173c250",
+      "receiver_blob": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Three canonical audio-draft translation/summary/settings helpers are AST-exact and all prior _UK captions are preserved. Existing preview/review/explicit Run and local-model consent paths remain; receiver adds modal ownership/reentrancy checks, selected-script proposal as a separate action, translated restored-plan guidance and Escape routed through the existing guarded close."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_schedule.py",
+      "base_blob": "d22f4bd2112dfab9070e38edc625910c1d26b5a9",
+      "canonical_blob": "018ccb9e7436111a4d142d2231defa4e18d8f2b4",
+      "receiver_blob": "018ccb9e7436111a4d142d2231defa4e18d8f2b4",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+      "base_blob": "2c7c6197ad641cd42b398e57461bac3adc727749",
+      "canonical_blob": "36c6be6af8b4cea5515c9b201ba116287138f7c3",
+      "receiver_blob": "36c6be6af8b4cea5515c9b201ba116287138f7c3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "base_blob": "a12048ea40683a4d1ce4927e36f67f848a0ab506",
+      "canonical_blob": "239bb2fad424d83d5b544a8ad08ea15e5b0da4ed",
+      "receiver_blob": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical filename-component admission and cancellation before model/broker/resource/render work remain. Receiver additionally pins the selected manifest, binds every native picker to the current session, includes whole-attempt deadline in the cancellation predicate and admits resumable resource credit before the same reserve/render paths."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "base_blob": "6246121223afe92f178f824ce96d1e5f6e5224d3",
+      "canonical_blob": "c5bdd91df8abe73af56c222128878c83bd51cb31",
+      "receiver_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical settled flag, one-shot acceptance, guarded scene/selection callbacks, on_ready and final destruction remain. Receiver factors them through live_modal = not settled AND IsModal AND IsShown to reject hidden MSW windows after EndModal; no canonical acceptance check removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "base_blob": "bd2254bfb6dcfcbe978ee9cfe037a4a990824cad",
+      "canonical_blob": "9b39c50978409b493b9bb634cc7ce122d5b9f845",
+      "receiver_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical mandatory nonblank DAISY publisher and its exact Ukrainian diagnostic remain. Dialog build is now inside cleanup scope; settled/modal checks are strengthened by IsShown and revalidated around error/focus delivery. Original metadata controls, validation, acceptance and final destroy are retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "base_blob": "0555a467f11cf7a51a4b165b7d48580c2ca480ca",
+      "canonical_blob": "2d6906eff2cca29c7ec819deaa7f2150d637109d",
+      "receiver_blob": "2870fda5b70eda9983149cb1471c58e78fe94d58",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "base_blob": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "canonical_blob": "343d42d0aa287454e9069b9f452846b5afcea88c",
+      "receiver_blob": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "base_blob": "f5c106adaf8f611d8b29463928571a86dd806955",
+      "canonical_blob": "324e9778abb12464b3aa5832b442ed6fa44e6692",
+      "receiver_blob": "137b507dcef690adfe943b1a1c4459362200145e",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical changed OCR/advanced-query/run_job/library lifecycle/tag/close methods are AST-exact (including owned library context and focus helpers). The three nonexact import/review methods preserve retained originals, cancellation, OCR options, independent full-page review, explicit consent and reviewer recording; they localize display templates and add bounded selection validation. Raw document paths/text remain literal."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "base_blob": "1633b547c7da5d518a2217b43119c2ccf32045ed",
+      "canonical_blob": "c187be0e9ce4ef30f9011cdf5ec1eb1a47dd9b5a",
+      "receiver_blob": "c187be0e9ce4ef30f9011cdf5ec1eb1a47dd9b5a",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "base_blob": "dbf2b9ef6413cd9ae897f81d0d4f60b5772719c8",
+      "canonical_blob": "31e30733f6db71bf6e4c13f1fa251da35f925782",
+      "receiver_blob": "a690e212e174a4619cd92df7b9149c6a60298360",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical localized formats and notices are retained; all existing HANDOFF/CONVERSION/BRAILLE dictionary pairs are exact subsets (12/32/15 entries). Renamed _convert_documents/_export_braille implementations were traced from public wrappers: original executable selection, OCR choices, source/library separation, original protection, export approval, worker ownership and cancellation remain. Added scope/modal guards and optional BRF leave the Unicode route available. Shared executable picker retains original captions, flags and explicit selected path."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/edition_search.py",
+      "base_blob": "db60d643901d5357e0525b610828d31506203312",
+      "canonical_blob": "98d57f05a7359c36a9b884d9a3c2d9b13ca34da1",
+      "receiver_blob": "98d57f05a7359c36a9b884d9a3c2d9b13ca34da1",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "base_blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "canonical_blob": "9d977fd03bdacdd2e3f9decaec838d76824a45dd",
+      "receiver_blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "three_way_category": "missing_canonical_delta",
+      "review_source": "dictionary-review.json",
+      "status": "PASS_CANONICAL_VALUES_RETAINED",
+      "reason": "Every canonical dictionary key/value is present exactly. The apparent three-way missing delta is declaration ordering or an already received identical declaration; adding the merged hunk would duplicate data."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "base_blob": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+      "canonical_blob": "7f3293aa9d203f4727cacfacaf90b41f56ff2efd",
+      "receiver_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical mode propagation and exhausted-empty-page-only guidance guard remain, including exact semantic warning that no excerpt is not proof of absence. Receiver adds explicit ranking. The thematic sentence is revised to preserve fewer-keyword/semantic-search guidance while avoiding an answer claim; this is a wording change, not loss of continuation or empty-page behavior."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+      "base_blob": "7844b379ad7f882aad006558f5a9754b5bdf05d2",
+      "canonical_blob": "c908d4ff879930796665ccb296fd0bbf0922a845",
+      "receiver_blob": "c908d4ff879930796665ccb296fd0bbf0922a845",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "base_blob": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+      "canonical_blob": "eae320ae824623be609fe14db602e8229abfd676",
+      "receiver_blob": "eae320ae824623be609fe14db602e8229abfd676",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "base_blob": "9ef4544b83f512f22a500a9018848dd482413f6b",
+      "canonical_blob": "ab346b7f50b80ef1fd204e775e673740a75ca055",
+      "receiver_blob": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical renamed-command map and _canonical_bindings are AST-exact, and both _load and validate still apply normalization. Receiver changes load diagnostic composition and uses ShortcutConflictError, verified to subclass ShortcutError(ValueError) and preserve the original conflict meaning. No renamed-binding compatibility or validation removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "base_blob": "b89d10ce2fff141daa321d03bcd2cd231390c94c",
+      "canonical_blob": "a5333c34a7d2c7fcbb1e20531d7205c55a1b458b",
+      "receiver_blob": "a5333c34a7d2c7fcbb1e20531d7205c55a1b458b",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "base_blob": "a5dca76e81675b77990abe0e0dc59137cb45825c",
+      "canonical_blob": "9845a587fee5d21bf612e68356c3fd70355d5cd3",
+      "receiver_blob": "9845a587fee5d21bf612e68356c3fd70355d5cd3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix.py",
+      "base_blob": "e779374c9c428d1c02ff0ab454773be1c05e32b7",
+      "canonical_blob": "a8c29359dd6d7c3fe320f0add4f94921dfa1bd10",
+      "receiver_blob": "a8c29359dd6d7c3fe320f0add4f94921dfa1bd10",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix_labels.py",
+      "base_blob": "b4d46f742841934466ccf0601328c6c61f91f932",
+      "canonical_blob": "56a690934b4fb8a32e91539fd5d88916aa207638",
+      "receiver_blob": "56a690934b4fb8a32e91539fd5d88916aa207638",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/literal_static_text.py",
+      "base_blob": "2c6ed221e7aa93eadd92f309ee907d42362d7939",
+      "canonical_blob": "1bfec1f0f5ebf4c8bfc09b4e22a1b5067c4649be",
+      "receiver_blob": "f3f07f2719cf3bce49a0ef029e86437bc03cb27c",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "base_blob": "08ba7bea568f1bcaad11a45a86bb287c3e526ec0",
+      "canonical_blob": "022af4aedd0bf71ad1745213a504207d268f62d3",
+      "receiver_blob": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All canonical changed leaf methods except export are AST-exact. Export retains translated pickers, filename validation, admitted parent identity, cancellation and service.export arguments; receiver additionally freezes the exact completed review/session generation, guards nested modals and restores focus only to the same completed export."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+      "base_blob": "899634f31e48465a6cfea4e210cc985199913c5b",
+      "canonical_blob": "5433f11d0457a303ce7d6457782d13ff2982f5b4",
+      "receiver_blob": "70bfefd4e9ea2062d1ef5b3b6df6faa94117e7d0",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "base_blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4",
+      "canonical_blob": "9acd977349e849a2f3d6faff1582a5f9a52bc6fc",
+      "receiver_blob": "fac89dbea81e249ee50bcb8cdffcbc1e78cb5c68",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "base_blob": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "canonical_blob": "dff751ea6a007858bf1ab3d1a2e03c05f534dcb7",
+      "receiver_blob": "dff751ea6a007858bf1ab3d1a2e03c05f534dcb7",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "base_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "canonical_blob": "d1053dad2567e2934b3c7af9995b56c7de8892ca",
+      "receiver_blob": "d1053dad2567e2934b3c7af9995b56c7de8892ca",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_selector_labels.py",
+      "base_blob": "22f0774c540497def28fa2517b57ccc5a63ecc40",
+      "canonical_blob": "1d4d3dff0593ed7f95382df63069ff64142c1e18",
+      "receiver_blob": "1d4d3dff0593ed7f95382df63069ff64142c1e18",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/paced_reading.py",
+      "base_blob": "88e711c00fc75a8703c9b59d9569ad5b17e5771c",
+      "canonical_blob": "32252be656023dec8e8bc380e6c92f0f6c25f18c",
+      "receiver_blob": "b1eee5e7f07436d9abbdd1d1430e7a141c359c55",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/playback_queue.py",
+      "base_blob": "d2c363658b136b21124caa305dd0cb6e06573247",
+      "canonical_blob": "cee5faa98723b88fceddc7d41471ad98e9239e5f",
+      "receiver_blob": "cee5faa98723b88fceddc7d41471ad98e9239e5f",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "base_blob": "f63d8880060e02cea91b043f1a21df52dad1104b",
+      "canonical_blob": "5bb57b77d1ae464fbe552be6a22dff2f7a7b86a1",
+      "receiver_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "three_way_category": "nonconflicting_canonical_delta_missing",
+      "review_source": "dictionary-review.json",
+      "status": "PASS_CANONICAL_VALUES_RETAINED",
+      "reason": "Every canonical dictionary key/value is present exactly. The apparent three-way missing delta is declaration ordering or an already received identical declaration; adding the merged hunk would duplicate data."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "base_blob": "bd0b8421a5edd32f7443c2d3030f7bbc56d3a098",
+      "canonical_blob": "73a9c8e40c006cc25b3f6484b3579451ce3d523d",
+      "receiver_blob": "93df440fadfd617576999f3ff85520675272e9fb",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "base_blob": "58b4cfb0c8117738b18b1710d2be9bc138d135be",
+      "canonical_blob": "e50bc65725c3ffdbc68eefae2bf1e11f3ad0d91a",
+      "receiver_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All canonical mapping keys retained. One equivalent Ukrainian backup wording replaces a duplicate key; state/unit maps exact. Added known admission/notification captions preserve unknown external text."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/publication_labels.py",
+      "base_blob": "6549e00a32e095d4e52096314b77e80476087322",
+      "canonical_blob": "94a33891a76a458e7874de41d5158b30196a02af",
+      "receiver_blob": "08aef2825d5eb6d787045b98fe5bfe1863344309",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "base_blob": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+      "canonical_blob": "d6a23ab21512587653f9ed4e5975dc72b95f8f81",
+      "receiver_blob": "c1556ea38d91305e868bbb5d833e29386566fd59",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Entire canonical ReaderKeyboardAdapter is AST-exact. The only canonical-to-receiver text change removes one duplicate identical keyboard_labels import; all imported names retain identical bindings."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "base_blob": "d1c179433391d8acf987d0acebcfc0a7867f8082",
+      "canonical_blob": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+      "receiver_blob": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "base_blob": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+      "canonical_blob": "2f061233677f5b160e3ca772d1cd9d13dd74773e",
+      "receiver_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All 185 canonical caption keys and values retained exactly; nine additive captions."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "base_blob": "bdad194ac55cf9b59f47e8356bbabbddde8dd47b",
+      "canonical_blob": "58ea169fb4b4177447814612a3612fd83ec15efd",
+      "receiver_blob": "58ea169fb4b4177447814612a3612fd83ec15efd",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "base_blob": "79c55665d57f925a6c0008a4989a52529c7d3fa1",
+      "canonical_blob": "b1ab393b6eb447c50c0d84d6519726e2ab07b2ea",
+      "receiver_blob": "1a322f335273a65bde9f79707bd56ad98e3a44d2",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "root-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "All 437 canonical captions except the intentionally updated help-key retain exact values. Help and example add role stem channel selection; 518 receiver captions. Existing caption/numeric helper behavior retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/topic_panel.py",
+      "base_blob": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+      "canonical_blob": "95739b846ee857685fdd6a2c5a261bd488a15498",
+      "receiver_blob": "adc1380987e5d29e36a0d6675c9822e021903f58",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical changed language/status/keyboard/tab/population/move/archive methods are AST-exact. __init__ only adds an explicit Restore archived topic button; all existing topic dictionary entries are unchanged. Restore implementation is additive to the original topic controls."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "base_blob": "39d0b4ef5b3139523373a289536638131f45fafc",
+      "canonical_blob": "82d7046ff171544f7da0b587f01e507702b50571",
+      "receiver_blob": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical guarded progress callback is AST-exact. start retains its reviewed runtime/progress path and adds busy refusal plus owned pause admission. Text comparison retains plain-TXT/no-headers and single-source JSON behavior, now with shared finite-size eligibility and expected completion digest passed to exact reading_copy/from_verified services."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_diarization.py",
+      "base_blob": "69d38d3d4ad8ed4055812747e85b5e9e62579ef6",
+      "canonical_blob": "d5a9879c2c7cd777f90603e8223abbd6107b33d3",
+      "receiver_blob": "d5a9879c2c7cd777f90603e8223abbd6107b33d3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "base_blob": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+      "canonical_blob": "3c9e3529a9d95cad11c7601c5c2fe222d668539a",
+      "receiver_blob": "711a12de235fdd83466ddb8780b99318b024737c",
+      "three_way_category": "nonconflicting_canonical_delta_missing",
+      "review_source": "dictionary-review.json",
+      "status": "PASS_CANONICAL_VALUES_RETAINED",
+      "reason": "Every canonical dictionary key/value is present exactly. The apparent three-way missing delta is declaration ordering or an already received identical declaration; adding the merged hunk would duplicate data."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "base_blob": "8b42f0db6044870126e9563e05d1e4f024d15651",
+      "canonical_blob": "a5180b97914e028ef064600c4142824daf77a031",
+      "receiver_blob": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "base_blob": "4aec766ec4c7de4fdd33025fac0fa2ef71f082da",
+      "canonical_blob": "eed56a0a1bb49b6418c6ed0e075f3e30b0a05d3c",
+      "receiver_blob": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical explicit exact account/text/pair/budget review, language-catalog digest binding and one-time consumption before submit remain. The same confirmation revalidates captured immutable inputs after the modal; saved-job identity and source/library checks remain. Receiver adds task-policy/account binding and explicit optional local background/terminology without bypassing preview or approval; all original imports retain their bindings."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "base_blob": "3266b67758e0f9d44588fc7def1bdd06d9e1546f",
+      "canonical_blob": "88f4039088f8e5f8b92053b9262cba1680b06301",
+      "receiver_blob": "3de80ec88bb1cd67745f2b2cdf8e151a6b9ac13a",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "base_blob": "723e983a3ded2d7975521e945c385e3390149771",
+      "canonical_blob": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "receiver_blob": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+      "three_way_category": "overlapping_change_requires_review",
+      "review_source": "platform-ui-canonical-review.json",
+      "status": "PASS_STATIC_CANONICAL_DELTA_RETENTION",
+      "reason": "Canonical install_trust_actions is AST-exact, preserving independent Help-menu PDFium credits and registered delivery.pdfium_credits command without entitlement/credential/renewal dependence. Its PDFIUM_CREDITS_CAPTION/show_pdfium_credits imports are unchanged. Other receiver UI extensions are outside this canonical-delta review."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+      "base_blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+      "canonical_blob": "5e055e0fa1d18d890efc32aa3fa7a95d35289a80",
+      "receiver_blob": "3834fb52f0d7c9416f0c0ea716543a1929c8978a",
+      "three_way_category": "canonical_delta_textually_retained",
+      "status": "PASS_TEXTUAL_DELTA_RETAINED",
+      "reason": "The complete base-to-canonical delta merges cleanly and produces exactly the existing frozen receiver bytes; runtime acceptance is separate."
+    },
+    {
+      "path": "carr-library/packaging/prepare_omnivoice_avx2_toolkit.py",
+      "base_blob": null,
+      "canonical_blob": "12ee272a7221cfca3b7221c22aa6f13eac11122e",
+      "receiver_blob": "12ee272a7221cfca3b7221c22aa6f13eac11122e",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/numpy-2_3_5-LAPACK-LICENSE.txt",
+      "base_blob": null,
+      "canonical_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "receiver_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/numpy-2_4_6-LAPACK-LICENSE.txt",
+      "base_blob": null,
+      "canonical_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "receiver_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "base_blob": null,
+      "canonical_blob": "62d7c70f9a2a2f693a421f735586769ec4fccf42",
+      "receiver_blob": "30bb23650a7a1b2ed04dddc97a27198586005acb",
+      "three_way_category": "structural_conflict",
+      "review_source": "structural-review.json",
+      "status": "PASS_ADDED_BOTH_COMPATIBILITY",
+      "reason": "Canonical AST is unchanged after removing the single additive current-registration check before final PCM publication. The check was independently traced to the receiver's current enabled engine/manifest registry authority. Remaining textual change is a comment."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_contract.py",
+      "base_blob": null,
+      "canonical_blob": "14e0fbc6af8969fec161e46a67a233386d0ac73f",
+      "receiver_blob": "14e0fbc6af8969fec161e46a67a233386d0ac73f",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_languages.py",
+      "base_blob": null,
+      "canonical_blob": "e24e998eab7f76fd1b38c36e5b94e88779add9f3",
+      "receiver_blob": "e24e998eab7f76fd1b38c36e5b94e88779add9f3",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_setup.py",
+      "base_blob": null,
+      "canonical_blob": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7",
+      "receiver_blob": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_worker.py",
+      "base_blob": null,
+      "canonical_blob": "24076e4c65463f6969fd1496a73eb2fe4856d4b9",
+      "receiver_blob": "24076e4c65463f6969fd1496a73eb2fe4856d4b9",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_page_coverage.py",
+      "base_blob": null,
+      "canonical_blob": "6f63c02338e36e9b0db7bfb71044e0db21b409dd",
+      "receiver_blob": "6f63c02338e36e9b0db7bfb71044e0db21b409dd",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+      "base_blob": null,
+      "canonical_blob": "fb0bef0489b8a3e005b9202faba1ef53845112c7",
+      "receiver_blob": "dafd5317705048d6cce13531222074a0841a3d67",
+      "three_way_category": "structural_conflict",
+      "review_source": "structural-review.json",
+      "status": "PASS_ADDED_BOTH_COMPATIBILITY",
+      "reason": "All 38 canonical dictionary entries and the library_text function AST are identical. Receiver adds translations and a separate state-label helper."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/literal_edit_name.py",
+      "base_blob": null,
+      "canonical_blob": "5166da0268e1b974b4bab72869ad4eaf28d9adf9",
+      "receiver_blob": "5166da0268e1b974b4bab72869ad4eaf28d9adf9",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py",
+      "base_blob": null,
+      "canonical_blob": "8cd318377cefc4033789f8bdcf47d98e93c5db7d",
+      "receiver_blob": "8cd318377cefc4033789f8bdcf47d98e93c5db7d",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/pdfium_credits.py",
+      "base_blob": null,
+      "canonical_blob": "a54e17941152da45540298fc98ee2414ca00e7ac",
+      "receiver_blob": "a54e17941152da45540298fc98ee2414ca00e7ac",
+      "three_way_category": "exact_received",
+      "status": "PASS_EXACT_BLOB",
+      "reason": "Exact canonical Git blob is present in the frozen receiver."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+name: RES-08 actual named bookmark Windows dialogs
+on:
+  push:
+    branches: ['resonance/receive-completed-workflows-440c-20261210']
+    paths: ['.github/workflows/res08-bookmark-native-dialog.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res08-bookmark-native-dialog-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-dialog:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install declared native test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res08-bookmark-dialog-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD | tee res08-bookmark-dialog-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | tee res08-bookmark-dialog-results/source-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test'] + project['optional-dependencies']['desktop']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', '--no-deps', '--require-hashes', '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Product must remain uninstalled for development qualification.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res08-bookmark-dialog-results/dependencies.json
+      - name: Strict named bookmark UI regression
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 1 tests/ui/test_audio_bookmark_controls.py 2>&1 | tee res08-bookmark-dialog-results/strict-source.txt
+      - name: Actual Windows wx name and time modals in both locales
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python scripts/windows_audio_bookmark_dialog_smoke.py 2>&1 | tee res08-bookmark-dialog-results/native-dialog.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res08-bookmark-native-dialog-${{ github.sha }}
+          path: carr-library/res08-bookmark-dialog-results/
+          if-no-files-found: error
+          retention-days: 7

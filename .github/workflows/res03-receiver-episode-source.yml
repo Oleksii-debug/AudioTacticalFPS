@@ -1,0 +1,163 @@
+name: RES-03 receiver PCM and episode contract source qualification
+on:
+  push:
+    branches: ['resonance/res03-receiver-episode-896c352']
+permissions:
+  contents: read
+jobs:
+  windows-source:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare source dependencies and record the exact input revision
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force episode-results | Out-Null
+          $tested = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $tested -ne $env:EXPECTED_SOURCE_SHA) { throw 'Unexpected source revision.' }
+          $tested | Set-Content episode-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content episode-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content episode-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination episode-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content episode-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content episode-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exact received PCM, low-rate MP3, short PCM and encoded geometry
+        run: |
+          python -B -m pytest -q -rs tests/audio/test_res03_pcm_peak.py tests/test_res03_assembly_preflight.py tests/audio/test_res03_mp3_tail.py tests/audio/test_res05_encoded_measurement.py tests/audio/test_master_loudness.py tests/ui/test_audio_studio.py --junitxml=episode-results/receiver-audio.xml 2>&1 | Tee-Object episode-results/receiver-audio.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -c "import xml.etree.ElementTree as E; cases=list(E.parse('episode-results/receiver-audio.xml').iter('testcase')); assert cases and not any(c.find(k) is not None for c in cases for k in ('failure','error')); skips=[c for c in cases if c.find('skipped') is not None]; assert len(skips)==1 and skips[0].get('name')=='test_input_mutation_rejected' and 'Native Windows write denial requires separate qualification' in str(skips[0].find('skipped').attrib), [(c.get('name'),c.find('skipped').attrib) for c in skips]; assert sum(c.get('name','').startswith('test_res03_file_import_') for c in cases)==19; print(len(cases)-len(skips), 'PASS; 1 explicitly scoped Windows skip')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exact episode helper contracts (no private inputs or inference)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          foreach ($module in @('test_res03_clone_inputs.py','test_res03_mp3_receipt.py','test_res03_stem_receipt.py')) {
+            python -B -m unittest discover -s scripts -p $module -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Preserve source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-receiver-contract-windows-${{ github.sha }}
+          path: carr-library/episode-results/
+          if-no-files-found: error
+          retention-days: 7
+  linux-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      PYTHONPATH: src:.:scripts
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact source and prepare declared test dependencies
+        id: dependencies
+        run: |
+          set -euo pipefail
+          mkdir episode-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > episode-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > episode-results/source-tree.txt
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml','rb') as stream:
+              project=tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],*project['optional-dependencies']['sync'],'pytest==9.0.2'])
+          PY
+          python -m pip check
+          python -B -c "import carr_library, importlib.metadata as m; from pathlib import Path; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); assert not list(m.distributions(name='universal-research-library'))"
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5
+          fi
+          ffmpeg -version > episode-results/ffmpeg-version.txt
+          sha256sum "$(command -v ffmpeg)" "$(command -v ffprobe)" > episode-results/native-sha256.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Exact received PCM, low-rate MP3, short PCM and encoded geometry
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -rs tests/audio/test_res03_pcm_peak.py tests/test_res03_assembly_preflight.py tests/audio/test_res03_mp3_tail.py tests/audio/test_res05_encoded_measurement.py tests/audio/test_master_loudness.py tests/ui/test_audio_studio.py --junitxml=episode-results/receiver-audio.xml 2>&1 | tee episode-results/receiver-audio.txt
+          python -B -c "import xml.etree.ElementTree as E; cases=list(E.parse('episode-results/receiver-audio.xml').iter('testcase')); assert cases and not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped')); assert sum(c.get('name','').startswith('test_res03_file_import_') for c in cases)==19; print(len(cases), 'strict PASS')"
+      - name: Exact episode helper contracts (no private inputs or inference)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          for module in test_res03_clone_inputs.py test_res03_mp3_receipt.py test_res03_stem_receipt.py; do
+            python -B -m unittest discover -s scripts -p "$module" -v
+          done
+      - name: Preserve source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-receiver-contract-linux-${{ github.sha }}
+          path: carr-library/episode-results/
+          if-no-files-found: error
+          retention-days: 7

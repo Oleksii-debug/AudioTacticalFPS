@@ -1,0 +1,119 @@
+{
+  "schema": "resonance-scoped-source-acceptance/1",
+  "recorded_utc": "2026-12-09T22:09:33.766923Z",
+  "status": "THREE_COMPONENT_REQUIREMENTS_DONE",
+  "tested_source_sha": "744eac70ba44782bc4288de21f4b86d17d7bb801",
+  "tested_tree_sha": "d1a035c98c1f48d3cf85dbc07f54c640a3bf98f1",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3744",
+  "workflow_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904",
+  "integration": {
+    "branch": "res14/receive-product-privacy-https-20261208",
+    "merge_sha": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+    "merge_parent": "f7ee4c9079ba7db3a6541bea8aea9c2bf295b85c",
+    "all_18_changed_blobs_equal_tested_source": true,
+    "concurrent_changed_paths": [
+      ".github/workflows/res04-receiver-book-modal-authority.yml",
+      ".github/workflows/res04-recording-preview-source.yml",
+      "carr-library/src/carr_library/assistant/translation_state.py",
+      "carr-library/src/carr_library/audio/book_plan.py",
+      "carr-library/src/carr_library/audio/book_store.py",
+      "carr-library/src/carr_library/ui/audio_markers.py",
+      "carr-library/src/carr_library/ui/audio_publication.py",
+      "carr-library/src/carr_library/ui/recording_dialog.py",
+      "carr-library/tests/assistant/test_translation.py",
+      "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "carr-library/tests/test_res13_publication_dialog.py",
+      "carr-library/tests/ui/test_recording_dialog.py",
+      "carr-library/tests/ui/test_res13_marker_publication.py"
+    ],
+    "relevant_extraction_research_citations_storage_ingest_application_packaging_dependency_and_checker_delta": "NONE"
+  },
+  "scopes": [
+    {
+      "plan": 5,
+      "direction": "D10-A",
+      "requirement": "DOCX authored page and column breaks preserve searchable word boundaries",
+      "status": "DONE",
+      "module_testcases": 198,
+      "source_path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "source_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c"
+    },
+    {
+      "plan": 6,
+      "direction": "D13-A",
+      "requirement": "BibTeX DOI and URL identity survives decoding, duplicate detection and reopen",
+      "status": "DONE",
+      "module_testcases": 311,
+      "source_path": "carr-library/src/carr_library/research/bibtex_import.py",
+      "source_blob": "a82f4cd163a0c6243fc75600f925d6a5f947ed87"
+    },
+    {
+      "plan": 8,
+      "direction": "D17-A",
+      "requirement": "Private OCR delivery refuses inadmissible redistribution before reading or copying payload",
+      "status": "DONE",
+      "module_testcases": 287,
+      "source_path": "carr-library/packaging/res10_private_package.py",
+      "source_blob": "e436a385d7f66b4598b3c23cf6c46fc7feb17812"
+    }
+  ],
+  "reports": [
+    {
+      "system": "Ubuntu 24.04",
+      "python": "3.11",
+      "status": "PASS",
+      "unique_testcases": 796,
+      "additional_unittest_subtests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "full_modules": 25,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904/job/148701491371",
+      "artifact_id": 16339479387,
+      "artifact_zip_sha256": "9d8f96bb27067f8321f4c7a7f4a7e7bac387264067b5a77d3cced4678e23729c",
+      "junit_path": "ubuntu/source.xml",
+      "junit_sha256": "2bc8fd6f4261e223c1d7ca0addeb0dbba2974cb67cb6749aa19a37b1957d4a87",
+      "source_tree_unchanged_after_tests": true,
+      "pip_check": "PASS"
+    },
+    {
+      "system": "Windows Server 2022",
+      "python": "3.11",
+      "status": "PASS",
+      "unique_testcases": 796,
+      "additional_unittest_subtests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "full_modules": 25,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415257904/job/148701492030",
+      "artifact_id": 16338609118,
+      "artifact_zip_sha256": "ebcc04599fe98de89294f0f2de1c49326f876eb9c48109dec10bc9558853c8d5",
+      "junit_path": "windows/source.xml",
+      "junit_sha256": "3461a43a006079c0add884e8aebcfa650c9e2265ab3749ca70d982b0d2d50a19",
+      "source_tree_unchanged_after_tests": true,
+      "pip_check": "PASS"
+    }
+  ],
+  "independent_review": {
+    "reviewer": "separate agent /root/locate_plans",
+    "code_and_test_contracts": "PASS",
+    "original_zip_contents_and_digests": "PASS",
+    "exact_source_and_full_tree": "PASS",
+    "two_junit_case_sets_match_each_other_and_local_25_module_union": "PASS",
+    "completed_primary_job_logs_and_strict_runner": "PASS",
+    "remaining_material_defects_in_these_three_scopes": "NONE_FOUND"
+  },
+  "acceptance_limits": {
+    "new_whole_plans_completed": 0,
+    "new_ceu_completed": 0,
+    "whole_plan_acceptance": "NOT_CLAIMED",
+    "final_application_build": "NOT_RUN",
+    "final_application_installation": "NOT_RUN",
+    "physical_owner_pc_nvda": "NOT_RUN",
+    "independent_model_quality": "NOT_QUALIFIED",
+    "new_redistribution_rights": "NOT_GRANTED",
+    "existing_failures_and_original_plan_requirements": "PRESERVED"
+  }
+}

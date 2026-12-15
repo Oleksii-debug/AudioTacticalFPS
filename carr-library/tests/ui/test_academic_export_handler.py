@@ -102,7 +102,8 @@ def harness(research, monkeypatch):
                     f'Replace the existing export {target.name}?', 'Replace export',
                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, owner) == wx.YES)
 
-        namespace = {'Path': Path, 'wx': wx, 'write_export': write_export,
+        namespace = {'__name__': 'carr_library.ui.desktop_app', '__package__': 'carr_library.ui',
+                     'Path': Path, 'wx': wx, 'write_export': write_export,
                      'write_binary_export': write_binary_export,
                      'validate_export_path_syntax': export_file.validate_export_path_syntax,
                      'approve_export_destination': approve, 'export_completion': export_file.export_completion}

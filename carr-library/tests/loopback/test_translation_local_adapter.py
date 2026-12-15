@@ -384,13 +384,13 @@ def select_hymt(local):
 
 
 def submit_hymt_version(monkeypatch, schema, submit_job, *args, **kwargs):
-    """Use each published writer policy only while creating its checkpoint."""
+    """Use the historical writer only while creating its exact checkpoint."""
     from carr_library.assistant import translation as service_module
-    assert service_module.HYMT_SCHEMA == 'carr-translation-job/6'
+    assert service_module.HYMT_SCHEMA == 'carr-translation-job/7'
     with monkeypatch.context() as writer:
         writer.setattr(service_module, 'HYMT_SCHEMA', schema)
         identity = submit_job(*args, **kwargs)
-    assert service_module.HYMT_SCHEMA == 'carr-translation-job/6'
+    assert service_module.HYMT_SCHEMA == 'carr-translation-job/7'
     return identity
 
 
@@ -544,6 +544,19 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     baseline = tmp_path / 'hy-baseline-export'
     local.service.export(complete, baseline)
     exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
+    # A complete backup preserves the exact saved receipts, but intentionally
+    # excludes the original operation ledger. The offline manifest must state
+    # checkpoint authority truthfully while every exported content byte and
+    # every other provenance field remain unchanged.
+    receipts = json.loads(before[complete])['receipts']
+    assert any(row['operation_id'] is not None for row in receipts)
+    provenance = json.loads(exports['translation-provenance.json'])
+    assert provenance['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    offline_provenance = dict(provenance, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts])
+    expected_offline = dict(exports)
+    expected_offline['translation-provenance.json'] = (canonical(offline_provenance) + '\n').encode('utf-8')
     local.app.update_metadata(workspace, book['edition'], title='Later title')
     local.app.archive_workspace(workspace)
     backup = tmp_path / 'hy-complete-backup'
@@ -559,7 +572,7 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     output = tmp_path / 'hy-offline-export'
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
-    assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
+    assert {path.name: path.read_bytes() for path in output.iterdir()} == expected_offline
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls
@@ -621,17 +634,23 @@ def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_constructi
 
 
 @pytest.mark.parametrize('local', [True], indirect=True)
-def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(local, tmp_path):
+@pytest.mark.parametrize('quality_review', [False, True])
+def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(
+        local, tmp_path, monkeypatch, quality_review):
     import importlib.util
     path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
     spec = importlib.util.spec_from_file_location('hymt_ordinary_probe', path)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
-    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1', tmp_path / 'hy-ordinary-probe')
+    monkeypatch.syspath_prepend(str(path.parent))
+    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1',
+                       tmp_path / 'hy-ordinary-probe', quality_review=quality_review)
     assert result['status'] == 'APPLICATION_PATH_PASS'
     assert [row['direction'] for row in result['directions']] == ['en-uk', 'uk-en']
     assert all(row['accepted_before_resume'] == 1 and len(row['files']) == 6
                and row['posts'] > 3 for row in result['directions'])
+    if quality_review:
+        assert all(row['quality_review']['cases'] == 32 for row in result['directions'])
     posts = [call for call in local.state.calls if call[0] == 'POST']
     assert len(posts) == sum(row['posts'] for row in result['directions'])
     assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)
@@ -757,3 +776,54 @@ def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path
     html.write_text(raw.replace(old, new, 1), encoding='utf-8')
     with pytest.raises(RuntimeError, match='Current structured HTML'):
         probe.verify_export_details(folder, job, parts, split_section)
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target,value', [
+    ('uk', 'en', 'Олена: 42 грн. «Цитата».'),
+    ('en', 'uk', 'Olena: UAH 42. “Quote”.'),
+])
+@pytest.mark.parametrize('stop_at_inventory', [False, True])
+def test_local_submit_honors_stop_at_first_checkpoint_publication(
+        local, monkeypatch, source, target, value, stop_at_inventory):
+    from carr_library.assistant import translation_state
+    service, selected, state = local.service, local.profile, local.state
+    prior = submit(local)
+    inventory = translation_state.state_paths
+    before = {path: path.read_bytes() for path in inventory(service.root)}
+    permit = translation_approval(selected, value, source, target, 0)
+    stop = Event()
+    observations = []
+
+    def finish_inventory(root, **kwargs):
+        paths = inventory(root, **kwargs)
+        observations.append(paths)
+        if stop_at_inventory:
+            stop.set()
+        return paths
+
+    with monkeypatch.context() as patch:
+        patch.setattr(translation_state, 'state_paths', finish_inventory)
+        if stop_at_inventory:
+            with pytest.raises(InterruptedError, match='before a job was committed'):
+                service.submit(selected, value, source, target, approval=permit,
+                               cancelled=stop.is_set)
+        else:
+            assert service.submit(selected, value, source, target, approval=permit,
+                                  cancelled=stop.is_set) == permit.job_id
+    assert len(observations) == 1
+    assert {path: path.read_bytes() for path in before} == before
+    assert service.jobs.load(prior)['status'] == 'queued'
+    assert len(state.calls) == 1 and state.calls[0][0] == 'GET'
+    assert service.gateway.ledger.report(permit.job_id) == []
+    if stop_at_inventory:
+        assert not service.jobs.path(permit.job_id).exists()
+        assert {path: path.read_bytes() for path in inventory(service.root)} == before
+        # Cancellation did not spend the approval or create an orphan.
+        stop.clear()
+        assert service.submit(selected, value, source, target, approval=permit,
+                              cancelled=stop.is_set) == permit.job_id
+    job = service.jobs.load(permit.job_id)
+    assert job['source_text'] == value and job['status'] == 'queued'
+    assert job['approval']['budget_micros'] == 0
+    assert job['receipts'] == [] and job['pending'] is None
+    assert len(state.calls) == 1

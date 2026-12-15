@@ -1,0 +1,797 @@
+{
+  "schema": "resonance-original-plan2-workflow-inventory/1",
+  "date": "2026-12-09",
+  "scope_rule": "Original mandatory clauses and historical donor capability entries are distinct. Donor-only features do not add mandatory sections or new CEUs.",
+  "whole_plan_status": "OPEN",
+  "original_specification": {
+    "ref": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+    "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+    "sections": [
+      {
+        "original_heading": "V3-04 — Audiobook, podcast and dialogue production",
+        "original_bullets": [
+          {
+            "position_in_original": 1,
+            "text": "Audio Studio: create/open/save narration project linked to source edition/revision or independent script. Import single/many books, selected files/folders and subfolders, chapters/pages/sections or selected spans. Batch queue with per-item voice/preset/format, output naming templates, pause/resume/retry/cancel, progress/ETA where measured, resumable render checkpoints and chunk cache with engine/model/settings/source hash. No duplicate completed output or silent overwrite. Support CLI/headless controlled jobs."
+          },
+          {
+            "position_in_original": 2,
+            "text": "Split by chapters/headings, bookmarks, pages, sentences/paragraphs, size/duration, blank lines, regex markers; preview boundaries and names, output one audiobook or separate chapter files. Metadata, cover art (user-provided or lawful), chapter markers, track ordering, tags, synchronized LRC/SRT/VTT and text/audio position map where timing reliable. Export selectable codecs supported by verified local build: WAV PCM, MP3, FLAC, Ogg Vorbis/Opus, AAC/M4A/M4B, AIFF, WMA and common containers; expose sample rate, bit depth, bitrate, mono/stereo, quality and exact limitations. Audio-to-audio batch conversion, concatenate/split, metadata edits, extract soundtrack from supported video. Do not claim every format or lossless transcoding where impossible."
+          },
+          {
+            "position_in_original": 3,
+            "text": "Multivoice script timeline: narrator/characters/roles, voice assignment to book/chapter/paragraph/sentence/word/selected span, persistent speaker map and per-span override, rate/pitch/timbre/style/emotion (when engine supports), pause, emphasis, pronunciations and language. Detect dialogue/speaker turns locally as suggestions; user can approve/correct; distinguish faithful narration from authored/adapted dialogue/podcast. Voice preview per role, preview selected range/whole scene, regenerate only affected chunks, listen before committing. Support manually authored dialogue and AI-drafted scenes explicitly separate from original quotations; no invented source attribution. Multiple tracks for narrator, characters, microphone, background music and licensed effects; adjust gain, timing, crossfade, fades, ducking, placement, silence, export stems and final mix. Microphone recording with explicit device and permission, pause/resume, retakes and monitoring. Voice cloning only optional with documented voice rights/consent and separate model license; no automatic impersonation."
+          },
+          {
+            "position_in_original": 4,
+            "text": "Independently implement the requested familiar reading/synthesis workflows: build a bounded feature-by-feature acceptance inventory from official product documentation, FAQ, menus and authorized black-box use. Recreate workflows with our design, not code, assets or trademarks. Include speech controls, local voices, pronunciation substitutions, spell check, all listed input formats, batch text extraction/conversion, split-and-convert, naming patterns, chaptered outputs, synchronized text, command-line workflows, clipboard/tray/global keys, bookmarks and editor customization. Track each original function as implemented, tested, unsupported with reason or pending. No decompilation, license circumvention, redistribution or integration of Balabolka binaries without permission. Compare public workflows of ebook2audiobook, Audacity, mpv, calibre and other mature applications, adopt licensed components, avoid separate competing UI."
+          }
+        ]
+      },
+      {
+        "original_heading": "V3-05 — Integrated audio player and non-destructive sound studio",
+        "original_bullets": [
+          {
+            "position_in_original": 1,
+            "text": "Native player for streaming local audio and live TTS, queue/playlists, chapters, time/seek controls, audible keyboard feedback on demand, output selection, volume/mute, pan/balance, pitch and time-stretch independently, accurate resume. Audio project timeline accessible by textual timecode and track/event lists, not waveforms only; select exact range by timestamps, cut/copy/paste/trim/split/join, silence, fade-in/out, crossfade, markers, undo/redo, loop preview, dry/wet A/B and bypass. Preserve input audio; render derivatives into new files."
+          },
+          {
+            "position_in_original": 2,
+            "text": "Effects chain reorder/enable/bypass, per-track and master settings, presets and user presets, real-time preview when engine permits; offline render otherwise. Parametric EQ (frequency, gain, Q), graphic multi-band EQ, low/high shelf, high-pass/low-pass, bass/mid/treble; noise gate/expander threshold, attack, hold/release, reduction; denoise, hum removal/notch, de-click, de-clip, de-esser; compressor threshold/ratio/knee/attack/release/makeup gain, limiter, gain normalization, peak and integrated loudness/LUFS metering, true-peak where supported, clipping prevention; delay/echo time/feedback/mix, reverb room size/decay/damping/pre-delay/wet mix or licensed convolution IR, chorus, optional pitch/formant effect, stereo width, pan, sidechain ducking. Avoid promising unsupported parameters; expose typed capabilities. Accessible numeric edit/spinbox, units and range/step, keyboard adjustments/reset, status/meter readout without visual graph. Offer narration/podcast presets plus custom chains; loudness target selectable, report actual measured output. Protect hearing with reasonable defaults and warnings for high levels."
+          },
+          {
+            "position_in_original": 3,
+            "text": "Reuse FFmpeg filtergraph/ffprobe for batch transcode, DSP/mix and analysis (agate, afftdn, adeclick, adeclip, equalizer/anequalizer, highpass/lowpass, acompressor, alimiter, loudnorm, aecho, afir, amix, acrossfade, atempo etc.). Use controlled typed arguments, no shell injection, no arbitrary filter/path/network protocols. Test streaming bounded memory, long files, cancellation, Unicode paths, atomic output. Evaluate Pedalboard for real-time chain and VST3 with GPLv3 obligations, isolated untrusted plugin processing and consent; no automatic plugin execution. Evaluate mpv/libmpv or other mature local playback API, exact license/build options and audio-device recovery; avoid custom DSP. RNNoise or other local denoiser only with audited weights/license and measurable benefit. Independent DSP tests use synthetic tones/noise/impulse, measure EQ response, gate, dynamic range, delay/reverb, LUFS, peak, clipping, timing and no source modification; native recording/playback/device/keyboard acceptance. No proof of audio quality from mocks alone."
+          }
+        ]
+      }
+    ]
+  },
+  "original_release_plan": {
+    "ref": "bbfd5c2c889d81347121333b834bb786b64bbda4",
+    "path": "carr-library/docs/RELEASE_PLAN_UK.md",
+    "git_blob": "9841b9a3598bf98e7cac6e169c816ec22194356d",
+    "plan2_original_section": "### План 2. Виробництво\n\nІмпортуйте авторський сценарій, призначте ролі, озвучте різні типи подачі, додайте реакції, музику й ефекти, запишіть і змонтуйте ще один дубль. Перевірте, що після скасування, повторного відкриття й заміни репліки кеш зберігає інші дублі. Приймання завершується перевіреними WAV, MP3, доріжками, главами й субтитрами повного епізоду.\n\n**Компонент DONE, 5 грудня 2026 — облік фактичного Piper-синтезу через диспетчер ресурсів.** Ревізія `ad1f4b6afc9219d686e6974821a1b3609c811f9f` зберігає той самий допуск ресурсу, параметри голосу та виклик рушія і фіксує результат після успішного синтезу. Повний модуль локального режисера має **98 PASS, 0 FAIL/SKIP** на точному опублікованому джерелі, CPython 3.11.18; усі 94 попередні випадки збережено. [Первинні журнали, перевірка та незалежний огляд](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/4cc70ab5f08535e29d082474fd4d7c9099c5cae5/carr-library/docs/acceptance/piper-admitted-observation-20261205). Це завершене виправлення кваліфікаційного спостерігача; приймання реального повного епізоду та якості голосів залишається окремим.\n\n**Компонент DONE, 5 грудня 2026 — тривала PCM-черга, відновлення й вибіркова заміна.** Точний донор `f062877a98d82796608caf8bd1fb17877f781e83` пройшов [run 47564480397, job 145813010854](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47564480397/job/145813010854): **3 839,45675 секунди синтетичного PCM, 12 глав і 24 репліки**. Після зупинки на шостій главі повтор не синтезував заново 12 готових реплік; редагування однієї репліки створило один новий запит, 23 інші збережено. Заміна готового дубля та точний повтор не створили нових запитів; PCM діалогу звірено побайтно. Три регресії профілювальника також PASS. [PR №2394](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2394) інтегровано як `3d2035b53599e960718895a408ad886ccda86238`; змінено лише п’ять кваліфікаційних файлів. Цей DONE належить перевіреній синтетичній черзі; реальний повний епізод, якість голосів і встановлений кінцевий комплект мають окреме приймання."
+  },
+  "inspected_product": {
+    "ref": "94fe4fc215965f1eece496e6163ab61008cfa738",
+    "source_tree": "4c177967bcd0feda1b6c2f56da124902943b483f",
+    "base_receiver": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "subtitle_successor": "e8ae843f9c51860c4526519817eebb9859ed3898",
+    "eq_successor": "94fe4fc215965f1eece496e6163ab61008cfa738",
+    "later_live_receiver_snapshot": "b6f1e38ba4230348d784867d112ebb730e77c780",
+    "live_receiver_observation": "Changed-path comparison e799b09c..b6f1e38 reviewed. It receives subtitles and later book/player/recording fixes; it adds no clipboard/tray/global reading owners and changes no graphic EQ path."
+  },
+  "source_and_verification_target_bindings": [
+    {
+      "path": "carr-library/src/carr_library/acquisition/models.py",
+      "git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "git_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "git_blob": "f321e72a312213e954e27449040275e994a1c5f9"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/production.py",
+      "git_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/studio_handoff.py",
+      "git_blob": "dd68cf7675446384b5487188df390da75bfef02c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "git_blob": "0268966958746b8267530ec8c91647c69b3dd544"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "git_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_cli.py",
+      "git_blob": "699b6f415c3e28fb25db89fbfcf5588504a4bfce"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "git_blob": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "git_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_audio.py",
+      "git_blob": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "git_blob": "de0b722cf02b21dd61f684fef95032b61c760e53"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "git_blob": "b75e83746328831afce5e7e777d1d70fe1f5a3c6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "git_blob": "b8be804f1654580fd434c90bee715fd452596519"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/graphic_equalizer.py",
+      "git_blob": "685f370c527f7a90a2720dfad818e85b20a67044"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "git_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/master_loudness.py",
+      "git_blob": "32c852b8b950dab7d40f6cd37ba76b8499b75747"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "git_blob": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/measured_audio.py",
+      "git_blob": "d5088c2abb74a40f782e2ac5da8055c89ccab02a"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "git_blob": "24fef52ded5799eb680d8f868641cfd0cddae9ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_types.py",
+      "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "git_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback.py",
+      "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "git_blob": "e062773610060ca7e2e5a12d7c998ae329599d3c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "git_blob": "d0b471234c71947492fff3c75496ea3e9c616ad1"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playlist.py",
+      "git_blob": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "0b4d0bb8fd85a6bfa5f374934cf58db84e85ebea"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "git_blob": "cd7438a100525e94292289675c13cbcf31251c85"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "git_blob": "b8a859eba72a52c381ee5ed470aafea34c1d1885"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording_monitor.py",
+      "git_blob": "ac56c920ebf3d0e6d4524dad69ac3c3050ad87b4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "git_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/studio_document.py",
+      "git_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_recording.py",
+      "git_blob": "032f3c647ddf9620f8f63f0330fb0796d7767a6d"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/models.py",
+      "git_blob": "a46136eb89241f401591446639dbf74e5c2f0e73"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "git_blob": "b54b65e380b113be809da43b4ac5c147482aa551"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "git_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "git_blob": "fadab72df378fd521eadcd5de8df340145ac6be3"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/models.py",
+      "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "git_blob": "0dab4ad952ecf2ffcad767404887b479db613ce3"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "git_blob": "ea2067287ad123fd2419ad8479fae7cfa90f4fe5"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "git_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "git_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "git_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "git_blob": "a1335cd288eafd8860730a283f74c65682c8792e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_clips.py",
+      "git_blob": "eec4d98fa080c0c25fba0675e6b53c29715e3a63"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "git_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "786e06e53691df416ef757449b14524c6bb026e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "git_blob": "70e1fab7e92cd3200538d24e316e4beb0ac7e718"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/command_registry.py",
+      "git_blob": "40dd6f5eef591bcfa4ec7ab826ec0fc2a18ebf0f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/dialogue_take.py",
+      "git_blob": "792cacb8192ba91f540fc067fe2469dfa03452ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "git_blob": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "git_blob": "022af4aedd0bf71ad1745213a504207d268f62d3"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_batch.py",
+      "git_blob": "f6734b9ed1c2ce26db0e86cfae3d9720b3ee4d3a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_cli.py",
+      "git_blob": "8e0c787fc9975a7b5132ce1443ab35a83af83b01"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_plans.py",
+      "git_blob": "9dd9d4b64197a7969b746552ba73a70b8a8a2680"
+    },
+    {
+      "path": "carr-library/tests/audio/test_measured_book_audio.py",
+      "git_blob": "83a74a8aa31fb1d092c126a3846173469fecb91e"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "git_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "git_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_budget_guard.py",
+      "git_blob": "bb9f387eec1fe9f0446f5e5dd37ba25a5e6881b8"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_mix_cancellation.py",
+      "git_blob": "795a326076ec4b10fdd2800c11cb1d651c9ea0bf"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio.py",
+      "git_blob": "571eace05b5a489a445ed9a98bf534651e273a8f"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "git_blob": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7"
+    }
+  ],
+  "explicitly_absent_donor_paths_at_inspected_ref": [
+    "audio/interchange.py",
+    "reader/pronunciation_formats.py",
+    "ui/clipboard_reading.py",
+    "ui/reader_background.py"
+  ],
+  "historical_donors": [
+    {
+      "pr": 112,
+      "ref": "918d7a72dbc5f2cf7e1ce0107ffe96610a2959af",
+      "path": "carr-library/docs/BALABOLKA_WORKFLOW_ACCEPTANCE.md",
+      "git_blob": "638a6736b422f9002dc9f53ddf02407546e2bbd0",
+      "ids_preserved": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W19",
+        "W20",
+        "W21",
+        "W22",
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16"
+      ],
+      "boundary": "Removed speech/studio architecture; source paths and PASS evidence are not transferable."
+    },
+    {
+      "pr": 143,
+      "ref": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+      "path": "carr-library/docs/READING_WORKFLOW_CHECKLIST.md",
+      "git_blob": "816b63b3b2f5c6faa78e12dcc2afef1c5201f65f",
+      "ids_preserved": [
+        "READ-01",
+        "READ-02",
+        "READ-03",
+        "READ-04",
+        "READ-05",
+        "READ-06",
+        "READ-07",
+        "READ-08",
+        "READ-09",
+        "READ-10",
+        "READ-11",
+        "READ-12",
+        "READ-13",
+        "READ-14",
+        "READ-15",
+        "READ-16",
+        "READ-17",
+        "FORMAT-01",
+        "FORMAT-02",
+        "FORMAT-03",
+        "FORMAT-04",
+        "FORMAT-05",
+        "FORMAT-06",
+        "FORMAT-07",
+        "AUDIO-01",
+        "AUDIO-02",
+        "AUDIO-03",
+        "AUDIO-04",
+        "AUDIO-05",
+        "AUDIO-06",
+        "AUDIO-07",
+        "AUDIO-08",
+        "AUDIO-09",
+        "AUDIO-10",
+        "AUDIO-11",
+        "AUDIO-12",
+        "AUDIO-13",
+        "AUDIO-14",
+        "AUDIO-15",
+        "AUDIO-16",
+        "AUDIO-17"
+      ],
+      "boundary": "Current-owner donor inventory; each capability still requires receiver presence and exact evidence."
+    }
+  ],
+  "next_original_implementation": {
+    "section": "V3-04",
+    "original_bullet": 4,
+    "scope": "explicit clipboard reading and optional tray/system-wide controls for the current live reader",
+    "status_at_pin": "PENDING",
+    "donor_ref": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+    "donor_files": {
+      "carr-library/src/carr_library/ui/clipboard_reading.py": "13d69c0778ee5070ba2812b2bbdfd07a73c84937",
+      "carr-library/src/carr_library/ui/reader_background.py": "e62787e3c90d7bd4b3c6e9c6d4fb0e80d971650b"
+    },
+    "ownership": "Component publisher qualifies exact current Windows/Linux source; root reviews expected-head integration and control status.",
+    "status_at_current_receiver": "IMPLEMENTED_REMOTE_SOURCE_PASS_NATIVE_CORRECTION_PENDING",
+    "current_receiver": "5da1b11e9ba3a4df44fb364b3de38dea73b914ce",
+    "local_collected_cases": 539,
+    "local_complete_modules": 12,
+    "acceptance": "acceptance/res03-reader-session-20261209/README.md",
+    "composed_local_receipt": "acceptance/res03-reader-session-20261209/evidence/composition-5da.json",
+    "first_remote_ci": {
+      "run_id": 48432094783,
+      "tested_commit": "ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd",
+      "linux_collected_pass": 539,
+      "windows_collected_pass": 539,
+      "native_en": "FAILED_MODAL_HIDE_PROBE_PRECONDITION",
+      "native_uk": "NOT_RUN",
+      "preserved_originals": "acceptance/res03-reader-session-20261209/evidence/ci-first-48432094783.json",
+      "correction": "Expose ordinary native reader minimize control; verify modal minimization/registered Show restore without replacing source/session/worker/player. Exact remote requalification pending."
+    }
+  },
+  "control_snapshot": {
+    "ref": "c69ca93b5b9cc356fde09c54c08b4d7c3409d35c",
+    "files": [
+      {
+        "path": "carr-library/docs/release-control/state/D03.json",
+        "sha256": "572736ce422b5010df750bc82415cdc34baa57a9772a4a55afac39b8c6f970e0",
+        "git_blob": "91ef7317eeb8bc8b59c9cf2db80a46e7022d39b8"
+      },
+      {
+        "path": "carr-library/docs/release-control/state/D04.json",
+        "sha256": "6e2ab29130f4a617ec4ee8654a49a35bce62477d81b52825f2df554b41172da6",
+        "git_blob": "c890259c8b466de508063c7e33e3697099235ae1"
+      }
+    ],
+    "existing_states": [
+      {
+        "id": "D03-A",
+        "status": "DONE",
+        "candidate_sha": "9fbab2996f239c5fe9ba39405c207bbad13c915a",
+        "blocker": null,
+        "next_action": "Preserve D03-A exact integrated source scope and #3486 receipt correction; reconcile current production changes with elected receiver and verify full episode there in D03-C; no duplicate renderer or redundant unchanged qualification."
+      },
+      {
+        "id": "D03-B",
+        "status": "DONE",
+        "candidate_sha": "9fbab2996f239c5fe9ba39405c207bbad13c915a",
+        "blocker": null,
+        "next_action": "Reuse exact episode and existing full-episode harness on common receiver; D01 cloning/quality and D03-C shared candidate remain separate. Do not duplicate model route."
+      },
+      {
+        "id": "D03-C",
+        "status": "DONE",
+        "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+        "blocker": null,
+        "next_action": "Consume exact #3734 replacement run 48406877667, require all seven suites on both OS, preserve prior accepted scope and reconcile current receiver before merge; human/physical quality gates remain separate."
+      },
+      {
+        "id": "D04-A",
+        "status": "DONE",
+        "candidate_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+        "blocker": null,
+        "next_action": "Preserve the accepted book/Studio source integration and original episode proof. Reconcile material dependencies when electing a later common candidate. D04-B/C still require authorized physical recording, monitoring, keyboard/NVDA operation and independent listening; do not repeat unchanged source tests."
+      },
+      {
+        "id": "D04-B",
+        "status": "BLOCKED",
+        "candidate_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+        "blocker": "No authorized connected physical Windows microphone/output and monitoring operator available in this source-only environment; automated synthetic peers are not evidence of physical device operation.",
+        "next_action": "On available authorized Windows source/native environment, record an explicitly authorized test input via the normal physical device route, pause/resume, monitor, edit and export, play through supported output; measure actual frames and levels. Recheck external availability on change or in approximately six hours."
+      },
+      {
+        "id": "D04-C",
+        "status": "BLOCKED",
+        "candidate_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+        "blocker": "Physical microphone, monitoring/playback, complete keyboard/NVDA recording and mixing workflow and independent listening require authorized physical hardware/operator and common candidate. Bilingual save successor integrated; COM 0x8001010d still observed.",
+        "next_action": "On authorized physical Windows/NVDA and the shared candidate, complete recording, edit/mix, Stop/Resume, save/reopen, device monitoring and listening acceptance; resolve residual COM only if reproduction shows material failure. Do not repeat already verified source tests."
+      }
+    ]
+  },
+  "new_section_count": null,
+  "accepted_graphic_eq_component": {
+    "status": "DONE",
+    "pr": 3783,
+    "tested_source": "80518d6bf4e413e0eb0dd9d8bfa03cac6f07c606",
+    "integration_commit": "026fa1b2052886981584aa606cbe49e74acafcba",
+    "run": 48423582287,
+    "collected_cases_each_os": 161,
+    "native_windows_checks_each_locale": 16,
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "source_of_primary_ci_verdict": "Parent integration owner independently downloaded both original artifacts and checked ZIP CRC, exact source, complete JUnit and native JSON. This child did not duplicate CI.",
+    "independent_postmerge_readback": {
+      "status": "PASS",
+      "ref": "026fa1b2052886981584aa606cbe49e74acafcba",
+      "files": [
+        {
+          "path": ".github/workflows/res04-receiver-graphic-equalizer.yml",
+          "git_blob": "9617e9217352f4513491298213446b5622a3efba",
+          "remote_blob_equal": true
+        },
+        {
+          "path": "carr-library/scripts/windows_graphic_equalizer_smoke.py",
+          "git_blob": "189538a5faf974df4e9ac00f92b15635319c26ff",
+          "remote_blob_equal": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/graphic_equalizer.py",
+          "git_blob": "685f370c527f7a90a2720dfad818e85b20a67044",
+          "remote_blob_equal": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/audio_effects.py",
+          "git_blob": "89607705374d03a2f43c8b93ee8ea54a0b710aa7",
+          "remote_blob_equal": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/studio_labels.py",
+          "git_blob": "7b05b308811e1f5bb6810dd13bdec94c26c5f43a",
+          "remote_blob_equal": true
+        },
+        {
+          "path": "carr-library/tests/audio/test_res04_graphic_equalizer.py",
+          "git_blob": "e7ca95f71b55456a9ea91b8ab1a4a86768dcc68b",
+          "remote_blob_equal": true
+        },
+        {
+          "path": "carr-library/tests/ui/test_res04_graphic_equalizer_ui.py",
+          "git_blob": "606992404bcb92c58f6bad4c2ab560a298eff60a",
+          "remote_blob_equal": true
+        }
+      ]
+    },
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "whole_plan_2": "OPEN"
+  },
+  "accepted_metadata_cover_component": {
+    "status": "DONE",
+    "pr": 3785,
+    "tested_source": "aa64809742e53b17602e77bbc1793167ef5d5f70",
+    "integration_commit": "34a75d83ccba8037bb561078485613889b5c62fb",
+    "run": 48424673128,
+    "collected_cases_each_os": 100,
+    "native_windows_criteria_each_locale": 11,
+    "locales": [
+      "en",
+      "uk"
+    ],
+    "primary_ci_verdict_owner": "Parent integration owner downloaded and independently verified both original artifacts and complete native receipts. This child did not duplicate CI.",
+    "independent_postmerge_readback": {
+      "merge": "34a75d83ccba8037bb561078485613889b5c62fb",
+      "source": "aa64809742e53b17602e77bbc1793167ef5d5f70",
+      "files": [
+        {
+          "path": ".github/workflows/res03-receiver-media-metadata.yml",
+          "expected": "ff799d290e19fb2de01b6422127412f3658ace9b",
+          "actual": "ff799d290e19fb2de01b6422127412f3658ace9b",
+          "match": true
+        },
+        {
+          "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/README.md",
+          "expected": "f0e9192fae4d562b63244a04bdf4625046eaece0",
+          "actual": "f0e9192fae4d562b63244a04bdf4625046eaece0",
+          "match": true
+        },
+        {
+          "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/local-source-review.json",
+          "expected": "4bc286c1e43d7e0042eff3eed0a85bcdc3dc9496",
+          "actual": "4bc286c1e43d7e0042eff3eed0a85bcdc3dc9496",
+          "match": true
+        },
+        {
+          "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-donor-manifest.json",
+          "expected": "f4218defe42f6b64b070f502d7ea0983cefd92a5",
+          "actual": "f4218defe42f6b64b070f502d7ea0983cefd92a5",
+          "match": true
+        },
+        {
+          "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-initial.xml.gz",
+          "expected": "d43b0a4f539aab71e12e3583fc3990efc0039233",
+          "actual": "d43b0a4f539aab71e12e3583fc3990efc0039233",
+          "match": true
+        },
+        {
+          "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-locale.xml",
+          "expected": "0629988a5e77fba1a29b0d29ee01b1db825a1db6",
+          "actual": "0629988a5e77fba1a29b0d29ee01b1db825a1db6",
+          "match": true
+        },
+        {
+          "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-source.xml",
+          "expected": "028ce12ba7b8e9fe2fd3e4678203442fe122c5fc",
+          "actual": "028ce12ba7b8e9fe2fd3e4678203442fe122c5fc",
+          "match": true
+        },
+        {
+          "path": "carr-library/scripts/metadata_native_probe_support.py",
+          "expected": "85f7d7b829a43ce22cc65cb61ef55a7c0ce5f699",
+          "actual": "85f7d7b829a43ce22cc65cb61ef55a7c0ce5f699",
+          "match": true
+        },
+        {
+          "path": "carr-library/scripts/windows_media_metadata_smoke.py",
+          "expected": "7fa29839d13d48dd91f242f8e1155557c4ed448d",
+          "actual": "7fa29839d13d48dd91f242f8e1155557c4ed448d",
+          "match": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/media_conversion.py",
+          "expected": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+          "actual": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+          "match": true
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/media_metadata.py",
+          "expected": "7727ea50c0b6d09cf63fa1a9747d0e10922ebf36",
+          "actual": "7727ea50c0b6d09cf63fa1a9747d0e10922ebf36",
+          "match": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/desktop_app.py",
+          "expected": "a88b8ac118adf85bcb07dd1238b5a6be75b52c4e",
+          "actual": "a88b8ac118adf85bcb07dd1238b5a6be75b52c4e",
+          "match": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/media_metadata.py",
+          "expected": "6f03041e92652603d8b2f83b877b3eb476eed726",
+          "actual": "6f03041e92652603d8b2f83b877b3eb476eed726",
+          "match": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/media_metadata_labels.py",
+          "expected": "f470ddc939aaa814af66b2ac42355de9f006e1c8",
+          "actual": "f470ddc939aaa814af66b2ac42355de9f006e1c8",
+          "match": true
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/menu_localization.py",
+          "expected": "74b3ad1548b5a11bf6460e73a71877856e334802",
+          "actual": "74b3ad1548b5a11bf6460e73a71877856e334802",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/audio/_media_metadata_fixture.py",
+          "expected": "40d4defb08479f3c35150e03b8979c8e867efc26",
+          "actual": "40d4defb08479f3c35150e03b8979c8e867efc26",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/audio/test_media_metadata.py",
+          "expected": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0",
+          "actual": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/audio/test_media_metadata_cover.py",
+          "expected": "2b5388591595c086001025ceddefc5971b221969",
+          "actual": "2b5388591595c086001025ceddefc5971b221969",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+          "expected": "92d9e07a5f4cb894f402b6db4cae0905b5e24c70",
+          "actual": "92d9e07a5f4cb894f402b6db4cae0905b5e24c70",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/audio/test_media_metadata_stream_hash.py",
+          "expected": "9acfcaf9c4815e5c4b30fe3f53cc5a0e6e53979e",
+          "actual": "9acfcaf9c4815e5c4b30fe3f53cc5a0e6e53979e",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/ui/test_media_metadata_actions.py",
+          "expected": "da768c927fad3863efa0b61c3e9c99f1dfaf0b94",
+          "actual": "da768c927fad3863efa0b61c3e9c99f1dfaf0b94",
+          "match": true
+        },
+        {
+          "path": "carr-library/tests/ui/test_media_metadata_locale.py",
+          "expected": "bf7f103f9628f130c1a32d1237aa4cdf9fa40259",
+          "actual": "bf7f103f9628f130c1a32d1237aa4cdf9fa40259",
+          "match": true
+        }
+      ]
+    },
+    "containers": [
+      "MP3",
+      "FLAC",
+      "M4A",
+      "M4B"
+    ],
+    "native_keyboard": "PROGRAMMATIC",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "whole_plan_2": "OPEN"
+  },
+  "accepted_caption_component": {
+    "status": "DONE",
+    "pr": 3766,
+    "tested_source": "8dde3faa87bfd7de813969342eab7851b98de0d4",
+    "tested_tree": "107b0e15948ca582d983e9457bee788bcb0bc66e",
+    "integration_commit": "2241bcf4a0394c650b2e9370a5337efe2a2c3484",
+    "run": 48419179608,
+    "jobs": {
+      "linux": 148715438481,
+      "windows": 148715439006
+    },
+    "collected_cases_each_os": 1335,
+    "subtests": "Separate; not counted as distinct collected cases.",
+    "primary_ci_and_all_31_postimages_verdict_owner": "Parent integration owner; both original artifacts retained at control e06502f85d87948aad2a3e7bb38f9dca9396e180 docs/release-control/evidence/res06-three-plan-sections-20261209.",
+    "artifacts": [
+      {
+        "platform": "linux",
+        "id": 16342532183,
+        "bytes": 16137,
+        "sha256": "45387f484ba0327d4c3f7c2c34a3036dc1c26d11616f2307558e87f6dd7888fc"
+      },
+      {
+        "platform": "windows",
+        "id": 16342976111,
+        "bytes": 20240,
+        "sha256": "fd9d59d4acde1c725217fee79cb92e3db74445b75f3eef53023fd2e11645377f"
+      }
+    ],
+    "old_render_to_new_resume": {
+      "new_synthesis_calls": 0,
+      "unchanged_cache_files": 28
+    },
+    "whole_plan_2": "OPEN"
+  },
+  "original_v3_05_parameter_reconciliation": {
+    "gate_expander": {
+      "status": "PARTIAL",
+      "existing": [
+        "threshold",
+        "attack",
+        "release",
+        "ratio",
+        "reduction"
+      ],
+      "missing_exposed_original_parameter": "hold",
+      "separate_expander_mode": "NOT_QUALIFIED"
+    },
+    "reverb": {
+      "status": "PARTIAL",
+      "existing": [
+        "room",
+        "decay",
+        "mix"
+      ],
+      "missing_exposed_original_parameters": [
+        "damping",
+        "pre-delay"
+      ],
+      "original_alternative": "Complete requested reverb controls OR licensed convolution; neither alternative is currently established."
+    },
+    "scope_rule": "Typed capability disclosure does not waive an original mandatory parameter. Optional formant and IR examples do not create extra mandatory clauses."
+  },
+  "report_hash_algorithm": "SHA-256 of UTF-8 json.dumps(report without report_sha256, ensure_ascii=False, sort_keys=True, separators=(comma, colon)), no trailing newline.",
+  "report_sha256": "db1362faddaaf4e143a94c2a883d7e34e0b481cfa2ac7bfa497c62cad812d753"
+}

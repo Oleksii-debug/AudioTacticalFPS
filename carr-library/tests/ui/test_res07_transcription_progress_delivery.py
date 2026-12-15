@@ -34,8 +34,10 @@ def start_fixture(view, observation=(0, 1, 'running')):
     view.outputs = Mock()
     view._runtime_for = Mock(return_value=view.manifest_path)
     view._verified = Mock()
-    view.service = SimpleNamespace(run=lambda identity, manifest, *, cancelled, progress:
-                                   progress(*observation))
+    def run(identity, manifest, *, cancelled, progress, controls_ready):
+        controls_ready()
+        progress(*observation)
+    view.service = SimpleNamespace(run=run)
     submitted = []
     def run_job(title, operation, **kwargs):
         view.frame.working = True

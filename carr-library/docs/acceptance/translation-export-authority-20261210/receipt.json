@@ -1,0 +1,73 @@
+{
+  "scope": "D09-A / D16-A: ordinary completed translation export authority only",
+  "status": "DONE_SOURCE",
+  "tested_base": "c21f5a144cf78ee9db4777fb8c4243b98d89a775",
+  "publication_base": "02158a317cde579106edf6a964f84a76b7f65e60",
+  "source_postimages": {
+    "carr-library/src/carr_library/ui/translation_dialog.py": "fdf375fc455c7fe09587937bc2caa4872273b102",
+    "carr-library/tests/ui/test_res15_translation_lifecycle.py": "48d7da07682a631d8c71f96c2e5fa093e160a27f"
+  },
+  "source_preimages": {
+    "carr-library/src/carr_library/ui/translation_dialog.py": "1f700a24e2aa65bbe143a80393b10e136cd82280",
+    "carr-library/tests/ui/test_res15_translation_lifecycle.py": "f43979bb04966b1689e1f377860b4ca949581884"
+  },
+  "problem": "New translation during native directory GetPath clears the selected job, but the original handler still copies the previously completed translation into a real export folder.",
+  "baseline": {
+    "test": "tests/ui/test_res15_translation_lifecycle.py::test_translation_export_drops_job_replaced_in_native_choice[path]",
+    "failed": 1,
+    "elapsed_seconds": 0.412,
+    "observed": "current_job is None and the obsolete translation export folder exists"
+  },
+  "qualification": {
+    "runtime": "Linux CPython 3.12.16; pytest 9.0.2",
+    "commands": [
+      "PYTHONPATH=src:. python -m pytest tests/ui/test_res15_translation_lifecycle.py -q",
+      "PYTHONPATH=src:. python -m pytest tests/assistant/test_translation.py tests/ui/test_translation_dialog.py tests/ui/test_translation_locale.py tests/ui/test_translation_provider_preferences.py -q"
+    ],
+    "full_modules": 5,
+    "distinct_cases": 139,
+    "failed": 0,
+    "skipped": 0,
+    "lifecycle_cases": 36,
+    "related_cases": 103,
+    "new_cases": 20,
+    "elapsed_seconds_by_command": [
+      2.445,
+      3.016
+    ],
+    "proof": "Exact production nested handlers, actual TranslationService, retained completed checkpoint and create-only file exporter. Synthetic transport only; network access fails the fixture. The original, checkpoint and transport-call count remain unchanged. Successful exports reopen original bytes and verify every provenance hash. Revocation before final marker publication cannot advertise a completed copy."
+  },
+  "independent_source_review": "Root APPROVE on both exact source postimages before publication; 139-case source evidence reviewed.",
+  "bounded_carry": {
+    "base_delta": "c21f5a14..02158a31",
+    "commits": 23,
+    "paths": 42,
+    "direct_overlap": false,
+    "runtime_changes": "Intake scan/PDF boundary checks, saved-reference graph, desktop startup localization, Academic/search mnemonic and language-matrix presentation. Translation handlers, retained job/export modules, frame.run_job and dependency declarations are unchanged. Static scope carry only; no whole-tip native claim."
+  },
+  "limits": {
+    "actual_translation_inference": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "manual_nvda_or_physical_input": "NOT_RUN",
+    "independent_bilingual_quality": "NOT_RUN",
+    "whole_ceu_or_plan_promotion": false,
+    "integration": "Pending fresh receiver normal expected-head merge and exact six-path readback"
+  },
+  "original_junit_receipts": [
+    {
+      "path": "before.xml",
+      "bytes": 2842,
+      "sha256": "bf58101e184cbe619c6f97ad85c9cb14789139f148a06f0522914b6075898122"
+    },
+    {
+      "path": "lifecycle-after.xml",
+      "bytes": 5463,
+      "sha256": "4eda0344ed11f5d4228a95371f0c2741700b69123042b5456ece70642883b41f"
+    },
+    {
+      "path": "related-after.xml",
+      "bytes": 18127,
+      "sha256": "ed92255f266641d547cb3b7136c3ef11e80969fac0ede3b9f3d21760ce4206dc"
+    }
+  ]
+}

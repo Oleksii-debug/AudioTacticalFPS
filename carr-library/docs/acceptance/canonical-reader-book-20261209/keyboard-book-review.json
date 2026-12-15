@@ -1,0 +1,92 @@
+{
+  "decision": "APPROVE",
+  "reviewer": "/root/delivery_audit",
+  "reviewed_at": "2026-12-09T22:14:11.370428+00:00",
+  "base": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_labels.py",
+      "sha256": "62e7c5b5098dd8059a2b7ff09924f4e8a73badce8ef60018955ed23c47d96ab8",
+      "git_blob": "9d1bb58513f61697bc681855842215377bb37803",
+      "bytes": 28209
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "sha256": "5d612b12e26d6eb8083528210457c0a03c8e0bcab95fc587633ee54edb6b2e35",
+      "git_blob": "9acb8c956412781cd1c6271ae546956d58c88ff9",
+      "bytes": 41360
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_export_receipt_identity.py",
+      "sha256": "4e0e85ba0e0cd66eb54fc5a65555b9d276416ac83e1c4ca161169f1ad3da1d5c",
+      "git_blob": "93e996e35c1b3cad13cbe891feac9b0002a7ed7d",
+      "bytes": 12606
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_landmark_cancel.py",
+      "sha256": "f6b0c8612724921737078a15081eb6c9dac0ee058568159ebc2767a855bc65c2",
+      "git_blob": "cffefb2a146ff9dab1d89fec155e8e851b141721",
+      "bytes": 6956
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "sha256": "23506c288293464d6e920ade5d9f0a6fa647c5e821c2cd16ae755645a583f872",
+      "git_blob": "1966de595f030e359c7a57d76f5d92b5712ff9a4",
+      "bytes": 33152
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_keyboard_live_selection.py",
+      "sha256": "91a84a56ce426da86ee7cfa20c230e1d50cf85d2f177f2736b3b9b7b3d4faa74",
+      "git_blob": "8823fc59991b92734a3b28e09ded38663563f9db",
+      "bytes": 6385
+    }
+  ],
+  "reports": [
+    {
+      "name": "keyboard-before",
+      "cases": 53,
+      "passed": 37,
+      "failure": 16,
+      "error": 0,
+      "skipped": 0,
+      "sha256": "71d18b8d5cbaacb4cef1f99f126305586268bd237edb441080b1a7d5ba8c8bd7"
+    },
+    {
+      "name": "keyboard-after",
+      "cases": 53,
+      "passed": 51,
+      "failure": 2,
+      "error": 0,
+      "skipped": 0,
+      "sha256": "5d6fba28143abb8903037af486b8e155ac10b1abfd158cffa1e65e4fa36e03c4"
+    },
+    {
+      "name": "keyboard-accepted",
+      "cases": 359,
+      "passed": 358,
+      "failure": 0,
+      "error": 0,
+      "skipped": 1,
+      "sha256": "35a774c12fea0ad121694e1c68c5439e7c842868676a0aca96930d9b0dce68ba"
+    },
+    {
+      "name": "book-integrated-final",
+      "cases": 43,
+      "passed": 43,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "sha256": "11315c044dd6085bfc376a0f487633af54be6445e6109b17bca00a7fdcfc247f"
+    }
+  ],
+  "patch_sha256": "f6c5fe369af0c437ac9605b2e796a8455c052e4bb8c672f1c8d82e8bc3792785",
+  "findings": [
+    "Canonical keyboard alias helper restored without removing newer production concurrency, cancellation, draft, or export guards.",
+    "All existing assertions retained. Fixture snapshots now satisfy current original_store/original_overrides invariant.",
+    "Race injection now occurs immediately after the real destination approval; this preserves the original post-approval mutation invariant after production moved validation before approval.",
+    "Both book test postimages match canonical remote blobs exactly; relevant book_export, book_landmarks and reading_state runtime files already match canonical remote blobs.",
+    "Independent static source review and primary JUnit parsing only; no broad rerun.",
+    "Native Windows controls test remains explicitly skipped and does not qualify NVDA or a runnable Windows release."
+  ]
+}

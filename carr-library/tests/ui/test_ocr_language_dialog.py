@@ -485,3 +485,156 @@ def test_automatic_choice_cannot_accept_a_missing_selected_model(dialog):
     assert dialog.result is None
     assert 'not installed' in dialog.status.GetValue()
     dialog.EndModal.assert_not_called()
+
+def _nested_ocr_prompt(monkeypatch, kind, value, hook):
+    """Simulate a native modal pumping a parent event before returning OK."""
+    wx = sys.modules['wx']
+    def show():
+        hook()
+        return wx.ID_OK
+    child = SimpleNamespace(ShowModal=Mock(side_effect=show), GetValue=lambda: value,
+                            GetPath=lambda: value, Destroy=Mock())
+    factory = Mock(return_value=child)
+    monkeypatch.setattr(wx, kind, factory, raising=False)
+    return child, factory
+
+
+@pytest.mark.parametrize('state', ['closed', 'busy'])
+def test_ocr_preset_late_name_cannot_write_after_parent_changes(dialog, monkeypatch, state):
+    from carr_library.extract.ocr_languages import load_presets
+    child, _ = _nested_ocr_prompt(monkeypatch, 'TextEntryDialog', 'Ґанок',
+                                  lambda: setattr(dialog, state, True))
+    dialog.save_preset()
+    child.Destroy.assert_called_once()
+    assert load_presets(dialog.preset_root) == ()
+    assert not (dialog.preset_root / FILENAME).exists()
+    # Retry a fresh interaction with the same retained library.
+    setattr(dialog, state, False)
+    child, _ = _nested_ocr_prompt(monkeypatch, 'TextEntryDialog', 'Ґанок', lambda: None)
+    dialog.selected_codes = ['ukr', 'eng']
+    dialog.save_preset()
+    child.Destroy.assert_called_once()
+    saved, = load_presets(dialog.preset_root)
+    assert saved['name'] == 'Ґанок' and saved['languages'] == 'ukr+eng'
+
+
+def test_ocr_preset_prompt_excludes_nested_accept_and_save(dialog, monkeypatch):
+    from carr_library.extract.ocr_languages import load_presets
+    entries = []
+    def reenter():
+        entries.append(True)
+        if len(entries) == 1:
+            dialog.accept()
+            dialog.save_preset()
+    child, factory = _nested_ocr_prompt(monkeypatch, 'TextEntryDialog', 'Ґанок', reenter)
+    dialog.save_preset()
+    assert entries == [True]
+    factory.assert_called_once()
+    child.Destroy.assert_called_once()
+    assert dialog.result is None
+    dialog.EndModal.assert_not_called()
+    saved, = load_presets(dialog.preset_root)
+    assert saved['languages'] == 'eng'
+    dialog.accept()
+    assert dialog.result.languages == 'eng'
+    dialog.EndModal.assert_called_once()
+
+
+@pytest.mark.parametrize('action', ['replace', 'delete'])
+def test_ocr_preset_late_confirmation_keeps_existing_bytes(dialog, monkeypatch, action):
+    from carr_library.extract.ocr_languages import load_presets
+    wx = sys.modules['wx']
+    for key in ('YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
+        monkeypatch.setattr(wx, key, 2, raising=False)
+    store_preset(dialog.preset_root, 'Ґанок', Config(languages='ukr'))
+    original = (dialog.preset_root / FILENAME).read_bytes()
+    dialog._presets()
+    dialog.presets.SetSelection(next(i for i, row in enumerate(dialog.preset_items) if row[2] == 'Ґанок'))
+    def confirm(*args):
+        dialog.closed = True
+        return wx.YES
+    monkeypatch.setattr(wx, 'MessageBox', Mock(side_effect=confirm), raising=False)
+    if action == 'replace':
+        child, _ = _nested_ocr_prompt(monkeypatch, 'TextEntryDialog', 'Ґанок', lambda: None)
+        dialog.save_preset()
+        child.Destroy.assert_called_once()
+    else:
+        dialog.remove_preset()
+    wx.MessageBox.assert_called_once()
+    assert (dialog.preset_root / FILENAME).read_bytes() == original
+    saved, = load_presets(dialog.preset_root)
+    assert saved['languages'] == 'ukr'
+
+
+@pytest.mark.parametrize('stage', ['folder', 'name'])
+def test_ocr_pack_picker_does_not_touch_closed_parent(dialog, monkeypatch, tmp_path, stage):
+    wx = sys.modules['wx']
+    for key in ('DD_DEFAULT_STYLE', 'DD_DIR_MUST_EXIST'):
+        monkeypatch.setattr(wx, key, 2, raising=False)
+    dialog.pack_installed = Control('original selection')
+    def close():
+        dialog.closed = True
+    folder, _ = _nested_ocr_prompt(monkeypatch, 'DirDialog', str(tmp_path),
+                                   close if stage == 'folder' else lambda: None)
+    name, factory = _nested_ocr_prompt(monkeypatch, 'TextEntryDialog', 'new-pack', close)
+    dialog.choose_pack_directory('pack_installed', new=True)
+    folder.Destroy.assert_called_once()
+    if stage == 'folder':
+        factory.assert_not_called()
+    else:
+        name.Destroy.assert_called_once()
+    assert dialog.pack_installed.GetValue() == 'original selection'
+    assert not dialog.pack_installed.focused
+
+
+def test_ocr_manager_nested_reentry_and_closed_rescan_refused(dialog, monkeypatch):
+    from carr_library.ui import ocr_model_manager
+    opened = []
+    def manager(parent):
+        opened.append(parent)
+        if len(opened) == 1:
+            parent.manage_models()
+            parent.accept()
+        parent.closed = True
+    monkeypatch.setattr(ocr_model_manager, 'show_ocr_model_manager', manager)
+    dialog.rescan = Mock()
+    dialog.manage_models()
+    assert opened == [dialog]
+    assert dialog.result is None
+    dialog.EndModal.assert_not_called()
+    dialog.rescan.assert_not_called()
+
+
+@pytest.mark.parametrize('stage', ['executor', 'controls'])
+def test_ocr_constructor_failure_destroys_owned_window_and_executor(dialog, monkeypatch, stage):
+    import concurrent.futures
+    from carr_library.ui.ocr_language_dialog import create_ocr_dialog
+    wx = sys.modules['wx']
+    destroyed, created = [], []
+    primary = RuntimeError('initialization failure')
+    class NativeDialog:
+        def __init__(self, *args, **kwargs):
+            created.append(self)
+        def Destroy(self):
+            destroyed.append(self)
+            return True
+    executor = SimpleNamespace(shutdown=Mock())
+    def fail(*args, **kwargs):
+        raise primary
+    monkeypatch.setattr(wx, 'Dialog', NativeDialog, raising=False)
+    for key in ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL'):
+        monkeypatch.setattr(wx, key, 2, raising=False)
+    monkeypatch.setattr(wx, 'BoxSizer', fail, raising=False)
+    monkeypatch.setattr(concurrent.futures, 'ThreadPoolExecutor',
+                        fail if stage == 'executor' else lambda **kwargs: executor)
+    with pytest.raises(RuntimeError) as caught:
+        create_ocr_dialog(None)
+    assert caught.value is primary
+    assert destroyed == created and len(destroyed) == 1
+    assert destroyed[0].closed and destroyed[0].cancel_event.is_set()
+    if stage == 'controls':
+        executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+    else:
+        executor.shutdown.assert_not_called()
+    assert destroyed[0].Destroy() is False
+    assert len(destroyed) == 1

@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -165,3 +166,89 @@ def test_recheck_binds_all_provenance_fields(saved, key):
         exports.export_results(service, identity, target)
     assert not target.exists()
     assert_originals(summary)
+
+
+def assert_committed(summary, target):
+    receipt = json.loads((target / 'transcription-export.json').read_text(encoding='utf-8'))
+    assert receipt['completion_sha256'] == summary['completion_sha256']
+    assert receipt['outputs'] == summary['outputs']
+    for row in receipt['outputs']:
+        assert hashlib.sha256((target / 'files' / row['path']).read_bytes()).hexdigest() == row['sha256']
+    assert_originals(summary)
+    assert not list(target.parent.glob('.transcription-export-*'))
+
+
+def install_scanner(patch, target, *, primary=None, late_stop=None, close_failure=False):
+    original = os.scandir
+    closed = []
+    opened = []
+
+    class Scanner:
+        def __init__(self, path):
+            self.entries = original(path)
+            opened.append(self)
+        def __iter__(self):
+            return self
+        def __next__(self):
+            if primary is not None:
+                raise primary
+            while True:
+                entry = next(self.entries)
+                if late_stop is None or entry.name != 'transcription-export.json':
+                    return entry
+        def close(self):
+            self.entries.close()
+            closed.append(self)
+            if primary is not None:
+                raise OSError('Synthetic scanner close failure')
+            if late_stop is not None:
+                late_stop.append(True)
+            if close_failure:
+                raise OSError('Synthetic scanner close failure after Stop')
+        def __enter__(self):
+            return self
+        def __exit__(self, *exc):
+            self.close()
+
+    def scan(path):
+        if (isinstance(path, (str, Path)) and Path(path).parent == target.parent
+                and Path(path).name.startswith('.transcription-export-') and not opened):
+            return Scanner(path)
+        return original(path)
+
+    patch.setattr(exports.os, 'scandir', scan)
+    return opened, closed
+
+
+@pytest.mark.parametrize('error_type', [InterruptedError, TimeoutError, OSError, ValueError])
+def test_scanner_primary_error_survives_close(saved, monkeypatch, error_type):
+    service, identity, summary, target = saved
+    primary = error_type('Primary inventory observation')
+    with monkeypatch.context() as patch:
+        opened, closed = install_scanner(patch, target, primary=primary)
+        with pytest.raises(error_type) as caught:
+            exports.export_results(service, identity, target)
+        assert caught.value is primary
+        assert any('inventory close also failed' in note for note in primary.__notes__)
+    assert len(opened) == 1 and closed == opened
+    assert not target.exists() and not list(target.parent.glob('.transcription-export-*'))
+    assert_originals(summary)
+    assert exports.export_results(service, identity, target)['status'] == 'complete'
+    assert_committed(summary, target)
+
+
+@pytest.mark.parametrize('close_failure', [False, True])
+def test_stop_after_scanner_close_precedes_missing_entry(saved, monkeypatch, close_failure):
+    service, identity, summary, target = saved
+    stopped = []
+    with monkeypatch.context() as patch:
+        opened, closed = install_scanner(patch, target, late_stop=stopped, close_failure=close_failure)
+        with pytest.raises(InterruptedError) as caught:
+            exports.export_results(service, identity, target, cancelled=lambda: bool(stopped))
+        if close_failure:
+            assert any('inventory close also failed' in note for note in caught.value.__notes__)
+    assert stopped == [True] and len(opened) == 1 and closed == opened
+    assert not target.exists() and not list(target.parent.glob('.transcription-export-*'))
+    assert_originals(summary)
+    assert exports.export_results(service, identity, target)['status'] == 'complete'
+    assert_committed(summary, target)

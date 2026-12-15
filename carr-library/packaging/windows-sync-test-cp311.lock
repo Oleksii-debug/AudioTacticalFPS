@@ -16,3 +16,12 @@ wheel==0.48.0 \
     --hash=sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab
 packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+
+# CI-only PDF fixture generator required by test_notebook_research_workflow.py.
+# ReportLab is already pinned in pyproject.toml's test extra; charset-normalizer
+# matches the successful Linux qualification dependency. Official PyPI wheel
+# SHA256 values (2026-12-15): universal ReportLab and CPython 3.11 Windows x64.
+reportlab==4.4.9 \
+    --hash=sha256:68e2d103ae8041a37714e8896ec9b79a1c1e911d68c3bd2ea17546568cf17bfd
+charset-normalizer==3.5.3 \
+    --hash=sha256:cd5422fd4f8a7859846c9289e310dd95c0d1890c31819667942753e510f88f69

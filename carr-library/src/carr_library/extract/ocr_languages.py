@@ -176,12 +176,15 @@ def parse_language_report(report, *, expected_directory=None):
 
 
 def _capture(runtime, option, remaining):
+    from ..audio.jobs import _close_stage_resource
     from .ocr_process import prepare_ocr_query, normalize_ocr_query_output
     # A file-backed capture prevents a malformed native inventory from filling
     # Python's memory. The runtime remains bounded by the shared deadline.
     remaining()
     argv, cwd, report_directory = prepare_ocr_query(runtime, [runtime.executable, option])
-    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+    # Keep a primary child failure or Stop authoritative if capture close fails.
+    with (_close_stage_resource(tempfile.TemporaryFile(), label='OCR inventory stdout capture') as output,
+          _close_stage_resource(tempfile.TemporaryFile(), label='OCR inventory stderr capture') as errors):
         with subprocess.Popen(argv, stdout=output, stderr=errors, cwd=cwd,
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as process:
             try:
@@ -206,7 +209,12 @@ def _capture(runtime, option, remaining):
                     process.kill()
                 process.wait()
                 raise
-    return normalize_ocr_query_output(raw, report_directory).decode('utf-8')
+    # Observe Stop/deadline after child and capture-file cleanup, before
+    # decoding or returning the now-settled native observation.
+    remaining()
+    normalized = normalize_ocr_query_output(raw, report_directory)
+    remaining()
+    return normalized.decode('utf-8')
 
 
 def discover_languages(*, timeout=10, cancelled=lambda: False,
@@ -236,7 +244,9 @@ def discover_languages(*, timeout=10, cancelled=lambda: False,
 
     remaining()
     runtime = discover_ocr_runtime(remaining=remaining)
+    remaining()
     runtime = bind_model_pack(runtime, model_pack_path, model_pack_sha256, remaining=remaining)
+    remaining()
     if runtime is None:
         if model_profile != 'installed':
             raise OcrLanguageError('A managed model profile needs an installed local OCR engine.')
@@ -245,19 +255,28 @@ def discover_languages(*, timeout=10, cancelled=lambda: False,
         from .managed_ocr import ManagedOcrRuntime
         from .ocr_model_store import OcrModelStore
         store = OcrModelStore()
+        remaining()
         codes = store.available(model_profile)
+        remaining()
         if not codes:
             runtime.assert_unchanged(remaining)
+            remaining()
             return LanguageCatalog((), integrity='verified_managed_profile', model_profile=model_profile)
         selection = store.select(model_profile, '+'.join(codes), remaining=remaining)
+        remaining()
         runtime = ManagedOcrRuntime(runtime, selection)
     try:
-        version_lines = _capture(runtime, '--version', remaining).splitlines()
+        version_report = _capture(runtime, '--version', remaining)
+        remaining()
+        version_lines = version_report.splitlines()
         version = version_lines[0] if version_lines else ''
         if not re.fullmatch(r'tesseract [0-9][A-Za-z0-9.\-+~]*', version):
             raise OcrLanguageError('The OCR engine returned an unsupported version.')
-        codes = parse_language_report(_capture(runtime, '--list-langs', remaining),
+        inventory_report = _capture(runtime, '--list-langs', remaining)
+        remaining()
+        codes = parse_language_report(inventory_report,
                                       expected_directory=getattr(runtime, 'tessdata', None))
+        remaining()
         if (runtime.portable or model_pack_path or model_profile != 'installed') and set(codes) != set(runtime.languages):
             raise OcrLanguageError('Installed OCR models do not match the verified portable inventory.')
         runtime.assert_unchanged(remaining)

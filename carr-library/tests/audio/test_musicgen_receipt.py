@@ -9,6 +9,7 @@ import wave
 import pytest
 
 from carr_library.audio import music
+from tests.audio.musicgen_float_fixture import float_wave
 
 
 @pytest.mark.parametrize('case', [
@@ -46,11 +47,14 @@ def test_musicgen_receipt_before_conversion(tmp_path, monkeypatch, case):
         channels = 2 if case == 'stereo' else 3 if case == 'three_channels' else 1
         width = 1 if case == 'wrong_width' else 2
         frames = {'short_tolerance': 7840, 'too_short': 7000, 'empty': 0}.get(case, 8000)
-        with wave.open(str(raw), 'wb') as f:
-            f.setnchannels(channels)
-            f.setsampwidth(width)
-            f.setframerate(8000)
-            f.writeframes((b'\x11' * width * channels) * frames)
+        if case == 'wrong_width':
+            with wave.open(str(raw), 'wb') as f:
+                f.setnchannels(channels)
+                f.setsampwidth(width)
+                f.setframerate(8000)
+                f.writeframes((b'\x11' * width * channels) * frames)
+        else:
+            float_wave(raw, [.125] * frames * channels, channels)
         if case == 'truncated_payload':
             raw.write_bytes(raw.read_bytes()[:-2000])
         receipt = {'engine': 'musicgen', 'frames': frames, 'sample_rate': 8000, 'channels': channels}
@@ -73,8 +77,10 @@ def test_musicgen_receipt_before_conversion(tmp_path, monkeypatch, case):
                 cancelled=lambda: stopped)
     valid = case in ('valid', 'stereo', 'short_tolerance', 'existing_sibling')
     if valid:
+        if not binary:
+            pytest.skip('Native FFmpeg required for float transport and true-peak measurement')
         music._render_musicgen_chunk(output, **args)
-        assert len(conversions) == 1
+        assert len(conversions) == 2
         if binary:
             with wave.open(str(output), 'rb') as f:
                 assert (f.getnframes(), f.getframerate(), f.getnchannels(), f.getsampwidth()) == (8000, 8000, 1, 2)

@@ -1,0 +1,95 @@
+{
+  "schema": "plan5-subtitle-export-independent-review/1",
+  "reviewer": "plan5_work",
+  "commit": "67ed2656be96a1d34a27853a66ef8116a0827757",
+  "parent": "8d86237b82973dd808a990c49efa3949ddb029ea",
+  "status": "ACCEPT_SCOPED_SOURCE",
+  "original_review": "/workspace/scratch/ac2e24efb669/plan5-evidence/subtitle-export-authority-review-8d86237b.json",
+  "source_identities": {
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": {
+      "git_blob": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+      "sha256": "c8231ecb27b7c8882204637a10b9a9444a987033fab5b2d38b3babca76fc6eeb"
+    },
+    "carr-library/src/carr_library/ui/transcription_dialog.py": {
+      "git_blob": "bdb2b82f9115bcd95351df23a09f8930e3302df3",
+      "sha256": "4a0fbcf0c2441e8b429ac88a5a8005744cb09bef324fa3e199f246726491bbf9"
+    },
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": {
+      "git_blob": "7222a20f225dd8ae951d8d33ed2014f741604022",
+      "sha256": "ddfd8f660578439ac00b3f9c5285d0ebafb974dda013c7170b8bd043e7d0b20e"
+    },
+    "carr-library/tests/ui/test_transcription_dialog.py": {
+      "git_blob": "88828689bb37f3c4dbdc0b48e59c5e522f69fff2",
+      "sha256": "8196b7ed87928225055added91dc832f61b8ba050c0ba15c777292f9e3153666"
+    }
+  },
+  "independent_original_regressions": [
+    {
+      "case": "native-name-error-after-frame-busy",
+      "status": "PASS",
+      "actual_status": "New owner status",
+      "worker_started": false,
+      "export_created": false,
+      "request_cleared": true
+    },
+    {
+      "case": "native-name-error-after-stop",
+      "status": "PASS",
+      "actual_status": "New owner status",
+      "worker_started": false,
+      "export_created": false,
+      "request_cleared": true
+    },
+    {
+      "case": "native-name-error-after-pending-fields",
+      "status": "PASS",
+      "actual_status": "New owner status",
+      "worker_started": false,
+      "export_created": false,
+      "request_cleared": true
+    },
+    {
+      "case": "late-error-after-pending-fields",
+      "status": "PASS",
+      "actual_status": "New draft status",
+      "session_settled": true,
+      "existing_destination_unchanged": true
+    }
+  ],
+  "producer_junit_independently_inspected": {
+    "feedback-before.xml": {
+      "counts": {
+        "tests": 4,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "94c0bc90a35acfa0ae6101d4bb75fcc66ab96808a63d7f6b588fba0901bf0336"
+    },
+    "feedback-source.xml": {
+      "counts": {
+        "tests": 239,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "4a8f0aa6ae005d2380f3c5bc0408af97a5b8d0c2c0a0ae6cf957728caefe4412"
+    }
+  },
+  "source_review": [
+    "Outer native error presentation now uses complete modal_current admission, preserving current validation error messages and zero-duration preflight.",
+    "delivery_current checks native pending fields only in the UI arrival path, after ordinary state settlement, close handling and controls refresh. It is not called by perform or _settled.",
+    "still_current remains the source-only guard before worker entry and result/error delivery; no native widget reads added to worker checks.",
+    "DesktopFrame.run_job finishes working/busy state before success/failure callbacks, so the new frame.working delivery guard permits ordinary success.",
+    "Default TranscriptionSession.submit callers keep existing behavior; source/UI revocation cannot bypass requested close.",
+    "Captured project/root, modal reentry guard, original generation checks and cheap cancellation identity remain intact."
+  ],
+  "raw_baseline_publication_files_unchanged": 12,
+  "source_diff_check": "PASS",
+  "remaining": {
+    "full_source_suite_rerun_by_reviewer": "NOT_RUN; producer239 JUnit checked and four original failures independently re-executed",
+    "native_wx_nvda": "NOT_RUN_FOR_THIS_FOLLOWUP",
+    "whole_plan5": "NOT_ACCEPTED_BY_THIS_SCOPE",
+    "combined_latest_receiver_gate": "ROOT_OWNED"
+  }
+}

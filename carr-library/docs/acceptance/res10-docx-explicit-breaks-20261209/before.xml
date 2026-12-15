@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="17" time="1.538" timestamp="2026-12-09T21:54:39.697647+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_explicit_break_preserves_word_boundary_and_exact_original[paragraph-WD_BREAK_TYPE.PAGE]" time="0.091"><failure message="AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'&#10;  &#10;  - Перед&#10;  - Після Číslo&#10;  + ПередПісля Číslo&#10;  ? +++++">kind = &lt;WD_BREAK_TYPE.PAGE: 7&gt;, location = 'paragraph'
+
+    @pytest.mark.parametrize('kind', (WD_BREAK.PAGE, WD_BREAK.COLUMN))
+    @pytest.mark.parametrize('location', ('paragraph', 'hyperlink', 'cell'))
+    def test_explicit_break_preserves_word_boundary_and_exact_original(kind, location):
+        document = Document()
+        run, locator = content_run(document, location)
+        run.add_text('Перед')
+        run.add_break(kind)
+        run.add_text('Після Číslo')
+        data = snapshot(document)
+        digest = sha256(data).hexdigest()
+    
+        # This is the real upstream omission, rather than a mocked parser result.
+        parsed = Document(BytesIO(data))
+        paragraph = (parsed.tables[0].cell(0, 0).paragraphs[0]
+                     if location == 'cell' else parsed.paragraphs[0])
+        assert paragraph.text == 'ПередПісля Číslo'
+    
+        first = extract_docx(data)
+        repeated = extract_docx(data)
+        assert repeated == first
+        record, = first['records']
+        expected = 'Перед\nПісля Číslo'
+&gt;       assert record['raw_text'] == expected
+E       AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'
+E         
+E         - Перед
+E         - Після Číslo
+E         + ПередПісля Číslo
+E         ? +++++
+
+tests/extract/test_res10_docx_explicit_breaks.py:56: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_explicit_break_preserves_word_boundary_and_exact_original[paragraph-WD_BREAK_TYPE.COLUMN]" time="0.093"><failure message="AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'&#10;  &#10;  - Перед&#10;  - Після Číslo&#10;  + ПередПісля Číslo&#10;  ? +++++">kind = &lt;WD_BREAK_TYPE.COLUMN: 8&gt;, location = 'paragraph'
+
+    @pytest.mark.parametrize('kind', (WD_BREAK.PAGE, WD_BREAK.COLUMN))
+    @pytest.mark.parametrize('location', ('paragraph', 'hyperlink', 'cell'))
+    def test_explicit_break_preserves_word_boundary_and_exact_original(kind, location):
+        document = Document()
+        run, locator = content_run(document, location)
+        run.add_text('Перед')
+        run.add_break(kind)
+        run.add_text('Після Číslo')
+        data = snapshot(document)
+        digest = sha256(data).hexdigest()
+    
+        # This is the real upstream omission, rather than a mocked parser result.
+        parsed = Document(BytesIO(data))
+        paragraph = (parsed.tables[0].cell(0, 0).paragraphs[0]
+                     if location == 'cell' else parsed.paragraphs[0])
+        assert paragraph.text == 'ПередПісля Číslo'
+    
+        first = extract_docx(data)
+        repeated = extract_docx(data)
+        assert repeated == first
+        record, = first['records']
+        expected = 'Перед\nПісля Číslo'
+&gt;       assert record['raw_text'] == expected
+E       AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'
+E         
+E         - Перед
+E         - Після Číslo
+E         + ПередПісля Číslo
+E         ? +++++
+
+tests/extract/test_res10_docx_explicit_breaks.py:56: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_explicit_break_preserves_word_boundary_and_exact_original[hyperlink-WD_BREAK_TYPE.PAGE]" time="0.130"><failure message="AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'&#10;  &#10;  - Перед&#10;  - Після Číslo&#10;  + ПередПісля Číslo&#10;  ? +++++">kind = &lt;WD_BREAK_TYPE.PAGE: 7&gt;, location = 'hyperlink'
+
+    @pytest.mark.parametrize('kind', (WD_BREAK.PAGE, WD_BREAK.COLUMN))
+    @pytest.mark.parametrize('location', ('paragraph', 'hyperlink', 'cell'))
+    def test_explicit_break_preserves_word_boundary_and_exact_original(kind, location):
+        document = Document()
+        run, locator = content_run(document, location)
+        run.add_text('Перед')
+        run.add_break(kind)
+        run.add_text('Після Číslo')
+        data = snapshot(document)
+        digest = sha256(data).hexdigest()
+    
+        # This is the real upstream omission, rather than a mocked parser result.
+        parsed = Document(BytesIO(data))
+        paragraph = (parsed.tables[0].cell(0, 0).paragraphs[0]
+                     if location == 'cell' else parsed.paragraphs[0])
+        assert paragraph.text == 'ПередПісля Číslo'
+    
+        first = extract_docx(data)
+        repeated = extract_docx(data)
+        assert repeated == first
+        record, = first['records']
+        expected = 'Перед\nПісля Číslo'
+&gt;       assert record['raw_text'] == expected
+E       AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'
+E         
+E         - Перед
+E         - Після Číslo
+E         + ПередПісля Číslo
+E         ? +++++
+
+tests/extract/test_res10_docx_explicit_breaks.py:56: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_explicit_break_preserves_word_boundary_and_exact_original[hyperlink-WD_BREAK_TYPE.COLUMN]" time="0.070"><failure message="AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'&#10;  &#10;  - Перед&#10;  - Після Číslo&#10;  + ПередПісля Číslo&#10;  ? +++++">kind = &lt;WD_BREAK_TYPE.COLUMN: 8&gt;, location = 'hyperlink'
+
+    @pytest.mark.parametrize('kind', (WD_BREAK.PAGE, WD_BREAK.COLUMN))
+    @pytest.mark.parametrize('location', ('paragraph', 'hyperlink', 'cell'))
+    def test_explicit_break_preserves_word_boundary_and_exact_original(kind, location):
+        document = Document()
+        run, locator = content_run(document, location)
+        run.add_text('Перед')
+        run.add_break(kind)
+        run.add_text('Після Číslo')
+        data = snapshot(document)
+        digest = sha256(data).hexdigest()
+    
+        # This is the real upstream omission, rather than a mocked parser result.
+        parsed = Document(BytesIO(data))
+        paragraph = (parsed.tables[0].cell(0, 0).paragraphs[0]
+                     if location == 'cell' else parsed.paragraphs[0])
+        assert paragraph.text == 'ПередПісля Číslo'
+    
+        first = extract_docx(data)
+        repeated = extract_docx(data)
+        assert repeated == first
+        record, = first['records']
+        expected = 'Перед\nПісля Číslo'
+&gt;       assert record['raw_text'] == expected
+E       AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'
+E         
+E         - Перед
+E         - Після Číslo
+E         + ПередПісля Číslo
+E         ? +++++
+
+tests/extract/test_res10_docx_explicit_breaks.py:56: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_explicit_break_preserves_word_boundary_and_exact_original[cell-WD_BREAK_TYPE.PAGE]" time="0.084"><failure message="AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'&#10;  &#10;  - Перед&#10;  - Після Číslo&#10;  + ПередПісля Číslo&#10;  ? +++++">kind = &lt;WD_BREAK_TYPE.PAGE: 7&gt;, location = 'cell'
+
+    @pytest.mark.parametrize('kind', (WD_BREAK.PAGE, WD_BREAK.COLUMN))
+    @pytest.mark.parametrize('location', ('paragraph', 'hyperlink', 'cell'))
+    def test_explicit_break_preserves_word_boundary_and_exact_original(kind, location):
+        document = Document()
+        run, locator = content_run(document, location)
+        run.add_text('Перед')
+        run.add_break(kind)
+        run.add_text('Після Číslo')
+        data = snapshot(document)
+        digest = sha256(data).hexdigest()
+    
+        # This is the real upstream omission, rather than a mocked parser result.
+        parsed = Document(BytesIO(data))
+        paragraph = (parsed.tables[0].cell(0, 0).paragraphs[0]
+                     if location == 'cell' else parsed.paragraphs[0])
+        assert paragraph.text == 'ПередПісля Číslo'
+    
+        first = extract_docx(data)
+        repeated = extract_docx(data)
+        assert repeated == first
+        record, = first['records']
+        expected = 'Перед\nПісля Číslo'
+&gt;       assert record['raw_text'] == expected
+E       AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'
+E         
+E         - Перед
+E         - Після Číslo
+E         + ПередПісля Číslo
+E         ? +++++
+
+tests/extract/test_res10_docx_explicit_breaks.py:56: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_explicit_break_preserves_word_boundary_and_exact_original[cell-WD_BREAK_TYPE.COLUMN]" time="0.076"><failure message="AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'&#10;  &#10;  - Перед&#10;  - Після Číslo&#10;  + ПередПісля Číslo&#10;  ? +++++">kind = &lt;WD_BREAK_TYPE.COLUMN: 8&gt;, location = 'cell'
+
+    @pytest.mark.parametrize('kind', (WD_BREAK.PAGE, WD_BREAK.COLUMN))
+    @pytest.mark.parametrize('location', ('paragraph', 'hyperlink', 'cell'))
+    def test_explicit_break_preserves_word_boundary_and_exact_original(kind, location):
+        document = Document()
+        run, locator = content_run(document, location)
+        run.add_text('Перед')
+        run.add_break(kind)
+        run.add_text('Після Číslo')
+        data = snapshot(document)
+        digest = sha256(data).hexdigest()
+    
+        # This is the real upstream omission, rather than a mocked parser result.
+        parsed = Document(BytesIO(data))
+        paragraph = (parsed.tables[0].cell(0, 0).paragraphs[0]
+                     if location == 'cell' else parsed.paragraphs[0])
+        assert paragraph.text == 'ПередПісля Číslo'
+    
+        first = extract_docx(data)
+        repeated = extract_docx(data)
+        assert repeated == first
+        record, = first['records']
+        expected = 'Перед\nПісля Číslo'
+&gt;       assert record['raw_text'] == expected
+E       AssertionError: assert 'ПередПісля Číslo' == 'Перед\nПісля Číslo'
+E         
+E         - Перед
+E         - Після Číslo
+E         + ПередПісля Číslo
+E         ? +++++
+
+tests/extract/test_res10_docx_explicit_breaks.py:56: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_word_saved_separate_runs_do_not_add_a_second_boundary_for_layout_marker" time="0.054"><failure message="AssertionError: assert 'ChapterOpening' == 'Chapter\nOpening'&#10;  &#10;  + ChapterOpening&#10;  - Chapter&#10;  - Opening">def test_word_saved_separate_runs_do_not_add_a_second_boundary_for_layout_marker():
+        document = Document()
+        paragraph = document.add_paragraph('Chapter')
+        paragraph.add_run().add_break(WD_BREAK.PAGE)
+        following = paragraph.add_run()
+        following._r.append(OxmlElement('w:lastRenderedPageBreak'))
+        following.add_text('Opening')
+        record, = extract_docx(snapshot(document))['records']
+&gt;       assert record['raw_text'] == 'Chapter\nOpening'
+E       AssertionError: assert 'ChapterOpening' == 'Chapter\nOpening'
+E         
+E         + ChapterOpening
+E         - Chapter
+E         - Opening
+
+tests/extract/test_res10_docx_explicit_breaks.py:75: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_automatic_layout_marker_does_not_split_continuous_source_word" time="0.052" /><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_leading_consecutive_and_trailing_authored_breaks_are_retained_in_order" time="0.046"><failure message="AssertionError: assert 'FirstSecond' == '\nFirst\n\nSecond\n'&#10;  &#10;  + FirstSecond&#10;  - &#10;  - First&#10;  - &#10;  - Second">def test_leading_consecutive_and_trailing_authored_breaks_are_retained_in_order():
+        document = Document()
+        run = document.add_paragraph().add_run()
+        run.add_break(WD_BREAK.PAGE)
+        run.add_text('First')
+        run.add_break(WD_BREAK.COLUMN)
+        run.add_break(WD_BREAK.PAGE)
+        run.add_text('Second')
+        run.add_break(WD_BREAK.COLUMN)
+        record, = extract_docx(snapshot(document))['records']
+&gt;       assert record['raw_text'] == '\nFirst\n\nSecond\n'
+E       AssertionError: assert 'FirstSecond' == '\nFirst\n\nSecond\n'
+E         
+E         + FirstSecond
+E         - 
+E         - First
+E         - 
+E         - Second
+
+tests/extract/test_res10_docx_explicit_breaks.py:98: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_existing_line_break_variants_remain_unchanged[WD_BREAK_TYPE.LINE]" time="0.042" /><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_existing_line_break_variants_remain_unchanged[WD_BREAK_TYPE.LINE_CLEAR_LEFT]" time="0.060" /><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_existing_line_break_variants_remain_unchanged[WD_BREAK_TYPE.LINE_CLEAR_RIGHT]" time="0.045" /><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_existing_line_break_variants_remain_unchanged[WD_BREAK_TYPE.LINE_CLEAR_ALL]" time="0.030" /><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_unknown_explicit_break_type_cannot_silently_disappear[]" time="0.036"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">kind = ''
+
+    @pytest.mark.parametrize('kind', ('', 'section', 'PAGE'))
+    def test_unknown_explicit_break_type_cannot_silently_disappear(kind):
+        document = Document()
+        run = document.add_paragraph('Before').add_run()
+        element = OxmlElement('w:br')
+        element.set(qn('w:type'), kind)
+        run._r.append(element)
+        run.add_text('After')
+&gt;       with pytest.raises(ValueError, match='unsupported body break type'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/extract/test_res10_docx_explicit_breaks.py:120: Failed</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_unknown_explicit_break_type_cannot_silently_disappear[section]" time="0.030"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">kind = 'section'
+
+    @pytest.mark.parametrize('kind', ('', 'section', 'PAGE'))
+    def test_unknown_explicit_break_type_cannot_silently_disappear(kind):
+        document = Document()
+        run = document.add_paragraph('Before').add_run()
+        element = OxmlElement('w:br')
+        element.set(qn('w:type'), kind)
+        run._r.append(element)
+        run.add_text('After')
+&gt;       with pytest.raises(ValueError, match='unsupported body break type'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/extract/test_res10_docx_explicit_breaks.py:120: Failed</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_unknown_explicit_break_type_cannot_silently_disappear[PAGE]" time="0.031"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">kind = 'PAGE'
+
+    @pytest.mark.parametrize('kind', ('', 'section', 'PAGE'))
+    def test_unknown_explicit_break_type_cannot_silently_disappear(kind):
+        document = Document()
+        run = document.add_paragraph('Before').add_run()
+        element = OxmlElement('w:br')
+        element.set(qn('w:type'), kind)
+        run._r.append(element)
+        run.add_text('After')
+&gt;       with pytest.raises(ValueError, match='unsupported body break type'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/extract/test_res10_docx_explicit_breaks.py:120: Failed</failure></testcase><testcase classname="tests.extract.test_res10_docx_explicit_breaks" name="test_real_import_and_reopen_keep_searchable_words_and_unverified_original" time="0.378"><failure message="ValueError: not enough values to unpack (expected 1, got 0)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-18/test_real_import_and_reopen_ke0')
+
+    def test_real_import_and_reopen_keep_searchable_words_and_unverified_original(tmp_path):
+        from carr_library.application import LibraryApp
+    
+        source = tmp_path / 'Авторські межі.docx'
+        document = Document()
+        run = document.add_paragraph('Boundarybefore').add_run()
+        run.add_break(WD_BREAK.PAGE)
+        run.add_text('Boundaryafter')
+        run.add_break(WD_BREAK.COLUMN)
+        run.add_text('Boundarylast')
+        document.save(source)
+        original = source.read_bytes()
+        digest = sha256(original).hexdigest()
+    
+        app = LibraryApp(tmp_path / 'library')
+        workspace = app.create_workspace('Source breaks')
+        result = app.import_file(workspace, source)
+        assert result['state'] == 'complete' and result['isolated'] is True
+        assert result['verified'] is False
+        assert app.assets.resolve(digest).read_bytes() == original
+        assert source.read_bytes() == original
+        expected = 'Boundarybefore\nBoundaryafter\nBoundarylast'
+    
+        for current in (app, LibraryApp(app.root)):
+            for word in ('Boundarybefore', 'Boundaryafter', 'Boundarylast'):
+&gt;               hit, = current.search(workspace, word)
+                ^^^^
+E               ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/extract/test_res10_docx_explicit_breaks.py:149: ValueError</failure></testcase></testsuite></testsuites>

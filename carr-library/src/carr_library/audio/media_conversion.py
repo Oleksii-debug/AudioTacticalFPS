@@ -21,7 +21,7 @@ from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
 from .jobs import (RenderCancelled, atomic_json, checked_directory, decode_json_bytes, file_identity, project_lock,
-                   publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
+                   publish_new, publish_noreplace, read_json, verified_reader, _json_bytes, _sync_directory)
 from . import media_worker
 from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
     MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_name, output_names, text, validate_control,
@@ -282,10 +282,28 @@ class MediaConversionService:
                 result.append(media_worker.inspect_file(path, self.ffmpeg, cancelled=check))
                 _notify(progress, number, len(paths), 'Inspected local audio streams')
             media_worker.check(check)
+        # Release settles the native reservation before an inspection is
+        # delivered. Do not query the retired lease or return a stale library.
+        media_worker.check(cancelled)
+        self._current()
         return tuple(result)
 
+    def inspect_metadata(self, source, *, budget=None, cancelled=lambda: False):
+        """Read explicit tags/cover through this service's current admission."""
+        from .media_metadata import inspect_metadata
+        return inspect_metadata(self, source, budget=budget, cancelled=cancelled)
+
+    def review_metadata(self, source, destination, changes, *, budget=None, cancelled=lambda: False):
+        from .media_metadata import review_metadata
+        return review_metadata(self, source, destination, changes, budget=budget, cancelled=cancelled)
+
+    def publish_metadata(self, plan, *, cancelled=lambda: False, progress=None):
+        from .media_metadata import publish_metadata
+        return publish_metadata(self, plan, cancelled=cancelled, progress=progress)
+
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
-                progress=None):
+                progress=None, content_cancelled=None):
+        cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         media_worker.check(cancelled)
         if type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS:
             raise ValueError('Inspect and explicitly select a stream for every media input.')
@@ -313,20 +331,43 @@ class MediaConversionService:
                 if len(self.jobs(cancelled=cancelled)) >= MAX_JOBS:
                     raise ValueError('The saved media job count is full.')
                 media_worker.check(cancelled)
-                with self._admission('media:' + job_id, cancelled=cancelled, disk=total,
-                                     disk_path=self.root) as lease:
+                observe_lease = True
+                root_info = regular(self.root, directory=True)
+                root_owner = (root_info.st_dev, root_info.st_ino)
+                with self._admission('media:' + job_id,
+                                     cancelled=lambda: cancelled() if observe_lease else content_cancelled(),
+                                     disk=total, disk_path=self.root) as lease:
                     def check():
                         self._current()
                         lease.checkpoint()
                         return cancelled()
+
+                    def content_check():
+                        # The final streaming verification and publication may
+                        # poll Stop, but never invoke a mutation-capable observer.
+                        nonlocal observe_lease
+                        observe_lease = False
+                        try:
+                            self._current()
+                            lease.checkpoint()
+                            return content_cancelled()
+                        finally:
+                            observe_lease = True
+
                     media_worker.check(check)
                     media_worker.preflight_vorbis_choices(choices, self.ffmpeg, cancelled=check)
                     media_worker.check(check)
                     stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
+                    stage_info = regular(stage, directory=True)
+                    stage_owner = (stage_info.st_dev, stage_info.st_ino)
+                    directories = {stage: (stage_owner, {'inputs', 'results', 'definition.json', 'job.json'})}
+                    primary = None
                     try:
-                        (stage / 'inputs').mkdir()
-                        (stage / 'results').mkdir()
-                        rows = []
+                        for folder in (stage / 'inputs', stage / 'results'):
+                            folder.mkdir()
+                            info = regular(folder, directory=True)
+                            directories[folder] = ((info.st_dev, info.st_ino), set())
+                        rows, observed = [], []
                         for number, choice in enumerate(choices, 1):
                             media_worker.check(check)
                             selected = choice.source
@@ -337,25 +378,65 @@ class MediaConversionService:
                                     or actual.container != selected.container or actual.has_video != selected.has_video
                                     or actual.streams != selected.streams or actual.processor != selected.processor):
                                 raise ValueError('The copied media differs from the exact reviewed inspection.')
+                            # Bind the inspected copy before notifying progress.
+                            # Its known digest is rechecked once after the last
+                            # observer, without retaining audio bytes in memory.
+                            with verified_reader(target, expected_identity=actual.file_identity) as stream:
+                                observed.append((target, actual.file_identity, stream_change_time(stream), actual.sha256))
+                            directories[stage / 'inputs'][1].add(target.name)
                             rows.append(dict(index=number, name=Path(selected.path).name, origin=selected.path,
                                 retained=f'inputs/{number:06d}.media', bytes=actual.bytes, sha256=actual.sha256,
                                 container=actual.container, has_video=actual.has_video,
                                 streams=[stream.to_dict() for stream in actual.streams],
                                 stream_index=choice.stream_index, preset=choice.preset.to_dict()))
                             _notify(progress, number, len(choices), 'Retained the reviewed original')
+                            # A progress callback may revoke preparation. Do not
+                            # write the next input or manifests into a directory
+                            # that no longer belongs to this preparation.
+                            media_worker.check(check)
+                            for folder, (owner, _) in directories.items():
+                                info = regular(folder, directory=True)
+                                if (info.st_dev, info.st_ino) != owner:
+                                    raise ValueError('The preparation directory changed after review.')
                         processor = dict(zip(('ffmpeg_sha256', 'ffprobe_sha256'), choices[0].source.processor))
                         definition = validate_definition(dict(schema='carr-media-conversion/1', id=job_id,
                             title=title, created=_now(), processor=processor,
                             allowance=allowance.to_dict(), inputs=rows))
                         atomic_json(stage / 'definition.json', definition)
-                        self._save(stage, definition, 'prepared', 0, None, 'Prepared; no conversion has started')
+                        job_state = self._save(stage, definition, 'prepared', 0, None, 'Prepared; no conversion has started')
+                        for name, value in (('definition.json', definition), ('job.json', job_state)):
+                            raw = _json_bytes(value)
+                            _hash(stage / name, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
+                                  content_check, observed=observed)
                         _sync_directory(stage / 'inputs')
                         _sync_directory(stage / 'results')
                         media_worker.check(check)
-                        publish_noreplace(stage, self.root / job_id, cancelled=check)
+                        _recheck_results(observed, directories, content_cancelled=content_check)
+                        publish_noreplace(stage, self.root / job_id, cancelled=content_check,
+                                          expected_parent_identity=root_owner)
+                    except BaseException as error:
+                        primary = error
+                        raise
                     finally:
-                        if optional_present(stage):
-                            shutil.rmtree(stage)
+                        # A progress/Stop observer may replace a nested input or
+                        # result directory while the outer stage remains ours.
+                        # Do not recursively delete that replacement on failure.
+                        try:
+                            if optional_present(stage):
+                                try:
+                                    owned = all(
+                                        (info.st_dev, info.st_ino) == owner
+                                        for folder, (owner, _) in directories.items()
+                                        for info in (regular(folder, directory=True),)
+                                    )
+                                except (OSError, ValueError):
+                                    owned = False
+                                if owned:
+                                    shutil.rmtree(stage)
+                        except OSError as cleanup:
+                            if primary is None:
+                                raise
+                            primary.add_note(f'Media preparation cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
         return job_id
 
     def _save(self, job, definition, status, count, run_id, message):
@@ -363,6 +444,7 @@ class MediaConversionService:
             definition_sha256=digest(definition), status=status, completed=count,
             total=len(definition['inputs']), updated=_now(), run_id=run_id, message=message), definition)
         atomic_json(job / 'job.json', state)
+        return state
 
     def definition(self, job_id):
         return read_definition(self._job(job_id))
@@ -409,7 +491,8 @@ class MediaConversionService:
                                           run_id=state['run_id'], action=action), job_id)
             atomic_json(job / 'control.json', value)
 
-    def run(self, job_id, *, cancelled=lambda: False, content_cancelled=None, progress=None):
+    def run(self, job_id, *, cancelled=lambda: False, content_cancelled=None, progress=None,
+            pause_requested=lambda: False):
         cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         job = self._job(job_id)
         with project_lock(job):
@@ -433,6 +516,12 @@ class MediaConversionService:
                     if control['run_id'] == run_id:
                         requested[0] = control['action']
                         return True
+                # The owning caller can latch Pause before this run has
+                # acquired its job lock or published its new run_id. Never
+                # write that intent into another run's durable control file.
+                if pause_requested():
+                    requested[0] = 'pause'
+                    return True
                 return False
             try:
                 remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
@@ -455,7 +544,9 @@ class MediaConversionService:
                     remaining -= sum(row['output']['bytes'] for row in reviewed)
                     if len(reviewed) == len(definition['inputs']):
                         remaining = 0  # No new audio allocation is needed.
-                with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
+                observe_lease = True
+                with self._admission('media:' + job_id,
+                                     cancelled=lambda: stopped(observe=observe_lease), cpu=allowance.threads,
                                      disk=remaining, disk_path=job if remaining else None) as lease:
                     def check():
                         lease.checkpoint()
@@ -481,7 +572,12 @@ class MediaConversionService:
                         budget = AudioBudget(timeout=allowance.timeout_seconds,
                             max_output_bytes=allowance.disk_bytes - used, threads=allowance.threads,
                             max_log_bytes=1024**2, max_alloc_bytes=64 * 1024**2, max_staging_files=4)
+                        result_parent = regular(job / 'results', directory=True)
+                        result_parent_identity = (result_parent.st_dev, result_parent.st_ino)
                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
+                        stage_info = regular(stage, directory=True)
+                        stage_owner = (stage_info.st_dev, stage_info.st_ino)
+                        primary = None
                         try:
                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
                                 cancelled=check, budget=budget)
@@ -490,17 +586,50 @@ class MediaConversionService:
                                 source={name: row[name] for name in ('name', 'bytes', 'sha256')},
                                 stream_index=row['stream_index'], preset=row['preset'],
                                 processor=definition['processor'], output=output), definition, row)
-                            atomic_json(stage / 'receipt.json', receipt)
-                            _hash(stage / output['path'], output, check)
+                            receipt_path = stage / 'receipt.json'
+                            atomic_json(receipt_path, receipt)
+                            observed = []
+                            _hash(stage / output['path'], output, check, observed=observed)
+                            raw = _json_bytes(receipt)
+
+                            def content_check():
+                                # ResourceLease.checkpoint also polls its admission
+                                # callback. Keep that poll pure while retaining
+                                # ownership, timeout and cancellation enforcement.
+                                nonlocal observe_lease
+                                observe_lease = False
+                                try:
+                                    lease.checkpoint()
+                                    return stopped(observe=False)
+                                finally:
+                                    observe_lease = True
+
+                            _hash(receipt_path, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
+                                  content_check, observed=observed)
                             media_worker.check(check)
-                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=check)
+                            # Like export, bind the entire staged result after its
+                            # last mutation-capable observer and before publication.
+                            _recheck_results(observed, {stage: (stage_owner,
+                                {output['path'], 'receipt.json'})}, content_cancelled=content_check)
+                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}",
+                                cancelled=content_check, expected_parent_identity=result_parent_identity)
                             count += 1
                             used += output['bytes']
                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
+                        except BaseException as error:
+                            primary = error
+                            raise
                         finally:
-                            if optional_present(stage):
-                                shutil.rmtree(stage)
+                            try:
+                                if optional_present(stage):
+                                    info = stage.lstat()
+                                    if (info.st_dev, info.st_ino) == stage_owner:
+                                        shutil.rmtree(stage)
+                            except OSError as cleanup:
+                                if primary is None:
+                                    raise
+                                primary.add_note(f'Media conversion cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
                     # A stop arriving after the last publication cannot erase
                     # or falsely report failure for the completed batch.
                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
@@ -508,10 +637,18 @@ class MediaConversionService:
             except (Exception, KeyboardInterrupt, SystemExit) as error:
                 cancelled_run = requested[0] is not None or isinstance(error, (InterruptedError, AudioCancelled, RenderCancelled))
                 status = ('paused' if requested[0] == 'pause' else 'cancelled') if cancelled_run else 'failed'
-                self._save(job, definition, status, count, run_id,
-                           'Stopped; completed results retained' if cancelled_run else 'Failed; completed results retained')
-                if cancelled_run:
-                    raise InterruptedError('Media job stopped; Resume reuses verified completed items.') from error
+                try:
+                    self._save(job, definition, status, count, run_id,
+                               'Stopped; completed results retained' if cancelled_run else 'Failed; completed results retained')
+                except Exception as settlement_error:
+                    # Preserve the worker/publication failure when a full disk
+                    # also prevents recording its terminal state. Resume checks
+                    # durable receipts, including a result published before its
+                    # job counter, rather than trusting this failed save.
+                    error.add_note('Could not settle media checkpoint: ' + type(settlement_error).__name__)
+                else:
+                    if cancelled_run:
+                        raise InterruptedError('Media job stopped; Resume reuses verified completed items.') from error
                 raise
 
     def verify(self, job_id, *, cancelled=lambda: False, content_cancelled=None):
@@ -590,25 +727,49 @@ class MediaConversionService:
             if len(results) != len(definition['inputs']):
                 raise ValueError('Finish the media batch before exporting its complete results.')
             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
+            stage_info = regular(stage, directory=True)
+            stage_owner = (stage_info.st_dev, stage_info.st_ino)
+            primary = None
             try:
+                observed, names = [], {'media-export.json'}
                 for row, receipt in zip(definition['inputs'], results):
                     media_worker.check(cancelled)
                     source = job / 'results' / f"{row['index']:06d}" / receipt['output']['path']
                     target = stage / source.name
                     publish_new(source, target, cancelled=cancelled)
-                    _hash(target, receipt['output'], cancelled)
+                    _hash(target, receipt['output'], cancelled, observed=observed)
+                    names.add(target.name)
                     media_worker.check(cancelled)
                 # Original absolute source paths stay private in definition.json.
-                atomic_json(stage / 'media-export.json', dict(schema='carr-media-export/1', job=job_id,
-                    definition_sha256=digest(definition), outputs=list(results)))
+                manifest = dict(schema='carr-media-export/1', job=job_id,
+                    definition_sha256=digest(definition), outputs=list(results))
+                manifest_path = stage / 'media-export.json'
+                atomic_json(manifest_path, manifest)
+                raw = _json_bytes(manifest)
+                _hash(manifest_path, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
+                      content_cancelled, observed=observed)
                 media_worker.check(cancelled)
                 after = regular(parent, directory=True)
                 if (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino):
                     raise ValueError('The selected export parent changed; choose it again.')
                 self._current()
                 media_worker.check(cancelled)
-                publish_noreplace(stage, destination, cancelled=cancelled)
+                # No mutation-capable observer may follow the final byte fence.
+                _recheck_results(observed, {stage: (stage_owner, names)},
+                                 content_cancelled=content_cancelled)
+                publish_noreplace(stage, destination, cancelled=content_cancelled,
+                                  expected_parent_identity=(before.st_dev, before.st_ino))
+            except BaseException as error:
+                primary = error
+                raise
             finally:
-                if optional_present(stage):
-                    shutil.rmtree(stage)
+                try:
+                    if optional_present(stage):
+                        info = stage.lstat()
+                        if (info.st_dev, info.st_ino) == stage_owner:
+                            shutil.rmtree(stage)
+                except OSError as cleanup:
+                    if primary is None:
+                        raise
+                    primary.add_note(f'Media export cleanup also failed (errno={cleanup.errno}); an owned temporary directory may remain.')
         return destination

@@ -1,0 +1,580 @@
+﻿2026-12-10T08:35:19.1286846Z Current runner version: '2.338.2'
+2026-12-10T08:35:19.1310569Z ##[group]Runner Image Provisioner
+2026-12-10T08:35:19.1311166Z Hosted Compute Agent
+2026-12-10T08:35:19.1311491Z Version: 20261111.635
+2026-12-10T08:35:19.1311839Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T08:35:19.1312266Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T08:35:19.1312640Z Worker ID: {e0ff6d0d-76d6-4e32-b2ab-9ae3e8c10293}
+2026-12-10T08:35:19.1313032Z Region: eastus2
+2026-12-10T08:35:19.1313343Z Cloud: Azure
+2026-12-10T08:35:19.1313689Z ##[endgroup]
+2026-12-10T08:35:19.1314514Z ##[group]Operating System
+2026-12-10T08:35:19.1314858Z Microsoft Windows Server 2022
+2026-12-10T08:35:19.1315221Z 10.0.20348
+2026-12-10T08:35:19.1315506Z Datacenter
+2026-12-10T08:35:19.1315789Z ##[endgroup]
+2026-12-10T08:35:19.1316142Z ##[group]Runner Image
+2026-12-10T08:35:19.1316486Z Image: windows-2022
+2026-12-10T08:35:19.1316795Z Version: 20261129.381.1
+2026-12-10T08:35:19.1317645Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-10T08:35:19.1318468Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-10T08:35:19.1318997Z ##[endgroup]
+2026-12-10T08:35:19.1319627Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T08:35:19.1320832Z Contents: read
+2026-12-10T08:35:19.1321164Z Metadata: read
+2026-12-10T08:35:19.1321476Z ##[endgroup]
+2026-12-10T08:35:19.1322799Z Secret source: Actions
+2026-12-10T08:35:19.1323310Z Cache mode: write
+2026-12-10T08:35:19.1323702Z Prepare workflow directory
+2026-12-10T08:35:19.1594021Z Prepare all required actions
+2026-12-10T08:35:19.1642430Z Getting action download info
+2026-12-10T08:35:19.4557346Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T08:35:20.0586890Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T08:35:20.4310008Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T08:35:20.7760632Z Complete job name: source (windows-2022)
+2026-12-10T08:35:20.9101899Z ##[group]Run git config --global core.autocrlf false
+2026-12-10T08:35:20.9102855Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-10T08:35:20.9115535Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:35:20.9116474Z env:
+2026-12-10T08:35:20.9116910Z   PYTHONPATH: src
+2026-12-10T08:35:20.9117374Z   PYTHONUTF8: 1
+2026-12-10T08:35:20.9117834Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:35:20.9118333Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:35:20.9118906Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:35:20.9119499Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:35:20.9120052Z ##[endgroup]
+2026-12-10T08:35:24.9017312Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T08:35:24.9017629Z with:
+2026-12-10T08:35:24.9017791Z   ref: 80b268a4336274335f5e22afb2ff5d3199f79c51
+2026-12-10T08:35:24.9017971Z   persist-credentials: false
+2026-12-10T08:35:24.9018239Z   sparse-checkout: carr-library/src
+carr-library/tests/extract
+carr-library/scripts
+
+2026-12-10T08:35:24.9018521Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:35:24.9020050Z   token: ***
+2026-12-10T08:35:24.9020173Z   ssh-strict: true
+2026-12-10T08:35:24.9020291Z   ssh-user: git
+2026-12-10T08:35:24.9020410Z   clean: true
+2026-12-10T08:35:24.9020537Z   sparse-checkout-cone-mode: true
+2026-12-10T08:35:24.9020689Z   fetch-depth: 1
+2026-12-10T08:35:24.9020804Z   fetch-tags: false
+2026-12-10T08:35:24.9020926Z   show-progress: true
+2026-12-10T08:35:24.9021063Z   lfs: false
+2026-12-10T08:35:24.9021211Z   submodules: false
+2026-12-10T08:35:24.9021338Z   set-safe-directory: true
+2026-12-10T08:35:24.9021509Z   allow-unsafe-pr-checkout: false
+2026-12-10T08:35:24.9022659Z env:
+2026-12-10T08:35:24.9022784Z   PYTHONPATH: src
+2026-12-10T08:35:24.9022937Z   PYTHONUTF8: 1
+2026-12-10T08:35:24.9023065Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:35:24.9023199Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:35:24.9023352Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:35:24.9023511Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:35:24.9023657Z ##[endgroup]
+2026-12-10T08:35:25.0021963Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:35:25.0022796Z ##[group]Getting Git version info
+2026-12-10T08:35:25.0023027Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T08:35:25.0459695Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T08:35:25.0743889Z git version 2.56.1.windows.1
+2026-12-10T08:35:25.0773824Z ##[endgroup]
+2026-12-10T08:35:25.0780674Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\8476d6b0-d5c3-4556-9344-b3a3006b296e\.gitconfig'
+2026-12-10T08:35:25.0798258Z Temporarily overriding HOME='D:\a\_temp\8476d6b0-d5c3-4556-9344-b3a3006b296e' before making global git config changes
+2026-12-10T08:35:25.0798741Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:35:25.0808242Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:35:25.1035122Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T08:35:25.1038125Z ##[group]Determining repository object format
+2026-12-10T08:35:25.1039590Z ##[endgroup]
+2026-12-10T08:35:25.1039958Z ##[group]Initializing the repository
+2026-12-10T08:35:25.1046908Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:35:25.1935082Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T08:35:25.1973833Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:35:25.2596263Z ##[endgroup]
+2026-12-10T08:35:25.2596694Z ##[group]Disabling automatic garbage collection
+2026-12-10T08:35:25.2604415Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-10T08:35:25.2840675Z ##[endgroup]
+2026-12-10T08:35:25.2841046Z ##[group]Setting up auth
+2026-12-10T08:35:25.2842082Z Removing SSH command configuration
+2026-12-10T08:35:25.2850012Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:35:25.3073413Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:35:26.4864877Z Removing HTTP extra header
+2026-12-10T08:35:26.4877553Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:35:26.5105749Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:35:26.8123977Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:35:26.8132570Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:35:26.8353687Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:35:27.1927164Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-10T08:35:27.2143592Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:27.2341010Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:27.2598155Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:27.2799675Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:27.3007768Z ##[endgroup]
+2026-12-10T08:35:27.3008110Z ##[group]Fetching the repository
+2026-12-10T08:35:27.3016798Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin 80b268a4336274335f5e22afb2ff5d3199f79c51
+2026-12-10T08:35:28.1011590Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:35:28.1036817Z  * branch            80b268a4336274335f5e22afb2ff5d3199f79c51 -> FETCH_HEAD
+2026-12-10T08:35:28.1045349Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 80b268a4336274335f5e22afb2ff5d3199f79c51^{object}
+2026-12-10T08:35:28.1297950Z 80b268a4336274335f5e22afb2ff5d3199f79c51
+2026-12-10T08:35:28.1322303Z ##[endgroup]
+2026-12-10T08:35:28.1322553Z ##[group]Determining the checkout info
+2026-12-10T08:35:28.1322841Z ##[endgroup]
+2026-12-10T08:35:28.1323048Z ##[group]Setting up sparse checkout
+2026-12-10T08:35:28.1329216Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout set carr-library/src carr-library/tests/extract carr-library/scripts
+2026-12-10T08:35:28.1653882Z ##[endgroup]
+2026-12-10T08:35:28.1654158Z ##[group]Checking out the ref
+2026-12-10T08:35:28.1660506Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 80b268a4336274335f5e22afb2ff5d3199f79c51
+2026-12-10T08:35:29.6165294Z Updating files:   0% (1/1079)
+2026-12-10T08:35:29.6180040Z Updating files:   1% (11/1079)
+2026-12-10T08:35:29.6194787Z Updating files:   2% (22/1079)
+2026-12-10T08:35:29.6209796Z Updating files:   3% (33/1079)
+2026-12-10T08:35:29.6263717Z Updating files:   4% (44/1079)
+2026-12-10T08:35:29.6266998Z Updating files:   5% (54/1079)
+2026-12-10T08:35:29.6267505Z Updating files:   6% (65/1079)
+2026-12-10T08:35:29.6276389Z Updating files:   7% (76/1079)
+2026-12-10T08:35:29.6295996Z Updating files:   8% (87/1079)
+2026-12-10T08:35:29.6307016Z Updating files:   9% (98/1079)
+2026-12-10T08:35:29.6320954Z Updating files:  10% (108/1079)
+2026-12-10T08:35:29.6333540Z Updating files:  11% (119/1079)
+2026-12-10T08:35:29.6347406Z Updating files:  12% (130/1079)
+2026-12-10T08:35:29.6363111Z Updating files:  13% (141/1079)
+2026-12-10T08:35:29.6378253Z Updating files:  14% (152/1079)
+2026-12-10T08:35:29.6396950Z Updating files:  15% (162/1079)
+2026-12-10T08:35:29.6409057Z Updating files:  16% (173/1079)
+2026-12-10T08:35:29.6423920Z Updating files:  17% (184/1079)
+2026-12-10T08:35:29.6437926Z Updating files:  18% (195/1079)
+2026-12-10T08:35:29.6453860Z Updating files:  19% (206/1079)
+2026-12-10T08:35:29.6466330Z Updating files:  20% (216/1079)
+2026-12-10T08:35:29.6483160Z Updating files:  21% (227/1079)
+2026-12-10T08:35:29.6503770Z Updating files:  22% (238/1079)
+2026-12-10T08:35:29.6520179Z Updating files:  23% (249/1079)
+2026-12-10T08:35:29.6539849Z Updating files:  24% (259/1079)
+2026-12-10T08:35:29.6561451Z Updating files:  25% (270/1079)
+2026-12-10T08:35:29.6581345Z Updating files:  26% (281/1079)
+2026-12-10T08:35:29.6601269Z Updating files:  27% (292/1079)
+2026-12-10T08:35:29.6619493Z Updating files:  28% (303/1079)
+2026-12-10T08:35:29.6633565Z Updating files:  29% (313/1079)
+2026-12-10T08:35:29.6649932Z Updating files:  30% (324/1079)
+2026-12-10T08:35:29.6666053Z Updating files:  31% (335/1079)
+2026-12-10T08:35:29.6680645Z Updating files:  32% (346/1079)
+2026-12-10T08:35:29.6699352Z Updating files:  33% (357/1079)
+2026-12-10T08:35:29.6715827Z Updating files:  34% (367/1079)
+2026-12-10T08:35:29.6738826Z Updating files:  35% (378/1079)
+2026-12-10T08:35:29.6753032Z Updating files:  36% (389/1079)
+2026-12-10T08:35:29.6777404Z Updating files:  37% (400/1079)
+2026-12-10T08:35:29.6791449Z Updating files:  38% (411/1079)
+2026-12-10T08:35:29.6804546Z Updating files:  39% (421/1079)
+2026-12-10T08:35:29.6816746Z Updating files:  40% (432/1079)
+2026-12-10T08:35:29.6829312Z Updating files:  41% (443/1079)
+2026-12-10T08:35:29.6841768Z Updating files:  42% (454/1079)
+2026-12-10T08:35:29.6884647Z Updating files:  43% (464/1079)
+2026-12-10T08:35:29.6905607Z Updating files:  44% (475/1079)
+2026-12-10T08:35:29.6925231Z Updating files:  45% (486/1079)
+2026-12-10T08:35:29.6941206Z Updating files:  46% (497/1079)
+2026-12-10T08:35:29.6953585Z Updating files:  47% (508/1079)
+2026-12-10T08:35:29.6969395Z Updating files:  48% (518/1079)
+2026-12-10T08:35:29.6986387Z Updating files:  49% (529/1079)
+2026-12-10T08:35:29.7002699Z Updating files:  50% (540/1079)
+2026-12-10T08:35:29.7015204Z Updating files:  51% (551/1079)
+2026-12-10T08:35:29.7027240Z Updating files:  52% (562/1079)
+2026-12-10T08:35:29.7042463Z Updating files:  53% (572/1079)
+2026-12-10T08:35:29.7060415Z Updating files:  54% (583/1079)
+2026-12-10T08:35:29.7077798Z Updating files:  55% (594/1079)
+2026-12-10T08:35:29.7094487Z Updating files:  56% (605/1079)
+2026-12-10T08:35:29.7110917Z Updating files:  57% (616/1079)
+2026-12-10T08:35:29.7127753Z Updating files:  58% (626/1079)
+2026-12-10T08:35:29.7140966Z Updating files:  59% (637/1079)
+2026-12-10T08:35:29.7156992Z Updating files:  60% (648/1079)
+2026-12-10T08:35:29.7168989Z Updating files:  61% (659/1079)
+2026-12-10T08:35:29.7182761Z Updating files:  62% (669/1079)
+2026-12-10T08:35:29.7197477Z Updating files:  63% (680/1079)
+2026-12-10T08:35:29.7212634Z Updating files:  64% (691/1079)
+2026-12-10T08:35:29.7226611Z Updating files:  65% (702/1079)
+2026-12-10T08:35:29.7244855Z Updating files:  66% (713/1079)
+2026-12-10T08:35:29.7258177Z Updating files:  67% (723/1079)
+2026-12-10T08:35:29.7281050Z Updating files:  68% (734/1079)
+2026-12-10T08:35:29.7299904Z Updating files:  69% (745/1079)
+2026-12-10T08:35:29.7318113Z Updating files:  70% (756/1079)
+2026-12-10T08:35:29.7333564Z Updating files:  71% (767/1079)
+2026-12-10T08:35:29.7353162Z Updating files:  72% (777/1079)
+2026-12-10T08:35:29.7368903Z Updating files:  73% (788/1079)
+2026-12-10T08:35:29.7387464Z Updating files:  74% (799/1079)
+2026-12-10T08:35:29.7404390Z Updating files:  75% (810/1079)
+2026-12-10T08:35:29.7420561Z Updating files:  76% (821/1079)
+2026-12-10T08:35:29.7433992Z Updating files:  77% (831/1079)
+2026-12-10T08:35:29.7450951Z Updating files:  78% (842/1079)
+2026-12-10T08:35:29.7464049Z Updating files:  79% (853/1079)
+2026-12-10T08:35:29.7483010Z Updating files:  80% (864/1079)
+2026-12-10T08:35:29.7500284Z Updating files:  81% (874/1079)
+2026-12-10T08:35:29.7514252Z Updating files:  82% (885/1079)
+2026-12-10T08:35:29.7526010Z Updating files:  83% (896/1079)
+2026-12-10T08:35:29.7540691Z Updating files:  84% (907/1079)
+2026-12-10T08:35:29.7553054Z Updating files:  85% (918/1079)
+2026-12-10T08:35:29.7563815Z Updating files:  86% (928/1079)
+2026-12-10T08:35:29.7574595Z Updating files:  87% (939/1079)
+2026-12-10T08:35:29.7586370Z Updating files:  88% (950/1079)
+2026-12-10T08:35:29.7596360Z Updating files:  89% (961/1079)
+2026-12-10T08:35:29.7608207Z Updating files:  90% (972/1079)
+2026-12-10T08:35:29.7618913Z Updating files:  91% (982/1079)
+2026-12-10T08:35:29.7631416Z Updating files:  92% (993/1079)
+2026-12-10T08:35:29.7641508Z Updating files:  93% (1004/1079)
+2026-12-10T08:35:29.7652664Z Updating files:  94% (1015/1079)
+2026-12-10T08:35:29.7663460Z Updating files:  95% (1026/1079)
+2026-12-10T08:35:29.7680826Z Updating files:  96% (1036/1079)
+2026-12-10T08:35:29.7692134Z Updating files:  97% (1047/1079)
+2026-12-10T08:35:29.7706991Z Updating files:  98% (1058/1079)
+2026-12-10T08:35:29.7722396Z Updating files:  99% (1069/1079)
+2026-12-10T08:35:29.7722620Z Updating files: 100% (1079/1079)
+2026-12-10T08:35:29.7722871Z Updating files: 100% (1079/1079), done.
+2026-12-10T08:35:29.7834602Z Note: switching to '80b268a4336274335f5e22afb2ff5d3199f79c51'.
+2026-12-10T08:35:29.7834877Z 
+2026-12-10T08:35:29.7835071Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T08:35:29.7835489Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T08:35:29.7835890Z state without impacting any branches by switching back to a branch.
+2026-12-10T08:35:29.7836109Z 
+2026-12-10T08:35:29.7836251Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T08:35:29.7836630Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T08:35:29.7836830Z 
+2026-12-10T08:35:29.7836982Z   git switch -c <new-branch-name>
+2026-12-10T08:35:29.7837126Z 
+2026-12-10T08:35:29.7837214Z Or undo this operation with:
+2026-12-10T08:35:29.7837383Z 
+2026-12-10T08:35:29.7837440Z   git switch -
+2026-12-10T08:35:29.7837513Z 
+2026-12-10T08:35:29.7837628Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T08:35:29.7837799Z 
+2026-12-10T08:35:29.7837937Z HEAD is now at 80b268a RES-10: reject incomplete FB3 sections with normalized boolean flags
+2026-12-10T08:35:29.7932190Z ##[endgroup]
+2026-12-10T08:35:29.8255330Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-10T08:35:29.8459243Z 80b268a4336274335f5e22afb2ff5d3199f79c51
+2026-12-10T08:35:29.8486458Z ##[group]Removing auth
+2026-12-10T08:35:29.8486721Z Removing SSH command configuration
+2026-12-10T08:35:29.8492442Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:35:29.8706915Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:35:30.2583368Z Removing HTTP extra header
+2026-12-10T08:35:30.2589321Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:35:30.2819931Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:35:30.7130507Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:35:30.7137187Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:35:30.7365136Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:35:30.7365771Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:35:30.7366018Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:35:30.7366230Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:35:30.7398974Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:35:30.7698838Z D:\a\_temp\git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:30.7771356Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-9f9cf86b\-3f5f\-4c48\-a46c\-73de4b80e0c9\.config
+2026-12-10T08:35:30.8166752Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:35:30.8378791Z D:\a\_temp\git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:30.8407507Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-9f9cf86b\-3f5f\-4c48\-a46c\-73de4b80e0c9\.config
+2026-12-10T08:35:30.8647546Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:35:30.8852322Z /github/runner_temp/git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:30.8879965Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9f9cf86b\-3f5f\-4c48\-a46c\-73de4b80e0c9\.config
+2026-12-10T08:35:30.9105835Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:35:30.9298957Z /github/runner_temp/git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config
+2026-12-10T08:35:30.9324473Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9f9cf86b\-3f5f\-4c48\-a46c\-73de4b80e0c9\.config
+2026-12-10T08:35:30.9549188Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:35:31.3559780Z Removing credentials config 'D:\a\_temp\git-credentials-9f9cf86b-3f5f-4c48-a46c-73de4b80e0c9.config'
+2026-12-10T08:35:31.3569560Z ##[endgroup]
+2026-12-10T08:35:31.3827869Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T08:35:31.3828153Z with:
+2026-12-10T08:35:31.3828284Z   python-version: 3.11
+2026-12-10T08:35:31.3828416Z   check-latest: false
+2026-12-10T08:35:31.3830019Z   token: ***
+2026-12-10T08:35:31.3830213Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T08:35:31.3830445Z   update-environment: true
+2026-12-10T08:35:31.3830591Z   allow-prereleases: false
+2026-12-10T08:35:31.3830729Z   freethreaded: false
+2026-12-10T08:35:31.3830868Z env:
+2026-12-10T08:35:31.3830978Z   PYTHONPATH: src
+2026-12-10T08:35:31.3831099Z   PYTHONUTF8: 1
+2026-12-10T08:35:31.3831221Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:35:31.3831358Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:35:31.3831508Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:35:31.3831669Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:35:31.3831814Z ##[endgroup]
+2026-12-10T08:35:31.4897955Z ##[group]Installed versions
+2026-12-10T08:35:31.5052094Z Successfully set up CPython (3.11.9)
+2026-12-10T08:35:31.5052650Z ##[endgroup]
+2026-12-10T08:35:31.5263465Z ##[group]Run set -euo pipefail
+2026-12-10T08:35:31.5263699Z [36;1mset -euo pipefail[0m
+2026-12-10T08:35:31.5263875Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-10T08:35:31.5264064Z [36;1mmkdir fb3-boolean-results[0m
+2026-12-10T08:35:31.5264271Z [36;1mgit rev-parse HEAD > fb3-boolean-results/source-commit.txt[0m
+2026-12-10T08:35:31.5264543Z [36;1mgit rev-parse 'HEAD^{tree}' > fb3-boolean-results/source-tree.txt[0m
+2026-12-10T08:35:31.5264869Z [36;1mpython -B -m pip install 'pytest==9.0.2' 'defusedxml==0.7.1' 'openpyxl==3.1.5'[0m
+2026-12-10T08:35:31.5265118Z [36;1mpython -B -m pip check[0m
+2026-12-10T08:35:31.5265344Z [36;1mpython -B -m pip list --format=json > fb3-boolean-results/dependencies.json[0m
+2026-12-10T08:35:31.5331731Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:35:31.5331965Z env:
+2026-12-10T08:35:31.5332078Z   PYTHONPATH: src
+2026-12-10T08:35:31.5332205Z   PYTHONUTF8: 1
+2026-12-10T08:35:31.5332363Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:35:31.5332502Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:35:31.5332656Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:35:31.5332815Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:35:31.5333005Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:31.5333271Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:35:31.5333676Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:31.5333914Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:31.5334148Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:31.5334335Z ##[endgroup]
+2026-12-10T08:35:35.6986731Z Collecting pytest==9.0.2
+2026-12-10T08:35:35.8442322Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-10T08:35:35.8869621Z Collecting defusedxml==0.7.1
+2026-12-10T08:35:35.8961327Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-10T08:35:35.9548583Z Collecting openpyxl==3.1.5
+2026-12-10T08:35:35.9644702Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-10T08:35:36.0030247Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-10T08:35:36.0112699Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-10T08:35:36.0508792Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-10T08:35:36.0583986Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-10T08:35:36.0971326Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-10T08:35:36.1048955Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-10T08:35:36.1395218Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-10T08:35:36.1474974Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-10T08:35:36.1870986Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-10T08:35:36.1958159Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-10T08:35:36.2326325Z Collecting et-xmlfile (from openpyxl==3.1.5)
+2026-12-10T08:35:36.2403280Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-10T08:35:36.2621351Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-10T08:35:36.3242522Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:35:36.3468848Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-10T08:35:36.3842411Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T08:35:36.4081249Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:35:36.4291327Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T08:35:36.4474278Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T08:35:36.4768721Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-10T08:35:36.5591377Z    ---------------------------------------- 1.3/1.3 MB 15.7 MB/s  0:00:00
+2026-12-10T08:35:36.5674083Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-10T08:35:36.7859615Z Installing collected packages: pygments, pluggy, packaging, iniconfig, et-xmlfile, defusedxml, colorama, pytest, openpyxl
+2026-12-10T08:35:39.1410109Z 
+2026-12-10T08:35:39.1419093Z Successfully installed colorama-0.4.6 defusedxml-0.7.1 et-xmlfile-2.0.0 iniconfig-2.3.1 openpyxl-3.1.5 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-10T08:35:39.3701180Z No broken requirements found.
+2026-12-10T08:35:39.5629821Z ##[group]Run set -euo pipefail
+2026-12-10T08:35:39.5630068Z [36;1mset -euo pipefail[0m
+2026-12-10T08:35:39.5630386Z [36;1mpython -B scripts/ci_check.py --jobs 1 tests/extract/test_document_formats_xml.py 2>&1 | tee fb3-boolean-results/source-tests.txt[0m
+2026-12-10T08:35:39.5630714Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-10T08:35:39.5639082Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:35:39.5639297Z env:
+2026-12-10T08:35:39.5639405Z   PYTHONPATH: src
+2026-12-10T08:35:39.5639518Z   PYTHONUTF8: 1
+2026-12-10T08:35:39.5639635Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:35:39.5639764Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:35:39.5639910Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:35:39.5640062Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:35:39.5640246Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:39.5640537Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:35:39.5640940Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:39.5641168Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:39.5641389Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:39.5641564Z ##[endgroup]
+2026-12-10T08:35:39.6984983Z RUN: required suite: tests/extract/test_document_formats_xml.py
+2026-12-10T08:35:40.6843251Z ============================= test session starts =============================
+2026-12-10T08:35:40.6843676Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-10T08:35:40.6844107Z cachedir: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rpsq27m7\pytest-cache
+2026-12-10T08:35:40.6844487Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:35:40.6844788Z configfile: pyproject.toml
+2026-12-10T08:35:40.6845021Z collecting ... collected 139 items
+2026-12-10T08:35:40.6845189Z 
+2026-12-10T08:35:40.6845592Z tests/extract/test_document_formats_xml.py::test_inert_office_converter_containers_preserve_all_surrounding_reading_text PASSED [  0%]
+2026-12-10T08:35:40.6846436Z tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[populated-form] PASSED [  1%]
+2026-12-10T08:35:40.6847311Z tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[foreign-form-setting] PASSED [  2%]
+2026-12-10T08:35:40.6848517Z tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[form-text] PASSED [  2%]
+2026-12-10T08:35:40.6849520Z tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[geometry-text-node] PASSED [  3%]
+2026-12-10T08:35:40.6850614Z tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[equation-text] PASSED [  4%]
+2026-12-10T08:35:40.6851551Z tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[nested-handle] PASSED [  5%]
+2026-12-10T08:35:40.6852452Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.odt-<lambda>-expected0] PASSED [  5%]
+2026-12-10T08:35:40.6853329Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.odp-<lambda>-expected1] PASSED [  6%]
+2026-12-10T08:35:40.6854208Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.ods-<lambda>-expected2] PASSED [  7%]
+2026-12-10T08:35:40.6855168Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.pptx-<lambda>-expected3] PASSED [  7%]
+2026-12-10T08:35:40.6874953Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.xlsx-<lambda>-expected4] PASSED [  8%]
+2026-12-10T08:35:40.6875848Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.fb2-fb2-expected5] PASSED [  9%]
+2026-12-10T08:35:40.6876665Z tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.fb3-fb3-expected6] PASSED [ 10%]
+2026-12-10T08:35:40.6877320Z tests/extract/test_document_formats_xml.py::test_fb2_preserves_decomposed_unicode_and_includes_authored_note_body PASSED [ 10%]
+2026-12-10T08:35:40.6877881Z tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb2-<section>VISIBLE PREFIX<p>SAFE LITERAL</p></section>] PASSED [ 11%]
+2026-12-10T08:35:40.6878507Z tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb2-<section><p>SAFE LITERAL</p>VISIBLE TAIL</section>] PASSED [ 12%]
+2026-12-10T08:35:40.6879303Z tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb3-<section>VISIBLE PREFIX<p>SAFE LITERAL</p></section>] PASSED [ 12%]
+2026-12-10T08:35:40.6879907Z tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb3-<section><p>SAFE LITERAL</p>VISIBLE TAIL</section>] PASSED [ 13%]
+2026-12-10T08:35:40.6880435Z tests/extract/test_document_formats_xml.py::test_fb3_does_not_promote_paper_page_metadata_or_image_alt_to_quote_text PASSED [ 14%]
+2026-12-10T08:35:40.6880923Z tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel0] PASSED [ 15%]
+2026-12-10T08:35:40.6881444Z tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel1] PASSED [ 15%]
+2026-12-10T08:35:40.6881959Z tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel2] PASSED [ 16%]
+2026-12-10T08:35:40.6882469Z tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel3] PASSED [ 17%]
+2026-12-10T08:35:40.6882963Z tests/extract/test_document_formats_xml.py::test_fb3_unknown_or_clipped_content_fails_closed[<section><clipped/></section>] PASSED [ 17%]
+2026-12-10T08:35:40.6883495Z tests/extract/test_document_formats_xml.py::test_fb3_unknown_or_clipped_content_fails_closed[<section><p>Before<unknown>lost</unknown>after</p></section>] PASSED [ 18%]
+2026-12-10T08:35:40.6884037Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[False-true] PASSED [ 19%]
+2026-12-10T08:35:40.6884533Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[False-1] PASSED [ 20%]
+2026-12-10T08:35:40.6885026Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[False- true ] PASSED [ 20%]
+2026-12-10T08:35:40.6885829Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[False- 1 ] PASSED [ 21%]
+2026-12-10T08:35:40.6886635Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[False-&#x9;true&#xA;] PASSED [ 22%]
+2026-12-10T08:35:40.6887504Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[False-&#xD;1&#x20;] PASSED [ 23%]
+2026-12-10T08:35:40.6888356Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[True-true] PASSED [ 23%]
+2026-12-10T08:35:40.6889914Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[True-1] PASSED [ 24%]
+2026-12-10T08:35:40.6890729Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[True- true ] PASSED [ 25%]
+2026-12-10T08:35:40.6891532Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[True- 1 ] PASSED [ 25%]
+2026-12-10T08:35:40.6892355Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[True-&#x9;true&#xA;] PASSED [ 26%]
+2026-12-10T08:35:40.6893233Z tests/extract/test_document_formats_xml.py::test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text[True-&#xD;1&#x20;] PASSED [ 27%]
+2026-12-10T08:35:40.6894014Z tests/extract/test_document_formats_xml.py::test_fb3_false_clipped_boolean_retains_exact_literal_source[false] PASSED [ 28%]
+2026-12-10T08:35:40.6894732Z tests/extract/test_document_formats_xml.py::test_fb3_false_clipped_boolean_retains_exact_literal_source[0] PASSED [ 28%]
+2026-12-10T08:35:40.6895765Z tests/extract/test_document_formats_xml.py::test_fb3_false_clipped_boolean_retains_exact_literal_source[ false ] PASSED [ 29%]
+2026-12-10T08:35:40.6896204Z tests/extract/test_document_formats_xml.py::test_fb3_false_clipped_boolean_retains_exact_literal_source[&#x9;0&#xA;] PASSED [ 30%]
+2026-12-10T08:35:40.6896775Z tests/extract/test_document_formats_xml.py::test_odf_preserves_cell_repeats_and_logical_coordinates PASSED [ 30%]
+2026-12-10T08:35:40.6897400Z tests/extract/test_document_formats_xml.py::test_empty_spreadsheet_repeats_are_not_expanded_to_records PASSED [ 31%]
+2026-12-10T08:35:40.6898028Z tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[9999999999999999999999999] PASSED [ 32%]
+2026-12-10T08:35:40.6898450Z tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[0] PASSED [ 33%]
+2026-12-10T08:35:40.6898846Z tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[-2] PASSED [ 33%]
+2026-12-10T08:35:40.6899222Z tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[1.5] PASSED [ 34%]
+2026-12-10T08:35:40.6899599Z tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[10001] PASSED [ 35%]
+2026-12-10T08:35:40.6899987Z tests/extract/test_document_formats_xml.py::test_odf_formula_and_hidden_rows_are_explicit_omissions PASSED [ 35%]
+2026-12-10T08:35:40.6900399Z tests/extract/test_document_formats_xml.py::test_odf_matrix_formula_dependents_never_become_literal_source_cells PASSED [ 36%]
+2026-12-10T08:35:40.6900809Z tests/extract/test_document_formats_xml.py::test_hidden_odf_column_group_cannot_expose_hidden_cells PASSED [ 37%]
+2026-12-10T08:35:40.6901395Z tests/extract/test_document_formats_xml.py::test_odf_foreign_or_raw_body_text_cannot_be_silently_dropped[<text:p>SAFE LITERAL</text:p><alien:section xmlns:alien="urn:unknown">VISIBLE BUT DROPPED</alien:section>] PASSED [ 38%]
+2026-12-10T08:35:40.6902139Z tests/extract/test_document_formats_xml.py::test_odf_foreign_or_raw_body_text_cannot_be_silently_dropped[<text:section>VISIBLE PREFIX<text:p>SAFE LITERAL</text:p></text:section>] PASSED [ 38%]
+2026-12-10T08:35:40.6902788Z tests/extract/test_document_formats_xml.py::test_odf_foreign_or_raw_body_text_cannot_be_silently_dropped[<text:section><text:p>SAFE LITERAL</text:p>VISIBLE TAIL</text:section>] PASSED [ 39%]
+2026-12-10T08:35:40.6903336Z tests/extract/test_document_formats_xml.py::test_hidden_odf_group_cannot_shift_following_logical_row_numbers[1-False] PASSED [ 40%]
+2026-12-10T08:35:40.6903791Z tests/extract/test_document_formats_xml.py::test_hidden_odf_group_cannot_shift_following_logical_row_numbers[3-False] PASSED [ 41%]
+2026-12-10T08:35:40.6904238Z tests/extract/test_document_formats_xml.py::test_hidden_odf_group_cannot_shift_following_logical_row_numbers[3-True] PASSED [ 41%]
+2026-12-10T08:35:40.6904754Z tests/extract/test_document_formats_xml.py::test_supported_hidden_rows_still_advance_repeated_row_coordinates PASSED [ 42%]
+2026-12-10T08:35:40.6905269Z tests/extract/test_document_formats_xml.py::test_inherited_table_visibility_never_exposes_hidden_cell_text[named] PASSED [ 43%]
+2026-12-10T08:35:40.6905716Z tests/extract/test_document_formats_xml.py::test_inherited_table_visibility_never_exposes_hidden_cell_text[automatic] PASSED [ 43%]
+2026-12-10T08:35:40.6906304Z tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:p>Before<text:hidden-text>hidden</text:hidden-text>after</text:p>] PASSED [ 44%]
+2026-12-10T08:35:40.6907043Z tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:p>Before<text:conditional-text>conditional</text:conditional-text>after</text:p>] PASSED [ 45%]
+2026-12-10T08:35:40.6908039Z tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:tracked-changes/><text:p>Visible</text:p>] PASSED [ 46%]
+2026-12-10T08:35:40.6909204Z tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:p>Before<text:page-number>999</text:page-number>after</text:p>] PASSED [ 46%]
+2026-12-10T08:35:40.6910078Z tests/extract/test_document_formats_xml.py::test_odf_style_hidden_text_is_not_silently_imported PASSED [ 47%]
+2026-12-10T08:35:40.6910735Z tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[s] PASSED [ 48%]
+2026-12-10T08:35:40.6911431Z tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[tab] PASSED [ 48%]
+2026-12-10T08:35:40.6912145Z tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[line-break] PASSED [ 49%]
+2026-12-10T08:35:40.6912837Z tests/extract/test_document_formats_xml.py::test_odf_encryption_and_active_scripts_are_rejected PASSED [ 50%]
+2026-12-10T08:35:40.6913514Z tests/extract/test_document_formats_xml.py::test_pptx_hidden_slides_are_omitted_and_stored_slide_order_retained PASSED [ 51%]
+2026-12-10T08:35:40.6914158Z tests/extract/test_document_formats_xml.py::test_pptx_field_and_hidden_shape_rejected PASSED [ 51%]
+2026-12-10T08:35:40.6914742Z tests/extract/test_document_formats_xml.py::test_pptx_text_value_nested_source_fails_closed PASSED [ 52%]
+2026-12-10T08:35:40.6915346Z tests/extract/test_document_formats_xml.py::test_pptx_external_primary_slide_is_not_loaded PASSED [ 53%]
+2026-12-10T08:35:40.6915957Z tests/extract/test_document_formats_xml.py::test_xlsx_real_openpyxl_document_and_literal_unicode PASSED [ 53%]
+2026-12-10T08:35:40.6916614Z tests/extract/test_document_formats_xml.py::test_xlsx_shared_strings_rich_text_and_formula_cache_omissions PASSED [ 54%]
+2026-12-10T08:35:40.6917389Z tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[t="array" ref="A1:B1"] PASSED [ 55%]
+2026-12-10T08:35:40.6918016Z tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[t="shared" ref="A1:B1"] PASSED [ 56%]
+2026-12-10T08:35:40.6918549Z tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[t="dataTable" ref="A1:B1"] PASSED [ 56%]
+2026-12-10T08:35:40.6919068Z tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[ref="A1:B1"] PASSED [ 57%]
+2026-12-10T08:35:40.6919677Z tests/extract/test_document_formats_xml.py::test_xlsx_text_and_value_elements_cannot_silently_drop_nested_source[<c r="A1" t="inlineStr"><is><t>Visible<unexpected>Lost</unexpected>tail</t></is></c>] PASSED [ 58%]
+2026-12-10T08:35:40.6920836Z tests/extract/test_document_formats_xml.py::test_xlsx_text_and_value_elements_cannot_silently_drop_nested_source[<c r="A1" t="str"><v>Visible<unexpected>Lost</unexpected>tail</v></c>] PASSED [ 58%]
+2026-12-10T08:35:40.6921892Z tests/extract/test_document_formats_xml.py::test_xlsx_text_and_value_elements_cannot_silently_drop_nested_source[<c r="A1" t="inlineStr"><is><r><t>Visible<unexpected>Lost</unexpected>tail</t></r></is></c>] PASSED [ 59%]
+2026-12-10T08:35:40.6922703Z tests/extract/test_document_formats_xml.py::test_xlsx_hidden_rows_columns_omitted_without_large_range_expansion PASSED [ 60%]
+2026-12-10T08:35:40.6923185Z tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="XFE1"><v>outside</v></c>] PASSED [ 61%]
+2026-12-10T08:35:40.6923699Z tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="A0"><v>outside</v></c>] PASSED [ 61%]
+2026-12-10T08:35:40.6924240Z tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="A1" t="s"><v>9999999999999999999999999</v></c>] PASSED [ 62%]
+2026-12-10T08:35:40.6924880Z tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="B1"><v>one</v></c><c r="A1"><v>two</v></c>] PASSED [ 63%]
+2026-12-10T08:35:40.6925430Z tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="A1"><v>one</v></c><c r="A1"><v>two</v></c>] PASSED [ 64%]
+2026-12-10T08:35:40.6925897Z tests/extract/test_document_formats_xml.py::test_xlsx_custom_hidden_format_does_not_leak_values PASSED [ 64%]
+2026-12-10T08:35:40.6926305Z tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.odt-<lambda>] PASSED [ 65%]
+2026-12-10T08:35:40.6926746Z tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.pptx-<lambda>] PASSED [ 66%]
+2026-12-10T08:35:40.6927183Z tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.xlsx-<lambda>] PASSED [ 66%]
+2026-12-10T08:35:40.6927614Z tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.fb3-fb3] PASSED [ 67%]
+2026-12-10T08:35:40.6928038Z tests/extract/test_document_formats_xml.py::test_dtd_entity_is_rejected_without_private_payload_in_error[utf-8] PASSED [ 68%]
+2026-12-10T08:35:40.6928475Z tests/extract/test_document_formats_xml.py::test_dtd_entity_is_rejected_without_private_payload_in_error[utf-16] PASSED [ 69%]
+2026-12-10T08:35:40.6928861Z tests/extract/test_document_formats_xml.py::test_xml_depth_is_bounded_during_parse PASSED [ 69%]
+2026-12-10T08:35:40.6929222Z tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget0] PASSED [ 70%]
+2026-12-10T08:35:40.6929608Z tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget1] PASSED [ 71%]
+2026-12-10T08:35:40.6929989Z tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget2] PASSED [ 71%]
+2026-12-10T08:35:40.6930375Z tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget3] PASSED [ 72%]
+2026-12-10T08:35:40.6930755Z tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget4] PASSED [ 73%]
+2026-12-10T08:35:40.6931161Z tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[None] PASSED [ 74%]
+2026-12-10T08:35:40.6931709Z tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[suffix1] PASSED [ 74%]
+2026-12-10T08:35:40.6932136Z tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[suffix2] PASSED [ 75%]
+2026-12-10T08:35:40.6932555Z tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[12] PASSED [ 76%]
+2026-12-10T08:35:40.6933465Z tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[.zip] PASSED [ 76%]
+2026-12-10T08:35:40.6933891Z tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[.docm] PASSED [ 77%]
+2026-12-10T08:35:40.6934296Z tests/extract/test_document_formats_xml.py::test_cancellation_inside_real_xml_parse_and_retry PASSED [ 78%]
+2026-12-10T08:35:40.6934691Z tests/extract/test_document_formats_xml.py::test_deadline_inside_real_parse_uses_shared_absolute_budget PASSED [ 79%]
+2026-12-10T08:35:40.6935118Z tests/extract/test_document_formats_xml.py::test_record_limit_and_empty_visible_content_rejected PASSED [ 79%]
+2026-12-10T08:35:40.6935807Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header] PASSED [ 80%]
+2026-12-10T08:35:40.6936588Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header-left] PASSED [ 81%]
+2026-12-10T08:35:40.6937384Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header-first] PASSED [ 82%]
+2026-12-10T08:35:40.6938288Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-footer] PASSED [ 82%]
+2026-12-10T08:35:40.6939103Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-footer-left] PASSED [ 83%]
+2026-12-10T08:35:40.6939903Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-footer-first] PASSED [ 84%]
+2026-12-10T08:35:40.6940692Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-header] PASSED [ 84%]
+2026-12-10T08:35:40.6941497Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-header-left] PASSED [ 85%]
+2026-12-10T08:35:40.6942326Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-header-first] PASSED [ 86%]
+2026-12-10T08:35:40.6943146Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-footer] PASSED [ 87%]
+2026-12-10T08:35:40.6943923Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-footer-left] PASSED [ 87%]
+2026-12-10T08:35:40.6944529Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-footer-first] PASSED [ 88%]
+2026-12-10T08:35:40.6945007Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header] PASSED [ 89%]
+2026-12-10T08:35:40.6945480Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header-left] PASSED [ 89%]
+2026-12-10T08:35:40.6945972Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header-first] PASSED [ 90%]
+2026-12-10T08:35:40.6946450Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-footer] PASSED [ 91%]
+2026-12-10T08:35:40.6946931Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-footer-left] PASSED [ 92%]
+2026-12-10T08:35:40.6947417Z tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-footer-first] PASSED [ 92%]
+2026-12-10T08:35:40.6947953Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:text-properties style:display="false"/>] PASSED [ 93%]
+2026-12-10T08:35:40.6948648Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:header-left text:display="none" style:display="false"/>] PASSED [ 94%]
+2026-12-10T08:35:40.6949324Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer fo:visibility="hidden" style:display="false"/>] PASSED [ 94%]
+2026-12-10T08:35:40.6950023Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:header style:display="false"><text:span text:display="none">hidden</text:span></style:header>] PASSED [ 95%]
+2026-12-10T08:35:40.6950774Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:header style:display="false"><text:hidden-text>hidden</text:hidden-text></style:header>] PASSED [ 96%]
+2026-12-10T08:35:40.6951688Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer style:display="false"><text:script/></style:footer>] PASSED [ 97%]
+2026-12-10T08:35:40.6952908Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer style:display="false"><office:scripts><text:p>active</text:p></office:scripts></style:footer>] PASSED [ 97%]
+2026-12-10T08:35:40.6954365Z tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer style:display="false"><style:header style:display="false"/></style:footer>] PASSED [ 98%]
+2026-12-10T08:35:40.6955540Z tests/extract/test_document_formats_xml.py::test_res10_display_flag_is_not_accepted_outside_master_page_scope[office:document-content-style:master-page] PASSED [ 99%]
+2026-12-10T08:35:40.6956522Z tests/extract/test_document_formats_xml.py::test_res10_display_flag_is_not_accepted_outside_master_page_scope[office:document-styles-style:style] PASSED [100%]
+2026-12-10T08:35:40.6957065Z 
+2026-12-10T08:35:40.6957293Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rpsq27m7\junit.xml -
+2026-12-10T08:35:40.6957732Z ============================= slowest 5 durations =============================
+2026-12-10T08:35:40.6958247Z 0.09s call     tests/extract/test_document_formats_xml.py::test_xlsx_real_openpyxl_document_and_literal_unicode
+2026-12-10T08:35:40.6958977Z 0.00s call     tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header]
+2026-12-10T08:35:40.6959772Z 0.00s call     tests/extract/test_document_formats_xml.py::test_inert_office_converter_containers_preserve_all_surrounding_reading_text
+2026-12-10T08:35:40.6960373Z 0.00s call     tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header-left]
+2026-12-10T08:35:40.6961057Z 0.00s setup    tests/extract/test_document_formats_xml.py::test_xlsx_real_openpyxl_document_and_literal_unicode
+2026-12-10T08:35:40.6961535Z ============================= 139 passed in 0.65s =============================
+2026-12-10T08:35:40.6962058Z PASS: tests/extract/test_document_formats_xml.py: junit_passed=139, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99
+2026-12-10T08:35:40.6962571Z Required suites complete: 1; passed=1; failed=0
+2026-12-10T08:35:40.7859600Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:35:40.7859880Z with:
+2026-12-10T08:35:40.7860086Z   name: res10-fb3-boolean-windows-2022-80b268a4336274335f5e22afb2ff5d3199f79c51
+2026-12-10T08:35:40.7860332Z   path: carr-library/fb3-boolean-results/
+2026-12-10T08:35:40.7860495Z   if-no-files-found: error
+2026-12-10T08:35:40.7860632Z   retention-days: 14
+2026-12-10T08:35:40.7860761Z   compression-level: 6
+2026-12-10T08:35:40.7860886Z   overwrite: false
+2026-12-10T08:35:40.7861015Z   include-hidden-files: false
+2026-12-10T08:35:40.7861147Z   archive: true
+2026-12-10T08:35:40.7861258Z env:
+2026-12-10T08:35:40.7861364Z   PYTHONPATH: src
+2026-12-10T08:35:40.7861478Z   PYTHONUTF8: 1
+2026-12-10T08:35:40.7861592Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:35:40.7861741Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:35:40.7861888Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:35:40.7862043Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:35:40.7862259Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:40.7862516Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:35:40.7862765Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:40.7862996Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:40.7863218Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:35:40.7863396Z ##[endgroup]
+2026-12-10T08:35:40.9053614Z With the provided path, there will be 4 files uploaded
+2026-12-10T08:35:40.9056919Z Artifact name is valid!
+2026-12-10T08:35:40.9057775Z Root directory input is valid!
+2026-12-10T08:35:41.1014645Z Uploading artifact: res10-fb3-boolean-windows-2022-80b268a4336274335f5e22afb2ff5d3199f79c51.zip
+2026-12-10T08:35:41.1039041Z Beginning upload of artifact content to blob storage
+2026-12-10T08:35:41.1608366Z Uploaded bytes 3920
+2026-12-10T08:35:41.1710866Z Finished uploading artifact content to blob storage!
+2026-12-10T08:35:41.1711717Z SHA256 digest of uploaded artifact is e3bfefb274993a12a104ec27977ae536e455f960991ca2b20c22cde0be72ff0d
+2026-12-10T08:35:41.1712185Z Finalizing artifact upload
+2026-12-10T08:35:41.5405080Z Artifact res10-fb3-boolean-windows-2022-80b268a4336274335f5e22afb2ff5d3199f79c51 successfully finalized. Artifact ID 16383901274
+2026-12-10T08:35:41.5405743Z Artifact res10-fb3-boolean-windows-2022-80b268a4336274335f5e22afb2ff5d3199f79c51 has been successfully uploaded! Final size is 3920 bytes. Artifact ID is 16383901274
+2026-12-10T08:35:41.5411014Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504420491/artifacts/16383901274
+2026-12-10T08:35:41.5650174Z Post job cleanup.
+2026-12-10T08:35:41.6806915Z Post job cleanup.
+2026-12-10T08:35:41.8037159Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T08:35:41.8287413Z git version 2.56.1.windows.1
+2026-12-10T08:35:41.8325219Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\5c911a55-c22a-431c-aa52-c92f32a87a4d\.gitconfig'
+2026-12-10T08:35:41.8340147Z Temporarily overriding HOME='D:\a\_temp\5c911a55-c22a-431c-aa52-c92f32a87a4d' before making global git config changes
+2026-12-10T08:35:41.8340711Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:35:41.8348567Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:35:41.8574072Z Removing SSH command configuration
+2026-12-10T08:35:41.8582679Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:35:41.8810576Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:35:42.3148537Z Removing HTTP extra header
+2026-12-10T08:35:42.3156824Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:35:42.3392706Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:35:42.7539992Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:35:42.7549249Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:35:42.7775499Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:35:43.1912189Z Cleaning up orphan processes

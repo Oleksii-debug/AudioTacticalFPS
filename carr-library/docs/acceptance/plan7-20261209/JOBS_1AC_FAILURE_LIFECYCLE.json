@@ -1,0 +1,235 @@
+{
+  "schema": "jobs-1ac-native-failure-lifecycle-review/1",
+  "status": "DIAGNOSED_NOT_FIXED",
+  "actual_gate_verdict": "FAIL",
+  "candidate_sha": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+  "run_id": 48354223180,
+  "source_bindings": {
+    "native_provider_jobs_smoke.py": "0b8e54cc2ac7595420fa6e07a974f21255b6f1e1",
+    "native_api_connections_smoke.py": "03c4cb2160eaad7bb3e6c32b0f0afaffe2f67268",
+    "public_02e_api_harness_same_blob": true,
+    "public_02e_candidate": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0"
+  },
+  "locales": {
+    "en": {
+      "job_id": 148482836573,
+      "artifact_id": 16309114545,
+      "checkpoint_path": "jobs-en-initial/failure-checkpoint.json",
+      "checkpoint_sha256": "8a4280cd91ca99195fc5ef0f5334a81d44d887b579190cd98bb9e0dd2e8cb6f0",
+      "status": "FAIL",
+      "checks": 101,
+      "last_checks": [
+        "Native focus: Review and run",
+        "Actual native confirmation: Approve the complete provider plan",
+        "native confirmation belongs to the application"
+      ],
+      "failure": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 875, in step\n    predicate, label, seconds = next(scenario)\n                                ^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 844, in sequence\n    yield from scenario_factory(scenario_context)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 225, in scenario\n    yield from approve(dialog, yes=False)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 209, in approve\n    yield from c.confirmation(tr('Approve the complete provider plan'), yes)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 477, in confirmation\n    yes = native_confirmation_button(controls, affirmative=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 68, in native_confirmation_button\n    raise AssertionError(\"Native confirmation button is ambiguous, disabled, unowned or contradictory.\")\nAssertionError: Native confirmation button is ambiguous, disabled, unowned or contradictory.\n"
+      ],
+      "native_confirmation_controls": [
+        {
+          "title": "Approve the complete provider plan",
+          "hwnd": 394026,
+          "buttons": [
+            {
+              "hwnd": 524906,
+              "caption": "&Yes",
+              "class": "Button",
+              "id": 0,
+              "owned": true,
+              "visible": false,
+              "enabled": true
+            },
+            {
+              "hwnd": 263074,
+              "caption": "&No",
+              "class": "Button",
+              "id": 0,
+              "owned": true,
+              "visible": false,
+              "enabled": true
+            }
+          ]
+        }
+      ],
+      "consent_decisions": [],
+      "recorded_native_keys": 29,
+      "http_requests": null,
+      "transcript_sha256": "655d8a28ebc8de5a15fb972fa326a15fb46d511c50cc2078111e0d64e3e917fd",
+      "transcript_events": 124,
+      "last_actual_synth": {
+        "sequence": 123,
+        "kind": "synth_speech",
+        "pid": 5436,
+        "monotonic": 468.1694837,
+        "perf_counter_ns": 468169484000,
+        "text": "No   button   Alt plus   N",
+        "commands": [
+          "LangChangeCommand",
+          "CharacterModeCommand",
+          "CharacterModeCommand",
+          "IndexCommand"
+        ],
+        "synth": "espeak",
+        "focus": {
+          "name": "No",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 2592,
+          "window_handle": 263074,
+          "app_name": "python"
+        }
+      },
+      "observer_stopped": false,
+      "final_result_present": false,
+      "restored_phase_present": false,
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "windows": "Windows-10-10.0.20348-SP0",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+        "application_build": "NOT_RUN",
+        "application_installed": false,
+        "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+        "manual_nvda": "NOT_RUN"
+      },
+      "primary_log_sha256": "276b9ad8305d48c87ec70e5702650ae7eabacbdaabe2bff39d60650c4b15d73e",
+      "primary_failure_markers": [
+        "2026-12-09T16:55:16.5608236Z FAIL: Traceback (most recent call last):",
+        "2026-12-09T17:12:59.1243406Z ##[error]The action 'Complete native HYBRID plan, history, no-charge and fresh restored process with NVDA' has timed out after 18 minutes.",
+        "2026-12-09T17:13:01.7511255Z ##[error]Process completed with exit code 1."
+      ],
+      "observed_network_connections": [],
+      "controlled_transport": null,
+      "request_evidence": "No consent decision or transport/network activity is recorded before failure; the final fixture request list was not published."
+    },
+    "uk": {
+      "job_id": 148482835728,
+      "artifact_id": 16312261674,
+      "checkpoint_path": "jobs-uk-initial/failure-checkpoint.json",
+      "checkpoint_sha256": "79aef73bcd6a1cb37e5468fab4ca6883e18b1e50f320cc20fdb50398baec714f",
+      "status": "FAIL",
+      "checks": 101,
+      "last_checks": [
+        "Native focus: Переглянути й виконати",
+        "Actual native confirmation: Погодити весь план запитів",
+        "native confirmation belongs to the application"
+      ],
+      "failure": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 875, in step\n    predicate, label, seconds = next(scenario)\n                                ^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 844, in sequence\n    yield from scenario_factory(scenario_context)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 225, in scenario\n    yield from approve(dialog, yes=False)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 209, in approve\n    yield from c.confirmation(tr('Approve the complete provider plan'), yes)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 477, in confirmation\n    yes = native_confirmation_button(controls, affirmative=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 68, in native_confirmation_button\n    raise AssertionError(\"Native confirmation button is ambiguous, disabled, unowned or contradictory.\")\nAssertionError: Native confirmation button is ambiguous, disabled, unowned or contradictory.\n"
+      ],
+      "native_confirmation_controls": [
+        {
+          "title": "Погодити весь план запитів",
+          "hwnd": 263110,
+          "buttons": [
+            {
+              "hwnd": 263060,
+              "caption": "&Yes",
+              "class": "Button",
+              "id": 0,
+              "owned": true,
+              "visible": false,
+              "enabled": true
+            },
+            {
+              "hwnd": 263062,
+              "caption": "&No",
+              "class": "Button",
+              "id": 0,
+              "owned": true,
+              "visible": false,
+              "enabled": true
+            }
+          ]
+        }
+      ],
+      "consent_decisions": [],
+      "recorded_native_keys": 29,
+      "http_requests": null,
+      "transcript_sha256": "c6f02b18c15df6b00bc8e29ff25539e5bc76d2bda73dbe0af33f0348a4f586e4",
+      "transcript_events": 125,
+      "last_actual_synth": {
+        "sequence": 124,
+        "kind": "synth_speech",
+        "pid": 7656,
+        "monotonic": 1604.1334043,
+        "perf_counter_ns": 1604133404900,
+        "text": "No   button   Alt плюс   N",
+        "commands": [
+          "LangChangeCommand",
+          "CharacterModeCommand",
+          "CharacterModeCommand",
+          "IndexCommand"
+        ],
+        "synth": "espeak",
+        "focus": {
+          "name": "No",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 2652,
+          "window_handle": 263062,
+          "app_name": "python"
+        }
+      },
+      "observer_stopped": false,
+      "final_result_present": false,
+      "restored_phase_present": false,
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "windows": "Windows-10-10.0.20348-SP0",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+        "application_build": "NOT_RUN",
+        "application_installed": false,
+        "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library",
+        "manual_nvda": "NOT_RUN"
+      },
+      "primary_log_sha256": "c5ed569a5dd84ca5a07bd03230cb02d163b3332a060489d0750f6aab23bfd127",
+      "primary_failure_markers": [
+        "2026-12-09T16:55:30.6253840Z FAIL: Traceback (most recent call last):",
+        "2026-12-09T17:13:13.3724706Z ##[error]The action 'Complete native HYBRID plan, history, no-charge and fresh restored process with NVDA' has timed out after 18 minutes.",
+        "2026-12-09T17:13:16.0252752Z ##[error]Process completed with exit code 1."
+      ],
+      "observed_network_connections": [],
+      "controlled_transport": null,
+      "request_evidence": "No consent decision or transport/network activity is recorded before failure; the final fixture request list was not published."
+    }
+  },
+  "proven_findings": [
+    "The first initial HYBRID decline fails before any consent decision; no transport/network activity is recorded. Both snapshot buttons are unique, owned, enabled and ID0 but not yet visible.",
+    "Owned confirmation HWND/title is recorded before enumeration/classification, not after.",
+    "Failure checkpoint is written before cleanup, and exists in both original ZIPs.",
+    "The failed confirmation is wx.YES_NO|wx.NO_DEFAULT|wx.ICON_QUESTION without Cancel; Escape is ineffective for this wx3.2.8 native TaskDialog configuration.",
+    "The failure handler stops all wx timers, sends only Escape, schedules the outer wx event loop exit and calls EndModal only on wx.Dialog objects.",
+    "The native API harness has no independent failure-only retirement timer. Final result.json is written only after harness.run returns.",
+    "The identical API harness is also present at public02e. The qualified5-second failed_retirement_exit pattern is in the separate common native_res14_connections_smoke helper."
+  ],
+  "supported_causal_inference": "Early readiness rejection leaves the non-cancellable native Yes/No modal unresolved; Escape and outer-loop scheduling do not retire it. With all wx timers stopped and no independent failure guard, the failed harness remains until the18-minute workflow boundary. Later NVDA still focuses and speaks the same No control; neither final result nor observer-stop nor restored phase appears. There is no blocked-thread dump, so the exact native wait instruction is inferred from this source/primary chain.",
+  "not_reached": [
+    "new HYBRID NativeReadAll acceptance",
+    "restored phase"
+  ],
+  "no_new_requirements": [
+    "Retain original540s initial/360s restored and original readiness/speech budgets.",
+    "Keep strict visible/enabled/owned exact-button/default-No/actual-speech guards.",
+    "Existing owners7559587139/7559589145 own the narrow readiness and failed-retirement correction; reviewer made no patch."
+  ],
+  "reuse_recommendation": "Use the already qualified independent5-second failure-only receipt/exit guard from native_res14_connections_smoke, armed before risky cleanup until final failed receipt publication. Any negative native dismissal must freshly prove exact same owned dialog and exact No control/focus; never blind Enter or Yes. Preserve the original checkpoint and explicit failed/unfinished cleanup outcomes.",
+  "primary_sources": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48354223180",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1ac4055c87bb674524de4059a7c0649feacbb72c/carr-library/tests/ui/native_api_connections_smoke.py",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1ac4055c87bb674524de4059a7c0649feacbb72c/carr-library/src/carr_library/ui/provider_jobs_dialog.py",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/02e3e830cd7efaa2677f0e7910cf9d400432ccb0/carr-library/tests/ui/native_res14_connections_smoke.py",
+    "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/msgdlg.cpp",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-messagebox"
+  ],
+  "wx_328_msgdlg_git_blob": "77cf072ada3389858ca61876a1e879501f30fcad",
+  "remote_writes": false,
+  "source_or_native_tests_run": false,
+  "owner_worktrees_modified": false
+}

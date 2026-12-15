@@ -226,27 +226,6 @@ def test_sealed_cpu_worker_uses_its_own_contract_for_the_shared_native_basename(
         assert stream.readframes(2) == b'\x00\x20\x00\xe0'
 
 
-@pytest.mark.parametrize('slots,before,after,expected,error', [
-    ('1', (10, 15), (2, 15), [2], None),
-    ('2', (8, 15), (8, 15), [], 'requested CPU budget'),
-    ('1', (2, 1), (2, 1), [], 'requested CPU budget'),
-    ('1', (10, 15), None, [2], 'verify the applied worker CPU budget'),
-    ('1', (10, 15), (8, 15), [2], 'verify the applied worker CPU budget'),
-    ('1', (10, 15), (2, 1), [2], 'verify the applied worker CPU budget'),
-], ids=['one-sparse', 'undersubscribed', 'invalid-system', 'readback-fails',
-        'readback-changed', 'readback-invalid-system'])
-def test_portable_cpu_worker_retains_verified_affinity_budget(
-        monkeypatch, slots, before, after, expected, error):
-    # Execute this worker's real Windows affinity block using the same finite
-    # API fixture as the toolkit worker. This is portable simulation, not a
-    # claim that native Windows inference has run.
-    from tests.audio import test_omnivoice_worker_admission as admission
-
-    monkeypatch.setattr(admission, '_WORKER', omni._PORTABLE_CPU_WORKER)
-    admission.test_windows_worker_cpu_affinity_contract(
-        monkeypatch, 'CPU', slots, before, after, True, expected, error)
-
-
 @pytest.fixture
 def enrolled(runtime, tmp_path, monkeypatch):
     root, _, _ = runtime
@@ -292,7 +271,7 @@ def test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry(enro
         root / omni._MODELS, root / cpu.NATIVE, 'CPU', 'uk', '1']
     assert arguments['data'] == 'Локальний голос.'.encode('utf-8')
     assert arguments['timeout'] == 600
-    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-3'
+    assert registry.cache_identity(voice)['adapter'] == 'kx47-omnivoice-cpu-avx2-5'
     assert len([item for item in calls if item[0][6] == cpu._CPU_PROBE]) == 2
 
 
@@ -351,8 +330,8 @@ def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enroll
         maximum = max(maximum, active)
         try:
             if worker_finished:
-                # The final real registry admission must retain both the original
-                # PCM and its adjusted result while it rechecks every runtime file.
+                # Registry admission and every final publisher admission must
+                # retain both original PCM and its adjusted result.
                 assert {path.name for path in output_readers} == {'speech.wav', 'gain.wav'}
                 assert all(not stream.closed for stream in output_readers.values())
                 final_admissions.append('complete runtime rechecked with outputs held')
@@ -389,7 +368,9 @@ def test_full_runtime_revalidation_is_sequential_and_keeps_output_readers(enroll
     registry.synthesize('The same registered CPU voice.', output,
                         voice='local-' + profile.id + ':voice', language='en', volume=0.5)
     assert output.is_file() and maximum == 1 and active == 0 and not output_readers
-    assert final_admissions == ['complete runtime rechecked with outputs held']
+    # Registry re-admission, explicit publisher preflight, and both actual
+    # publisher callbacks (before and after its writable flush).
+    assert final_admissions == ['complete runtime rechecked with outputs held'] * 4
     assert len([call for call in calls if call[0][6] == omni._PORTABLE_CPU_WORKER]) == 1
     with wave.open(str(output), 'rb') as stream:
         assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (24000, 24000, 1)
@@ -415,3 +396,23 @@ def test_registration_disabled_after_worker_still_refuses_output_publication(enr
     assert not output.exists()
     assert not EngineProfileStore(library).snapshot().profile(profile.id).enabled
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('slots,before,after,expected,error', [
+    ('1', (10, 15), (2, 15), [2], None),
+    ('2', (8, 15), (8, 15), [], 'requested CPU budget'),
+    ('1', (2, 1), (2, 1), [], 'requested CPU budget'),
+    ('1', (10, 15), None, [2], 'verify the applied worker CPU budget'),
+    ('1', (10, 15), (8, 15), [2], 'verify the applied worker CPU budget'),
+    ('1', (10, 15), (2, 1), [2], 'verify the applied worker CPU budget'),
+], ids=['one-sparse', 'undersubscribed', 'invalid-system', 'readback-fails',
+        'readback-changed', 'readback-invalid-system'])
+def test_portable_cpu_worker_retains_verified_affinity_budget(
+        monkeypatch, slots, before, after, expected, error):
+    # Execute this worker's real Windows affinity block using the same finite
+    # API fixture as the toolkit worker. This is portable simulation, not a
+    # claim that native Windows inference has run.
+    from tests.audio import test_omnivoice_worker_admission as admission
+
+    admission.test_windows_worker_cpu_affinity_contract(
+        monkeypatch, omni._PORTABLE_CPU_WORKER, 'CPU', slots, before, after, True, expected, error)

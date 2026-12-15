@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import threading
 import time
 from types import SimpleNamespace
@@ -66,6 +67,79 @@ def test_device_cannot_inject_another_stream_or_external_source(identity):
 def test_capture_limits_are_validated_before_opening_any_device(options):
     with pytest.raises(ValueError):
         RecordingOptions(**options)
+
+
+def test_directshow_first_open_worker_exit_is_typed_without_child_diagnostics(capture, monkeypatch):
+    from carr_library.audio import capture_process
+
+    def fail(command, **kwargs):
+        return capture_process.run_process([sys.executable, '-I', '-B', '-c',
+            "import sys; print('private-input-path', file=sys.stderr); sys.exit(22)"], **kwargs)
+
+    monkeypatch.setattr(recording, 'run_process', fail)
+    notices = []
+    with pytest.raises(AudioError) as caught:
+        capture.service.capture(capture.device.id, title='Failed opening',
+                                options=capture.options, state_changed=notices.append)
+    assert str(caught.value) == 'Local audio worker failed (exit 22).'
+    assert [n.state for n in notices] == ['opening']
+    assert not list(capture.service.root.glob('*.wav'))
+    assert not list(capture.service.root.glob('.pending-recording-*'))
+    assert type(caught.value) is not AudioError
+    assert isinstance(caught.value, recording.DirectShowStartError)
+
+
+@pytest.mark.parametrize('case', ('opening', 'zero-byte-file', 'silent-stop', 'progress',
+                                  'buffered-bytes', 'resume', 'stop-request', 'pause-request',
+                                  'same-message', 'unavailable-stage'))
+def test_directshow_start_error_is_limited_to_the_first_unobserved_input(capture, monkeypatch, case):
+    from carr_library.audio.capture_process import AudioWorkerExit
+
+    calls = []
+    paused, stopped = threading.Event(), threading.Event()
+
+    def fail(command, **kwargs):
+        target = Path(command[-1])
+        calls.append(target.name)
+        if case == 'resume' and len(calls) == 1:
+            with wave.open(str(target), 'wb') as output:
+                output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            paused.set()
+            assert kwargs['stop_requested']()
+            paused.clear()
+            return
+        if case == 'progress':
+            kwargs['progress'](.1)
+        elif case == 'zero-byte-file':
+            target.touch()
+        elif case == 'buffered-bytes':
+            target.write_bytes(bytes((1, 2)))
+        elif case == 'stop-request':
+            stopped.set()
+        elif case == 'pause-request':
+            paused.set()
+        elif case == 'unavailable-stage':
+            original = recording.optional_present
+
+            def check(path):
+                if path == target:
+                    raise PermissionError('Stage cannot be inspected.')
+                return original(path)
+
+            monkeypatch.setattr(recording, 'optional_present', check)
+        elif case == 'same-message':
+            raise AudioError('Local audio worker failed (exit 4294967274).')
+        raise AudioWorkerExit(4294967274, stopped=case == 'silent-stop')
+
+    monkeypatch.setattr(recording, 'run_process', fail)
+    with pytest.raises(AudioError) as caught:
+        capture.service.capture(capture.device.id, title='DirectShow error', options=capture.options,
+                                pause_requested=paused.is_set, stop_requested=stopped.is_set)
+    assert str(caught.value) == 'Local audio worker failed (exit 4294967274).'
+    assert isinstance(caught.value, recording.DirectShowStartError) == (case in ('opening', 'zero-byte-file'))
+    assert len(calls) == (2 if case == 'resume' else 1)
+    assert not list(capture.service.root.glob('*.wav'))
+    assert not list(capture.service.root.glob('.pending-recording-*'))
 
 
 def test_actual_pcm_publication_is_verified_and_reopenable(capture, monkeypatch):

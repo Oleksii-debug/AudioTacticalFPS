@@ -98,3 +98,25 @@ def test_long_fenced_unicode_chunks_stay_out_of_request_inventory(capture, marke
     pages = ['Translate before.\n' + marker + 'text', code,
              code + '\n' + marker + '\nTranslate after.']
     assert capture([pages]) == ['Translate before.', 'Translate after.']
+
+
+@pytest.mark.parametrize('marker', ['~~~', '~~~~', chr(96)*3, chr(96)*4])
+def test_html_does_not_group_fence_across_retained_page_boundary(marker):
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    first = 'Before.\n' + marker + 'text\nfirst\n'
+    second = 'second\n' + marker + '\nAfter.'
+    rows, fence = _blocks(first, markdown=True)
+    continued, end = _blocks(second, markdown=True, initial_fence=fence)
+    assert end is None
+    for ordinal, page in enumerate((rows, continued), 1):
+        offset = 0
+        for row in page:
+            row['translated'] = row['text']
+            row['origin'] = dict(location={'page': ordinal}, ordinal=ordinal,
+                                 start=offset, end=offset + len(row['text']))
+            offset += len(row['text'])
+    separator = dict(kind='literal', level=0, text='\n\n', translated='\n\n', origin=None)
+    combined = rows + [separator] + continued
+    output = list(_html_sections(combined, cancelled=lambda: False, semantic=True))
+    assert ''.join(row['text'] for row in output) == first + '\n\n' + second
+    assert not any('inline_html' in row for row in output)

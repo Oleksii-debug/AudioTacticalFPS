@@ -21,21 +21,29 @@ THEMATIC_CHARS = 1600
 _BREAK = re.compile(r'''([.!?。！？]["'”’»)]*)(?:\s+|$)|\n[ \t]*\n''')
 
 
-def _cluster_start(raw, position):
+def _cluster_start(raw, position, check=lambda: None):
+    steps = 0
     while position > 0 and position < len(raw) and (
             category(raw[position]).startswith('M') or raw[position] == '\u200d'
             or raw[position - 1] == '\u200d'
             or raw[position - 1:position + 1] == '\r\n'):
         position -= 1
+        steps += 1
+        if steps % 256 == 0:
+            check()
     return position
 
 
-def _cluster_end(raw, position):
+def _cluster_end(raw, position, check=lambda: None):
+    steps = 0
     while 0 < position < len(raw) and (
             category(raw[position]).startswith('M') or raw[position] == '\u200d'
             or raw[position - 1] == '\u200d'
             or raw[position - 1:position + 1] == '\r\n'):
         position += 1
+        steps += 1
+        if steps % 256 == 0:
+            check()
     return position
 
 
@@ -69,7 +77,7 @@ def _reverse_offsets(offsets, length, check):
     return result
 
 
-def _lexical_focus(raw, start, end, query, budget, check):
+def _lexical_focus(raw, start, end, query, budget, check, *, groups_override=None):
     """Smallest observed source interval covering query concepts, when possible.
 
     Alias groups come from the existing thematic query adapter. Stream matching
@@ -88,7 +96,7 @@ def _lexical_focus(raw, start, end, query, budget, check):
             raise ValueError('Unsupported source normalization for excerpts.')
         normalized_starts = _reverse_offsets(normalized_starts, len(normalized), check)
         normalized_ends = _reverse_offsets(normalized_ends, len(normalized), check)
-    groups = _groups(query)
+    groups = _groups(query) if groups_override is None else groups_override
     marker = '\x1eCARR-' + sha256(normalized.encode('utf-8')).hexdigest()
     while marker in normalized:
         check()
@@ -180,7 +188,7 @@ def _lexical_focus(raw, start, end, query, budget, check):
         _close_owned(index, primary, 'excerpt index')
 
 
-def _window(raw, start, end, budget, *, sentence):
+def _window(raw, start, end, budget, *, sentence, check=lambda: None):
     # Never truncate an exact literal match or a token-bounded semantic window.
     # A short semantic result can therefore exceed the preferred character size.
     budget = max(budget, end - start)
@@ -198,7 +206,7 @@ def _window(raw, start, end, budget, *, sentence):
                           len(raw) if right == len(raw) else None)
         if (sentence_left is not None and sentence_right is not None
                 and sentence_left <= start < end <= sentence_right):
-            return _cluster_start(raw, sentence_left), _cluster_end(raw, sentence_right)
+            return _cluster_start(raw, sentence_left, check), _cluster_end(raw, sentence_right, check)
 
     # Keep words at the outer boundaries when space permits, without losing the
     # required source span. All whitespace inside the final slice stays intact.
@@ -210,7 +218,7 @@ def _window(raw, start, end, budget, *, sentence):
         boundaries = list(re.finditer(r'\s+', raw[end:right]))
         if boundaries:
             right = end + boundaries[-1].start()
-    return _cluster_start(raw, left), _cluster_end(raw, right)
+    return _cluster_start(raw, left, check), _cluster_end(raw, right, check)
 
 
 def presentation_span(raw, hit, query, result_mode, *, check=lambda: None):
@@ -240,10 +248,22 @@ def presentation_span(raw, hit, query, result_mode, *, check=lambda: None):
         if last - first <= budget:
             start, end = first, last
     elif hit.get('matched_terms'):
-        focus = _lexical_focus(raw, start, end, query, budget, check)
+        groups_override = None
+        if hit.get('question_fallback') is True:
+            from .question_terms import question_match
+            alternative = question_match(query, _groups, _quote)
+            if alternative is None:
+                raise ValueError('Inconsistent partial question match.')
+            matched = set(hit['matched_terms'])
+            groups_override = [group for group in alternative[0] if matched.intersection(group)]
+            if len(groups_override) < 2:
+                raise ValueError('Incomplete partial question evidence.')
+        focus = (_lexical_focus(raw, start, end, query, budget, check)
+                 if groups_override is None else
+                 _lexical_focus(raw, start, end, query, budget, check, groups_override=groups_override))
         if focus is not None:
             start, end = focus
     check()
-    result = _window(raw, start, end, budget, sentence=result_mode == 'short')
+    result = _window(raw, start, end, budget, sentence=result_mode == 'short', check=check)
     check()
     return result

@@ -19,15 +19,17 @@ def layout(tmp_path, monkeypatch):
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
-                   here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup',
-                   here / 'omnivoice-cpu-setup', here.parent / 'scripts', docs):
+                   here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup/context-v1',
+                   here / 'omnivoice-cpu-setup', here / 'research-model-setup',
+                   here.parent / 'scripts', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
-                 'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
+                 'SetupLocalResearchModel.cmd', 'StartLocalResearchModel.cmd',
+                 'setup_local_research_model.py', 'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
                  'setup_local_model.py', 'SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
                  'setup_local_translation.py', 'SetupCpuVoice.cmd', 'setup_omnivoice_cpu.py',
                  'SetupOnThisPC.cmd', 'setup_local_install.py', 'local-install-helper.lock.json',
@@ -43,8 +45,17 @@ def layout(tmp_path, monkeypatch):
     for name in ('source-lock.json', 'resonance_hymt3_protocol.py',
                  'resonance_hymt3_bridge.py', 'NOTICES.txt'):
         (here / 'hymt3-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('resonance_hymt3_protocol.py', 'resonance_hymt3_bridge.py'):
+        (here / 'hymt3-setup/context-v1' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('omnivoice-cpu-runtime.json', 'README_UK.txt'):
         (here / 'omnivoice-cpu-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
+                 'QWEN3_LICENSE.txt', 'QWEN3_MODEL_CARD.md', 'QUANT_MODEL_CARD.md'):
+        (here / 'research-model-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name, destination in _RETRIEVAL_SETUP_FILES:
+        path = here.parent / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'synthetic optional setup source\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
                  'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt', 'SAPI4_COMPATIBILITY_UK.md',
                  'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt', 'START_MUSICGEN_UK.md',
@@ -244,6 +255,19 @@ def test_valid_runtime_and_bundle_manifest(layout):
 # Exact source-to-sealed-payload contract for the mandatory local setup
 # sources introduced after the original synthetic fixture. These are plain
 # test bytes, never downloaded binaries, weights or real notices.
+_RETRIEVAL_SETUP_FILES = (
+    ('packaging/SetupRetrievalResource.cmd', 'SetupRetrievalResource.cmd'),
+    ('docs/LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt', 'LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt'),
+    *((relative, 'tools/p8-setup/' + relative) for relative in (
+        'packaging/prepare_p8_windows.py', 'packaging/p8-setup/source-lock.json',
+        'src/carr_library/p8_resource_transform.py', 'src/carr_library/audio/windows_job.py',
+        'src/carr_library/semantic_p8_registry.py', 'src/carr_library/file_publication.py',
+        'scripts/prepare_p8_qwen3_scoring_head.py', 'packaging/wheel-notices/flatbuffers-LICENSE.txt',
+        'src/carr_library/__init__.py', 'src/carr_library/offline_policy.py',
+        'src/carr_library/audio/__init__.py', 'src/carr_library/audio/cleanup.py',
+        'src/carr_library/audio/capture_types.py', 'src/carr_library/installation_lease.py')),
+)
+
 _SETUP_FILES = (
     ('packaging/SetupOnThisPC.cmd', 'SetupOnThisPC.cmd'),
     ('packaging/setup_local_install.py', 'tools/install-setup/setup_local_install.py'),
@@ -286,12 +310,26 @@ _SETUP_FILES = (
     ('packaging/hymt3-setup/resonance_hymt3_protocol.py', 'tools/hymt3-setup/resonance_hymt3_protocol.py'),
     ('packaging/hymt3-setup/resonance_hymt3_bridge.py', 'tools/hymt3-setup/resonance_hymt3_bridge.py'),
     ('packaging/hymt3-setup/NOTICES.txt', 'tools/hymt3-setup/NOTICES.txt'),
+    ('packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py',
+     'tools/hymt3-setup/context-v1/resonance_hymt3_protocol.py'),
+    ('packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py',
+     'tools/hymt3-setup/context-v1/resonance_hymt3_bridge.py'),
     ('docs/LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_UK.txt'),
     ('docs/LOCAL_TRANSLATOR_SETUP_EN.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt'),
     ('packaging/SetupCpuVoice.cmd', 'SetupCpuVoice.cmd'),
     ('packaging/setup_omnivoice_cpu.py', 'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py'),
     ('packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json', 'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json'),
     ('packaging/omnivoice-cpu-setup/README_UK.txt', 'tools/omnivoice-cpu-setup/README_UK.txt'),
+    ('packaging/SetupLocalResearchModel.cmd', 'SetupLocalResearchModel.cmd'),
+    ('packaging/StartLocalResearchModel.cmd', 'StartLocalResearchModel.cmd'),
+    ('packaging/setup_local_research_model.py', 'tools/research-model-setup/setup_local_research_model.py'),
+    ('packaging/research-model-setup/source-lock.json', 'tools/research-model-setup/source-lock.json'),
+    ('packaging/research-model-setup/LLAMA_LICENSE.txt', 'tools/research-model-setup/LLAMA_LICENSE.txt'),
+    ('packaging/research-model-setup/LLVM_LICENSE.txt', 'tools/research-model-setup/LLVM_LICENSE.txt'),
+    ('packaging/research-model-setup/QWEN3_LICENSE.txt', 'tools/research-model-setup/QWEN3_LICENSE.txt'),
+    ('packaging/research-model-setup/QWEN3_MODEL_CARD.md', 'tools/research-model-setup/QWEN3_MODEL_CARD.md'),
+    ('packaging/research-model-setup/QUANT_MODEL_CARD.md', 'tools/research-model-setup/QUANT_MODEL_CARD.md'),
+    *_RETRIEVAL_SETUP_FILES,
 )
 
 

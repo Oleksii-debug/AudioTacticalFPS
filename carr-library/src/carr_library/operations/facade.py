@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import re
 
-from ..audio.jobs import read_json
+from ..audio.jobs import _close_stage_resource, read_json
 from ._state import local_path, regular
 from .models import ResourceLimits, ResourceRequest, ResourceStateError
 
@@ -332,20 +332,27 @@ class OperationFacade:
         _check(cancelled)
         if self.broker is None:
             result = tuple(values)
-            _check(cancelled)
-            return result
-        active = {row['operation_id'] for row in resource_view(
-            self.broker.snapshot(cancelled=cancelled))['leases']}
-        # Non-heavy and older operations may not participate in this broker.
-        result = tuple(replace(value, live=True) if value.key in active else value for value in values)
+        else:
+            active = {row['operation_id'] for row in resource_view(
+                self.broker.snapshot(cancelled=cancelled))['leases']}
+            # Non-heavy and older operations may not participate in this broker.
+            result = tuple(replace(value, live=True) if value.key in active else value for value in values)
+        # Even without a broker, do not return observations from a directory
+        # that was replaced or deselected while its checkpoints were read.
         self._validate_scope()
         _check(cancelled)
+        # A final Stop callback may switch the selected library without stopping.
+        self._validate_scope()
         return result
 
     def list(self, *, workspace=None, limit=1000, cancelled=lambda: False):
+        _check(cancelled)
         self._validate_scope()
         _check(cancelled)
         self._authorize(workspace)
+        _check(cancelled)
+        self._validate_scope()
+        _check(cancelled)
         if type(limit) is not int or not 1 <= limit <= _MAX_DISCOVERY:
             raise ValueError('Choose a dashboard limit between 1 and 10000.')
         values, budget = [], _Budget(cancelled)
@@ -355,7 +362,8 @@ class OperationFacade:
                 continue
             local_path(base, root=self.root, exists=True)
             regular(base, directory=True)
-            with os.scandir(base) as entries:
+            with _close_stage_resource(os.scandir(base),
+                                       label='Operation dashboard inventory') as entries:
                 for entry in entries:
                     # Count every entry, including non-job control/temporary
                     # files, before filtering. Unknown names cannot defeat the cap.
@@ -385,7 +393,10 @@ class OperationFacade:
     def get(self, kind, identity, *, workspace=None, cancelled=lambda: False):
         _check(cancelled)
         self._validate_scope()
+        _check(cancelled)
         self._authorize(workspace)
+        _check(cancelled)
+        self._validate_scope()
         _check(cancelled)
         value = self._read_view(kind, identity, _Budget(cancelled))
         if workspace is not None and value.workspace not in (None, workspace):
@@ -400,6 +411,8 @@ class OperationFacade:
         result = resource_view(self.broker.snapshot(cancelled=cancelled))
         self._validate_scope()
         _check(cancelled)
+        # Stop callbacks may dispatch a library change even when returning False.
+        self._validate_scope()
         return result
 
     def control(self, kind, identity, action, *, workspace=None, cancelled=lambda: False):
@@ -409,6 +422,7 @@ class OperationFacade:
         if action not in value.controls:
             raise ValueError('This workflow does not expose that control from the shared view.')
         _check(cancelled)
+        self._validate_scope()
         service = self.services.get(kind)
         if service is None:
             if kind == 'asr':
@@ -425,6 +439,8 @@ class OperationFacade:
         # Service construction or scope validation can block. Stop before
         # sending the control request; never reinterpret an already sent one.
         _check(cancelled)
+        # No caller callback may intervene between this scope check and dispatch.
+        self._validate_scope()
         if kind == 'asr':
             service.control(identity, 'stop' if action == 'cancel' else 'pause')
         elif kind == 'media':

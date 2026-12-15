@@ -53,7 +53,7 @@ def streamed_text_attestor(db, workspace, resolve_original, *, cancelled=lambda:
             check_cancelled(cancelled)
             return (len(plan.fragments) == row[1] and 1 <= locator.index <= row[1]
                     and plan.fragments[locator.index - 1].sha256 == raw_sha256)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, LookupError, ValueError, RuntimeError):
             return False

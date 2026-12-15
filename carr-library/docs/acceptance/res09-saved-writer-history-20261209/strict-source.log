@@ -1,0 +1,27 @@
+RUN: required suite: tests/loopback/test_res09_qwen_saved_writer_history.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/38fb8a8a81dc/plan6-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/360f8ffbfa57/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/5] PASSED [ 12%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/6] PASSED [ 25%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/7] PASSED [ 37%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/8] PASSED [ 50%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[uk-en-carr-translation-job/5] PASSED [ 62%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[uk-en-carr-translation-job/6] PASSED [ 75%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[uk-en-carr-translation-job/7] PASSED [ 87%]
+tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[uk-en-carr-translation-job/8] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2o56vj50/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.31s call     tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[uk-en-carr-translation-job/6]
+0.28s call     tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/5]
+0.27s call     tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/8]
+0.26s call     tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[uk-en-carr-translation-job/5]
+0.26s call     tests/loopback/test_res09_qwen_saved_writer_history.py::test_saved_qwen_writer_policy_survives_stop_and_backup[en-uk-carr-translation-job/6]
+============================== 8 passed in 3.03s ===============================
+PASS: tests/loopback/test_res09_qwen_saved_writer_history.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.35
+Required suites complete: 1; passed=1; failed=0

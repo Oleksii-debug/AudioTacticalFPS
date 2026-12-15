@@ -1,0 +1,62 @@
+{
+  "kind": "selected-span-speech-local-source-receipt",
+  "version": 1,
+  "receipt_written_utc": "2026-12-10T08:30:06.479536+00:00",
+  "observed_source_commit": "84a6d4ce2f8cce29de8108eab9bc22b239910873",
+  "observed_source_tree": "e23c7b76278d672d06cf26a1f6252fc7d43a7726",
+  "accepted_language_base": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
+  "fresh_receiver_composition_base": "6a1d551dd777cf7993509b3cf8ca8cd518b7f0f3",
+  "composition": "All four touched existing receiver production/guide preimages are byte-identical to the accepted language base; new paths are absent. Normal PR composition, no receiver ref mutation.",
+  "python": "Python 3.12.16",
+  "parent_cases": 444,
+  "subtests_separate": 38,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "modules": [
+    "tests/audio/test_span_voices.py",
+    "tests/audio/test_span_voice_languages.py",
+    "tests/audio/test_span_speech.py",
+    "tests/ui/test_audio_studio.py",
+    "tests/assistant/test_res06_studio_document_contract.py",
+    "tests/ui/test_res13_studio_action_locale.py"
+  ],
+  "postimages": {
+    "carr-library/docs/AUDIO_STUDIO_V3.md": {
+      "sha256": "0de8b94090c459f8d0235a8f76d0ee97b8dead0d2d31c7bd372e36b8e9337a02",
+      "git_blob": "174b39f9eb08cf8145e43912d744b5c7b32c2b4b"
+    },
+    "carr-library/src/carr_library/audio/span_voices.py": {
+      "sha256": "24a5002f591ea57a24914cf3ce3050430b6616397cdb776716f0ddb9ebb793c6",
+      "git_blob": "d9b58abfe17aeac573b3026cc81375a041c2e70b"
+    },
+    "carr-library/src/carr_library/ui/audio_studio.py": {
+      "sha256": "eb602823e6b62c7a7680d6dbdd131c675d5048216dcde5cbec44b3bd4caad69f",
+      "git_blob": "d4381af01e23749b9147bbc45ac39b6dcc0a221a"
+    },
+    "carr-library/src/carr_library/ui/span_speech.py": {
+      "sha256": "7238490313014d17b9039fa479f1cad4c0fcf8838c221b59782ac1512b293fb4",
+      "git_blob": "45eb879d5bb11b442d6246633b0216fc2b37f91e"
+    },
+    "carr-library/src/carr_library/ui/studio_labels.py": {
+      "sha256": "c02417d4ebddbe8ffac800af5b6db580df7858c3848a2722aa51c43a6ef21b79",
+      "git_blob": "3779587a05155602c91254d6f548c9e506368893"
+    },
+    "carr-library/tests/audio/test_span_speech.py": {
+      "sha256": "71794af0730b0acea6e3096fd0973bfc3ca01d2d60cc8f277d8b3047c1f5e718",
+      "git_blob": "2a39833aaa9fc461897cd0fd2c191cac96125c3e"
+    }
+  },
+  "primary_artifacts": {
+    "actual-flite-volume.json": "dbabc6c4a71812820db86a4e1dbf661b3ec6406ca616c062421a4fbd5fc05bee",
+    "local-source-tests.log": "22eb2c0f5f58cbf1be768c907f20e8d54bacef17d68e40666aa80f562a6e10ae",
+    "local-source-tests.xml": "dd43ab865c198bf0db4de9f2da5c4c91c7b6c605140ede3859926b3d3401deb2"
+  },
+  "flite_observed_source_commit": "cb5ab9cdc20d0a24d7b4c23a39d6b33de9dd0d08",
+  "flite_to_final_product_difference": "Only UI missing-voice/reset handling, captions, guide and tests changed afterward; span plan, renderer and Flite adapter bytes are unchanged.",
+  "native_windows_gui": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "human_listening": "NOT_RUN",
+  "final_package_contains_feature": "NOT_CLAIMED",
+  "previous_receiver_composition_base": "f0793c082d871af9478d7a5c8dd3900863f5c9fb"
+}

@@ -114,7 +114,8 @@ def run_case(monkeypatch, tmp_path, stop_at, phase, stop_mode):
     monkeypatch.setattr(audio, 'resolve_ffmpeg', lambda value: Path(value))
     monkeypatch.setattr(audio, 'project_lock', lambda *a, **k: nullcontext())
     monkeypatch.setattr(audio, 'export_part', exported)
-    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(for_app=lambda *a, **k: object()))
+    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(
+        for_app=lambda *a, **k: SimpleNamespace(limits=operations.ResourceLimits())))
     rows = service.run(plan.id, tmp_path, approval='approved', cancelled=lambda: state.stopped)
     return rows, calls, state
 

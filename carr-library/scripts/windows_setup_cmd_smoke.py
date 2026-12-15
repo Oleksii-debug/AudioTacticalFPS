@@ -13,6 +13,7 @@ import time
 
 BASELINE_BLOB = "9fdcf4766b317215442382cea368709d361c4013"
 CANDIDATE_BLOB = "29b284598eebfa45444aa52204613c63f710ead5"
+CURRENT_CANDIDATE_BLOB = "377bf00cd15839cf424636bbad018e1f0a3a7094"
 HELPER_BLOB = "23e320e961667c60231eb340ca7185dce556eedf"
 LIMIT = 65536
 JUNCTION_TAG = 0xA0000003
@@ -128,7 +129,8 @@ def main(argv=None):
     report = {"schema": 1, "status": "RUNNING", "platform": sys.platform,
               "python": sys.version, "executable": sys.executable, "cases": {},
               "baseline_blob": BASELINE_BLOB, "candidate_blob": CANDIDATE_BLOB,
-              "helper_blob": HELPER_BLOB, "fixture_setup_bytes": "UNMODIFIED",
+              "helper_blob": HELPER_BLOB, "current_candidate_blob": CURRENT_CANDIDATE_BLOB,
+              "fixture_setup_bytes": "UNMODIFIED",
               "source_files_unchanged": False, "product_installation": "NOT_RUN",
               "microsoft_installer_execution": "NOT_RUN", "network_download": "NOT_RUN"}
     try:
@@ -146,14 +148,24 @@ def main(argv=None):
         safe_cmd_path(executable)
         candidate = (source / "Setup.cmd").read_bytes()
         helper = (source / "setup_local_native.py").read_bytes()
-        require(blob(candidate) == CANDIDATE_BLOB and blob(helper) == HELPER_BLOB,
-                "Current Setup or helper differs from the reviewed fix.")
+        require(blob(candidate) == CURRENT_CANDIDATE_BLOB and blob(helper) == HELPER_BLOB,
+                "Current Setup or helper differs from the reviewed current fix.")
         require(candidate.count(b"\r\n") == 26 and candidate.count(b"\n") == 26
                 and not candidate.startswith(b"\xef\xbb\xbf"), "Expected exact CRLF Setup without BOM.")
-        baseline = candidate.replace(b"\r\n", b"\n")
+        # The current CMD redirects chcp stdin to NUL. Keep the original exact
+        # LF failure and CRLF correction, and test the actual current bytes too.
+        require(candidate.count(b"chcp 65001 >nul <nul\r\n") == 1,
+                "Expected the exact reviewed code-page stdin change.")
+        reviewed_candidate = candidate.replace(
+            b"chcp 65001 >nul <nul\r\n", b"chcp 65001 >nul\r\n", 1)
+        require(blob(reviewed_candidate) == CANDIDATE_BLOB,
+                "Reconstructed historical CRLF fixture is not exact.")
+        baseline = reviewed_candidate.replace(b"\r\n", b"\n")
         require(blob(baseline) == BASELINE_BLOB, "Derived LF regression fixture is not exact.")
         work.mkdir()
-        for name, raw in (("baseline_lf", baseline), ("candidate_crlf", candidate)):
+        for name, raw in (("baseline_lf", baseline),
+                          ("candidate_crlf", reviewed_candidate),
+                          ("current_candidate_crlf", candidate)):
             report["cases"][name] = run_case(name, raw, helper, work, report_path, executable, command)
         report["source_files_unchanged"] = ((source / "Setup.cmd").read_bytes() == candidate
                                             and (source / "setup_local_native.py").read_bytes() == helper)

@@ -364,7 +364,11 @@ class IdleRenewalHost:
             if not self.enabled or self._stop.is_set() or self._thread is not None:
                 return False
             self._thread = threading.Thread(target=self._run, name='carr-entitlement-idle', daemon=True)
-            self._thread.start()
+            try:
+                self._thread.start()
+            except Exception:
+                self._thread = None
+                raise TrustError('Automatic renewal scheduler could not start.') from None
             return True
 
     def set_idle(self, idle):
@@ -399,6 +403,6 @@ class IdleRenewalHost:
         self._wake.set()
         self.worker.close(0)
         thread = self._thread
-        if thread is not None:
+        if thread is not None and thread is not threading.current_thread() and thread.is_alive():
             thread.join(budget)
         self.worker.close(max(0, budget - (time.monotonic() - started)))

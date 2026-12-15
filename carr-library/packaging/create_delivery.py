@@ -6,8 +6,8 @@ and its corresponding sources in one ZIP. Extract completely before setup.
 entrypoint, even when the ordinary System32 Setup.cmd is also included.
 The unchanged bundle manifest requires their union. No supplied Python code,
 native executable or model is loaded. Use private local build directories.
-The currently reviewed FFmpeg packs and supplemental Microsoft runtime are
-local-installation only, not transfer payloads. Verify old archives separately.
+The currently reviewed FFmpeg packs, supplemental Microsoft runtime and
+uncleared NumPy/PDFium wheels are local-installation only, not transfer payloads. Verify old archives separately.
 """
 from __future__ import annotations
 
@@ -506,6 +506,17 @@ def _require_transferable_audio_inventory(data):
                          "do not create transfer archives containing it.")
 
 
+_LOCAL_ONLY_WHEEL_PROJECTS = frozenset({"numpy", "pypdfium2"})
+
+
+def _require_transferable_wheel_projects(projects):
+    """Refuse the same unresolved project identities before acquisition or publication."""
+    if _LOCAL_ONLY_WHEEL_PROJECTS.intersection(projects):
+        raise ValueError("NumPy/PDFium wheel distribution clearance is not established. "
+                         "Acquire the reviewed dependencies locally; "
+                         "do not create transfer archives containing them.")
+
+
 def _require_transferable_runtime_inventory(data):
     """Reuse the audio gate and refuse the unreviewed local native supplement.
 
@@ -523,6 +534,26 @@ def _require_transferable_runtime_inventory(data):
     if native_claim or native_payload:
         raise ValueError("Supplemental native runtime distribution clearance is not established. "
                          "Prepare and install it locally; do not create transfer archives containing it.")
+
+
+    # Both locked Windows profiles contain wheels whose embedded native
+    # redistribution authority is still unresolved (NumPy CRT and PDFium).
+    # The three exact selected digests come from the existing wheel license
+    # evidence, windows-cp311.lock and windows-semantic-cp311.lock. Preserve
+    # the refusal even if an unchanged selected wheel is given another name.
+    local_only_wheels = {
+        "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",  # NumPy 2.4.6
+        "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c",  # NumPy 2.3.5
+        "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",  # PDFium 5.13.0
+    }
+    for name, digest in data["files"].items():
+        filename = unicodedata.normalize("NFC", name.rsplit("/", 1)[-1]).casefold()
+        if filename.endswith(".whl"):
+            _require_transferable_wheel_projects((filename.split("-", 1)[0],))
+        if digest in local_only_wheels:
+            raise ValueError("NumPy/PDFium wheel distribution clearance is not established. "
+                             "Acquire the reviewed dependencies locally; "
+                             "do not create transfer archives containing them.")
 
 
 def _write_verified_bytes(path, expected, cancelled):

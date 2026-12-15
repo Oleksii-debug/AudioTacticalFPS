@@ -26,7 +26,9 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import language_base, resolve_language
+from .language_routing import (detect_language, language_base, mixed_language_prefix,
+                               resolve_detected_language, resolve_language)
+from .speech_normalization import abbreviation_ranges, MAX_ABBREVIATION_CHARACTERS
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -99,18 +101,24 @@ def _paragraph_ranges(text):
 
 
 def _sentence_ranges(text, pattern):
-    # Coalesce punctuation-based ranges across a period between decimal
-    # digits. Stream matches rather than backtracking over an entire number
-    # or changing the source (dates and version numbers retain their dots).
+    # Preserve finite pronunciation abbreviations and decimal dots without
+    # changing source offsets or materializing an unbounded range list.
+    abbreviations = abbreviation_ranges(text)
+    abbreviation = next(abbreviations, None)
     start = None
     for match in re.finditer(pattern, text):
         if start is None:
             start = match.start()
         end = match.end()
-        if (end < len(text) and end - match.start() >= 2
-                and text[end - 1] == '.' and text[end - 2].isdecimal()
-                and text[end].isdecimal()):
+        while abbreviation is not None and abbreviation[1] <= end:
+            abbreviation = next(abbreviations, None)
+        if abbreviation is not None and abbreviation[0] < end < abbreviation[1]:
             continue
+        if end < len(text) and text[end - 1] == '.' and text[end].isdecimal():
+            before = text[end - 2] if end >= 2 else ''
+            if (not before or before.isdecimal() or before.isspace()
+                    or before in '+-−([{«“‘\"\''):
+                continue
         yield start, end
         start = None
 
@@ -132,7 +140,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
         start, end = cursor, len(text)
     else:
         # Sentence boundaries are an explicit punctuation-based navigation aid,
-        # not a linguistic claim for abbreviations or every supported language.
+        # not a linguistic claim beyond the finite reviewed abbreviation profile.
         # Retain Unicode line boundaries and closing quotation marks.
         line_chars = _LINE_BREAK_CHARS
         closers = r"[»”’\"')\]】」』）]*"
@@ -171,7 +179,7 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     newline or the end of the selected range. Leading whitespace is consumed
     once by the existing scan, including a newline just beyond a previous cap.
     A terminator extending beyond that cap retains only its parser position,
-    presence of CJK punctuation and closing-quote stage for the next window.
+    punctuation family and closing-quote stage for the next bounded window.
     """
     if (not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS
             or type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
@@ -191,10 +199,16 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     boundary = r'[.!?。！？]+' + closers + '|' + _LINE_BREAK_PATTERN
     # Inspect one following character within the selected range so a period
     # at the artificial size limit is not mistaken for a sentence end.
-    matches = list(re.finditer(boundary, text[start:min(end, stop + 1)]))
     # Keep mixed ASCII/CJK terminal marks in one run. ASCII-only marks
     # still require whitespace or the true selected-range end (not the
     # artificial lookahead end); CJK marks and line breaks do not.
+    # Inspect the finite abbreviation and its next character, but never
+    # read beyond the user's selected range or extend the utterance budget.
+    abbreviation_interiors = {offset
+        for first, last in abbreviation_ranges(text[start:min(end, stop + MAX_ABBREVIATION_CHARACTERS + 1)])
+        for offset in range(first + 1, last)}
+    matches = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
+               if match.end() not in abbreviation_interiors]
     candidates = [match for match in matches if match.end() <= stop - start and (
                       match.group().isspace()
                       or any(char in '。！？' for char in match.group())
@@ -219,7 +233,8 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
-        spaces = list(re.finditer(r'\s+', text[start:stop]))
+        spaces = [match for match in re.finditer(r'\s+', text[start:stop])
+                  if match.start() not in abbreviation_interiors]
         if spaces and spaces[-1].start() > 0:
             stop = start + spaces[-1].start()
     # An automatic split must not separate an explicit stress/combining
@@ -240,9 +255,10 @@ def _utterance_bounds(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
 def _continue_utterance_boundary(text, pending, end, stop):
     """Advance only the pending punctuation/closers within this reader window."""
     position, cjk, closing = pending
+    punctuation = '.!?。！？'
     while position < min(end, stop):
         char = text[position]
-        if not closing and char in '.!?。！？':
+        if not closing and char in punctuation:
             cjk = cjk or char in '。！？'
             position += 1
         elif char in _UTTERANCE_CLOSERS:
@@ -253,6 +269,77 @@ def _continue_utterance_boundary(text, pending, end, stop):
     if position == end:
         return position, None
     return None, (position, cjk, closing)
+
+
+
+def _mixed_prefix_before_cap(text, selected, end):
+    """Confirm a clause partly visible before the cap before rendering it.
+
+    The current bounded slice may contain fewer than 20 letters of the
+    next clause, making independent classification impossible in that
+    slice alone. Inspect at most one overlapping bounded source window,
+    stopping at its first logical utterance boundary. The separator must
+    belong to the current slice, and the complete current prefix must
+    independently agree with the confirmed prefix language.
+    """
+    left = max(selected.start, selected.end - MAX_UTTERANCE_CHARACTERS // 2)
+    if left == selected.start or selected.end >= end:
+        return None
+    bounds = _utterance_bounds(text, left, end)
+    if bounds is None:
+        return None
+    overlap = bounds[0]
+    if overlap.start >= selected.end or overlap.end <= selected.end:
+        return None
+    mixed = mixed_language_prefix(text[overlap.start:overlap.end])
+    if mixed is None:
+        return None
+    offset, language = mixed
+    boundary = overlap.start + offset
+    if not selected.start < boundary <= selected.end:
+        return None
+    if detect_language(text[selected.start:boundary]) != language:
+        return None
+    return boundary - selected.start, language
+
+
+def _continued_clause_boundary(text, selected, floor, language):
+    """Confirm an explicit mixed-clause boundary across an artificial cap.
+
+    Never infer a new language just because a capped fragment has another
+    script. Reuse the same two-language classifier and confidence threshold,
+    with at most one bounded overlapping window of the current logical
+    utterance. An already consumed boundary is usable only if the gap to the
+    new source slice is whitespace.
+    """
+    if language not in ('en', 'uk') or selected.start <= floor:
+        return None
+    start, end = selected.start, selected.end
+    local = mixed_language_prefix(text[start:end])
+    if local is not None and local[1] == language:
+        return start + local[0]
+    left = max(floor, start - MAX_UTTERANCE_CHARACTERS // 2)
+    if left == start:
+        return None
+    # The retained route may never borrow classifier context across a line
+    # break. The overlap also stays inside the exact selected source range.
+    preceding = text[left:start]
+    line_end = 0
+    for match in re.finditer(_LINE_BREAK_PATTERN, preceding):
+        line_end = match.end()
+    left += line_end
+    if left >= start:
+        return None
+    right = min(end, left + MAX_UTTERANCE_CHARACTERS)
+    mixed = mixed_language_prefix(text[left:right])
+    if mixed is None or mixed[1] != language:
+        return None
+    boundary = left + mixed[0]
+    if boundary >= start:
+        return boundary
+    if not text[boundary:start].strip():
+        return start
+    return None
 
 
 @dataclass(frozen=True)
@@ -467,7 +554,7 @@ class SpeechSession:
                 logical_end, pending = _continue_utterance_boundary(
                     self.text, routed[2], self.selection.end,
                     self.cursor + MAX_UTTERANCE_CHARACTERS + 1)
-                routed = (logical_end, routed[1], pending)
+                routed = (logical_end, routed[1], pending, routed[3])
             boundary = self.selection.end if routed is None or routed[0] is None else routed[0]
             bounds = _utterance_bounds(self.text, self.cursor, boundary)
             self._check()
@@ -488,8 +575,42 @@ class SpeechSession:
             if utterance_end is not None:
                 pending = None
             settings = self.settings if routed is None else routed[1]
+            if (self.language_voices and routed is not None and routed[0] is None
+                    and routed[2] is None and language_base(self.settings.language) in ('en', 'uk')):
+                clause_end = _continued_clause_boundary(
+                    self.text, selected, routed[3], language_base(settings.language))
+                if clause_end is None and logical_end is None and pending is None:
+                    forward = _mixed_prefix_before_cap(self.text, selected, self.selection.end)
+                    if forward is not None and forward[1] == language_base(settings.language):
+                        clause_end = selected.start + forward[0]
+                if clause_end == selected.start:
+                    # The prior bounded PCM already ended at the confirmed
+                    # separator. Admit the new clause through the ordinary
+                    # independent route selection, not the old retained voice.
+                    routed = None
+                    settings = self.settings
+                elif clause_end is not None:
+                    selected = SpeechSelection(selected.start, clause_end)
+                    value = self.text[selected.start:selected.end]
+                    utterance_end = clause_end
+                    pending = None
             if self.language_voices and routed is None:
-                route = resolve_language(value, settings.language, self.language_voices)
+                mixed = (mixed_language_prefix(value)
+                         if language_base(settings.language) in ('en', 'uk') else None)
+                if (mixed is None and utterance_end is None and pending is None
+                        and language_base(settings.language) in ('en', 'uk')):
+                    mixed = _mixed_prefix_before_cap(self.text, selected, self.selection.end)
+                if mixed is None:
+                    route = resolve_language(value, settings.language, self.language_voices)
+                else:
+                    offset, language = mixed
+                    selected = SpeechSelection(selected.start, selected.start + offset)
+                    value = self.text[selected.start:selected.end]
+                    utterance_end = selected.end
+                    # A confirmed clause boundary supersedes a pending sentence
+                    # terminator, but only for the selected prefix.
+                    pending = None
+                    route = resolve_detected_language(language, settings.language, self.language_voices)
                 settings = self.language_voices.get(route, settings)
             self._check()
             voices = self.registry.voices(cancelled=self._check)
@@ -544,7 +665,10 @@ class SpeechSession:
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
                                                  text_hash(value), payload_identity, settings.language)
                 if self.language_voices:
-                    self._routed_utterance = (utterance_end, settings, pending)
+                    # Retain the logical route origin for bounded overlap and
+                    # avoid reclassifying the first unacknowledged PCM.
+                    self._routed_utterance = (utterance_end, settings, pending,
+                                              selected.start if routed is None else routed[3])
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have

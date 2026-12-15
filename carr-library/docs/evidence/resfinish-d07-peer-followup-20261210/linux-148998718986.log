@@ -1,0 +1,753 @@
+﻿2026-12-10T08:27:49.5505913Z Current runner version: '2.338.2'
+2026-12-10T08:27:49.5531694Z ##[group]Runner Image Provisioner
+2026-12-10T08:27:49.5532567Z Hosted Compute Agent
+2026-12-10T08:27:49.5533163Z Version: 20261111.635
+2026-12-10T08:27:49.5534007Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T08:27:49.5535089Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T08:27:49.5535742Z Worker ID: {1951c103-4dd1-4bd8-b9ea-7305c4e92841}
+2026-12-10T08:27:49.5536536Z Region: us-east-1
+2026-12-10T08:27:49.5537114Z Cloud: AWS
+2026-12-10T08:27:49.5537610Z ##[endgroup]
+2026-12-10T08:27:49.5539178Z ##[group]Operating System
+2026-12-10T08:27:49.5539766Z Ubuntu
+2026-12-10T08:27:49.5540278Z 24.04.5
+2026-12-10T08:27:49.5540899Z LTS
+2026-12-10T08:27:49.5541379Z ##[endgroup]
+2026-12-10T08:27:49.5541951Z ##[group]Runner Image
+2026-12-10T08:27:49.5542506Z Image: ubuntu-24.04
+2026-12-10T08:27:49.5543060Z Version: 20261129.29.1
+2026-12-10T08:27:49.5544503Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T08:27:49.5546085Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T08:27:49.5547028Z ##[endgroup]
+2026-12-10T08:27:49.5548089Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T08:27:49.5550473Z Contents: read
+2026-12-10T08:27:49.5551054Z Metadata: read
+2026-12-10T08:27:49.5551556Z ##[endgroup]
+2026-12-10T08:27:49.5553998Z Secret source: Actions
+2026-12-10T08:27:49.5554920Z Cache mode: write
+2026-12-10T08:27:49.5555756Z Prepare workflow directory
+2026-12-10T08:27:49.6072756Z Prepare all required actions
+2026-12-10T08:27:49.6148687Z Getting action download info
+2026-12-10T08:27:49.8601156Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T08:27:51.7446535Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T08:27:51.9653809Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T08:27:52.2620395Z Complete job name: source (ubuntu-24.04)
+2026-12-10T08:27:52.3327460Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T08:27:52.3328809Z with:
+2026-12-10T08:27:52.3329584Z   ref: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:27:52.3330564Z   persist-credentials: false
+2026-12-10T08:27:52.3331442Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:27:52.3338542Z   token: ***
+2026-12-10T08:27:52.3339248Z   ssh-strict: true
+2026-12-10T08:27:52.3339973Z   ssh-user: git
+2026-12-10T08:27:52.3340668Z   clean: true
+2026-12-10T08:27:52.3341384Z   sparse-checkout-cone-mode: true
+2026-12-10T08:27:52.3342223Z   fetch-depth: 1
+2026-12-10T08:27:52.3342948Z   fetch-tags: false
+2026-12-10T08:27:52.3343904Z   show-progress: true
+2026-12-10T08:27:52.3344659Z   lfs: false
+2026-12-10T08:27:52.3345326Z   submodules: false
+2026-12-10T08:27:52.3346074Z   set-safe-directory: true
+2026-12-10T08:27:52.3346908Z   allow-unsafe-pr-checkout: false
+2026-12-10T08:27:52.3347961Z env:
+2026-12-10T08:27:52.3348897Z   RETAINED_TESTED_SHA: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:27:52.3349951Z   PYTHONUTF8: 1
+2026-12-10T08:27:52.3350662Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:27:52.3351439Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:27:52.3352298Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:27:52.3353460Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:27:52.3354191Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:27:52.3354999Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:27:52.3355783Z   DO_NOT_TRACK: 1
+2026-12-10T08:27:52.3356471Z ##[endgroup]
+2026-12-10T08:27:55.3088565Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:27:55.3090723Z ##[group]Getting Git version info
+2026-12-10T08:27:55.3091445Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T08:27:55.3092494Z [command]/usr/bin/git version
+2026-12-10T08:27:55.5333887Z git version 2.56.1
+2026-12-10T08:27:55.5348668Z ##[endgroup]
+2026-12-10T08:27:55.5358342Z Temporarily overriding HOME='/home/runner/work/_temp/15d275f6-ceb5-4328-8010-cb2a59cf386c' before making global git config changes
+2026-12-10T08:27:55.5359863Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:27:55.5363801Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T08:27:55.5836253Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T08:27:55.5838879Z ##[group]Determining repository object format
+2026-12-10T08:27:55.5839844Z ##[endgroup]
+2026-12-10T08:27:55.5840517Z ##[group]Initializing the repository
+2026-12-10T08:27:55.5844666Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T08:27:55.6931554Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T08:27:55.6932216Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T08:27:55.6933019Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T08:27:55.6933584Z hint: call:
+2026-12-10T08:27:55.6933835Z hint:
+2026-12-10T08:27:55.6934194Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T08:27:55.6934501Z hint:
+2026-12-10T08:27:55.6934813Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T08:27:55.6935306Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T08:27:55.6935715Z hint:
+2026-12-10T08:27:55.6936066Z hint: 	git branch -m <name>
+2026-12-10T08:27:55.6936333Z hint:
+2026-12-10T08:27:55.6936679Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T08:27:55.6950106Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T08:27:55.6960543Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:27:55.7013870Z ##[endgroup]
+2026-12-10T08:27:55.7014420Z ##[group]Disabling automatic garbage collection
+2026-12-10T08:27:55.7017902Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T08:27:55.7042819Z ##[endgroup]
+2026-12-10T08:27:55.7043531Z ##[group]Setting up auth
+2026-12-10T08:27:55.7044062Z Removing SSH command configuration
+2026-12-10T08:27:55.7048305Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:27:55.7078547Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T08:27:56.0387676Z Removing HTTP extra header
+2026-12-10T08:27:56.0392451Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:27:56.0419294Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T08:27:56.0568252Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:27:56.0572675Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:27:56.0605658Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T08:27:56.0747656Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T08:27:56.0781655Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:27:56.0800075Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:27:56.0823717Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:27:56.0845879Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:27:56.0865770Z ##[endgroup]
+2026-12-10T08:27:56.0866241Z ##[group]Fetching the repository
+2026-12-10T08:27:56.0871084Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:04.2383846Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:28:04.2384359Z  * branch            3ced2eea22e46d30c2b09bbfb257c69080057e8a -> FETCH_HEAD
+2026-12-10T08:28:04.2392715Z [command]/usr/bin/git rev-parse --verify --quiet 3ced2eea22e46d30c2b09bbfb257c69080057e8a^{object}
+2026-12-10T08:28:04.2415221Z 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:04.2418871Z ##[endgroup]
+2026-12-10T08:28:04.2419522Z ##[group]Determining the checkout info
+2026-12-10T08:28:04.2420280Z ##[endgroup]
+2026-12-10T08:28:04.2424132Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T08:28:04.2488080Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T08:28:04.2511221Z ##[group]Checking out the ref
+2026-12-10T08:28:04.2514269Z [command]/usr/bin/git checkout --progress --force 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:05.1231532Z Note: switching to '3ced2eea22e46d30c2b09bbfb257c69080057e8a'.
+2026-12-10T08:28:05.1231870Z 
+2026-12-10T08:28:05.1232091Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T08:28:05.1232727Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T08:28:05.1233493Z state without impacting any branches by switching back to a branch.
+2026-12-10T08:28:05.1233780Z 
+2026-12-10T08:28:05.1234289Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T08:28:05.1234833Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T08:28:05.1235117Z 
+2026-12-10T08:28:05.1235256Z   git switch -c <new-branch-name>
+2026-12-10T08:28:05.1235476Z 
+2026-12-10T08:28:05.1235622Z Or undo this operation with:
+2026-12-10T08:28:05.1235894Z 
+2026-12-10T08:28:05.1236034Z   git switch -
+2026-12-10T08:28:05.1236206Z 
+2026-12-10T08:28:05.1236571Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T08:28:05.1236938Z 
+2026-12-10T08:28:05.1237223Z HEAD is now at 3ced2ee Bound the test-only filelock extraction to its pinned requirement
+2026-12-10T08:28:05.1274142Z ##[endgroup]
+2026-12-10T08:28:05.1320883Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T08:28:05.1343787Z 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:05.1350048Z ##[group]Removing auth
+2026-12-10T08:28:05.1350303Z Removing SSH command configuration
+2026-12-10T08:28:05.1354094Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:28:05.1379166Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T08:28:05.1541022Z Removing HTTP extra header
+2026-12-10T08:28:05.1543157Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:28:05.1566254Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T08:28:05.1721793Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:28:05.1724100Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:28:05.1748298Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:28:05.1749008Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:28:05.1749604Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:28:05.1750007Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:28:05.1759046Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:28:05.1774789Z /home/runner/work/_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:28:05.1786285Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-ba22dc1d\-bbe6\-4cdc\-8e67\-d61df0d2ba0e\.config
+2026-12-10T08:28:05.1811850Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:28:05.1830146Z /home/runner/work/_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:28:05.1844101Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-ba22dc1d\-bbe6\-4cdc\-8e67\-d61df0d2ba0e\.config
+2026-12-10T08:28:05.1862117Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:28:05.1880928Z /github/runner_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:28:05.1886361Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-ba22dc1d\-bbe6\-4cdc\-8e67\-d61df0d2ba0e\.config
+2026-12-10T08:28:05.1910115Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:28:05.1927965Z /github/runner_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config
+2026-12-10T08:28:05.1932662Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ba22dc1d\-bbe6\-4cdc\-8e67\-d61df0d2ba0e\.config
+2026-12-10T08:28:05.1956566Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T08:28:05.2113103Z Removing credentials config '/home/runner/work/_temp/git-credentials-ba22dc1d-bbe6-4cdc-8e67-d61df0d2ba0e.config'
+2026-12-10T08:28:05.2119337Z ##[endgroup]
+2026-12-10T08:28:05.2314735Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T08:28:05.2315068Z with:
+2026-12-10T08:28:05.2315325Z   python-version: 3.11.18
+2026-12-10T08:28:05.2315555Z   architecture: x64
+2026-12-10T08:28:05.2315790Z   check-latest: false
+2026-12-10T08:28:05.2317780Z   token: ***
+2026-12-10T08:28:05.2318064Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T08:28:05.2318435Z   update-environment: true
+2026-12-10T08:28:05.2318675Z   allow-prereleases: false
+2026-12-10T08:28:05.2318917Z   freethreaded: false
+2026-12-10T08:28:05.2319129Z env:
+2026-12-10T08:28:05.2319389Z   RETAINED_TESTED_SHA: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:05.2319704Z   PYTHONUTF8: 1
+2026-12-10T08:28:05.2319941Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:28:05.2320183Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:28:05.2320438Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:28:05.2320676Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:28:05.2320979Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:28:05.2321237Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:28:05.2321470Z   DO_NOT_TRACK: 1
+2026-12-10T08:28:05.2321676Z ##[endgroup]
+2026-12-10T08:28:05.3192310Z ##[group]Installed versions
+2026-12-10T08:28:05.4492005Z Successfully set up CPython (3.11.18)
+2026-12-10T08:28:05.4493084Z ##[endgroup]
+2026-12-10T08:28:05.4605806Z ##[group]Run set -euo pipefail
+2026-12-10T08:28:05.4606249Z [36;1mset -euo pipefail[0m
+2026-12-10T08:28:05.4606564Z [36;1mmkdir -p reviewed-export-results[0m
+2026-12-10T08:28:05.4606928Z [36;1mtest "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"[0m
+2026-12-10T08:28:05.4607333Z [36;1mgit rev-parse HEAD > reviewed-export-results/tested-commit.txt[0m
+2026-12-10T08:28:05.4607765Z [36;1mgit rev-parse HEAD:carr-library/src > reviewed-export-results/source-tree.txt[0m
+2026-12-10T08:28:05.4608220Z [36;1mgit rev-parse HEAD:carr-library/tests > reviewed-export-results/test-tree.txt[0m
+2026-12-10T08:28:05.4608596Z [36;1mpython - <<'PY'[0m
+2026-12-10T08:28:05.4608824Z [36;1mimport hashlib[0m
+2026-12-10T08:28:05.4609056Z [36;1mimport json[0m
+2026-12-10T08:28:05.4609280Z [36;1mimport subprocess[0m
+2026-12-10T08:28:05.4609552Z [36;1mfrom pathlib import Path[0m
+2026-12-10T08:28:05.4610004Z [36;1mfiles = subprocess.check_output(['git', 'ls-files', '-z', '--', 'src', 'tests', 'scripts',[0m
+2026-12-10T08:28:05.4610559Z [36;1m    'pyproject.toml', 'packaging/windows-cp311.lock', 'packaging/windows-sync-test-cp311.lock'])[0m
+2026-12-10T08:28:05.4611054Z [36;1mpaths = sorted(value.decode('utf-8') for value in files.split(b'\0') if value)[0m
+2026-12-10T08:28:05.4611503Z [36;1minventory = {name: {'sha256': hashlib.sha256(Path(name).read_bytes()).hexdigest(),[0m
+2026-12-10T08:28:05.4611941Z [36;1m                    'bytes': Path(name).stat().st_size} for name in paths}[0m
+2026-12-10T08:28:05.4612321Z [36;1mPath('reviewed-export-results/source-before.json').write_text([0m
+2026-12-10T08:28:05.4612756Z [36;1m    json.dumps(inventory, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-10T08:28:05.4613178Z [36;1m# These six modules need pytest and filelock, not desktop/model/native[0m
+2026-12-10T08:28:05.4613753Z [36;1m# packages. Reuse the repository's exact universal wheel hash pins.[0m
+2026-12-10T08:28:05.4614228Z [36;1mrows = Path('packaging/windows-cp311.lock').read_text(encoding='utf-8').splitlines()[0m
+2026-12-10T08:28:05.4614706Z [36;1mstart = next(index for index, row in enumerate(rows) if row.startswith('filelock=='))[0m
+2026-12-10T08:28:05.4615050Z [36;1mblock = [rows[start]][0m
+2026-12-10T08:28:05.4615320Z [36;1mfor row in rows[start + 1:]:[0m
+2026-12-10T08:28:05.4615596Z [36;1m    if not row[:1].isspace():[0m
+2026-12-10T08:28:05.4615867Z [36;1m        break[0m
+2026-12-10T08:28:05.4616170Z [36;1m    block.append(row)[0m
+2026-12-10T08:28:05.4616471Z [36;1massert block[0].startswith('filelock==3.29.0 ') and len(block) == 3[0m
+2026-12-10T08:28:05.4616898Z [36;1massert all(row.strip().startswith('--hash=sha256:') for row in block[1:])[0m
+2026-12-10T08:28:05.4617300Z [36;1mPath('reviewed-export-results/runtime-test.lock').write_text([0m
+2026-12-10T08:28:05.4617668Z [36;1m    '\n'.join(block) + '\n', encoding='utf-8')[0m
+2026-12-10T08:28:05.4617943Z [36;1mPY[0m
+2026-12-10T08:28:05.4618490Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock -r reviewed-export-results/runtime-test.lock[0m
+2026-12-10T08:28:05.4619030Z [36;1mpython -m pip check[0m
+2026-12-10T08:28:05.4619358Z [36;1mpython -m pip list --format=json > reviewed-export-results/dependencies.json[0m
+2026-12-10T08:28:05.4619726Z [36;1mpython - <<'PY'[0m
+2026-12-10T08:28:05.4619985Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-10T08:28:05.4620245Z [36;1mimport json[0m
+2026-12-10T08:28:05.4620469Z [36;1mimport os[0m
+2026-12-10T08:28:05.4620725Z [36;1mimport platform[0m
+2026-12-10T08:28:05.4620987Z [36;1mimport sys[0m
+2026-12-10T08:28:05.4621216Z [36;1mfrom pathlib import Path[0m
+2026-12-10T08:28:05.4621453Z [36;1mtry:[0m
+2026-12-10T08:28:05.4621726Z [36;1m    metadata.distribution('universal-research-library')[0m
+2026-12-10T08:28:05.4622054Z [36;1mexcept metadata.PackageNotFoundError:[0m
+2026-12-10T08:28:05.4622327Z [36;1m    pass[0m
+2026-12-10T08:28:05.4622685Z [36;1melse:[0m
+2026-12-10T08:28:05.4623060Z [36;1m    raise SystemExit('This gate requires uninstalled application source.')[0m
+2026-12-10T08:28:05.4623725Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:[0m
+2026-12-10T08:28:05.4624209Z [36;1m    stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')[0m
+2026-12-10T08:28:05.4624672Z [36;1mPath('reviewed-export-results/runtime.json').write_text(json.dumps({[0m
+2026-12-10T08:28:05.4625083Z [36;1m    'python': sys.version, 'platform': platform.platform(),[0m
+2026-12-10T08:28:05.4625508Z [36;1m    'scope': 'current-review verified transcript export and real reading-copy lock fixtures',[0m
+2026-12-10T08:28:05.4625943Z [36;1m    'application_installation': 'NOT_RUN', 'native_ui': 'NOT_RUN',[0m
+2026-12-10T08:28:05.4626354Z [36;1m    'nvda_speech': 'NOT_RUN', 'model_inference': 'NOT_RUN',[0m
+2026-12-10T08:28:05.4626646Z [36;1m    'physical_keyboard': 'NOT_RUN'[0m
+2026-12-10T08:28:05.4626951Z [36;1m}, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-10T08:28:05.4627201Z [36;1mPY[0m
+2026-12-10T08:28:06.3183060Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:28:06.3183724Z env:
+2026-12-10T08:28:06.3184063Z   RETAINED_TESTED_SHA: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:06.3184369Z   PYTHONUTF8: 1
+2026-12-10T08:28:06.3184631Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:28:06.3184868Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:28:06.3185145Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:28:06.3185408Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:28:06.3185627Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:28:06.3185880Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:28:06.3186102Z   DO_NOT_TRACK: 1
+2026-12-10T08:28:06.3186409Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:06.3186792Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T08:28:06.3187161Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:06.3187551Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:06.3187881Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:06.3188212Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T08:28:06.3188522Z ##[endgroup]
+2026-12-10T08:28:11.6569919Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-10T08:28:11.6928860Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-10T08:28:11.7616794Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-10T08:28:11.7646939Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T08:28:11.7734731Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-10T08:28:11.7762821Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T08:28:11.7874076Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-10T08:28:11.7907786Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-10T08:28:11.8382759Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 83.5 MB/s  0:00:00
+2026-12-10T08:28:11.8491015Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-10T08:28:11.8520218Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:28:11.9031446Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-10T08:28:11.9061391Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-10T08:28:11.9134852Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 134.9 MB/s  0:00:00
+2026-12-10T08:28:11.9263171Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-10T08:28:11.9290964Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-10T08:28:11.9385937Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-10T08:28:11.9416592Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T08:28:11.9556862Z Collecting filelock==3.29.0 (from -r reviewed-export-results/runtime-test.lock (line 1))
+2026-12-10T08:28:11.9583606Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-10T08:28:12.2056763Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, filelock, colorama, wheel, pytest
+2026-12-10T08:28:12.2062097Z   Attempting uninstall: setuptools
+2026-12-10T08:28:12.2069253Z     Found existing installation: setuptools 79.0.1
+2026-12-10T08:28:12.5383563Z     Uninstalling setuptools-79.0.1:
+2026-12-10T08:28:12.5643191Z       Successfully uninstalled setuptools-79.0.1
+2026-12-10T08:28:13.5295294Z 
+2026-12-10T08:28:13.5304200Z Successfully installed Pygments-2.21.0 colorama-0.4.6 filelock-3.29.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-10T08:28:13.5309846Z 
+2026-12-10T08:28:13.5310570Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-10T08:28:13.5311003Z [notice] To update, run: pip install --upgrade pip
+2026-12-10T08:28:13.7101610Z No broken requirements found.
+2026-12-10T08:28:13.9055968Z ##[group]Run set -euo pipefail
+2026-12-10T08:28:13.9056441Z [36;1mset -euo pipefail[0m
+2026-12-10T08:28:13.9057388Z [36;1mpython -B scripts/ci_check.py --jobs 2 tests/ui/test_transcription_verified_export.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_subtitle_editor.py tests/test_transcription_exports.py tests/test_res07_reading_copy_cancel.py 2>&1 | tee reviewed-export-results/source-tests.txt[0m
+2026-12-10T08:28:13.9086491Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:28:13.9086813Z env:
+2026-12-10T08:28:13.9087095Z   RETAINED_TESTED_SHA: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:13.9087443Z   PYTHONUTF8: 1
+2026-12-10T08:28:13.9087678Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:28:13.9087963Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:28:13.9088218Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:28:13.9088477Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:28:13.9088819Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:28:13.9089066Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:28:13.9089307Z   DO_NOT_TRACK: 1
+2026-12-10T08:28:13.9089573Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:13.9089971Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T08:28:13.9090348Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:13.9090704Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:13.9091036Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:13.9091361Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T08:28:13.9091947Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:13.9092453Z ##[endgroup]
+2026-12-10T08:28:14.1449412Z RUN: required suite: tests/ui/test_transcription_dialog.py
+2026-12-10T08:28:14.1483113Z RUN: required suite: tests/ui/test_transcription_verified_export.py
+2026-12-10T08:28:16.8331040Z ============================= test session starts ==============================
+2026-12-10T08:28:16.8331765Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-10T08:28:16.8332602Z cachedir: /tmp/carr-ci-r17pb8rz/pytest-cache
+2026-12-10T08:28:16.8333107Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:16.8333795Z configfile: pyproject.toml
+2026-12-10T08:28:16.8334178Z collecting ... collected 9 items
+2026-12-10T08:28:16.8334379Z 
+2026-12-10T08:28:16.8334936Z tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[completion] PASSED [ 11%]
+2026-12-10T08:28:16.8335975Z tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[output-metadata] PASSED [ 22%]
+2026-12-10T08:28:16.8337384Z tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[same-bytes-new-review] PASSED [ 33%]
+2026-12-10T08:28:16.8338505Z tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[service] PASSED [ 44%]
+2026-12-10T08:28:16.8339472Z tests/ui/test_transcription_verified_export.py::test_native_folder_error_only_updates_its_current_review[False] PASSED [ 55%]
+2026-12-10T08:28:16.8340383Z tests/ui/test_transcription_verified_export.py::test_native_folder_error_only_updates_its_current_review[True] PASSED [ 66%]
+2026-12-10T08:28:16.8341451Z tests/ui/test_transcription_verified_export.py::test_late_directory_sync_warning_cannot_overwrite_a_successor_review PASSED [ 77%]
+2026-12-10T08:28:16.8342402Z tests/ui/test_transcription_verified_export.py::test_current_failure_is_visible_and_a_new_explicit_export_can_retry PASSED [ 88%]
+2026-12-10T08:28:16.8343780Z tests/ui/test_transcription_verified_export.py::test_stop_after_publication_keeps_success_and_cleanup_notice PASSED [100%]
+2026-12-10T08:28:16.8344297Z 
+2026-12-10T08:28:16.8344590Z ------------- generated xml file: /tmp/carr-ci-r17pb8rz/junit.xml --------------
+2026-12-10T08:28:16.8345119Z ============================= slowest 5 durations ==============================
+2026-12-10T08:28:16.8345889Z 0.16s setup    tests/ui/test_transcription_verified_export.py::test_copy_checkpoint_cancellation_keeps_the_successor_status[completion]
+2026-12-10T08:28:16.8346850Z 0.15s call     tests/ui/test_transcription_verified_export.py::test_late_directory_sync_warning_cannot_overwrite_a_successor_review
+2026-12-10T08:28:16.8347806Z 0.15s call     tests/ui/test_transcription_verified_export.py::test_current_failure_is_visible_and_a_new_explicit_export_can_retry
+2026-12-10T08:28:16.8348772Z 0.12s call     tests/ui/test_transcription_verified_export.py::test_stop_after_publication_keeps_success_and_cleanup_notice
+2026-12-10T08:28:16.8349708Z 0.12s setup    tests/ui/test_transcription_verified_export.py::test_late_directory_sync_warning_cannot_overwrite_a_successor_review
+2026-12-10T08:28:16.8350525Z ============================== 9 passed in 2.04s ===============================
+2026-12-10T08:28:16.8391934Z PASS: tests/ui/test_transcription_verified_export.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.69
+2026-12-10T08:28:16.8394005Z RUN: required suite: tests/ui/test_transcription_dialog_language.py
+2026-12-10T08:28:17.3917094Z ============================= test session starts ==============================
+2026-12-10T08:28:17.3918045Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-10T08:28:17.3918793Z cachedir: /tmp/carr-ci-0047kwx9/pytest-cache
+2026-12-10T08:28:17.3919428Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:17.3920179Z configfile: pyproject.toml
+2026-12-10T08:28:17.3920593Z collecting ... collected 25 items
+2026-12-10T08:28:17.3920891Z 
+2026-12-10T08:28:17.3921644Z tests/ui/test_transcription_dialog_language.py::test_all_seventeen_setting_labels_are_localized_without_changing_wire_values PASSED [  4%]
+2026-12-10T08:28:17.3922724Z tests/ui/test_transcription_dialog_language.py::test_all_language_captions_keep_the_frozen_code_and_choice_index PASSED [  8%]
+2026-12-10T08:28:17.3923953Z tests/ui/test_transcription_dialog_language.py::test_fixed_templates_keep_exact_placeholders_and_english_fallback PASSED [ 12%]
+2026-12-10T08:28:17.3924989Z tests/ui/test_transcription_dialog_language.py::test_literal_main_and_session_presentations_have_ukrainian_entries PASSED [ 16%]
+2026-12-10T08:28:17.3926020Z tests/ui/test_transcription_dialog_language.py::test_dialog_mnemonics_are_unique_fixed_latin_keys_with_clean_accessible_names PASSED [ 20%]
+2026-12-10T08:28:17.3927295Z tests/ui/test_transcription_dialog_language.py::test_file_picker_filter_patterns_are_unchanged[Audio/video files|*.wav;*.mp3;*.m4a;*.mp4;*.flac;*.ogg;*.opus;*.aac;*.wma;*.webm;*.mkv;*.3gp;*.amr;*.m4b|All files (*.*)|*.*] PASSED [ 24%]
+2026-12-10T08:28:17.3928988Z tests/ui/test_transcription_dialog_language.py::test_file_picker_filter_patterns_are_unchanged[Runtime manifest (*.json)|*.json] PASSED [ 28%]
+2026-12-10T08:28:17.3930122Z tests/ui/test_transcription_dialog_language.py::test_file_picker_filter_patterns_are_unchanged[JSON files (*.json)|*.json] PASSED [ 32%]
+2026-12-10T08:28:17.3931273Z tests/ui/test_transcription_dialog_language.py::test_prepare_review_and_new_preserve_user_title_paths_ids_and_settings PASSED [ 36%]
+2026-12-10T08:28:17.3932365Z tests/ui/test_transcription_dialog_language.py::test_progress_and_output_templates_do_not_translate_worker_payloads PASSED [ 40%]
+2026-12-10T08:28:17.3933684Z tests/ui/test_transcription_dialog_language.py::test_runtime_file_picker_uses_localized_caption_without_opening_a_file PASSED [ 44%]
+2026-12-10T08:28:17.3934804Z tests/ui/test_transcription_dialog_language.py::test_session_stop_and_completion_error_preserve_lifecycle_in_ukrainian PASSED [ 48%]
+2026-12-10T08:28:17.3936235Z tests/ui/test_transcription_dialog_language.py::test_error_prefix_is_localized_without_rewriting_external_details_or_private_filename PASSED [ 52%]
+2026-12-10T08:28:17.3937743Z tests/ui/test_transcription_dialog_language.py::test_unselected_typed_choice_has_a_localized_setting_name PASSED [ 56%]
+2026-12-10T08:28:17.3938827Z tests/ui/test_transcription_dialog_language.py::test_oversized_verified_output_exposes_limit_without_disabling_export[en] PASSED [ 60%]
+2026-12-10T08:28:17.3939956Z tests/ui/test_transcription_dialog_language.py::test_oversized_verified_output_exposes_limit_without_disabling_export[uk] PASSED [ 64%]
+2026-12-10T08:28:17.3942737Z tests/ui/test_transcription_dialog_language.py::test_known_reading_copy_refusals_are_actionable_in_both_ui_languages[The reviewed transcription changed. Verify the current outputs first.-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0435 \u0440\u043e\u0437\u043f\u0456\u0437\u043d\u0430\u0432\u0430\u043d\u043d\u044f \u0437\u043c\u0456\u043d\u0438\u043b\u043e\u0441\u044f. \u0421\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u043f\u043e\u0442\u043e\u0447\u043d\u0456 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0438.] PASSED [ 68%]
+2026-12-10T08:28:17.3947260Z tests/ui/test_transcription_dialog_language.py::test_known_reading_copy_refusals_are_actionable_in_both_ui_languages[Choose a verified text output of at most 8 MiB for the reading editor.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442\u043e\u0432\u0438\u0439 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u0440\u043e\u0437\u043c\u0456\u0440\u043e\u043c \u0434\u043e 8 \u041c\u0456\u0411 \u0434\u043b\u044f \u0440\u0435\u0434\u0430\u043a\u0442\u043e\u0440\u0430 \u0447\u0438\u0442\u0430\u043d\u043d\u044f.] PASSED [ 72%]
+2026-12-10T08:28:17.3951223Z tests/ui/test_transcription_dialog_language.py::test_known_reading_copy_refusals_are_actionable_in_both_ui_languages[The selected transcript changed before opening the editor.-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0440\u043e\u0437\u043f\u0456\u0437\u043d\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442 \u0437\u043c\u0456\u043d\u0438\u0432\u0441\u044f \u043f\u0435\u0440\u0435\u0434 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0442\u044f\u043c \u0440\u0435\u0434\u0430\u043a\u0442\u043e\u0440\u0430.] PASSED [ 76%]
+2026-12-10T08:28:17.3953751Z tests/ui/test_transcription_dialog_language.py::test_timed_output_admission_is_localized_and_preserves_verified_export[en] PASSED [ 80%]
+2026-12-10T08:28:17.3954833Z tests/ui/test_transcription_dialog_language.py::test_timed_output_admission_is_localized_and_preserves_verified_export[uk] PASSED [ 84%]
+2026-12-10T08:28:17.3957163Z tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[Verify and select one per-recording JSON transcript first.-\u0421\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0442\u0430 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043e\u0434\u0438\u043d \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 JSON \u0434\u043b\u044f \u043e\u043a\u0440\u0435\u043c\u043e\u0433\u043e \u0437\u0430\u043f\u0438\u0441\u0443.] PASSED [ 88%]
+2026-12-10T08:28:17.3960537Z tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[Choose a subtitle file of at most 16 MiB.-\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0444\u0430\u0439\u043b \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u0456\u0432 \u0440\u043e\u0437\u043c\u0456\u0440\u043e\u043c \u0434\u043e 16 \u041c\u0456\u0411.] PASSED [ 92%]
+2026-12-10T08:28:17.3963217Z tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[The subtitle file grew beyond 16 MiB.-\u0420\u043e\u0437\u043c\u0456\u0440 \u0444\u0430\u0439\u043b\u0430 \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u0456\u0432 \u043f\u0435\u0440\u0435\u0432\u0438\u0449\u0438\u0432 16 \u041c\u0456\u0411 \u043f\u0456\u0434 \u0447\u0430\u0441 \u0447\u0438\u0442\u0430\u043d\u043d\u044f.] PASSED [ 96%]
+2026-12-10T08:28:17.3966523Z tests/ui/test_transcription_dialog_language.py::test_timed_transcript_refusals_localized[The verified transcript changed before the editor opened.-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0435\u043d\u0438\u0439 \u0440\u043e\u0437\u043f\u0456\u0437\u043d\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442 \u0437\u043c\u0456\u043d\u0438\u0432\u0441\u044f \u043f\u0435\u0440\u0435\u0434 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0442\u044f\u043c \u0440\u0435\u0434\u0430\u043a\u0442\u043e\u0440\u0430.] PASSED [100%]
+2026-12-10T08:28:17.3968348Z 
+2026-12-10T08:28:17.3968669Z ------------- generated xml file: /tmp/carr-ci-0047kwx9/junit.xml --------------
+2026-12-10T08:28:17.3969308Z ============================= slowest 5 durations ==============================
+2026-12-10T08:28:17.3970076Z 0.01s call     tests/ui/test_transcription_dialog_language.py::test_literal_main_and_session_presentations_have_ukrainian_entries
+2026-12-10T08:28:17.3971113Z 0.01s call     tests/ui/test_transcription_dialog_language.py::test_dialog_mnemonics_are_unique_fixed_latin_keys_with_clean_accessible_names
+2026-12-10T08:28:17.3972068Z 0.00s call     tests/ui/test_transcription_dialog_language.py::test_all_language_captions_keep_the_frozen_code_and_choice_index
+2026-12-10T08:28:17.3973143Z 0.00s call     tests/ui/test_transcription_dialog_language.py::test_fixed_templates_keep_exact_placeholders_and_english_fallback
+2026-12-10T08:28:17.3974241Z 0.00s call     tests/ui/test_transcription_dialog_language.py::test_prepare_review_and_new_preserve_user_title_paths_ids_and_settings
+2026-12-10T08:28:17.3975003Z ============================== 25 passed in 0.34s ==============================
+2026-12-10T08:28:17.3975792Z PASS: tests/ui/test_transcription_dialog_language.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+2026-12-10T08:28:17.3976679Z RUN: required suite: tests/ui/test_transcription_subtitle_editor.py
+2026-12-10T08:28:18.1522658Z ============================= test session starts ==============================
+2026-12-10T08:28:18.1523748Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-10T08:28:18.1524644Z cachedir: /tmp/carr-ci-zbyuqcdg/pytest-cache
+2026-12-10T08:28:18.1525306Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:18.1525865Z configfile: pyproject.toml
+2026-12-10T08:28:18.1526218Z collecting ... collected 86 items
+2026-12-10T08:28:18.1526452Z 
+2026-12-10T08:28:18.1527010Z tests/ui/test_transcription_dialog.py::test_all_seventeen_native_settings_remain_typed_and_language_is_explicit PASSED [  1%]
+2026-12-10T08:28:18.1527962Z tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[beam_size-True] PASSED [  2%]
+2026-12-10T08:28:18.1529175Z tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[parallel_files-21] PASSED [  3%]
+2026-12-10T08:28:18.1530222Z tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[model-unsafe model] PASSED [  4%]
+2026-12-10T08:28:18.1531207Z tests/ui/test_transcription_dialog.py::test_native_value_boundary_reuses_the_service_contract[vad_filter-yes] PASSED [  5%]
+2026-12-10T08:28:18.1532239Z tests/ui/test_transcription_dialog.py::test_unselected_native_choice_never_borrows_a_previous_setting PASSED [  6%]
+2026-12-10T08:28:18.1533142Z tests/ui/test_transcription_dialog.py::test_whisper_language_labels_keep_exact_frozen_codes PASSED [  8%]
+2026-12-10T08:28:18.1534158Z tests/ui/test_transcription_dialog.py::test_modal_close_before_worker_entry_never_calls_service PASSED [  9%]
+2026-12-10T08:28:18.1535133Z tests/ui/test_transcription_dialog.py::test_modal_close_waits_for_entered_worker_to_acknowledge_stop[False] PASSED [ 10%]
+2026-12-10T08:28:18.1536401Z tests/ui/test_transcription_dialog.py::test_modal_close_waits_for_entered_worker_to_acknowledge_stop[True] PASSED [ 11%]
+2026-12-10T08:28:18.1537415Z tests/ui/test_transcription_dialog.py::test_settled_worker_releases_modal_even_if_main_frame_drops_changed_root_callback PASSED [ 12%]
+2026-12-10T08:28:18.1538347Z tests/ui/test_transcription_dialog.py::test_changed_library_cannot_start_an_operation PASSED [ 13%]
+2026-12-10T08:28:18.1539163Z tests/ui/test_transcription_dialog.py::test_already_running_shared_operation_is_never_replaced PASSED [ 15%]
+2026-12-10T08:28:18.1540147Z tests/ui/test_transcription_dialog.py::test_submission_failure_unlocks_controls_and_keeps_dialog_open PASSED [ 16%]
+2026-12-10T08:28:18.1541034Z tests/ui/test_transcription_dialog.py::test_late_callbacks_cannot_publish_into_newer_operation PASSED [ 17%]
+2026-12-10T08:28:18.1541962Z tests/ui/test_transcription_dialog.py::test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action PASSED [ 18%]
+2026-12-10T08:28:18.1543014Z tests/ui/test_transcription_dialog.py::test_new_job_reenables_settings_without_modifying_prepared_job PASSED [ 19%]
+2026-12-10T08:28:18.1544238Z tests/ui/test_transcription_dialog.py::test_pause_resume_and_stop_apply_only_to_the_current_running_job PASSED [ 20%]
+2026-12-10T08:28:18.1545241Z tests/ui/test_transcription_dialog.py::test_verify_outputs_uses_existing_receipt_service_without_runtime_chooser PASSED [ 22%]
+2026-12-10T08:28:18.1546222Z tests/ui/test_transcription_dialog.py::test_stale_progress_after_completed_or_new_job_does_not_touch_status PASSED [ 23%]
+2026-12-10T08:28:18.1547147Z tests/ui/test_transcription_dialog.py::test_native_error_summary_does_not_include_oserror_source_filename PASSED [ 24%]
+2026-12-10T08:28:18.1548202Z tests/ui/test_transcription_dialog.py::test_installation_registers_one_shared_command_without_starting_work[before-keyboard] PASSED [ 25%]
+2026-12-10T08:28:18.1549304Z tests/ui/test_transcription_dialog.py::test_installation_registers_one_shared_command_without_starting_work[after-keyboard] PASSED [ 26%]
+2026-12-10T08:28:18.1550633Z tests/ui/test_transcription_dialog.py::test_reading_action_reuses_existing_editor_only_after_service_reverification[verified-copy] PASSED [ 27%]
+2026-12-10T08:28:18.1551791Z tests/ui/test_transcription_dialog.py::test_reading_action_reuses_existing_editor_only_after_service_reverification[changed-output] PASSED [ 29%]
+2026-12-10T08:28:18.1552867Z tests/ui/test_transcription_dialog.py::test_saved_runtime_profile_is_readmitted_before_prepare_and_start PASSED [ 30%]
+2026-12-10T08:28:18.1553953Z tests/ui/test_transcription_dialog.py::test_changed_saved_profile_cannot_enter_supervisor[disabled] PASSED [ 31%]
+2026-12-10T08:28:18.1554828Z tests/ui/test_transcription_dialog.py::test_changed_saved_profile_cannot_enter_supervisor[changed-pin] PASSED [ 32%]
+2026-12-10T08:28:18.1555729Z tests/ui/test_transcription_dialog.py::test_changed_saved_profile_cannot_enter_supervisor[changed-path] PASSED [ 33%]
+2026-12-10T08:28:18.1556550Z tests/ui/test_transcription_dialog.py::test_new_job_drops_machine_profile_selection_without_rebinding_outputs PASSED [ 34%]
+2026-12-10T08:28:18.1557174Z tests/ui/test_transcription_dialog.py::test_saved_runtime_picker_shows_only_enabled_transcription_profiles PASSED [ 36%]
+2026-12-10T08:28:18.1557841Z tests/ui/test_transcription_dialog.py::test_reviewed_media_batch_prepares_only_through_its_verified_route PASSED [ 37%]
+2026-12-10T08:28:18.1558429Z tests/ui/test_transcription_dialog.py::test_compare_expected_words_reports_character_omission_in_ukrainian_ui PASSED [ 38%]
+2026-12-10T08:28:18.1559057Z tests/ui/test_transcription_dialog.py::test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels PASSED [ 39%]
+2026-12-10T08:28:18.1559690Z tests/ui/test_transcription_dialog.py::test_pause_during_runtime_preparation_is_latched_until_admission[False] PASSED [ 40%]
+2026-12-10T08:28:18.1560297Z tests/ui/test_transcription_dialog.py::test_pause_during_runtime_preparation_is_latched_until_admission[True] PASSED [ 41%]
+2026-12-10T08:28:18.1561014Z tests/ui/test_transcription_dialog.py::test_optional_source_guard_refuses_worker_without_changing_default_session_settlement PASSED [ 43%]
+2026-12-10T08:28:18.1561641Z tests/ui/test_transcription_dialog.py::test_optional_source_guard_suppresses_late_success_and_error[success] PASSED [ 44%]
+2026-12-10T08:28:18.1562248Z tests/ui/test_transcription_dialog.py::test_optional_source_guard_suppresses_late_success_and_error[failure] PASSED [ 45%]
+2026-12-10T08:28:18.1562879Z tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[False-before-worker] PASSED [ 46%]
+2026-12-10T08:28:18.1563877Z tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[False-after-worker] PASSED [ 47%]
+2026-12-10T08:28:18.1564804Z tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[True-before-worker] PASSED [ 48%]
+2026-12-10T08:28:18.1565999Z tests/ui/test_transcription_dialog.py::test_source_guard_cannot_bypass_requested_close_after_worker_settlement[True-after-worker] PASSED [ 50%]
+2026-12-10T08:28:18.1566895Z tests/ui/test_transcription_dialog.py::test_delivery_guard_is_ui_only_and_suppresses_stale_success_and_error[success] PASSED [ 51%]
+2026-12-10T08:28:18.1567683Z tests/ui/test_transcription_dialog.py::test_delivery_guard_is_ui_only_and_suppresses_stale_success_and_error[failure] PASSED [ 52%]
+2026-12-10T08:28:18.1568656Z tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[False-before-worker] PASSED [ 53%]
+2026-12-10T08:28:18.1569380Z tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[False-after-worker] PASSED [ 54%]
+2026-12-10T08:28:18.1570076Z tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[True-before-worker] PASSED [ 55%]
+2026-12-10T08:28:18.1570788Z tests/ui/test_transcription_dialog.py::test_delivery_guard_cannot_bypass_requested_close_after_worker_settlement[True-after-worker] PASSED [ 56%]
+2026-12-10T08:28:18.1571413Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-0-True] PASSED [ 58%]
+2026-12-10T08:28:18.1572013Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[srt-8388608-True] PASSED [ 59%]
+2026-12-10T08:28:18.1572613Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[vtt-8388609-False] PASSED [ 60%]
+2026-12-10T08:28:18.1573188Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[json-1-True] PASSED [ 61%]
+2026-12-10T08:28:18.1573951Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-8388609-False] PASSED [ 62%]
+2026-12-10T08:28:18.1574652Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[wav-12-False] PASSED [ 63%]
+2026-12-10T08:28:18.1575222Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt--1-False] PASSED [ 65%]
+2026-12-10T08:28:18.1575843Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-True-False] PASSED [ 66%]
+2026-12-10T08:28:18.1576509Z tests/ui/test_transcription_dialog.py::test_reading_copy_preflight_matches_service_bound[txt-None-False] PASSED [ 67%]
+2026-12-10T08:28:18.1577094Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes0-16777216-True] PASSED [ 68%]
+2026-12-10T08:28:18.1577801Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes1-16777217-False] PASSED [ 69%]
+2026-12-10T08:28:18.1578426Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes2-12-False] PASSED [ 70%]
+2026-12-10T08:28:18.1578991Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes3-12-False] PASSED [ 72%]
+2026-12-10T08:28:18.1579643Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-None-12-False] PASSED [ 73%]
+2026-12-10T08:28:18.1580209Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes5-True-False] PASSED [ 74%]
+2026-12-10T08:28:18.1580757Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[json-indexes6--1-False] PASSED [ 75%]
+2026-12-10T08:28:18.1581306Z tests/ui/test_transcription_dialog.py::test_timed_output_receipt_preflight[txt-indexes7-12-False] PASSED [ 76%]
+2026-12-10T08:28:18.1581911Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-create] PASSED [ 77%]
+2026-12-10T08:28:18.1582478Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-select] PASSED [ 79%]
+2026-12-10T08:28:18.1583055Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats] PASSED [ 80%]
+2026-12-10T08:28:18.1583771Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-read] PASSED [ 81%]
+2026-12-10T08:28:18.1584334Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-destroy] PASSED [ 82%]
+2026-12-10T08:28:18.1584944Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder-create] PASSED [ 83%]
+2026-12-10T08:28:18.1585519Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder] PASSED [ 84%]
+2026-12-10T08:28:18.1586080Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder-read] PASSED [ 86%]
+2026-12-10T08:28:18.1586664Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[folder-destroy] PASSED [ 87%]
+2026-12-10T08:28:18.1587194Z tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[name] PASSED [ 88%]
+2026-12-10T08:28:18.1587784Z tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[receipt] PASSED [ 89%]
+2026-12-10T08:28:18.1588390Z tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[generation] PASSED [ 90%]
+2026-12-10T08:28:18.1589047Z tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[service] PASSED [ 91%]
+2026-12-10T08:28:18.1589663Z tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[stop] PASSED [ 93%]
+2026-12-10T08:28:18.1590223Z tests/ui/test_transcription_dialog.py::test_export_native_reentry_does_not_replace_the_original_request PASSED [ 94%]
+2026-12-10T08:28:18.1591445Z tests/ui/test_transcription_dialog.py::test_export_worker_refuses_a_lost_review_before_copying_saved_files PASSED [ 95%]
+2026-12-10T08:28:18.1592079Z tests/ui/test_transcription_dialog.py::test_export_late_arrival_preserves_the_new_job_status[success] PASSED [ 96%]
+2026-12-10T08:28:18.1592633Z tests/ui/test_transcription_dialog.py::test_export_late_arrival_preserves_the_new_job_status[error] PASSED [ 97%]
+2026-12-10T08:28:18.1593389Z tests/ui/test_transcription_dialog.py::test_current_export_preserves_all_formats_originals_and_completion_receipt[en] PASSED [ 98%]
+2026-12-10T08:28:18.1594021Z tests/ui/test_transcription_dialog.py::test_current_export_preserves_all_formats_originals_and_completion_receipt[uk] PASSED [100%]
+2026-12-10T08:28:18.1594373Z 
+2026-12-10T08:28:18.1594582Z ------------- generated xml file: /tmp/carr-ci-zbyuqcdg/junit.xml --------------
+2026-12-10T08:28:18.1594958Z ============================= slowest 5 durations ==============================
+2026-12-10T08:28:18.1595415Z 0.18s setup    tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[formats-create]
+2026-12-10T08:28:18.1596011Z 0.14s call     tests/ui/test_transcription_dialog.py::test_export_native_reentry_does_not_replace_the_original_request
+2026-12-10T08:28:18.1596660Z 0.13s setup    tests/ui/test_transcription_dialog.py::test_export_never_adopts_changed_review_or_stop_after_native_choice[receipt]
+2026-12-10T08:28:18.1597274Z 0.12s setup    tests/ui/test_transcription_dialog.py::test_export_drops_review_replaced_in_native_choice[name]
+2026-12-10T08:28:18.1597805Z 0.12s call     tests/ui/test_transcription_dialog.py::test_export_late_arrival_preserves_the_new_job_status[success]
+2026-12-10T08:28:18.1598254Z ============================== 86 passed in 3.35s ==============================
+2026-12-10T08:28:18.1672779Z PASS: tests/ui/test_transcription_dialog.py: junit_passed=86, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.02
+2026-12-10T08:28:18.1674215Z RUN: required suite: tests/test_transcription_exports.py
+2026-12-10T08:28:18.5531250Z ============================= test session starts ==============================
+2026-12-10T08:28:18.5532157Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-10T08:28:18.5532773Z cachedir: /tmp/carr-ci-fhvoaen4/pytest-cache
+2026-12-10T08:28:18.5533503Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:18.5534062Z configfile: pyproject.toml
+2026-12-10T08:28:18.5534450Z collecting ... collected 76 items
+2026-12-10T08:28:18.5534717Z 
+2026-12-10T08:28:18.5535183Z tests/ui/test_transcription_subtitle_editor.py::test_loaded_formatting_is_clean_while_overwrite_keeps_original_byte_pin PASSED [  1%]
+2026-12-10T08:28:18.5536269Z tests/ui/test_transcription_subtitle_editor.py::test_save_completion_baseline_belongs_to_the_saved_snapshot PASSED [  2%]
+2026-12-10T08:28:18.5537345Z tests/ui/test_transcription_subtitle_editor.py::test_opened_project_is_independent_of_the_completion_result_object PASSED [  3%]
+2026-12-10T08:28:18.5538415Z tests/ui/test_transcription_subtitle_editor.py::test_invalid_unapplied_draft_can_be_kept_or_discarded_on_close[False] PASSED [  5%]
+2026-12-10T08:28:18.5539460Z tests/ui/test_transcription_subtitle_editor.py::test_invalid_unapplied_draft_can_be_kept_or_discarded_on_close[True] PASSED [  6%]
+2026-12-10T08:28:18.5540451Z tests/ui/test_transcription_subtitle_editor.py::test_undo_escapes_invalid_draft_without_destroying_valid_history PASSED [  7%]
+2026-12-10T08:28:18.5541370Z tests/ui/test_transcription_subtitle_editor.py::test_invalid_draft_does_not_block_explicit_open_and_picker_cancel_keeps_it PASSED [  9%]
+2026-12-10T08:28:18.5542370Z tests/ui/test_transcription_subtitle_editor.py::test_busy_close_requests_stop_and_waits_for_save_completion PASSED [ 10%]
+2026-12-10T08:28:18.5543525Z tests/ui/test_transcription_subtitle_editor.py::test_unchanged_fields_do_not_revise_or_copy_entire_project PASSED [ 11%]
+2026-12-10T08:28:18.5544489Z tests/ui/test_transcription_subtitle_editor.py::test_applied_equivalent_time_and_speaker_text_becomes_canonical PASSED [ 13%]
+2026-12-10T08:28:18.5545793Z tests/ui/test_transcription_subtitle_editor.py::test_large_cue_list_is_paged_and_selection_search_keep_global_identity PASSED [ 14%]
+2026-12-10T08:28:18.5546791Z tests/ui/test_transcription_subtitle_editor.py::test_split_combines_pending_draft_into_one_undoable_change PASSED [ 15%]
+2026-12-10T08:28:18.5547812Z tests/ui/test_transcription_subtitle_editor.py::test_failed_split_does_not_apply_pending_draft_or_change_history PASSED [ 17%]
+2026-12-10T08:28:18.5548776Z tests/ui/test_transcription_subtitle_editor.py::test_merge_combines_pending_draft_once_and_undo_restores_both_cues PASSED [ 18%]
+2026-12-10T08:28:18.5549775Z tests/ui/test_transcription_subtitle_editor.py::test_split_prompt_cancel_preserves_draft_and_native_unicode_prefix PASSED [ 19%]
+2026-12-10T08:28:18.5550761Z tests/ui/test_transcription_subtitle_editor.py::test_merge_last_cue_is_disabled_and_selected_draft_is_preserved PASSED [ 21%]
+2026-12-10T08:28:18.5551650Z tests/ui/test_transcription_subtitle_editor.py::test_selection_refreshes_merge_availability_in_both_directions PASSED [ 22%]
+2026-12-10T08:28:18.5552581Z tests/ui/test_transcription_subtitle_editor.py::test_queued_selection_and_find_cannot_apply_draft_while_busy PASSED [ 23%]
+2026-12-10T08:28:18.5553662Z tests/ui/test_transcription_subtitle_editor.py::test_f3_search_direction_selects_global_cue[False-1] PASSED [ 25%]
+2026-12-10T08:28:18.5554579Z tests/ui/test_transcription_subtitle_editor.py::test_f3_search_direction_selects_global_cue[True-2] PASSED [ 26%]
+2026-12-10T08:28:18.5555482Z tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[save-apply] PASSED [ 27%]
+2026-12-10T08:28:18.5556825Z tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[save-undo] PASSED [ 28%]
+2026-12-10T08:28:18.5557515Z tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[save-redo] PASSED [ 30%]
+2026-12-10T08:28:18.5558394Z tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[import-apply] PASSED [ 31%]
+2026-12-10T08:28:18.5559082Z tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[import-undo] PASSED [ 32%]
+2026-12-10T08:28:18.5559773Z tests/ui/test_transcription_subtitle_editor.py::test_queued_edit_commands_preserve_snapshot_until_worker_settles[import-redo] PASSED [ 34%]
+2026-12-10T08:28:18.5560404Z tests/ui/test_transcription_subtitle_editor.py::test_all_format_export_reports_zero_duration_before_picker[en] PASSED [ 35%]
+2026-12-10T08:28:18.5561011Z tests/ui/test_transcription_subtitle_editor.py::test_all_format_export_reports_zero_duration_before_picker[uk] PASSED [ 36%]
+2026-12-10T08:28:18.5561708Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_publishes_a_saved_successor_selected_inside_native_choice[show] PASSED [ 38%]
+2026-12-10T08:28:18.5562431Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_publishes_a_saved_successor_selected_inside_native_choice[name] PASSED [ 39%]
+2026-12-10T08:28:18.5563072Z tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[construct] PASSED [ 40%]
+2026-12-10T08:28:18.5563963Z tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[show] PASSED [ 42%]
+2026-12-10T08:28:18.5564884Z tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[read] PASSED [ 43%]
+2026-12-10T08:28:18.5565844Z tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[destroy] PASSED [ 44%]
+2026-12-10T08:28:18.5566854Z tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[text-construct] PASSED [ 46%]
+2026-12-10T08:28:18.5567873Z tests/ui/test_transcription_subtitle_editor.py::test_export_rechecks_project_at_every_native_boundary[name] PASSED [ 47%]
+2026-12-10T08:28:18.5569052Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[revision] PASSED [ 48%]
+2026-12-10T08:28:18.5570092Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[same-bytes-new-object] PASSED [ 50%]
+2026-12-10T08:28:18.5571158Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[in-place-cue] PASSED [ 51%]
+2026-12-10T08:28:18.5572110Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[pending-fields] PASSED [ 52%]
+2026-12-10T08:28:18.5573136Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[controller] PASSED [ 53%]
+2026-12-10T08:28:18.5574242Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[session] PASSED [ 55%]
+2026-12-10T08:28:18.5575263Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[generation] PASSED [ 56%]
+2026-12-10T08:28:18.5576434Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[private-root] PASSED [ 57%]
+2026-12-10T08:28:18.5577456Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[library] PASSED [ 59%]
+2026-12-10T08:28:18.5578392Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[library-root] PASSED [ 60%]
+2026-12-10T08:28:18.5579311Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[window] PASSED [ 61%]
+2026-12-10T08:28:18.5580286Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[closed] PASSED [ 63%]
+2026-12-10T08:28:18.5581007Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[close-request] PASSED [ 64%]
+2026-12-10T08:28:18.5581675Z tests/ui/test_transcription_subtitle_editor.py::test_export_never_adopts_changed_review_or_session[stop] PASSED [ 65%]
+2026-12-10T08:28:18.5582262Z tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[construct] PASSED [ 67%]
+2026-12-10T08:28:18.5582826Z tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[show] PASSED [ 68%]
+2026-12-10T08:28:18.5583665Z tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[read] PASSED [ 69%]
+2026-12-10T08:28:18.5584515Z tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[destroy] PASSED [ 71%]
+2026-12-10T08:28:18.5585522Z tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[text-construct] PASSED [ 72%]
+2026-12-10T08:28:18.5586565Z tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[name] PASSED [ 73%]
+2026-12-10T08:28:18.5587588Z tests/ui/test_transcription_subtitle_editor.py::test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts[en] PASSED [ 75%]
+2026-12-10T08:28:18.5588805Z tests/ui/test_transcription_subtitle_editor.py::test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts[uk] PASSED [ 76%]
+2026-12-10T08:28:18.5589846Z tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[revision] PASSED [ 77%]
+2026-12-10T08:28:18.5590758Z tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[controller] PASSED [ 78%]
+2026-12-10T08:28:18.5591455Z tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[session] PASSED [ 80%]
+2026-12-10T08:28:18.5592302Z tests/ui/test_transcription_subtitle_editor.py::test_export_worker_refuses_source_or_root_changed_after_admission[private-root] PASSED [ 81%]
+2026-12-10T08:28:18.5593837Z tests/ui/test_transcription_subtitle_editor.py::test_export_late_result_or_error_cannot_replace_successor_status[success] PASSED [ 82%]
+2026-12-10T08:28:18.5594926Z tests/ui/test_transcription_subtitle_editor.py::test_export_late_result_or_error_cannot_replace_successor_status[failure] PASSED [ 84%]
+2026-12-10T08:28:18.5596078Z tests/ui/test_transcription_subtitle_editor.py::test_export_current_failure_remains_visible_and_new_attempt_can_start PASSED [ 85%]
+2026-12-10T08:28:18.5597120Z tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[construct] PASSED [ 86%]
+2026-12-10T08:28:18.5597991Z tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[show] PASSED [ 88%]
+2026-12-10T08:28:18.5598987Z tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[read] PASSED [ 89%]
+2026-12-10T08:28:18.5599983Z tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[destroy] PASSED [ 90%]
+2026-12-10T08:28:18.5601153Z tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[text-construct] PASSED [ 92%]
+2026-12-10T08:28:18.5602193Z tests/ui/test_transcription_subtitle_editor.py::test_stale_native_export_error_never_overwrites_current_status[name] PASSED [ 93%]
+2026-12-10T08:28:18.5603152Z tests/ui/test_transcription_subtitle_editor.py::test_export_native_error_after_busy_stop_or_new_draft_is_silent[frame-busy] PASSED [ 94%]
+2026-12-10T08:28:18.5604418Z tests/ui/test_transcription_subtitle_editor.py::test_export_native_error_after_busy_stop_or_new_draft_is_silent[stop] PASSED [ 96%]
+2026-12-10T08:28:18.5605466Z tests/ui/test_transcription_subtitle_editor.py::test_export_native_error_after_busy_stop_or_new_draft_is_silent[pending-fields] PASSED [ 97%]
+2026-12-10T08:28:18.5606575Z tests/ui/test_transcription_subtitle_editor.py::test_export_worker_error_preserves_later_unapplied_draft_status PASSED [ 98%]
+2026-12-10T08:28:18.5607629Z tests/ui/test_transcription_subtitle_editor.py::test_export_initial_apply_error_remains_visible_for_current_input PASSED [100%]
+2026-12-10T08:28:18.5608157Z 
+2026-12-10T08:28:18.5608452Z ------------- generated xml file: /tmp/carr-ci-fhvoaen4/junit.xml --------------
+2026-12-10T08:28:18.5609066Z ============================= slowest 5 durations ==============================
+2026-12-10T08:28:18.5609841Z 0.08s call     tests/ui/test_transcription_subtitle_editor.py::test_large_cue_list_is_paged_and_selection_search_keep_global_identity
+2026-12-10T08:28:18.5610895Z 0.03s call     tests/ui/test_transcription_subtitle_editor.py::test_export_current_failure_remains_visible_and_new_attempt_can_start
+2026-12-10T08:28:18.5611980Z 0.03s call     tests/ui/test_transcription_subtitle_editor.py::test_export_late_result_or_error_cannot_replace_successor_status[success]
+2026-12-10T08:28:18.5612939Z 0.02s call     tests/ui/test_transcription_subtitle_editor.py::test_export_modal_reentry_keeps_one_actual_export[construct]
+2026-12-10T08:28:18.5614200Z 0.02s call     tests/ui/test_transcription_subtitle_editor.py::test_current_export_applies_pending_edit_and_preserves_all_formats_and_receipts[uk]
+2026-12-10T08:28:18.5615006Z ============================== 76 passed in 0.94s ==============================
+2026-12-10T08:28:18.5615986Z PASS: tests/ui/test_transcription_subtitle_editor.py: junit_passed=76, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.17
+2026-12-10T08:28:18.5616936Z RUN: required suite: tests/test_res07_reading_copy_cancel.py
+2026-12-10T08:28:18.8911805Z ============================= test session starts ==============================
+2026-12-10T08:28:18.8912749Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-10T08:28:18.8913695Z cachedir: /tmp/carr-ci-2mgm85ey/pytest-cache
+2026-12-10T08:28:18.8914405Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:18.8914865Z configfile: pyproject.toml
+2026-12-10T08:28:18.8915919Z collecting ... collected 13 items
+2026-12-10T08:28:18.8916299Z 
+2026-12-10T08:28:18.8916674Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[initial] PASSED [  7%]
+2026-12-10T08:28:18.8917662Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[completion] PASSED [ 15%]
+2026-12-10T08:28:18.8918367Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[open] PASSED [ 23%]
+2026-12-10T08:28:18.8919057Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[read] PASSED [ 30%]
+2026-12-10T08:28:18.8919796Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[definition] PASSED [ 38%]
+2026-12-10T08:28:18.8920500Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_cancellation[project] PASSED [ 46%]
+2026-12-10T08:28:18.8921330Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[txt] PASSED [ 53%]
+2026-12-10T08:28:18.8922495Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[srt] PASSED [ 61%]
+2026-12-10T08:28:18.8923576Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[vtt] PASSED [ 69%]
+2026-12-10T08:28:18.8924498Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[json] PASSED [ 76%]
+2026-12-10T08:28:18.8925340Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[same-size] PASSED [ 84%]
+2026-12-10T08:28:18.8926115Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[truncated] PASSED [ 92%]
+2026-12-10T08:28:18.8926881Z tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[invalid-utf8] PASSED [100%]
+2026-12-10T08:28:18.8927332Z 
+2026-12-10T08:28:18.8927653Z ------------- generated xml file: /tmp/carr-ci-2mgm85ey/junit.xml --------------
+2026-12-10T08:28:18.8928213Z ============================= slowest 5 durations ==============================
+2026-12-10T08:28:18.8928843Z 0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[invalid-utf8]
+2026-12-10T08:28:18.8929687Z 0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[srt]
+2026-12-10T08:28:18.8930463Z 0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[truncated]
+2026-12-10T08:28:18.8931201Z 0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_preserves_verified_bytes_and_forwards_cancel[txt]
+2026-12-10T08:28:18.8931975Z 0.00s call     tests/test_res07_reading_copy_cancel.py::test_reading_copy_rejects_bad_bytes[same-size]
+2026-12-10T08:28:18.8932390Z ============================== 13 passed in 0.12s ==============================
+2026-12-10T08:28:18.8932901Z PASS: tests/test_res07_reading_copy_cancel.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.34
+2026-12-10T08:28:21.8095695Z ============================= test session starts ==============================
+2026-12-10T08:28:21.8096654Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-10T08:28:21.8097499Z cachedir: /tmp/carr-ci-tisn_e5h/pytest-cache
+2026-12-10T08:28:21.8098030Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:21.8098597Z configfile: pyproject.toml
+2026-12-10T08:28:21.8098978Z collecting ... collected 17 items
+2026-12-10T08:28:21.8099227Z 
+2026-12-10T08:28:21.8099616Z tests/test_transcription_exports.py::test_exact_saved_outputs_export_offline_as_independent_files PASSED [  5%]
+2026-12-10T08:28:21.8100540Z tests/test_transcription_exports.py::test_reviewed_generation_cannot_be_substituted_after_rerun PASSED [ 11%]
+2026-12-10T08:28:21.8101442Z tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[export] PASSED [ 17%]
+2026-12-10T08:28:21.8102724Z tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[subtitles] PASSED [ 23%]
+2026-12-10T08:28:21.8103947Z tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[reading_copy] PASSED [ 29%]
+2026-12-10T08:28:21.8104898Z tests/test_transcription_exports.py::test_reading_copy_excludes_rerun_at_the_verified_output_boundary PASSED [ 35%]
+2026-12-10T08:28:21.8105796Z tests/test_transcription_exports.py::test_single_format_selection_and_missing_format_refusal PASSED [ 41%]
+2026-12-10T08:28:21.8106758Z tests/test_transcription_exports.py::test_existing_destination_is_refused_before_verifying_or_reading_transcripts PASSED [ 47%]
+2026-12-10T08:28:21.8107633Z tests/test_transcription_exports.py::test_changed_transcript_cannot_export_as_accepted PASSED [ 52%]
+2026-12-10T08:28:21.8108412Z tests/test_transcription_exports.py::test_copy_cancel_removes_only_owned_stage PASSED [ 58%]
+2026-12-10T08:28:21.8109324Z tests/test_transcription_exports.py::test_cancel_during_final_directory_flush_is_before_commit PASSED [ 64%]
+2026-12-10T08:28:21.8110223Z tests/test_transcription_exports.py::test_post_move_sync_failure_is_explicit_and_retains_published_directory PASSED [ 70%]
+2026-12-10T08:28:21.8111124Z tests/test_transcription_exports.py::test_stop_after_commit_does_not_relabel_completed_export PASSED [ 76%]
+2026-12-10T08:28:21.8111945Z tests/test_transcription_exports.py::test_private_library_destination_is_refused PASSED [ 82%]
+2026-12-10T08:28:21.8112758Z tests/test_transcription_exports.py::test_resource_cleanup_failure_does_not_hide_committed_export PASSED [ 88%]
+2026-12-10T08:28:21.8113812Z tests/test_transcription_exports.py::test_parent_substitution_during_final_flush_cannot_redirect_publication PASSED [ 94%]
+2026-12-10T08:28:21.8114803Z tests/test_transcription_exports.py::test_stage_substitution_during_final_flush_never_publishes_foreign_content PASSED [100%]
+2026-12-10T08:28:21.8115386Z 
+2026-12-10T08:28:21.8115646Z ------------- generated xml file: /tmp/carr-ci-tisn_e5h/junit.xml --------------
+2026-12-10T08:28:21.8116188Z ============================= slowest 5 durations ==============================
+2026-12-10T08:28:21.8116931Z 0.42s call     tests/test_transcription_exports.py::test_reviewed_generation_cannot_be_substituted_after_rerun
+2026-12-10T08:28:21.8117766Z 0.26s call     tests/test_transcription_exports.py::test_exact_saved_outputs_export_offline_as_independent_files
+2026-12-10T08:28:21.8118638Z 0.25s call     tests/test_transcription_exports.py::test_reading_copy_excludes_rerun_at_the_verified_output_boundary
+2026-12-10T08:28:21.8119555Z 0.23s call     tests/test_transcription_exports.py::test_reviewed_output_recovers_interrupted_archival_without_relocking[export]
+2026-12-10T08:28:21.8120410Z 0.22s call     tests/test_transcription_exports.py::test_single_format_selection_and_missing_format_refusal
+2026-12-10T08:28:21.8121082Z ============================== 17 passed in 3.43s ==============================
+2026-12-10T08:28:21.8180155Z PASS: tests/test_transcription_exports.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.65
+2026-12-10T08:28:21.8181803Z Required suites complete: 6; passed=6; failed=0
+2026-12-10T08:28:21.8311155Z ##[group]Run set -euo pipefail
+2026-12-10T08:28:21.8311475Z [36;1mset -euo pipefail[0m
+2026-12-10T08:28:21.8311783Z [36;1mtest "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"[0m
+2026-12-10T08:28:21.8312110Z [36;1mpython - <<'PY'[0m
+2026-12-10T08:28:21.8312343Z [36;1mimport hashlib[0m
+2026-12-10T08:28:21.8312558Z [36;1mimport json[0m
+2026-12-10T08:28:21.8312836Z [36;1mfrom pathlib import Path[0m
+2026-12-10T08:28:21.8313460Z [36;1mbefore = json.loads(Path('reviewed-export-results/source-before.json').read_text(encoding='utf-8'))[0m
+2026-12-10T08:28:21.8314026Z [36;1mafter = {name: {'sha256': hashlib.sha256(Path(name).read_bytes()).hexdigest(),[0m
+2026-12-10T08:28:21.8314539Z [36;1m                'bytes': Path(name).stat().st_size} for name in before}[0m
+2026-12-10T08:28:21.8314915Z [36;1mPath('reviewed-export-results/source-after.json').write_text([0m
+2026-12-10T08:28:21.8315437Z [36;1m    json.dumps(after, sort_keys=True, indent=2) + '\n', encoding='utf-8')[0m
+2026-12-10T08:28:21.8315867Z [36;1massert before == after, 'Source or qualification inputs changed during execution.'[0m
+2026-12-10T08:28:21.8316247Z [36;1mPY[0m
+2026-12-10T08:28:21.8316709Z [36;1mgit diff --exit-code -- src tests scripts pyproject.toml packaging/windows-cp311.lock packaging/windows-sync-test-cp311.lock[0m
+2026-12-10T08:28:21.8346565Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:28:21.8346924Z env:
+2026-12-10T08:28:21.8347213Z   RETAINED_TESTED_SHA: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:21.8347526Z   PYTHONUTF8: 1
+2026-12-10T08:28:21.8347776Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:28:21.8348029Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:28:21.8348314Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:28:21.8348567Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:28:21.8348787Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:28:21.8349054Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:28:21.8349275Z   DO_NOT_TRACK: 1
+2026-12-10T08:28:21.8349527Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:21.8349917Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T08:28:21.8350282Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:21.8350723Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:21.8351051Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:21.8351368Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T08:28:21.8351953Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:21.8352454Z ##[endgroup]
+2026-12-10T08:28:21.9993863Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:28:21.9994275Z with:
+2026-12-10T08:28:21.9994643Z   name: reviewed-transcript-export-ubuntu-24.04-3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:21.9995102Z   path: carr-library/reviewed-export-results/
+2026-12-10T08:28:21.9995391Z   if-no-files-found: error
+2026-12-10T08:28:21.9995645Z   retention-days: 7
+2026-12-10T08:28:21.9995864Z   compression-level: 6
+2026-12-10T08:28:21.9996074Z   overwrite: false
+2026-12-10T08:28:21.9996337Z   include-hidden-files: false
+2026-12-10T08:28:21.9996578Z   archive: true
+2026-12-10T08:28:21.9996825Z env:
+2026-12-10T08:28:21.9997090Z   RETAINED_TESTED_SHA: 3ced2eea22e46d30c2b09bbfb257c69080057e8a
+2026-12-10T08:28:21.9997387Z   PYTHONUTF8: 1
+2026-12-10T08:28:21.9997640Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:28:21.9997877Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:28:21.9998130Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:28:21.9998472Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:28:21.9998695Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:28:21.9998957Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:28:21.9999185Z   DO_NOT_TRACK: 1
+2026-12-10T08:28:21.9999463Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:21.9999822Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T08:28:22.0000335Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:22.0000676Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:22.0000999Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T08:28:22.0001343Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T08:28:22.0001899Z   PYTHONPATH: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/src:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-10T08:28:22.0002393Z ##[endgroup]
+2026-12-10T08:28:22.1144620Z With the provided path, there will be 9 files uploaded
+2026-12-10T08:28:22.1154181Z Artifact name is valid!
+2026-12-10T08:28:22.1154856Z Root directory input is valid!
+2026-12-10T08:28:22.5201438Z Uploading artifact: reviewed-transcript-export-ubuntu-24.04-3ced2eea22e46d30c2b09bbfb257c69080057e8a.zip
+2026-12-10T08:28:22.5227926Z Beginning upload of artifact content to blob storage
+2026-12-10T08:28:22.8595226Z Uploaded bytes 316012
+2026-12-10T08:28:22.8738738Z Finished uploading artifact content to blob storage!
+2026-12-10T08:28:22.8739324Z SHA256 digest of uploaded artifact is ed0be20a639d764fedf1034178132024b2fc9f080d837e8ed7915851468e030c
+2026-12-10T08:28:22.8739896Z Finalizing artifact upload
+2026-12-10T08:28:23.2303729Z Artifact reviewed-transcript-export-ubuntu-24.04-3ced2eea22e46d30c2b09bbfb257c69080057e8a successfully finalized. Artifact ID 16383445467
+2026-12-10T08:28:23.2304752Z Artifact reviewed-transcript-export-ubuntu-24.04-3ced2eea22e46d30c2b09bbfb257c69080057e8a has been successfully uploaded! Final size is 316012 bytes. Artifact ID is 16383445467
+2026-12-10T08:28:23.2306197Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502119850/artifacts/16383445467
+2026-12-10T08:28:23.2441082Z Post job cleanup.
+2026-12-10T08:28:23.3409363Z Post job cleanup.
+2026-12-10T08:28:23.4082997Z [command]/usr/bin/git version
+2026-12-10T08:28:23.4125012Z git version 2.56.1
+2026-12-10T08:28:23.4154607Z Temporarily overriding HOME='/home/runner/work/_temp/e09ca39f-c0e3-453d-ab29-4a30fe422ca0' before making global git config changes
+2026-12-10T08:28:23.4155226Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:28:23.4159121Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T08:28:23.4184678Z Removing SSH command configuration
+2026-12-10T08:28:23.4189750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:28:23.4215667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T08:28:23.4400008Z Removing HTTP extra header
+2026-12-10T08:28:23.4400920Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:28:23.4446650Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T08:28:23.4696514Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:28:23.4704618Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:28:23.4725592Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T08:28:23.5029868Z Cleaning up orphan processes

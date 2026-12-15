@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="0.477" timestamp="2026-12-10T07:55:26.859592+00:00" hostname="runnervmoglh7"><testcase classname="tests.language_qualification.test_ui" name="test_language_matrix_uk_explanations_do_not_leak_english_policy_copy" time="0.057"><failure message="AssertionError: assert 'Доказів кваліфікації саме цієї мови ще не записано.' in '8. Українська\nІдентичність вибору: language\nКанонічна локаль: джерело не надало\nКанонічний ідентифікатор голосу: д...a5747bc86eb11f0c037120442e0c2593e91/dordiai-voices/SELECTED_LANGUAGES_UK.md\nРядок джерела 22\n- Українська — Україна.'">def test_language_matrix_uk_explanations_do_not_leak_english_policy_copy():
+        controller = LanguageMatrixController()
+        tr = _matrix_translator('uk')
+        row, = controller.filter('Українська')
+        before = controller.matrix.to_dict()
+        text = controller.details(row, tr)
+&gt;       assert 'Доказів кваліфікації саме цієї мови ще не записано.' in text
+E       AssertionError: assert 'Доказів кваліфікації саме цієї мови ще не записано.' in '8. Українська\nІдентичність вибору: language\nКанонічна локаль: джерело не надало\nКанонічний ідентифікатор голосу: д...a5747bc86eb11f0c037120442e0c2593e91/dordiai-voices/SELECTED_LANGUAGES_UK.md\nРядок джерела 22\n- Українська — Україна.'
+
+tests\language_qualification\test_ui.py:337: AssertionError</failure></testcase><testcase classname="tests.language_qualification.test_ui" name="test_language_matrix_uk_report_result_and_declaration_keep_raw_evidence[passed-\u0423 \u0437\u0432\u0456\u0442\u0456 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0443 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u043e]" time="0.059"><failure message="AssertionError: assert 'en-US · Exact engine · У звіті перевірку пройдено. Synthetic untouched diagnostic {braces}: failed and passed.' in '1. Англійська\nІдентичність вибору: language-with-national-variants\nКанонічна локаль: джерело не надало\nКанонічний ...нові Острови, Вануату, Самоа, Тонга, Кірибаті, Тувалу, Науру, Маршаллові Острови, Федеративні Штати Мікронезії, Палау.'">result = 'passed', caption = 'У звіті перевірку пройдено'
+
+    @pytest.mark.parametrize('result,caption', [
+        ('passed', 'У звіті перевірку пройдено'),
+        ('failed', 'У звіті перевірку не пройдено'),
+    ])
+    def test_language_matrix_uk_report_result_and_declaration_keep_raw_evidence(result, caption):
+        from carr_library.language_qualification import parse_run_evidence
+        controller = LanguageMatrixController()
+        row, = controller.filter('Англійська')
+        raw_detail = 'Synthetic untouched diagnostic {braces}: failed and passed.'
+        record = dict(language_id=row.language.id, capability='tts', locale='en-US', engine='Exact engine',
+                      runtime_identity='Pinned {runtime}', source_commit='a' * 40, proof_sha256='b' * 64,
+                      result=result, detail=raw_detail)
+        evidence = parse_run_evidence(dict(schema='carr.language-run-evidence/1',
+            catalog_sha256=controller.catalog.source.sha256, observations=[record]), controller.catalog)
+        controller.set_evidence(evidence)
+        row, = controller.filter(capability='tts', status='executed')
+        before = controller.matrix.to_dict()
+        uk = controller.details(row, _matrix_translator('uk'))
+        en = controller.details(row, _matrix_translator('en'))
+&gt;       assert f'en-US · Exact engine · {caption}. {raw_detail}' in uk
+E       AssertionError: assert 'en-US · Exact engine · У звіті перевірку пройдено. Synthetic untouched diagnostic {braces}: failed and passed.' in '1. Англійська\nІдентичність вибору: language-with-national-variants\nКанонічна локаль: джерело не надало\nКанонічний ...нові Острови, Вануату, Самоа, Тонга, Кірибаті, Тувалу, Науру, Маршаллові Острови, Федеративні Штати Мікронезії, Палау.'
+
+tests\language_qualification\test_ui.py:371: AssertionError</failure></testcase><testcase classname="tests.language_qualification.test_ui" name="test_language_matrix_uk_report_result_and_declaration_keep_raw_evidence[failed-\u0423 \u0437\u0432\u0456\u0442\u0456 \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0443 \u043d\u0435 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u043e]" time="0.058"><failure message="AssertionError: assert 'en-US · Exact engine · У звіті перевірку не пройдено. Synthetic untouched diagnostic {braces}: failed and passed.' in '1. Англійська\nІдентичність вибору: language-with-national-variants\nКанонічна локаль: джерело не надало\nКанонічний ...нові Острови, Вануату, Самоа, Тонга, Кірибаті, Тувалу, Науру, Маршаллові Острови, Федеративні Штати Мікронезії, Палау.'">result = 'failed', caption = 'У звіті перевірку не пройдено'
+
+    @pytest.mark.parametrize('result,caption', [
+        ('passed', 'У звіті перевірку пройдено'),
+        ('failed', 'У звіті перевірку не пройдено'),
+    ])
+    def test_language_matrix_uk_report_result_and_declaration_keep_raw_evidence(result, caption):
+        from carr_library.language_qualification import parse_run_evidence
+        controller = LanguageMatrixController()
+        row, = controller.filter('Англійська')
+        raw_detail = 'Synthetic untouched diagnostic {braces}: failed and passed.'
+        record = dict(language_id=row.language.id, capability='tts', locale='en-US', engine='Exact engine',
+                      runtime_identity='Pinned {runtime}', source_commit='a' * 40, proof_sha256='b' * 64,
+                      result=result, detail=raw_detail)
+        evidence = parse_run_evidence(dict(schema='carr.language-run-evidence/1',
+            catalog_sha256=controller.catalog.source.sha256, observations=[record]), controller.catalog)
+        controller.set_evidence(evidence)
+        row, = controller.filter(capability='tts', status='executed')
+        before = controller.matrix.to_dict()
+        uk = controller.details(row, _matrix_translator('uk'))
+        en = controller.details(row, _matrix_translator('en'))
+&gt;       assert f'en-US · Exact engine · {caption}. {raw_detail}' in uk
+E       AssertionError: assert 'en-US · Exact engine · У звіті перевірку не пройдено. Synthetic untouched diagnostic {braces}: failed and passed.' in '1. Англійська\nІдентичність вибору: language-with-national-variants\nКанонічна локаль: джерело не надало\nКанонічний ...нові Острови, Вануату, Самоа, Тонга, Кірибаті, Тувалу, Науру, Маршаллові Острови, Федеративні Штати Мікронезії, Палау.'
+
+tests\language_qualification\test_ui.py:371: AssertionError</failure></testcase></testsuite></testsuites>

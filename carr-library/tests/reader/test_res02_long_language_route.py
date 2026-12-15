@@ -170,3 +170,96 @@ def test_mixed_terminator_crossing_cap_keeps_next_language_independent(tmp_path,
     finally:
         session.close()
     assert len(ranked) == 1
+
+
+@pytest.mark.parametrize('first_language', ['en', 'uk'])
+@pytest.mark.parametrize('placement', ['inside_continuation', 'consumed_separator', 'short_tail'])
+@pytest.mark.parametrize('maximum', [None, 400])
+def test_long_mixed_clause_after_cap(tmp_path, monkeypatch, first_language, placement, maximum):
+    # Both sides must independently satisfy the same existing classifier
+    # threshold; a size-limited fragment is never a language decision itself.
+    phrases = {'en': 'The original source remains available ',
+               'uk': 'Український текст залишається незмінним '}
+    second = {'en': 'The following English clause needs its own selected voice.',
+              'uk': 'Наступна українська частина потребує власного вибраного голосу.'}
+    phrase = phrases[first_language]
+    next_language = 'uk' if first_language == 'en' else 'en'
+    gap = ' '
+    if placement == 'inside_continuation':
+        body = phrase * 40
+    elif placement == 'consumed_separator':
+        body = phrase * (1190 // len(phrase))
+        gap = ' ' * 100
+    else:
+        body = (phrase * (1203 // len(phrase) + 1))[:1203]
+    first = body.rstrip() + ';'
+    source = first + gap + second[next_language]
+    assert len(source) > 1200
+    session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=maximum)
+    observed, previous = [], 0
+    try:
+        while (result := session.render_next()) is not None:
+            span = result.selection
+            expected = first_language if span.start < len(first) else next_language
+            assert result.language == expected
+            if span.start < len(first):
+                assert span.end <= len(first)
+            else:
+                assert span.start >= len(first) + len(gap)
+            assert engine.calls[-1][0] == source[span.start:span.end]
+            assert engine.calls[-1][1]['language'] == expected
+            assert not source[previous:span.start].strip()
+            observed.append(source[span.start:span.end])
+            previous = span.end
+            session.release(completed=True)
+        assert session.cursor == len(source)
+        assert ''.join(''.join(observed).split()) == ''.join(source.split())
+    finally:
+        session.close()
+    assert all(len(value) <= 1200 for value in ranked)
+
+
+@pytest.mark.parametrize('first_language', ['en', 'uk'])
+@pytest.mark.parametrize('size', [1180, 2379])
+def test_mixed_clause_partially_visible_before_cap(tmp_path, monkeypatch, first_language, size):
+    # The next clause has fewer than 20 visible letters in the ordinary
+    # size-limited slice, but a bounded overlapping source window can
+    # independently classify both sides before any wrong-voice synthesis.
+    word = {'en': 'abcdefghij ', 'uk': 'абвгдеєжзи '}[first_language]
+    body = (word * (size // len(word) + 1))[:size - 1]
+    if body.endswith(' '):
+        body = body[:-1] + word[0]
+    first = body + ';'
+    next_language = 'uk' if first_language == 'en' else 'en'
+    second = {'en': 'Following English clause requires its own selected voice.',
+              'uk': 'Наступна українська частина потребує власного вибраного голосу.'}[next_language]
+    source = first + ' ' + second
+    session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=None)
+
+    def rank(value):
+        ranked.append(value)
+        letters = [char for char in value if char.isalpha()]
+        cyrillic = sum('\u0400' <= char <= '\u04ff' for char in letters)
+        language = 'uk' if cyrillic > len(letters) / 2 else 'en'
+        return [(language, -80.), ('ru', -100.)]
+
+    monkeypatch.setattr(language_routing, '_ranker', lambda: rank)
+    previous = 0
+    try:
+        while (result := session.render_next()) is not None:
+            span = result.selection
+            expected = first_language if span.start < len(first) else next_language
+            assert result.language == expected
+            if span.start < len(first):
+                assert span.end <= len(first), 'Wrong-voice PCM crossed the explicit clause separator'
+            else:
+                assert span.start >= len(first) + 1
+            assert engine.calls[-1][0] == source[span.start:span.end]
+            assert engine.calls[-1][1]['language'] == expected
+            assert not source[previous:span.start].strip()
+            previous = span.end
+            session.release(completed=True)
+        assert session.cursor == len(source)
+    finally:
+        session.close()
+    assert all(len(value) <= 1200 for value in ranked)

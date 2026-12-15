@@ -1,0 +1,145 @@
+{
+  "schema": "resonance-d09-locale-reconciliation/1",
+  "receiver_source": "28566a50e693da09ad904914237901c017399ab5",
+  "donor_history": "8faf02b1e31dff325f4c793a310d6c4b029b0bdb",
+  "scope_status": "SOURCE_SCOPE_DONE",
+  "result": "242PASS/11 complete suites,0FAIL/SKIP",
+  "source_inventory": {
+    "files": 592,
+    "all_blob_comparisons": "PASS",
+    "canonical_mapping_sha256": "0ee6e5b6a8c2944b2b137429662ce14fc9014b81b2ca89871805a00b9618464f"
+  },
+  "preserved_received_scope": {
+    "all_existing_central_UK_entries_unchanged": 180,
+    "only_added_caption": [
+      "Enter whole-number source positions for the selected range or chapter."
+    ],
+    "received_selection_wording": "unchanged; whole-document/range/chapter captions from central map",
+    "received_original_locale_suite": "tests/ui/test_translation_source_locale.py;5PASS; original exact assertions unchanged",
+    "received_fixtures": [
+      "test_res09_source_admission.py9fe9b25b",
+      "test_translation_structure.pyc7ed73c5"
+    ],
+    "unused_alternative_labels_module": "not added; retain receiver central translation_labels.py"
+  },
+  "transferred_scope": [
+    "Own cancellation/range/library feedback translated at call sites; external exception payloads kept literal including exact known-caption collisions",
+    "Actionable nonnumeric source position refusal before selection/capture",
+    "Previously reviewed9linecurrent-export-chooser diagnostic and1lineASTfixturebinding"
+  ],
+  "new_donor_tests": "Same8 cases and behavior assertions; exact visible caption expectations reconciled to already received central UK/EN wording and selected-kind descriptions. No source/title/ID/content/cancellation assertion removed.",
+  "runtime": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2"
+  },
+  "suites": [
+    {
+      "module": "tests/ui/test_res09_dialog_admission.py",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "c32daf6f641018091f0a3eb919e3861662b4570c"
+    },
+    {
+      "module": "tests/ui/test_res15_translation_lifecycle.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "48d7da07682a631d8c71f96c2e5fa093e160a27f"
+    },
+    {
+      "module": "tests/ui/test_translation_advanced.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "5ba23d7193e0538c1e1b767d806e004da549e905"
+    },
+    {
+      "module": "tests/ui/test_translation_locale.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "532a7c52d935ac96cf7548ba7adab2b0beb6e22c"
+    },
+    {
+      "module": "tests/ui/test_translation_structure.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "c7ed73c55fb80aa3a61b8902ca636abe30a1a460"
+    },
+    {
+      "module": "tests/ui/test_translation_dialog.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "41d422a2ebeaf1f6a371e7fed0066b55c052bce5"
+    },
+    {
+      "module": "tests/ui/test_res09_source_admission.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "9fe9b25b6f3163f979e36976a95231c46163932c"
+    },
+    {
+      "module": "tests/ui/test_api_connections.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "91e0229ebeb8ab67d0d5fa9663ed52ce2ac71b77"
+    },
+    {
+      "module": "tests/ui/test_api_connections_locale.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "f2eacb7ef72b062e6b2f4a5f6130ef6ae5978159"
+    },
+    {
+      "module": "tests/ui/test_translation_source_locale.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "8f8b88e95f3e29735f00f358cb0ba97093b129f2"
+    },
+    {
+      "module": "tests/ui/test_translation_sources_locale.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "blob": "af940cbe1dac90db491fb5538ca17c82bcf8524b"
+    }
+  ],
+  "postimages": {
+    "carr-library/src/carr_library/ui/translation_sources.py": "cadabc2f73f35e51f09a3d3a211ce276cc4d3084",
+    "carr-library/src/carr_library/ui/translation_labels.py": "a05225033a418211725e8fb3d1009504f0f8770a",
+    "carr-library/src/carr_library/ui/translation_dialog.py": "c1bcfe73f6933613d885f3ecd03a295e6a66a143",
+    "carr-library/tests/ui/test_res09_dialog_admission.py": "c32daf6f641018091f0a3eb919e3861662b4570c",
+    "carr-library/tests/ui/test_translation_sources_locale.py": "af940cbe1dac90db491fb5538ca17c82bcf8524b",
+    ".github/workflows/res09-context-ui-source.yml": "fb8caba2eb523e2cfed87337061aba337f3a8320"
+  },
+  "evidence": {
+    "log_file": "reconciled-eleven-suites.log",
+    "log_sha256": "0c974c0d8d1e27b07324c02e8681e3cf19f8c81352c315541c5851e3c13c45db",
+    "patch_sha256": "d1c576e31fe0bffd14b41fa4efa6ce23642162de2f17c9b437c6f5c9cf6d1c32"
+  },
+  "original_failures": "Prior hosted46FAIL, initiallocal3FAIL and237PASS preserved undercomposed-repair-8780;242 is new composed total, not additive.",
+  "not_claimed": [
+    "Native/physical keyboard/NVDA",
+    "Independent linguistic quality",
+    "Whole D09/Plan5/product DONE"
+  ]
+}

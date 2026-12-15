@@ -92,8 +92,24 @@ def test_config_opt_in():
 def test_page_fallback_retains_baseline(rotated_pdf, monkeypatch):
     pytest.importorskip('pytesseract')
     baseline = extract_page(rotated_pdf, 1, Config(dpi=240))
-    monkeypatch.setattr(bridge, 'detect_orientation', lambda *a, **k: Orientation('engine_missing'))
+    observed = []
+
+    def missing_wrapper(*args, **kwargs):
+        observed.append('wrapper')
+        return Orientation('engine_missing')
+
+    def missing_native(raw):
+        # A reviewed portable runtime uses the native CLI and parses its OSD
+        # evidence directly, rather than calling the pytesseract detector.
+        # Inject the same failure at the boundary actually used on each OS.
+        assert isinstance(raw, str) and raw
+        observed.append('native')
+        return Orientation('engine_missing')
+
+    monkeypatch.setattr(bridge, 'detect_orientation', missing_wrapper)
+    monkeypatch.setattr(bridge, 'parse_osd', missing_native)
     result = extract_page(rotated_pdf, 1, Config(dpi=240, orientation=True))
+    assert observed in (['wrapper'], ['native'])
     assert result['provenance']['orientation']['status'] == 'engine_missing'
     assert result['raw_text'] == baseline['raw_text'] and result['blocks'] == baseline['blocks']
     assert result['provenance']['config']['orientation'] is True

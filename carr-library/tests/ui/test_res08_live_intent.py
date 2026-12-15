@@ -33,6 +33,7 @@ class Player:
 @pytest.fixture
 def reader():
     value = object.__new__(LiveReadingDialog)
+    value.native_alive = True
     excerpt = object()
     value.session = SimpleNamespace(current=excerpt, playback_path='fixture.wav',
         check_playback=lambda: None, pin_playback=lambda: excerpt, cancel=Event())

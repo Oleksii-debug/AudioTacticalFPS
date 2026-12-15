@@ -1,0 +1,529 @@
+name: RES-02 complete bilingual narration editor and retained handoffs
+'on':
+  push:
+    branches:
+    - res02/narration-editor-locale-20261209
+permissions:
+  contents: read
+concurrency:
+  group: res02-narration-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Pinned source environment and exact source identity
+      id: source_setup
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res02-narration-results | Out-Null
+        python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip install --only-binary=:all: pytest==9.0.2
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip list --format=json | Set-Content -Encoding utf8 res02-narration-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        @'
+        import hashlib, importlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+        root = pathlib.Path.cwd().resolve()
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+        assert commit == os.environ['GITHUB_SHA']
+        assert md.version('wxPython') == '4.2.4'
+        assert md.version('comtypes') == '1.5.0'
+        try:
+            md.distribution('universal-research-library')
+        except md.PackageNotFoundError:
+            pass
+        else:
+            raise SystemExit('The application must remain uninstalled for this source gate.')
+        names = (
+            'ui.narration_editor', 'ui.narration_editor_labels', 'ui.studio_dialog_language',
+            'ui.reading_import', 'ui.reading_history_labels', 'reader.legacy_reading',
+            'reader.narration', 'ui.save_all', 'ui.productivity', 'application',
+        )
+        modules = {}
+        for name in names:
+            module = importlib.import_module('carr_library.' + name)
+            path = pathlib.Path(module.__file__).resolve(strict=True)
+            expected = root / 'src/carr_library' / (name.replace('.', '/') + '.py')
+            assert path == expected.resolve(strict=True)
+            modules['carr_library.' + name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        save_blobs = {
+            'carr-library/src/carr_library/ui/save_all.py': '0d67c4f8226f11effce089b5480b15a5083e72d2',
+            'carr-library/tests/ui/test_save_all.py': '3888e65e924761f2cd61fb44978b9cf1310903e0',
+            'carr-library/tests/ui/native_save_all_smoke.py': '340f09853a35434bca1bf5e78c36573d6c6212e6',
+        }
+        for name, blob in save_blobs.items():
+            assert subprocess.check_output(['git', 'rev-parse', 'HEAD:' + name], text=True).strip() == blob
+        receipt = dict(commit=commit, tree=tree, modules=modules, python=sys.version,
+            wx=md.version('wxPython'), comtypes=md.version('comtypes'),
+            save_all_committed_blobs=save_blobs,
+            source_lock_sha256=hashlib.sha256(pathlib.Path('packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+            application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN',
+            physical_keyboard='NOT_RUN', nvda='NOT_RUN', human_listening='NOT_RUN', actual_voice_inference='NOT_RUN')
+        pathlib.Path('res02-narration-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+        print(json.dumps(receipt))
+        '@ | python -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Prepare the existing reviewed code-only spelling dependency
+      id: spelling
+      if: ${{ always() && steps.source_setup.outcome == 'success' }}
+      run: |
+        @'
+        import hashlib, importlib.metadata as md, json, os, pathlib, subprocess, sys, tempfile
+        root = pathlib.Path(tempfile.mkdtemp(prefix='narration-spelling-', dir=os.environ['RUNNER_TEMP']))
+        upstream = root / 'spylls-0.1.7-py2.py3-none-any.whl'
+        derived = root / 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+        lock = root / 'upstream.lock'
+        lock.write_text('spylls==0.1.7 --hash=sha256:0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776\n', encoding='utf-8')
+        subprocess.check_call([sys.executable, '-m', 'pip', 'download', '--only-binary=:all:',
+            '--no-deps', '--require-hashes', '-r', str(lock), '-d', str(root)])
+        subprocess.check_call([sys.executable, '-B', 'scripts/repack_spellcheck.py', str(upstream), str(derived)])
+        upstream.unlink()
+        lock.unlink()
+        digest = hashlib.sha256(derived.read_bytes()).hexdigest()
+        assert derived.stat().st_size == 224323
+        assert digest == '10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66'
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps',
+            '--require-hashes', '--find-links', str(root), '-r', 'packaging/spellcheck.lock'])
+        assert md.version('spylls') == '0.1.7+carr.1'
+        assert not list(md.distributions(name='universal-research-library'))
+        with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+            stream.write('CARR_SPELLCHECK_WHEEL=' + str(derived) + '\n')
+        pathlib.Path('res02-narration-results/spelling-dependency.json').write_text(json.dumps({
+            'wheel': derived.name, 'sha256': digest, 'size': derived.stat().st_size,
+            'upstream_removed': not upstream.exists(), 'application_installation': 'NOT_RUN',
+            'repack_script_sha256': hashlib.sha256(pathlib.Path('scripts/repack_spellcheck.py').read_bytes()).hexdigest(),
+            'lock_sha256': hashlib.sha256(pathlib.Path('packaging/spellcheck.lock').read_bytes()).hexdigest(),
+        }, indent=2) + '\n', encoding='utf-8')
+        '@ | python -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip list --format=json | Set-Content -Encoding utf8 res02-narration-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Complete all 25 source suites and exact 595-case receipt
+      id: source
+      if: ${{ always() && steps.source_setup.outcome == 'success' && steps.spelling.outcome == 'success' }}
+      run: |
+        $suites = @(
+          'tests/ui/test_res02_narration_editor_localization.py',
+          'tests/ui/test_narration_editor.py',
+          'tests/reader/test_narration_empty_and_digest.py',
+          'tests/reader/test_narration.py',
+          'tests/reader/test_narration_text.py',
+          'tests/ui/test_pronunciation_preview.py',
+          'tests/ui/test_speech_preparation_hooks.py',
+          'tests/reader/test_scoped_pronunciation.py',
+          'tests/ui/test_reader_appearance.py',
+          'tests/spelling/test_reader_hook.py',
+          'tests/ui/test_paced_reading.py',
+          'tests/ui/test_progress_labels.py',
+          'tests/reader/test_legacy_reading_import.py',
+          'tests/ui/test_reading_import.py',
+          'tests/ui/test_save_all.py',
+          'tests/ui/test_save_all_receipt_delivery.py',
+          'tests/ui/test_save_all_current_drafts.py',
+          'tests/ui/test_res12_dirty_predicate_boundary.py',
+          'tests/ui/test_res12_final_stop_dirty_recheck.py',
+          'tests/ui/test_res12_save_final_stop.py',
+          'tests/ui/test_res12_save_admission.py',
+          'tests/ui/test_res12_save_generation.py',
+          'tests/ui/test_res12_cross_draft_reentry.py',
+          'tests/ui/test_res12_save_revision.py',
+          'tests/conversion/test_reading_handoff.py'
+        )
+        python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-narration-results/source.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        @'
+        import json, pathlib, re
+        expected = {'tests/ui/test_res02_narration_editor_localization.py': 24, 'tests/ui/test_narration_editor.py': 22, 'tests/reader/test_narration_empty_and_digest.py': 16, 'tests/reader/test_narration.py': 44, 'tests/reader/test_narration_text.py': 9, 'tests/ui/test_pronunciation_preview.py': 18, 'tests/ui/test_speech_preparation_hooks.py': 13, 'tests/reader/test_scoped_pronunciation.py': 32, 'tests/ui/test_reader_appearance.py': 44, 'tests/spelling/test_reader_hook.py': 9, 'tests/ui/test_paced_reading.py': 55, 'tests/ui/test_progress_labels.py': 37, 'tests/reader/test_legacy_reading_import.py': 55, 'tests/ui/test_reading_import.py': 30, 'tests/ui/test_save_all.py': 59, 'tests/ui/test_save_all_receipt_delivery.py': 12, 'tests/ui/test_save_all_current_drafts.py': 3, 'tests/ui/test_res12_dirty_predicate_boundary.py': 8, 'tests/ui/test_res12_final_stop_dirty_recheck.py': 5, 'tests/ui/test_res12_save_final_stop.py': 7, 'tests/ui/test_res12_save_admission.py': 14, 'tests/ui/test_res12_save_generation.py': 16, 'tests/ui/test_res12_cross_draft_reentry.py': 10, 'tests/ui/test_res12_save_revision.py': 45, 'tests/conversion/test_reading_handoff.py': 8}
+        log = pathlib.Path('res02-narration-results/source.txt').read_text(encoding='utf-8-sig')
+        rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+        assert len(rows) == len(expected) == 25 and {path: int(count) for path, count in rows} == expected
+        assert sum(expected.values()) == 595
+        pathlib.Path('res02-narration-results/source-tests.json').write_text(
+            json.dumps(dict(status='PASS', suites=expected, passed=595, failed=0, skipped=0), indent=2), encoding='utf-8')
+        '@ | python -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Six actual EN editor keyboard save validation and recovery routes
+      id: editor_en
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      timeout-minutes: 4
+      run: |
+        python -I -B -X utf8 scripts/windows_narration_editor_locale_smoke.py --language en --source-commit $env:GITHUB_SHA --report res02-narration-results/editor-en.json --timeout 180 2>&1 | Tee-Object res02-narration-results/editor-en.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Six actual UK editor keyboard save validation and recovery routes
+      id: editor_uk
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      timeout-minutes: 4
+      run: |
+        python -I -B -X utf8 scripts/windows_narration_editor_locale_smoke.py --language uk --source-commit $env:GITHUB_SHA --report res02-narration-results/editor-uk.json --timeout 180 2>&1 | Tee-Object res02-narration-results/editor-uk.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Eight actual English historical import and retained-review routes
+      id: import_native_en
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      run: |
+        python -I -B -X utf8 scripts/windows_reading_import_locale_smoke.py --language en --source-commit $env:GITHUB_SHA --report res02-narration-results/import-en.json --timeout 120 2>&1 | Tee-Object res02-narration-results/import-en.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      timeout-minutes: 3
+    - name: Eight actual Ukrainian historical import and retained-review routes
+      id: import_native_uk
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      run: |
+        python -I -B -X utf8 scripts/windows_reading_import_locale_smoke.py --language uk --source-commit $env:GITHUB_SHA --report res02-narration-results/import-uk.json --timeout 120 2>&1 | Tee-Object res02-narration-results/import-uk.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      timeout-minutes: 3
+    - name: Existing English native File Save All Ctrl+S and deferred close
+      id: save_native_en
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      timeout-minutes: 3
+      run: |
+        python -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language en --output res02-narration-results/save-en.json 2>&1 | Tee-Object res02-narration-results/save-en.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Existing Ukrainian native File Save All Ctrl+S and deferred close
+      id: save_native_uk
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      timeout-minutes: 3
+      run: |
+        python -B -X utf8 tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit $env:GITHUB_SHA --language uk --output res02-narration-results/save-uk.json 2>&1 | Tee-Object res02-narration-results/save-uk.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Existing real conversion to localized editor save and reopen
+      id: conversion_handoff
+      if: ${{ always() && steps.source.outcome == 'success' }}
+      timeout-minutes: 4
+      run: |
+        @'
+        import hashlib, importlib.metadata as md, json, os, pathlib, sys, traceback
+        root = pathlib.Path.cwd().resolve()
+        output = root / 'res02-narration-results'
+        report = dict(status='FAIL', source_commit=os.environ['GITHUB_SHA'],
+            application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN',
+            physical_keyboard='NOT_RUN', nvda='NOT_RUN', human_language_acceptance='NOT_RUN')
+        try:
+            assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode
+            assert not list(md.distributions(name='universal-research-library'))
+            sys.path.insert(0, str(root / 'scripts'))
+            from windows_incremental_backup_smoke import source_checkout, source_module_proof, _blob
+            context = source_checkout(root / 'src', os.environ['GITHUB_SHA'])
+            helper = root / 'scripts/windows_document_conversion_smoke.py'
+            name = helper.relative_to(context['repository']).as_posix()
+            assert _blob(helper.read_bytes()) == context['inventory'][name]
+            sys.path[:0] = [str(root / 'src'), str(root)]
+            from windows_document_conversion_smoke import run_native
+            report['handoff'] = run_native(expect_installed=False)
+            assert report['handoff']['status'] == 'PASS'
+            assert source_checkout(context['source'], os.environ['GITHUB_SHA'])['tree'] == context['tree']
+            report['source_tree'] = context['tree']
+            report['source_modules'] = source_module_proof(context, [
+                name for name in sys.modules if name == 'carr_library' or name.startswith('carr_library.')])
+            report['helper_sha256'] = hashlib.sha256(helper.read_bytes()).hexdigest()
+            report['status'] = 'PASS'
+        except Exception:
+            report['error'] = traceback.format_exc()
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'conversion-handoff.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(report, ensure_ascii=True))
+        sys.exit(report['status'] != 'PASS')
+        '@ | python -I -B -X utf8 -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Independently validate every exact source and native receipt
+      if: ${{ always() && steps.source_setup.outcome == 'success' }}
+      env:
+        SOURCE_OUTCOME: ${{ steps.source.outcome }}
+        EDITOR_EN_OUTCOME: ${{ steps.editor_en.outcome }}
+        EDITOR_UK_OUTCOME: ${{ steps.editor_uk.outcome }}
+        IMPORT_EN_OUTCOME: ${{ steps.import_native_en.outcome }}
+        IMPORT_UK_OUTCOME: ${{ steps.import_native_uk.outcome }}
+        SAVE_EN_OUTCOME: ${{ steps.save_native_en.outcome }}
+        SAVE_UK_OUTCOME: ${{ steps.save_native_uk.outcome }}
+        CONVERSION_OUTCOME: ${{ steps.conversion_handoff.outcome }}
+      run: |
+        @'
+        import hashlib, json, os, pathlib, sys
+        root = pathlib.Path.cwd().resolve()
+        output = root / 'res02-narration-results'
+        source = json.loads((output / 'source.json').read_text(encoding='utf-8'))
+        errors, accepted = [], []
+        def verify(name, action):
+            try:
+                action()
+            except Exception as exc:
+                errors.append(dict(scope=name, error=type(exc).__name__ + ': ' + str(exc)))
+            else:
+                accepted.append(name)
+        def sources():
+            assert os.environ['SOURCE_OUTCOME'] == 'success'
+            data = json.loads((output / 'source-tests.json').read_text(encoding='utf-8'))
+            assert data['status'] == 'PASS' and data['passed'] == 595
+            assert data['failed'] == data['skipped'] == 0 and len(data['suites']) == 25
+            assert sum(data['suites'].values()) == 595
+            spelling = json.loads((output / 'spelling-dependency.json').read_text(encoding='utf-8'))
+            assert spelling['size'] == 224323 and spelling['upstream_removed'] is True
+            assert spelling['sha256'] == '10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66'
+            assert spelling['application_installation'] == 'NOT_RUN'
+            for key, path in (('repack_script_sha256', 'scripts/repack_spellcheck.py'), ('lock_sha256', 'packaging/spellcheck.lock')):
+                assert hashlib.sha256((root / path).read_bytes()).hexdigest() == spelling[key]
+        def editors(language):
+            assert os.environ['EDITOR_' + language.upper() + '_OUTCOME'] == 'success'
+            data = json.loads((output / ('editor-' + language + '.json')).read_text(encoding='utf-8'))
+            assert data['status'] == 'PASS' and data['language'] == language
+            assert data['source_commit'] == os.environ['GITHUB_SHA'] and data['source_tree'] == source['tree']
+            assert data['application_installed'] is False
+            for key in ('physical_keyboard', 'nvda', 'human_language_acceptance', 'application_build', 'application_install'):
+                assert data[key] == 'NOT_RUN'
+            assert data['native_keyboard'] == 'EXECUTED' and data['keyboard_events']
+            assert data['saved_and_reopened_projects'] == 1
+            expected = ['editor.open', 'editor.keyboard', 'editor.save_revision', 'editor.validation', 'editor.close_cancel', 'editor.recover']
+            assert [row['case'] for row in data['cases']] == expected
+            assert [row['projects'] for row in data['cases']] == [0, 0, 1, 1, 1, 1]
+            assert all(row['status'] == 'PASS' and row['source_sha256'] == data['original_sha256'] for row in data['cases'])
+            assert hashlib.sha256((root / 'scripts/windows_narration_editor_locale_smoke.py').read_bytes()).hexdigest() == data['probe_sha256']
+            assert set(data['provider_helpers_sha256']) == {'probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py'}
+            for name, digest in data['provider_helpers_sha256'].items():
+                assert hashlib.sha256((root / 'tests/ui' / name).read_bytes()).hexdigest() == digest
+            modules = data['source_modules']
+            assert {'carr_library.ui.narration_editor', 'carr_library.ui.narration_editor_labels',
+                    'carr_library.ui.studio_dialog_language', 'carr_library.reader.narration', 'carr_library.ui.save_all'} <= set(modules)
+            for record in modules.values():
+                path = (root / record['path']).resolve(strict=True)
+                assert path.is_relative_to(root / 'src/carr_library')
+                if record['kind'] == 'namespace-package':
+                    assert path.is_dir()
+                else:
+                    assert record['kind'] == 'python-source' and path.suffix == '.py'
+                    raw = path.read_bytes()
+                    assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                    assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == record['git_blob']
+            stages = data['provider_stages']
+            assert [stage['phase'] for stage in stages] == ['initial', 'validation', 'recovered']
+            for stage, count in zip(stages, (28, 1, 4), strict=True):
+                targets, rows = stage['targets'], stage['rows']
+                assert stage['status'] == 'PASS' and len(targets) == len(rows) == count
+                assert len({target['hwnd'] for target in targets}) == len({target['control'] for target in targets}) == count
+                expected_controls = (['origin', 'original', 'editor', 'status'] + ['button_' + str(i) for i in range(24)]
+                                     if stage['phase'] == 'initial' else ['status'] if stage['phase'] == 'validation'
+                                     else ['origin', 'original', 'editor', 'status'])
+                assert [target['control'] for target in targets] == expected_controls
+                for target, row in zip(targets, rows, strict=True):
+                    assert row['control'] == target['control'] and row['hwnd'] == target['hwnd']
+                    field = target['control'] in ('origin', 'original', 'editor', 'status')
+                    assert target['expected_uia_role'] == (50004 if field else 50000)
+                    assert target['expected_msaa_role'] == (42 if field else 43)
+                    assert target['expected_enabled'] is (target['control'] != 'button_22')
+                    expected_focus = target['control'] == ('status' if stage['phase'] == 'validation' else 'editor')
+                    assert target['expected_focus'] is expected_focus
+                    for layer in ('uia', 'msaa'):
+                        value = row[layer]
+                        assert value['result'] == 'OBSERVED' and value['name'] == target['expected_name']
+                        assert value['role'] == target['expected_' + layer + '_role']
+                        if field:
+                            observed = value['value_observation']
+                            assert observed['result'] == 'OBSERVED' and observed['complete'] is True
+                            assert observed['value'].replace('\r\n', '\n') == target['expected_value']
+                    assert row['uia']['enabled'] is target['expected_enabled']
+                    assert row['uia']['has_focus'] is expected_focus
+                    state = row['msaa']['state']
+                    assert type(state) is int and bool(state & 1) is (not target['expected_enabled'])
+                    assert bool(state & 4) is expected_focus
+                    if field:
+                        assert target['expected_readonly'] is (target['control'] != 'editor')
+                        assert row['uia']['focusable'] is True and state & 0x100000
+                        assert bool(state & 0x40) is target['expected_readonly']
+        expected_cases = [('import', 'file'), ('import', 'revision'), ('import', 'preview'), ('import', 'create'),
+                          ('retained', 'history'), ('retained', 'revision'), ('retained', 'preview'), ('retained', 'create')]
+        expected_phases = ['import:preview', 'import:create', 'retained:preview', 'retained:create']
+        names = {
+            'en': ('Retained source positions and historical revision', 'Historical reading text preview'),
+            'uk': ('Збережені позиції в джерелі й історична редакція', 'Попередній перегляд історичного тексту для читання'),
+        }
+
+        def historical(language):
+            assert os.environ['IMPORT_' + language.upper() + '_OUTCOME'] == 'success'
+            data = json.loads((output / ('import-' + language + '.json')).read_text(encoding='utf-8'))
+            assert data['status'] == 'PASS' and data['language'] == language
+            assert data['source_commit'] == os.environ['GITHUB_SHA'] and data['application_installed'] is False
+            assert data['native_keyboard'] == 'EXECUTED' and data['keyboard_events']
+            for key in ('nvda', 'physical_keyboard', 'language_quality', 'application_build', 'application_install'):
+                assert data[key] == 'NOT_RUN'
+            assert data['editor_localization'] == 'NATIVE_NAMES_AND_LITERAL_VALUES'
+            cases = data['cases']
+            assert [(case['route'], case['outcome']) for case in cases] == expected_cases
+            assert [case['projects'] for case in cases] == [0, 0, 0, 1, 1, 1, 1, 2]
+            assert all(case['status'] == 'PASS' and case['source_sha256'] == data['original_sha256'] for case in cases)
+            for name, digest in data['module_sha256'].items():
+                path = root / 'src' / (name.replace('.', '/') + '.py')
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+            assert set(data['module_sha256']) == {
+                'carr_library.ui.reading_import', 'carr_library.ui.reading_history_labels',
+                'carr_library.reader.legacy_reading', 'carr_library.ui.narration_editor'}
+            for name, digest in data['provider_helpers_sha256'].items():
+                assert hashlib.sha256((root / 'tests/ui' / name).read_bytes()).hexdigest() == digest
+            assert set(data['provider_helpers_sha256']) == {
+                'probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py'}
+            stages = data['provider_stages']
+            assert [stage['phase'] for stage in stages] == expected_phases
+            for stage in stages:
+                assert stage['status'] == 'PASS' and len(stage['targets']) == len(stage['rows']) == 2
+                assert len({target['hwnd'] for target in stage['targets']}) == 2
+                for index, (target, row) in enumerate(zip(stage['targets'], stage['rows'], strict=True)):
+                    assert target['control'] == ('history', 'preview')[index]
+                    assert target['expected_name'] == names[language][index]
+                    assert row['hwnd'] == target['hwnd'] and row['control'] == target['control']
+                    for layer in ('uia', 'msaa'):
+                        observation = row[layer]
+                        assert observation['result'] == 'OBSERVED' and observation['name'] == names[language][index]
+                        assert observation['role'] == (50004 if layer == 'uia' else 42)
+                        value = observation['value_observation']
+                        assert value['result'] == 'OBSERVED' and value['complete'] is True
+                        assert value['value'].replace('\r\n', '\n') == target['expected_value']
+                    assert row['uia']['enabled'] is True and row['uia']['focusable'] is True
+                    assert row['uia']['has_focus'] is (index == 1)
+                    state = row['msaa']['state']
+                    assert type(state) is int and not state & 1 and state & 0x100000 and state & 0x40
+                    assert bool(state & 4) is (index == 1)
+                    if index == 1:
+                        text = ('History {literal} & Україна — édition.\nUnchanged user text.'
+                                if stage['phase'].startswith('import:')
+                                else 'Cancel {original} & Київ — čítanie.\nSecond line.')
+                        assert target['expected_value'] == text
+
+        def save_all(language):
+            assert os.environ['SAVE_' + language.upper() + '_OUTCOME'] == 'success'
+            data = json.loads((output / ('save-' + language + '.json')).read_text(encoding='utf-8'))
+            source = json.loads((output / 'source.json').read_text(encoding='utf-8'))
+            assert data['status'] == 'PASS' and data['mode'] == 'source-only' and data['language'] == language
+            assert data['source_commit'] == os.environ['GITHUB_SHA'] and data['source_tree'] == source['tree']
+            for key in ('native_events', 'durable_stores', 'deferred_close', 'ctrl_s'):
+                assert data[key] == 'PASS'
+            for key in ('installed_package', 'physical_keyboard', 'nvda'):
+                assert data[key] == 'NOT_RUN'
+            assert data['checks'] == len(data['check_names']) == 98
+            required_checks = (
+                'save implementation loaded from exact source',
+                'native forward edit requires an explicit newer save before close',
+                'native reverse edit requires an explicit newer save before close',
+                'native deferred-reverse edit requires an explicit newer save before close',
+                'Ctrl+S menu event reaches the native handler',
+                'Ctrl+S durably commits the current note',
+                'existing File Save All command reaches the native handler',
+                'native main close is deferred during the write',
+                'main close occurs after the note is committed',
+                'all save operations preserve immutable retained source bytes',
+                'no native callback failed',
+            )
+            assert all(data['check_names'].count(name) == 1 for name in required_checks)
+            modules = data['source_modules']
+            assert {'carr_library.ui.save_all', 'carr_library.ui.productivity',
+                    'carr_library.ui.desktop_app', 'carr_library.ui.narration_editor',
+                    'carr_library.reader.narration', 'carr_library.application'} <= set(modules)
+            for record in modules.values():
+                path = (root / record['path']).resolve(strict=True)
+                assert path.is_relative_to(root / 'src/carr_library')
+                if record['kind'] == 'namespace-package':
+                    assert path.is_dir()
+                else:
+                    assert record['kind'] == 'python-source' and path.suffix == '.py'
+                    raw = path.read_bytes()
+                    assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                    assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == record['git_blob']
+
+        def conversion_handoff():
+            assert os.environ['CONVERSION_OUTCOME'] == 'success'
+            data = json.loads((output / 'conversion-handoff.json').read_text(encoding='utf-8'))
+            assert data['status'] == 'PASS' and data['source_commit'] == os.environ['GITHUB_SHA']
+            assert data['source_tree'] == source['tree'] and data['application_installed'] is False
+            for key in ('application_build', 'application_install', 'physical_keyboard', 'nvda', 'human_language_acceptance'):
+                assert data[key] == 'NOT_RUN'
+            helper = root / 'scripts/windows_document_conversion_smoke.py'
+            assert hashlib.sha256(helper.read_bytes()).hexdigest() == data['helper_sha256']
+            result = data['handoff']
+            assert result['status'] == result['native_controls'] == 'PASS'
+            assert result['installed'] is False and result['interface_languages'] == ['en', 'uk']
+            assert result['actual_conversions'] == 4 and result['saved_and_reopened_projects'] == 2
+            assert result['conversion_done_callbacks'] == 2 and result['nested_reader_jobs'] == 1
+            assert result['manual_nvda'] == result['speech_playback'] == 'NOT_RUN'
+            assert result['initial_path_selection'] == 'fixed synthetic fixtures; native OS file picker NOT_RUN'
+            assert len(result['original_sha256']) == 2 and len(result['checks']) == 61
+            for name in ('all selected original bytes are unchanged',
+                         'changed completed text refused before a new reading project',
+                         'keep-files action opens and saves no reading project',
+                         'complete native document-to-reader workflow',
+                         'actual conversion completion and nested worker lifecycle completed'):
+                assert result['checks'].count(name) == 1
+            for name, record in result['module_origins'].items():
+                path = (root / 'src' / (name.replace('.', '/') + '.py')).resolve(strict=True)
+                assert path == pathlib.Path(record['path']).resolve(strict=True)
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == record['sha256']
+            modules = data['source_modules']
+            assert {'carr_library.ui.document_conversion', 'carr_library.ui.narration_editor',
+                    'carr_library.ui.narration_editor_labels', 'carr_library.reader.narration',
+                    'carr_library.conversion.service'} <= set(modules)
+            for record in modules.values():
+                path = (root / record['path']).resolve(strict=True)
+                assert path.is_relative_to(root / 'src/carr_library')
+                if record['kind'] == 'namespace-package':
+                    assert path.is_dir()
+                else:
+                    assert record['kind'] == 'python-source' and path.suffix == '.py'
+                    raw = path.read_bytes()
+                    assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                    assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == record['git_blob']
+
+        verify('25 complete source suites: 595', sources)
+        verify('unchanged native conversion to localized editor handoff', conversion_handoff)
+        for language in ('en', 'uk'):
+            verify('native editor lifecycle ' + language, lambda language=language: editors(language))
+            verify('native historical import and localized editor handoff ' + language, lambda language=language: historical(language))
+            verify('unchanged native Save All ' + language, lambda language=language: save_all(language))
+        receipt = dict(status='FAIL' if errors else 'PASS', source_commit=os.environ['GITHUB_SHA'],
+            accepted=accepted, errors=errors, physical_keyboard='NOT_RUN', nvda='NOT_RUN',
+            human_language_acceptance='NOT_RUN', application_build='NOT_RUN', application_install='NOT_RUN',
+            whole_plan_acceptance='NOT_CLAIMED', save_all_reverse_sweep_stop='SOURCE_REGRESSIONS_ONLY')
+        (output / 'verdict.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+        print(json.dumps(receipt, ensure_ascii=True))
+        sys.exit(bool(errors))
+        '@ | python -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Retain the unchanged exact source boundary
+      if: ${{ always() && steps.source_setup.outcome == 'success' }}
+      run: |
+        git -C .. diff --exit-code HEAD -- carr-library/src carr-library/bootstrap carr-library/scripts carr-library/tests carr-library/packaging carr-library/pyproject.toml .github/workflows/res02-narration-editor-locale.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve every original source native and failure receipt
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res02-narration-${{ github.sha }}-${{ github.run_attempt }}
+        path: carr-library/res02-narration-results/
+        if-no-files-found: error
+        retention-days: 7

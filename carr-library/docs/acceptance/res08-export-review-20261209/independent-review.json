@@ -1,0 +1,80 @@
+{
+  "status": "ACCEPT_SCOPED",
+  "source_sha256": {
+    "carr-library/src/carr_library/ui/media_conversion.py": "f6ce40e9d75274d62168620ebe83985c946af85f2e72d8fb461ed6716db1cd1c",
+    "carr-library/tests/ui/test_media_conversion.py": "52cb618e6460a90ca72d0ef907c8961bd80d59510a7552ac57407af0b3f325d4"
+  },
+  "source_unchanged_during_review": true,
+  "existing_complete_modules": {
+    "passed": 176,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independent_modal_exception_cases": [
+    {
+      "phase": "parent-create",
+      "stale": false,
+      "status": "PASS"
+    },
+    {
+      "phase": "parent-create",
+      "stale": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "parent",
+      "stale": false,
+      "status": "PASS"
+    },
+    {
+      "phase": "parent",
+      "stale": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "parent-destroy",
+      "stale": false,
+      "status": "PASS"
+    },
+    {
+      "phase": "parent-destroy",
+      "stale": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "name-create",
+      "stale": false,
+      "status": "PASS"
+    },
+    {
+      "phase": "name-create",
+      "stale": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "name",
+      "stale": false,
+      "status": "PASS"
+    },
+    {
+      "phase": "name",
+      "stale": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "name-destroy",
+      "stale": false,
+      "status": "PASS"
+    },
+    {
+      "phase": "name-destroy",
+      "stale": true,
+      "status": "PASS"
+    }
+  ],
+  "conclusion": "The exact job, definition object, summary object and generation are captured before selectors. Factory, modal return and Destroy boundaries retain owner checks; one dialog owner latch suppresses reentry, resets on every exit, and stale failures do not replace newer status. Valid successful dispatch still uses the shared operation session and retained parent inode identity. No blocking source defect found in this bounded change.",
+  "limits": [
+    "Synthetic UI/session execution only, not native wx or physical NVDA",
+    "No final product or entire Plan4 acceptance"
+  ]
+}

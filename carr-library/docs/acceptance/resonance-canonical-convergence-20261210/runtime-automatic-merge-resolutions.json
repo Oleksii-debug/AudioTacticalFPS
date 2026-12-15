@@ -1,0 +1,46 @@
+{
+  "status": "INDEPENDENT_REVIEW_AND_LOCALE_CONTRACTS_PASS",
+  "refs": {
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "candidate": "8b8260a56026234267a6c1d8b25cbb8944c70742"
+  },
+  "automatic_merge_resolutions": [
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "choice": "receiver",
+      "blob_sha1": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "chosen_sha": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "rationale": "The automatic merge only reorders nine existing translation entries. All 117 literal key/value pairs and all functions are identical after order normalization. Exact receiver avoids a textual-only change; every canonical translation remains.",
+      "validation_receipt": "/workspace/scratch/6f8cfb1a8034/runtime-automatic-merge-review.json"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "choice": "receiver",
+      "blob_sha1": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "chosen_sha": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "rationale": "The automatic merge adds a second _SYNC_DIALOG_UK assignment containing 17 old canonical keys and overwrites the receiver dictionary containing112 keys, losing95 translations. The receiver already contains every canonical key with identical values. Removing the second assignment makes candidate and receiver AST-identical. Exact receiver preserves all canonical password/confirmation strings and all newer localized scope, status, progress, history and recovery strings.",
+      "validation_receipt": "/workspace/scratch/6f8cfb1a8034/runtime-automatic-merge-review.json"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "choice": "receiver",
+      "blob_sha1": "711a12de235fdd83466ddb8780b99318b024737c",
+      "chosen_sha": "711a12de235fdd83466ddb8780b99318b024737c",
+      "rationale": "The automatic merge repeats nine already-present progress/CER translation keys with identical values. Both effective dictionaries contain166 entries; every canonical147 key/value remains. All code is AST-identical after dictionary normalization. Exact receiver keeps the complete union without redundant duplicate keys.",
+      "validation_receipt": "/workspace/scratch/6f8cfb1a8034/runtime-automatic-merge-review.json"
+    }
+  ],
+  "fixture_resolutions": [
+    {
+      "path": "carr-library/tests/ui/test_res13_portable_window_locale.py",
+      "choice": "fixture_adaptation",
+      "replacement_file": "/workspace/scratch/6f8cfb1a8034/root-merge-work/carr-library/tests/ui/test_res13_portable_window_locale.py",
+      "replacement_blob": "046f1c0b23eebc4ec5f6e4066513cbd841e6767f",
+      "sha256": "f4a730704ea3c44681c420f6a4752e267667df0e4024de668580ca0a7664e45d",
+      "rationale": "Retain every existing test and assertion. Model actual wx single-focus state with HasFocus and FindFocus; receiver production now queries HasFocus before disabling controls. This fixes two stale doubles, without modifying native runtime behavior.",
+      "validation_receipt": "/workspace/scratch/6f8cfb1a8034/runtime-automatic-merge-review.json"
+    }
+  ],
+  "validation_receipt": "/workspace/scratch/6f8cfb1a8034/runtime-automatic-merge-review.json"
+}

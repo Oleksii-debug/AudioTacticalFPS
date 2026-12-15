@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Existing dialogue test corpus import compatible with isolated installed pytest importlib mode",
+  "receiver_base": "ee5a28c064a5a5f36a2ec484ede3b408de00fe33",
+  "verified_source_base": "c74f6407bfd94215a5c570bff55f93b3cd60ffb9",
+  "source_blobs_verified": 592,
+  "private_package_python_files_verified": 537,
+  "platform": "Linux private installed-copy preflight; not native Windows qualification",
+  "origin_failure": {
+    "run": 48500968591,
+    "pr": 3869,
+    "error": "ModuleNotFoundError: No module named 'test_res03_dialogue_document_context'"
+  },
+  "change": {
+    "path": "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py",
+    "before_blob": "1245b7e4db79eec0d66c1ac40ef6c532d642479d",
+    "after_blob": "146b3c155f1e26b41eb4926f37c34b47d25e0af5",
+    "description": "Only the existing frozen CORPUS import becomes fully qualified. All assertions and corpus bytes unchanged."
+  },
+  "verification": {
+    "before": {
+      "exit_code": 1,
+      "command": [
+        "/tmp/d18-preflight-runtime-8780/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "--installed",
+        "tests/audio/test_res03_dialogue_explicit_prose.py"
+      ],
+      "python_files": 537,
+      "log_sha256": "4f8408737818c2fafea1eb444b7787922c3da721d3931df0c14e1b449c26d4bf"
+    },
+    "after": {
+      "exit_code": 0,
+      "command": [
+        "/tmp/d18-preflight-runtime-8780/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "--installed",
+        "tests/audio/test_res03_dialogue_explicit_prose.py"
+      ],
+      "postimage_blob": "146b3c155f1e26b41eb4926f37c34b47d25e0af5",
+      "log_sha256": "204d5c7fdcb891c4b5fbae4e069dcf0402e0b88c6ad752e22fa65fb745499124"
+    },
+    "passed": 7,
+    "subtests_passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "identity_verifier": "Unmodified scripts/ci_check.py --installed checked all537 declared Python files in separate carr_library and bootstrap package roots."
+  },
+  "unchanged_gates": "No suite/skip/assertion/identity weakening; no native, physical, quality or final-product promotion."
+}

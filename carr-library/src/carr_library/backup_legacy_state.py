@@ -108,7 +108,8 @@ def _open_state_file(path, expected_stamp):
         except BaseException:
             os.close(descriptor)
             raise
-    with stream:
+    from .audio.jobs import _close_stage_resource
+    with _close_stage_resource(stream, label='Historical state reader'):
         if _stamp(os.fstat(stream.fileno())) != expected_stamp:
             raise ValueError('Legacy application state changed during open.')
         yield stream
@@ -202,12 +203,14 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
                 digest.update(block)
                 if write is not None:
                     write.write(block)
+            _check_cancelled(cancelled)
             if write is not None:
                 write.flush()
                 os.fsync(write.fileno())
             if (stream_change_time(read) != native_before
                     or _stamp(os.fstat(read.fileno())) != before[name]):
                 raise ValueError('Legacy application state changed during read.')
+        _check_cancelled(cancelled)
         if size != item['size_bytes'] or digest.hexdigest() != item['sha256']:
             raise ValueError('Legacy application state checksum mismatch.')
     if _inventory(source, entries, cancelled, ignored=ignored) != before:
@@ -229,10 +232,12 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
                 digest.update(block)
                 if size > item['size_bytes']:
                     raise ValueError('Legacy application state grew during verification.')
+            _check_cancelled(cancelled)
             if (stream_change_time(stream) != native_before
                     or _stamp(os.fstat(stream.fileno())) != before[item['filename']]
                     or _stamp(regular(path)) != before[item['filename']]):
                 raise ValueError('Legacy application state changed during verification.')
+        _check_cancelled(cancelled)
         if size != item['size_bytes'] or digest.hexdigest() != item['sha256']:
             raise ValueError('Legacy application state checksum changed after copying.')
     if target is not None:

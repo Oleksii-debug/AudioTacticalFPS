@@ -16,6 +16,7 @@ import pytest
 
 from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
 from carr_library.research.anchored_export import SavedEvidence
+from carr_library.research.span_snapshot import EvidenceReference
 
 
 class Control:
@@ -146,6 +147,73 @@ def test_multi_page_quotes_citations_and_research_note_remain_separate(dialog):
     assert dialog.quote.value == selected.evidence.anchors[1].quote
     assert 'PDF page 3' in dialog.citation.value and 'PDF page 2' not in dialog.citation.value
     assert dialog.note.value == selected.evidence.note
+
+
+def referenced_hit():
+    selected = hit()
+    source = Identity('library', 'another-edition', 'b' * 64, 'old-revision')
+    text = 'A separate source explains the archive procedure.'
+    anchor = make_anchor(source, Locator('logical_segment', 7), text, 0, len(text),
+                         Metadata('Second author', 'Independent source', edition='Second edition'),
+                         text_verified=True)
+    references = (
+        EvidenceReference('topic', 'original-primary', 'c' * 64, selected.evidence.anchors),
+        EvidenceReference('topic', 'original-secondary', 'd' * 64, (anchor,)),
+    )
+    selected.evidence = replace(selected.evidence, references=references)
+    return selected, anchor
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_secondary_source_is_individually_visible_and_copied_after_fresh_verification(dialog, ui, language):
+    selected, secondary = referenced_hit()
+    dialog.frame.ui_language = language
+    dialog.show_results(result(selected))
+    assert len(dialog.parts.items) == 3 and dialog.parts.enabled
+    expected_label = ('Referenced quotation' if language == 'en' else 'Цитата з пов’язаного джерела')
+    assert expected_label in dialog.parts.items[2]
+    assert secondary.metadata.title in dialog.parts.items[2]
+    dialog.parts.index = 2
+    dialog.show_part()
+    assert dialog.quote.value == secondary.quote
+    assert secondary.metadata.title in dialog.citation.value
+    assert 'Second edition' in dialog.citation.value
+    assert dialog.note.value == selected.evidence.note
+    dialog.library.get_notebook_hit.return_value = selected
+    dialog.verify_selected('copy')
+    ui[2].Open.assert_not_called()
+    finish(dialog, ui)
+    payload = ui[2].SetData.call_args.args[0]
+    for anchor in selected.evidence.source_anchors:
+        assert payload.count(anchor.quote) == 1
+    assert selected.evidence.note not in payload
+    assert secondary.metadata.title in payload and 'Second edition' in payload
+
+
+def test_reference_selection_opens_the_same_saved_note_and_primary_span(dialog, ui):
+    selected, _ = referenced_hit()
+    dialog.show_results(result(selected))
+    dialog.parts.index = 2
+    dialog.show_part()
+    dialog.library.get_notebook_hit.return_value = selected
+    dialog.verify_selected('open')
+    finish(dialog, ui)
+    assert dialog.open_target == (selected, 0)
+    assert ui[0].evidence_key(dialog.open_target[0]) == ('topic', 'same-id')
+
+
+def test_changed_secondary_reference_prevents_clipboard_publication(dialog, ui):
+    selected, _ = referenced_hit()
+    dialog.show_results(result(selected))
+    fresh, _ = referenced_hit()
+    reference = fresh.evidence.references[-1]
+    fresh.evidence = replace(fresh.evidence,
+        references=(*fresh.evidence.references[:-1], replace(reference, checksum='e' * 64)))
+    dialog.library.get_notebook_hit.return_value = fresh
+    dialog.verify_selected('copy')
+    finish(dialog, ui)
+    ui[2].Open.assert_not_called()
+    assert dialog.hits == () and dialog.quote.value == dialog.citation.value == ''
 
 
 def test_copy_freshly_verifies_composite_identity_and_never_copies_note(dialog, ui):

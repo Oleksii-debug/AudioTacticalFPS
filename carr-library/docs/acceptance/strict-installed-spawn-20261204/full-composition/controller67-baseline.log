@@ -1,0 +1,689 @@
+RUN: required suite: tests/packaging/test_ci_check.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 64 items
+
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close PASSED [  1%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_error_cannot_turn_success_into_a_pass PASSED [  3%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals PASSED [  4%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup PASSED [  6%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence PASSED [  7%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_directory_overlap_rejected_before_launch_in_both_orders 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_directory_overlap_rejected_before_launch_in_both_orders PASSED [  9%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_distinct_functions_share_module_without_duplicate_parameter_execution PASSED [ 10%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_duplicate_module_and_function_aliases_rejected_before_launch 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_duplicate_module_and_function_aliases_rejected_before_launch PASSED [ 12%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_deselection_notification_allows_pass PASSED [ 14%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green FAILED [ 15%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_function_runs_all_parameters_without_collecting_other_functions PASSED [ 17%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green PASSED [ 18%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings PASSED [ 20%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup PASSED [ 21%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green PASSED [ 23%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_function_selector_does_not_expand_numeric_loopback_allowlist PASSED [ 25%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_function_selector_retains_existing_path_boundary_and_requires_python_file 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_function_selector_retains_existing_path_boundary_and_requires_python_file PASSED [ 26%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass PASSED [ 28%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy PASSED [ 29%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green PASSED [ 31%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_explicit_function_does_not_fall_back_to_whole_module FAILED [ 32%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite PASSED [ 34%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green PASSED [ 35%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_module_and_function_overlap_rejected_in_both_orders 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_module_and_function_overlap_rejected_in_both_orders PASSED [ 37%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_non_function_selector_syntax_is_rejected_before_launch 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_non_function_selector_syntax_is_rejected_before_launch PASSED [ 39%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path PASSED [ 40%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution PASSED [ 42%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_outside_tree_rejected PASSED [ 43%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_owned_runner_accepts_probe_directory_and_explicit_timeout PASSED [ 45%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 46%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite PASSED [ 48%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 50%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes PASSED [ 51%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass PASSED    [ 53%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_persistent_report_cleanup_permission_error_is_named_and_never_passes PASSED [ 54%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence PASSED [ 56%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_report_cleanup_permission_error_preserves_original_timeout PASSED [ 57%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_selected_adverse_outcomes_remain_failed_required_suites 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_selected_adverse_outcomes_remain_failed_required_suites PASSED [ 59%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_selected_function_cannot_hide_one_of_its_parameter_variants PASSED [ 60%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_single_directory_and_disjoint_nested_modules_remain_accepted 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_single_directory_and_disjoint_nested_modules_remain_accepted PASSED [ 62%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green PASSED [ 64%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_source_subprocess_imports_both_reviewed_package_roots PASSED [ 65%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates PASSED [ 67%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 68%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_transient_report_cleanup_permission_error_is_retried_before_pass FAILED [ 70%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_unexpected_deselection_not_green PASSED [ 71%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded PASSED [ 73%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green PASSED [ 75%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_child_records_exact_partition PASSED [ 76%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_missing_reviewed_module_fails_collection PASSED [ 78%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_additional_filter_cannot_hide_common_cases PASSED [ 79%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_duplicate_test_identity_is_rejected PASSED [ 81%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_dependency_collection_skip_is_fatal PASSED [ 82%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review 
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review PASSED [ 84%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_unlisted_runtime_skip_is_fatal PASSED [ 85%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_windows_partition_retains_every_common_and_similarly_named_case PASSED [ 87%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_changed_shipped_python_is_rejected PASSED [ 89%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_declared_wheel_python_excludes_unshipped_developer_probe PASSED [ 90%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_cannot_bypass_changed_installed_bytes PASSED [ 92%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_runs_real_origin_and_offline_child_contract PASSED [ 93%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_application_root_cannot_shrink_installed_verification PASSED [ 95%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_shipped_python_is_rejected PASSED [ 96%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_source_shadowing_is_rejected PASSED [ 98%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_unexpected_installed_python_is_rejected PASSED [100%]
+
+=================================== FAILURES ===================================
+____________________ CIEntrypointTests.test_empty_not_green ____________________
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_empty_not_green>
+
+    def test_empty_not_green(self):
+        result = self.run_fixture('# no tests\n', 'test_sample.py')
+        self.assertEqual(result.returncode, 1)
+>       self.assertIn('pytest_exit=5', result.stdout)
+E       AssertionError: 'pytest_exit=5' not found in 'RUN: required suite: test_sample.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/Research Ž jgh0s7qt/Дослідження\ncollecting ... collected 0 items\n\n------------- generated xml file: /tmp/carr-ci-jnrki91z/junit.xml --------------\n============================ no tests ran in 0.00s =============================\nFAIL: test_sample.py: required suite did not complete cleanly: ValueError: Missing or inconsistent JUnit cases\nRequired suites complete: 1; passed=0; failed=1\n'
+
+tests/packaging/test_ci_check.py:304: AssertionError
+_ CIEntrypointTests.test_missing_explicit_function_does_not_fall_back_to_whole_module _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_missing_explicit_function_does_not_fall_back_to_whole_module>
+
+    def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
+        result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+>       self.assertIn('junit_passed=0', result.stdout)
+E       AssertionError: 'junit_passed=0' not found in 'RUN: required suite: test_sample.py::test_missing\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/Research Ž 1o08yhd1/Дослідження\ncollecting ... collected 0 items\n\n------------- generated xml file: /tmp/carr-ci-ne1gac9v/junit.xml --------------\n============================ no tests ran in 0.01s =============================\nFAIL: test_sample.py::test_missing: required suite did not complete cleanly: ValueError: Missing or inconsistent JUnit cases\nRequired suites complete: 1; passed=0; failed=1\n'
+
+tests/packaging/test_ci_check.py:89: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=True) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='linux', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='pypy', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 8), suite='tests/storage/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 10), suite='tests/storage/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 18), suite='tests/storage/test_streamed_source_backup.py', installed=True) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 12, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_other_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates (platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/other/test_streamed_source_backup.py', installed=False) _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates>
+
+    def test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates(self):
+        spec = importlib.util.spec_from_file_location('watchdog_scope_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        target = 'tests/storage/test_streamed_source_backup.py'
+        cases = (
+            ('win32', 'cpython', (3, 11, 9), target, False, 0),
+            ('win32', 'cpython', (3, 11, 9), target, True, 0),
+            ('linux', 'cpython', (3, 11, 9), target, False, 120),
+            ('win32', 'pypy', (3, 11, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 8), target, False, 120),
+            ('win32', 'cpython', (3, 11, 10), target, False, 120),
+            ('win32', 'cpython', (3, 11, 18), target, True, 120),
+            ('win32', 'cpython', (3, 12, 9), target, False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/storage/test_other_backup.py', False, 120),
+            ('win32', 'cpython', (3, 11, 9),
+             'tests/other/test_streamed_source_backup.py', False, 120),
+        )
+        with tempfile.TemporaryDirectory(prefix='ci-watchdog-scope-') as temporary:
+            root = Path(temporary).resolve()
+            for platform, implementation, version, suite, installed, seconds in cases:
+                with self.subTest(platform=platform, implementation=implementation,
+                                  version=version, suite=suite, installed=installed):
+                    path = root / suite
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text('def test_owned_fixture(): pass\n', encoding='utf-8')
+                    observed = []
+    
+                    def completed_child(command, *, env):
+                        observed.append(command)
+                        report = Path(command[command.index('--junitxml') + 1])
+                        report.write_text(
+                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            encoding='utf-8')
+                        return 0
+    
+                    selected_python = types.SimpleNamespace(
+                        executable=sys.executable, platform=platform, version_info=version,
+                        implementation=types.SimpleNamespace(name=implementation))
+                    with (mock.patch.object(runner, 'ROOT', root),
+                          mock.patch.object(runner, 'sys', selected_python),
+                          mock.patch.object(runner, '_run_test_process', side_effect=completed_child),
+                          contextlib.redirect_stdout(io.StringIO())):
+>                       self.assertTrue(runner.run_suite(suite, installed=installed))
+E                       AssertionError: False is not true
+
+tests/packaging/test_ci_check.py:266: AssertionError
+_ CIEntrypointTests.test_transient_report_cleanup_permission_error_is_retried_before_pass _
+
+self = <test_ci_check.CIEntrypointTests testMethod=test_transient_report_cleanup_permission_error_is_retried_before_pass>
+
+    def test_transient_report_cleanup_permission_error_is_retried_before_pass(self):
+        result, output, attempts = self._run_report_cleanup_fixture(1)
+>       self.assertTrue(result, output)
+E       AssertionError: False is not true : RUN: required suite: test_sample.py
+E       FAIL: test_sample.py: required suite did not complete cleanly: KeyError: 'tests'
+
+tests/packaging/test_ci_check.py:463: AssertionError
+------------- generated xml file: /tmp/carr-ci-ex50l4ck/junit.xml --------------
+============================= slowest 5 durations ==============================
+3.81s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings
+0.97s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_selected_adverse_outcomes_remain_failed_required_suites
+0.74s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_single_directory_and_disjoint_nested_modules_remain_accepted
+0.62s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed
+0.46s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup
+=========================== short test summary info ============================
+FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green - AssertionError: 'pytest_exit=5' not found in 'RUN: required suite: test_sample.py\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/Research Ž jgh0s7qt/Дослідження\ncollecting ... collected 0 items\n\n------------- generated xml file: /tmp/carr-ci-jnrki91z/junit.xml --------------\n============================ no tests ran in 0.00s =============================\nFAIL: test_sample.py: required suite did not complete cleanly: ValueError: Missing or inconsistent JUnit cases\nRequired suites complete: 1; passed=0; failed=1\n'
+FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_explicit_function_does_not_fall_back_to_whole_module - AssertionError: 'junit_passed=0' not found in 'RUN: required suite: test_sample.py::test_missing\n============================= test session starts ==============================\nplatform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python\ncachedir: .pytest_cache\nrootdir: /tmp/Research Ž 1o08yhd1/Дослідження\ncollecting ... collected 0 items\n\n------------- generated xml file: /tmp/carr-ci-ne1gac9v/junit.xml --------------\n============================ no tests ran in 0.01s =============================\nFAIL: test_sample.py::test_missing: required suite did not complete cleanly: ValueError: Missing or inconsistent JUnit cases\nRequired suites complete: 1; passed=0; failed=1\n'
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=True) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='linux', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='pypy', version=(3, 11, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 8), suite='tests/storage/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 10), suite='tests/storage/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 18), suite='tests/storage/test_streamed_source_backup.py', installed=True) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 12, 9), suite='tests/storage/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/storage/test_other_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+SUBFAILED(platform='win32', implementation='cpython', version=(3, 11, 9), suite='tests/other/test_streamed_source_backup.py', installed=False) tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates - AssertionError: False is not true
+FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_transient_report_cleanup_permission_error_is_retried_before_pass - AssertionError: False is not true : RUN: required suite: test_sample.py
+FAIL: test_sample.py: required suite did not complete cleanly: KeyError: 'tests'
+============== 13 failed, 61 passed, 72 subtests passed in 16.33s ==============
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/packaging/test_ci_check.py: junit_passed=60, failed=4, skipped=0, pytest_exit=1, elapsed_seconds=16.57
+RUN: required suite: tests/packaging/test_ci_check_spawn_origins.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package] PASSED [ 33%]
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins] PASSED [ 66%]
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-lz90lbmf/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.73s call     tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package]
+0.72s call     tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package]
+0.66s call     tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins]
+0.00s setup    tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package]
+0.00s setup    tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins]
+============================== 3 passed in 2.14s ===============================
+PASS: tests/packaging/test_ci_check_spawn_origins.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.34
+Required suites complete: 2; passed=1; failed=1

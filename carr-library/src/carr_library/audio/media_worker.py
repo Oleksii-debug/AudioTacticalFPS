@@ -33,15 +33,71 @@ def check(cancelled):
         raise InterruptedError('Media conversion stopped; completed results are retained.')
 
 
+def _restore_reader_position(stream, position, *, primary, cancelled):
+    """Restore a media reader cursor without hiding failures or a late Stop."""
+    cleanup = None
+    try:
+        stream.seek(position)
+    except Exception as failure:
+        cleanup = failure
+    except BaseException as control:
+        if isinstance(primary, (KeyboardInterrupt, SystemExit, GeneratorExit)):
+            if control is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(control).__name__
+                )
+            return
+        if primary is not None and control is not primary:
+            control.add_note(
+                'Media reader operation also failed: '
+                + type(primary).__name__
+            )
+        raise
+
+    # Stop can arrive while seek() is running. Do not let an ordinary parser
+    # failure hide that later cancellation, whether restoration succeeded or
+    # failed. A process-control or already-cancelled primary stays authoritative.
+    if primary is None or not isinstance(
+            primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+        try:
+            check(cancelled)
+        except BaseException as cancellation:
+            if cleanup is not None and cancellation is not cleanup:
+                cancellation.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
+            if primary is not None and cancellation is not primary:
+                cancellation.add_note(
+                    'Media reader operation also failed: '
+                    + type(primary).__name__
+                )
+            raise
+
+    if cleanup is not None:
+        if primary is None:
+            raise cleanup
+        if cleanup is not primary:
+            primary.add_note(
+                'Media reader position restoration also failed: '
+                + type(cleanup).__name__
+            )
+
+
 def stream_hash(stream, cancelled):
+    check(cancelled)
     checksum = sha256()
     remaining = os.fstat(stream.fileno()).st_size
     if not 1 <= remaining <= MAX_SNAPSHOT_BYTES:
+        check(cancelled)
         raise ValueError('The selected media exceeds the supported local file budget.')
     while remaining:
         check(cancelled)
         part = stream.read(min(1024**2, remaining))
         if not part:
+            # A successful but empty read may coincide with Stop.
+            check(cancelled)
             raise ValueError('The selected media was truncated while verifying it.')
         checksum.update(part)
         remaining -= len(part)
@@ -342,6 +398,7 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
         if end - stream.tell() < 8:
             return  # No complete data header; keep existing decoder admission.
         header = stream.read(8)
+        check(cancelled)
         if len(header) != 8:
             return
         name, size = header[:4], int.from_bytes(header[4:], byteorder)
@@ -356,6 +413,135 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
     raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
 
 
+def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, sample_count, *, cancelled):
+    """Check the first finite RF64/BW64 audio extent without reading payload.
+
+    An extended-size non-data chunk requires the optional ds64 table; leave
+    that layout to the decoder rather than guessing its extent.
+    """
+    stream.seek(20 + ds64_size + (ds64_size & 1))
+    pcm_align = None
+    fmt_seen = False
+    for _ in range(1024):
+        check(cancelled)
+        if end - stream.tell() < 8:
+            return
+        header = stream.read(8)
+        check(cancelled)
+        if len(header) != 8:
+            return
+        name, size = header[:4], int.from_bytes(header[4:], 'little')
+        if name == b'data':
+            # FFmpeg uses ds64 even when the 32-bit data header is finite.
+            # Neither finite declaration may exceed the retained file extent.
+            raw_extent = 0 if size == 0xffffffff else size
+            ds_extent = 0 if data_size == 0xffffffffffffffff else data_size
+            if stream.tell() + max(raw_extent, ds_extent) > end:
+                raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+            if (pcm_align is not None and ds_extent
+                    and sample_count not in (0, 0xffffffffffffffff)
+                    and sample_count * pcm_align > ds_extent):
+                raise AudioError('Local audio worker failed: RF64 PCM payload is shorter than its declared sample count.')
+            return
+        if size == 0xffffffff:
+            return  # Optional extended-size table is not interpreted here.
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+        # Fixed-width integer or IEEE float PCM, including exact extensible
+        # subtypes, provide independent frame counts with valid geometry.
+        # Unknown or compressed declarations retain decoder validation.
+        if name == b'fmt ' and not fmt_seen:
+            fmt_seen = True
+            if (size >= 16 and data_size not in (0, 0xffffffffffffffff)
+                    and sample_count not in (0, 0xffffffffffffffff)):
+                fmt = stream.read(16)
+                check(cancelled)
+                if len(fmt) == 16:
+                    tag = int.from_bytes(fmt[:2], 'little')
+                    bits = int.from_bytes(fmt[14:16], 'little')
+                    integer_pcm = tag == 1
+                    float_pcm = tag == 3
+                    if tag == 0xfffe and size >= 40:
+                        extra = stream.read(24)
+                        check(cancelled)
+                        if (len(extra) == 24
+                                and 22 <= int.from_bytes(extra[:2], 'little') <= size - 18):
+                            valid_bits = int.from_bytes(extra[2:4], 'little')
+                            integer_pcm = (1 <= valid_bits <= bits
+                                and extra[8:24] == bytes.fromhex('0100000000001000800000aa00389b71'))
+                            float_pcm = (valid_bits == bits
+                                and extra[8:24] == bytes.fromhex('0300000000001000800000aa00389b71'))
+                    channels = int.from_bytes(fmt[2:4], 'little')
+                    align = int.from_bytes(fmt[12:14], 'little')
+                    fixed_width = ((integer_pcm and bits in (8, 16, 24, 32))
+                                   or (float_pcm and bits in (32, 64)))
+                    if fixed_width and channels and align == channels * (bits // 8):
+                        pcm_align = align
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
+
+
+def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
+    """Receive the AIFF portion of #652/#664 without replacing WAVE guards.
+
+    Finite SSND extent is independent of FORM length and decoder duration.
+    For linear PCM, also retain the COMM frame count and SSND offset contract.
+    Unknown streaming sizes and compressed AIFC frame geometry stay unqualified.
+    Read only chunk headers and the bounded COMM/SSND prefixes.
+    """
+    stream.seek(12)
+    pcm_bytes = None
+    common_size = 22 if form_type == b'AIFC' else 18
+    for _ in range(1024):
+        check(cancelled)
+        if end - stream.tell() < 8:
+            return
+        chunk = stream.read(8)
+        check(cancelled)
+        if len(chunk) != 8:
+            return
+        name, size = chunk[:4], int.from_bytes(chunk[4:], 'big')
+        if name == b'SSND' and size in (0, 0xffffffff):
+            return
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
+        if name == b'COMM' and size >= common_size:
+            common = stream.read(common_size)
+            if len(common) == common_size:
+                channels = int.from_bytes(common[:2], 'big')
+                frames = int.from_bytes(common[2:6], 'big')
+                bits = int.from_bytes(common[6:8], 'big')
+                encoding = common[18:22]
+                integer_pcm = ((form_type == b'AIFF' or encoding in (b'NONE', b'sowt'))
+                               and 1 <= bits <= 32)
+                float_pcm = (form_type == b'AIFC' and
+                             ((encoding in (b'fl32', b'FL32') and bits == 32)
+                              or (encoding in (b'fl64', b'FL64') and bits == 64)))
+                # These AIFC tags have explicit fixed-width PCM encodings.
+                # Only trust exact storage-width declarations.
+                tagged_pcm = (form_type == b'AIFC' and
+                              (encoding, bits) in ((b'raw ', 8), (b'twos', 16),
+                                                   (b'in24', 24), (b'in32', 32)))
+                if channels and frames and (integer_pcm or float_pcm or tagged_pcm):
+                    pcm_bytes = channels * frames * ((bits + 7) // 8)
+        if name == b'SSND':
+            sound_header = stream.read(8) if size >= 8 else b''
+            check(cancelled)
+            if len(sound_header) != 8:
+                raise AudioError('Local audio worker failed: incomplete AIFF sound header.')
+            offset = int.from_bytes(sound_header[:4], 'big')
+            if offset > size - 8:
+                raise AudioError('Local audio worker failed: invalid AIFF sound offset.')
+            if pcm_bytes is not None and pcm_bytes > size - 8 - offset:
+                raise AudioError('Local audio worker failed: AIFF PCM payload is shorter than its declared frame count.')
+            check(cancelled)
+            return
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many AIFF chunks before audio data.')
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
@@ -366,16 +552,19 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
     A native FLAC STREAMINFO with a nonzero sample count supplies an exact
     rate/frame contract; an unknown count must not be invented.
     """
+    check(cancelled)
     if container == 'asf':
         check_asf_extent(stream, cancelled=cancelled)
         return
     if container not in ('wav', 'aiff', 'flac', 'avi'):
         return
     position = stream.tell()
+    primary = None
     try:
         stream.seek(0)
         head = stream.read(48)
         total = os.fstat(stream.fileno()).st_size
+        check(cancelled)
         if container == 'flac':
             if head[:4] != b'fLaC':
                 return None  # Non-native prefixes remain decoder-validated.
@@ -391,6 +580,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
         if len(head) < 12:
             return  # The decoder rejects an unrecognizable header.
         declared = None
+        rf64_data_size = None
         if container == 'wav' and head[8:12] == b'WAVE':
             if head[:4] in (b'RIFF', b'RIFX'):
                 value = int.from_bytes(head[4:8], 'little' if head[:4] == b'RIFF' else 'big')
@@ -398,6 +588,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                     declared = value
             elif (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
                     and int.from_bytes(head[16:20], 'little') >= 28):
+                rf64_data_size = int.from_bytes(head[28:36], 'little')
                 value = int.from_bytes(head[20:28], 'little')
                 if value not in (0, 0xffffffffffffffff):
                     declared = value
@@ -413,12 +604,65 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 declared = value
         if declared is not None and declared + 8 > total:
             raise AudioError('Local audio worker failed: declared media container is truncated.')
-        if (declared is not None and container == 'wav' and head[:4] in (b'RIFF', b'RIFX')
+        if (container == 'wav' and head[:4] in (b'RIFF', b'RIFX')
                 and head[8:12] == b'WAVE'):
-            _check_riff_wave_data_extent(stream, declared + 8,
+            # Unknown outer size does not erase a finite data chunk extent.
+            _check_riff_wave_data_extent(stream, total if declared is None else declared + 8,
                 'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
+        if rf64_data_size is not None:
+            ds64_size = int.from_bytes(head[16:20], 'little')
+            table_entries = int.from_bytes(head[44:48], 'little')
+            end = total if declared is None else declared + 8
+            # The fixed prefix and optional 12-byte entries must fit the
+            # declared ds64 payload, even when the outer size is unknown.
+            if 20 + ds64_size > end or 28 + 12 * table_entries > ds64_size:
+                raise AudioError('Local audio worker failed: declared ds64 chunk or table is truncated.')
+            # Unknown outer and ds64 sizes do not erase a finite 32-bit data
+            # declaration. The bounded walk also preserves unknown data sizes.
+            _check_rf64_wave_data_extent(stream, end, ds64_size, rf64_data_size,
+                int.from_bytes(head[36:44], 'little'), cancelled=cancelled)
+        if (container == 'aiff' and head[:4] == b'FORM'
+                and head[8:12] in (b'AIFF', b'AIFC')):
+            _check_aiff_sound_extent(stream, total if declared is None else declared + 8,
+                head[8:12], cancelled=cancelled)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        stream.seek(position)
+        cleanup = None
+        try:
+            stream.seek(position)
+        except Exception as failure:
+            cleanup = failure
+
+        # A Stop arriving during restoration must not be hidden by an earlier
+        # ordinary read/parse failure. Existing process-control and cancellation
+        # exceptions remain authoritative.
+        if primary is None or not isinstance(
+                primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+            try:
+                check(cancelled)
+            except BaseException as cancellation:
+                if cleanup is not None and cancellation is not cleanup:
+                    cancellation.add_note(
+                        'Media reader position restoration also failed: '
+                        + type(cleanup).__name__
+                    )
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        'Media reader operation also failed: '
+                        + type(primary).__name__
+                    )
+                raise
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
+            if cleanup is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
 
 
 def probe_aiff_extent(probe, source, stream_index, *, cancelled, budget):
@@ -500,19 +744,28 @@ def check_ogg_extent(stream, *, cancelled):
     error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
     active = {}
     saw_page = False
+    primary = None
     try:
         stream.seek(0)
         total = os.fstat(stream.fileno()).st_size
         while stream.tell() < total:
             check(cancelled)
             head = stream.read(27)
+            check(cancelled)
             if len(head) != 27 or head[:5] != b'OggS\x00' or head[5] & ~7:
                 raise AudioError(error)
             flags = head[5]
             serial = int.from_bytes(head[14:18], 'little')
             sequence = int.from_bytes(head[18:22], 'little')
-            lacing = stream.read(head[26])
-            if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
+            segment_count = head[26]
+            check(cancelled)
+            lacing = stream.read(segment_count)
+            check(cancelled)
+            if len(lacing) != segment_count:
+                raise AudioError(error)
+            payload_size = sum(lacing)
+            check(cancelled)
+            if stream.tell() + payload_size > total:
                 raise AudioError(error)
             if flags & 2:
                 if serial in active or sequence != 0 or len(active) >= 64:
@@ -533,7 +786,8 @@ def check_ogg_extent(stream, *, cancelled):
                 del active[serial]
             else:
                 active[serial] = ((sequence + 1) & 0xffffffff, pending)
-            payload = stream.read(sum(lacing))
+            payload = stream.read(payload_size)
+            check(cancelled)
             if len(payload) != sum(lacing):
                 raise AudioError(error)
             page = head[:22] + bytes(4) + head[26:] + lacing + payload
@@ -545,8 +799,13 @@ def check_ogg_extent(stream, *, cancelled):
         check(cancelled)
         if not saw_page or active:
             raise AudioError(error)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        _restore_reader_position(
+            stream, position, primary=primary, cancelled=cancelled
+        )
 
 
 def _mp3_frame_size(value):
@@ -562,6 +821,12 @@ def _mp3_frame_size(value):
     return (144000 if version == 3 else 72000) * kbps // rate + ((value >> 9) & 1)
 
 
+# Poll the full resource/identity/Stop callback at bounded frame intervals.
+# Retain eager checks for the first block, including short scans; each header
+# is still validated. The callback may perform filesystem I/O.
+_MP3_CHECKPOINT_FRAMES = 32
+
+
 def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
     """Confirm TAG starts at a frame boundary; payload bytes may spell TAG.
 
@@ -570,51 +835,70 @@ def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
     not sufficient proof to subtract bytes from the physical size.
     """
     offset = start
+    scanned = 0
     while offset < end:
-        check(cancelled)
+        if scanned < _MP3_CHECKPOINT_FRAMES or scanned % _MP3_CHECKPOINT_FRAMES == 0:
+            check(cancelled)
         stream.seek(offset)
         head = stream.read(4)
         if len(head) != 4:
+            check(cancelled)
             return False
         size = _mp3_frame_size(int.from_bytes(head, 'big'))
         if size is None or size > end - offset:
+            check(cancelled)
             return False
         offset += size
+        scanned += 1
     check(cancelled)
     return offset == end and end > start
 
 
 def _mp3_check_frame_count(stream, start, end, count, *, cancelled):
-    """Prove short conventional Xing audio at EOF or an ID3v1 boundary.
+    """Check conventional frame extents, with an optional Xing/Info count.
 
-    Xing/Info counts audio frames after its own metadata frame. Seek over
-    payloads; do not infer a frame count for free-format or unknown trailers.
-    A complete declared prefix is sufficient for this lower-bound check.
+    An unindexed stream has no independent total count, but its recognized
+    frame headers still declare a finite payload size. Unknown/free-format
+    framing and unknown trailers remain decoder-validated. Seek over payloads.
     """
     offset = start
-    error = 'Local audio worker failed: declared MP3 frame count is truncated.'
-    while count:
-        check(cancelled)
+    scanned = 0
+    error = ('Local audio worker failed: declared MP3 frame extent is truncated.'
+             if count is None else 'Local audio worker failed: declared MP3 frame count is truncated.')
+    while count is None or count:
+        if scanned < _MP3_CHECKPOINT_FRAMES or scanned % _MP3_CHECKPOINT_FRAMES == 0:
+            check(cancelled)
         if offset == end:
+            check(cancelled)
+            if count is None:
+                return
             raise AudioError(error)
         stream.seek(offset)
         head = stream.read(4)
         if end - offset == 128 and head[:3] == b'TAG':
+            check(cancelled)
+            if count is None:
+                return
             raise AudioError(error)
         if len(head) != 4:
+            check(cancelled)
             return  # Unrecognized tail; no exact frame-count conclusion.
         size = _mp3_frame_size(int.from_bytes(head, 'big'))
         if size is None:
+            check(cancelled)
             return
         if size > end - offset:
+            check(cancelled)
             raise AudioError(error)
         offset += size
-        count -= 1
+        scanned += 1
+        if count is not None:
+            count -= 1
     check(cancelled)
 
 
 def check_mp3_extent(stream, *, cancelled):
-    """Reject a physically truncated MPEG Layer III Xing/Info extent.
+    """Reject a physically truncated conventional MPEG Layer III extent.
 
     Inspect the first frame after a conventional ID3v2 tag; when a possible
     ID3v1 trailer overlaps the declared extent, confirm its frame boundary.
@@ -645,23 +929,26 @@ def check_mp3_extent(stream, *, cancelled):
         value = int.from_bytes(head, 'big')
         version, mode = (value >> 19) & 3, (value >> 6) & 3
         frame_size = _mp3_frame_size(value)
-        if frame_size is None or not value & 0x10000:
+        if frame_size is None:
             return
         # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
         side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
         offset = 4 + side
-        if offset + 8 > frame_size:
-            return
-        stream.seek(start + offset)
-        marker = stream.read(8)
+        marker = b''
+        if value & 0x10000 and offset + 8 <= frame_size:
+            stream.seek(start + offset)
+            marker = stream.read(8)
         if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
         flags = int.from_bytes(marker[4:8], 'big')
         if flags & ~15 or not flags & 3:
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
         offset += 8
         fields = 4 * (bool(flags & 1) + bool(flags & 2))
         if offset + fields > frame_size:
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
         stream.seek(start + offset)
         lengths = stream.read(fields)
@@ -684,6 +971,8 @@ def check_mp3_extent(stream, *, cancelled):
         if count:
             _mp3_check_frame_count(stream, start + frame_size, total, count,
                                    cancelled=cancelled)
+        else:
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
         check(cancelled)
     finally:
         stream.seek(position)
@@ -737,10 +1026,12 @@ def check_matroska_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared Matroska element is truncated or invalid.'
+    primary = None
 
     def integer(max_width, *, identifier=False):
         check(cancelled)
         first = stream.read(1)
+        check(cancelled)
         if not first:
             raise AudioError(error)
         width = 9 - first[0].bit_length()
@@ -748,6 +1039,7 @@ def check_matroska_extent(stream, *, cancelled):
             raise AudioError(error)
         check(cancelled)
         tail = stream.read(width - 1)
+        check(cancelled)
         if len(tail) != width - 1:
             raise AudioError(error)
         value = int.from_bytes(first + tail, 'big')
@@ -772,8 +1064,13 @@ def check_matroska_extent(stream, *, cancelled):
             if offset > total:
                 raise AudioError(error)
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        _restore_reader_position(
+            stream, position, primary=primary, cancelled=cancelled
+        )
 
 
 def check_mov_extent(stream, *, cancelled):
@@ -786,6 +1083,7 @@ def check_mov_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared MOV box is truncated or invalid.'
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -793,13 +1091,17 @@ def check_mov_extent(stream, *, cancelled):
         while offset < total:
             check(cancelled)
             stream.seek(offset)
+            check(cancelled)
             head = stream.read(8)
+            check(cancelled)
             if len(head) != 8:
                 raise AudioError(error)
             size = int.from_bytes(head[:4], 'big')
             header_size = 8
             if size == 1:
+                check(cancelled)
                 extended = stream.read(8)
+                check(cancelled)
                 if len(extended) != 8:
                     raise AudioError(error)
                 size = int.from_bytes(extended, 'big')
@@ -812,8 +1114,13 @@ def check_mov_extent(stream, *, cancelled):
                 raise AudioError(error)
             offset += size
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        _restore_reader_position(
+            stream, position, primary=primary, cancelled=cancelled
+        )
 
 
 def check_adts_extent(stream, *, cancelled):
@@ -825,6 +1132,7 @@ def check_adts_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared ADTS frame or tag is truncated or invalid.'
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -834,6 +1142,7 @@ def check_adts_extent(stream, *, cancelled):
             check(cancelled)
             stream.seek(offset)
             head = stream.read(10)
+            check(cancelled)
             if head[:3] == b'ID3':
                 if len(head) != 10:
                     raise AudioError(error)
@@ -866,15 +1175,51 @@ def check_adts_extent(stream, *, cancelled):
                 raise AudioError(error)
             offset += size
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        cleanup = None
+        try:
+            stream.seek(position)
+        except Exception as failure:
+            cleanup = failure
+
+        # A Stop arriving during restoration must not be hidden by an earlier
+        # ordinary read/parse failure. Existing process-control and cancellation
+        # exceptions remain authoritative.
+        if primary is None or not isinstance(
+                primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+            try:
+                check(cancelled)
+            except BaseException as cancellation:
+                if cleanup is not None and cancellation is not cleanup:
+                    cancellation.add_note(
+                        'Media reader position restoration also failed: '
+                        + type(cleanup).__name__
+                    )
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        'Media reader operation also failed: '
+                        + type(primary).__name__
+                    )
+                raise
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
+            if cleanup is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
 
 
 def check_asf_extent(stream, *, cancelled):
     """Check finalized ASF extents without interpreting compressed timestamps.
 
     File Properties and the Data Object repeat the packet count. For fixed
-    packet sizes they also supply an independent lower bound on payload bytes.
+    packet sizes they also supply an exact independent payload byte count.
     Broadcast metadata is explicitly provisional; it cannot establish a
     complete recording. Seek across header objects, never read audio packets.
     """
@@ -886,11 +1231,13 @@ def check_asf_extent(stream, *, cancelled):
         raise AudioError('Local audio worker failed: inconsistent or truncated declared ASF extent.')
     def number(data, start, length=8):
         return int.from_bytes(data[start:start + length], 'little')
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
         stream.seek(0)
         header = stream.read(30)
+        check(cancelled)
         if header[:16] != header_id:
             return  # Unrecognized prefixes remain decoder-validated.
         if len(header) != 30:
@@ -906,6 +1253,7 @@ def check_asf_extent(stream, *, cancelled):
                 fail()
             stream.seek(offset)
             obj = stream.read(24)
+            check(cancelled)
             size = number(obj, 16)
             if len(obj) != 24 or not 24 <= size <= end - offset:
                 fail()
@@ -913,6 +1261,7 @@ def check_asf_extent(stream, *, cancelled):
                 if size < 104 or properties is not None:
                     fail()
                 properties = stream.read(80)
+                check(cancelled)
                 if len(properties) != 80:
                     fail()
             offset += size
@@ -921,6 +1270,7 @@ def check_asf_extent(stream, *, cancelled):
         check(cancelled)
         stream.seek(end)
         data = stream.read(50)
+        check(cancelled)
         if len(data) != 50 or data[:16] != data_id or data[24:40] != properties[:16]:
             fail()
         if number(properties, 64, 4) & 1:
@@ -935,11 +1285,49 @@ def check_asf_extent(stream, *, cancelled):
                 or (file_size and end + data_size > file_size)
                 or packets != data_packets):
             fail()
-        if minimum and maximum == minimum and packets * minimum > data_size - 50:
+        if minimum and maximum and minimum > maximum:
+            fail()
+        if minimum and maximum == minimum and packets * minimum != data_size - 50:
             fail()
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        cleanup = None
+        try:
+            stream.seek(position)
+        except Exception as failure:
+            cleanup = failure
+
+        # A Stop arriving during restoration must not be hidden by an earlier
+        # ordinary read/parse failure. Existing process-control and cancellation
+        # exceptions remain authoritative.
+        if primary is None or not isinstance(
+                primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+            try:
+                check(cancelled)
+            except BaseException as cancellation:
+                if cleanup is not None and cancellation is not cleanup:
+                    cancellation.add_note(
+                        'Media reader position restoration also failed: '
+                        + type(cleanup).__name__
+                    )
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        'Media reader operation also failed: '
+                        + type(primary).__name__
+                    )
+                raise
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
+            if cleanup is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
 
 
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):

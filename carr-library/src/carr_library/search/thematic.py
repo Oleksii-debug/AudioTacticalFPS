@@ -12,6 +12,7 @@ from time import monotonic
 from unicodedata import category, normalize
 
 from ..citations.anchors import Locator
+from .ranking import validate_ranking
 
 
 _MAX_SCOPE_CHARS = 10_000_000
@@ -53,6 +54,15 @@ def _groups(query):
             category(c) in ('Cc', 'Cs') and c not in '\t\n\r' for c in query)):
         raise ValueError("invalid thematic query")
     normalized = normalize("NFC", query)
+    # The reused parser removes quoted phrases rather than replacing them
+    # with a separator. Preserve the boundaries of adjacent unquoted
+    # concepts before both the upstream parser and the colon-token adapter.
+    # Otherwise railway"industrial history"archive becomes railwayarchive.
+    # Consume paired empty quotes too; otherwise the next opening quote
+    # can be mistaken for their closing quote and a real phrase is lost.
+    normalized = re.sub(r'"([^"]*)"',
+                        lambda m: ' "' + m.group(1) + '" ' if m.group(1).strip() else ' ',
+                        normalized)
     terms = extract_query_terms(normalized)
     # The reused parser recognizes content:/filename: fields and drops every
     # other colon token. In this plain-language adapter a time (10:30), ratio
@@ -86,19 +96,48 @@ def _quote(value):
     return '"' + value.replace('"', '""') + '"'
 
 
-def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False):
+def _diverse_ranked(ranked, identity, check=lambda: None):
+    """Keep rank/score inside each tier: work, new edition, repeated edition."""
+    first, deferred, second, rest = [], [], [], []
+    works, editions = set(), set()
+    for pair in ranked:
+        check()
+        work, edition = identity(pair)
+        if work in works:
+            deferred.append(pair)
+        else:
+            works.add(work)
+            editions.add(edition)
+            first.append(pair)
+    for pair in deferred:
+        check()
+        _, edition = identity(pair)
+        if edition in editions:
+            rest.append(pair)
+        else:
+            editions.add(edition)
+            second.append(pair)
+    return first + second + rest
+
+
+def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False,
+           question_fallback=False, ranking='diverse'):
     """Rank active, authorized source spans supplied by the caller.
 
     The caller must resolve active revisions and collection/topic memberships
     in storage before invoking this adapter. Mixed workspace input fails closed.
     Scores are scope-local; the temporary FTS5 table is discarded after use.
     Returns exact code-point spans, never transformed snippets or page labels.
+    An explicitly enabled natural-question fallback uses the same admitted
+    index only after the strict thematic query has no matches.
     Cancellation is cooperative; a blocking caller iterator or native operation
     may exceed the deadline, but a stopped search never returns partial results.
     """
+    validate_ranking(ranking)
     if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
-            or not 0 < timeout <= 60 or not callable(cancelled)):
+            or not 0 < timeout <= 60 or not callable(cancelled)
+            or type(question_fallback) is not bool):
         raise ValueError("explicit workspace and bounded search budget required")
     deadline = monotonic() + timeout
     latched = False
@@ -180,20 +219,45 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
         check()
         # Native SQLite BM25: lower is better. All concepts must occur in the
         # same contiguous span, with OR only for controlled spelling variants.
-        ranked = db.execute("SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid", (match,)).fetchall()
+        rank_sql = "SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid"
+        ranked = db.execute(rank_sql, (match,)).fetchall()
         check()
-        ranked.sort(key=lambda r: (r[1], refs[r[0]-1].edition_id, refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
-        hits, deferred, works = [], [], set()
-        for rowid, rank in ranked:
-            check()
-            p = refs[rowid-1]
-            if p.work_id in works:
-                deferred.append((rowid, rank))
-            else:
-                works.add(p.work_id)
-                hits.append((rowid, rank))
+        reason = "lexical BM25 with controlled variants; not semantic verification"
+        partial_match = False
+        if not ranked and question_fallback:
+            from .question_terms import QUESTION_FALLBACK_REASON, question_match
+            alternative = question_match(query, _groups, _quote)
+            if alternative is not None:
+                groups, match = alternative
+                check()
+                ranked = db.execute(rank_sql, (match,)).fetchall()
+                check()
+                reason = QUESTION_FALLBACK_REASON
+                partial_match = True
+        # For partial discovery, BM25 alone can prefer a short passage that
+        # repeats mandatory identifiers but omits the remaining concepts.
+        # Count matched concept groups (not alias spellings) on the same
+        # authorized index; preserve native BM25 as the within-coverage tie-break.
+        coverage = {}
+        if partial_match and len(ranked) > 1:
+            coverage = dict.fromkeys((rowid for rowid, _ in ranked), 0)
+            for group in groups:
+                check()
+                expression = "(" + " OR ".join(map(_quote, group)) + ")"
+                for (rowid,) in db.execute("SELECT rowid FROM scoped WHERE scoped MATCH ?", (expression,)):
+                    check()
+                    if rowid in coverage:
+                        coverage[rowid] += 1
+        ranked.sort(key=lambda r: (-coverage.get(r[0], 0), r[1], refs[r[0]-1].edition_id,
+                                   refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
+        def identity(pair):
+            p = refs[pair[0]-1]
+            return p.work_id, p.edition_id
+
+        if ranking == 'diverse':
+            ranked = _diverse_ranked(ranked, identity, check)
         result = []
-        for rowid, rank in (hits + deferred)[:limit]:
+        for rowid, rank in ranked[:limit]:
             check()
             p = refs[rowid-1]
             matched = tuple(v for g in groups for v in g if db.execute(
@@ -203,7 +267,9 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 "physical_index": p.physical_index, "start": p.start, "end": p.end,
                 "page_sha256": p.page_sha256, "raw_quote": p.raw_page[p.start:p.end],
                 "score": -rank, "matched_terms": matched,
-                "reason": "lexical BM25 with controlled variants; not semantic verification"})
+                "reason": reason})
+            if partial_match:
+                result[-1]["question_fallback"] = True
             if p.physical_index is None:
                 result[-1].update(locator_kind="logical_segment", segment_index=p.segment_index)
         check()
@@ -234,7 +300,7 @@ def _close_owned(resource, primary, label):
 
 
 def search_active(db, workspace, edition_to_work, query, *, limit=20,
-                  timeout=5.0, cancelled=lambda: False):
+                  timeout=5.0, cancelled=lambda: False, ranking='diverse'):
     """Candidate handoff for the PR21 active_page view and PR23 locator V2.
 
     The caller supplies a catalog-authorized edition-to-work mapping for this
@@ -243,6 +309,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     This additive candidate does not change the legacy physical search response.
     Full contiguous pages/segments are ranked; no inferred printed page labels.
     """
+    validate_ranking(ranking)
     if (not _source_id(workspace) or
             not isinstance(edition_to_work, dict) or len(edition_to_work) > 500 or
             any(not _source_id(v) for pair in edition_to_work.items() for v in pair) or
@@ -295,8 +362,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                         or len(raw) > _MAX_SCOPE_CHARS
                         or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
                     raise ValueError('invalid active source locator or digest')
-                # The same authoritative page-label boundary as citation export.
-                Locator('logical_segment' if physical is None else 'physical_page',
+                # Rehydrate the source identity; project only current authority.
+                locator = Locator.from_persisted('logical_segment' if physical is None else 'physical_page',
                         ordinal if physical is None else physical, printed, bool(verified))
                 if page_id in seen_page_ids:
                     raise ValueError('duplicate active page')
@@ -309,7 +376,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                 # Nonempty pages are hashed exactly once by search(), after it
                 # admits the complete structural scope and checks cancellation.
                 key = str(page_id)
-                metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
+                metadata[key] = (page_id, asset, printed if locator.has_verified_printed_label else None,
+                                 locator.has_verified_printed_label)
                 passage = Passage(ws, allowed[edition], edition, revision, key, physical,
                                   0, len(raw), raw, digest, ordinal if physical is None else None)
                 try:
@@ -329,7 +397,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     source = passages()
     primary = None
     try:
-        hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped)
+        hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped,
+                      question_fallback=True, ranking=ranking)
     except BaseException as exc:
         primary = exc
         # Do not call the cancellation callback again after a source failure.
@@ -352,7 +421,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
 
 
 def search_catalog(db, workspace, query, *, collection=None, limit=20,
-                   timeout=5.0, cancelled=lambda: False):
+                   timeout=5.0, cancelled=lambda: False, ranking='diverse'):
     """Candidate PR53/PR21 handoff on a caller-owned SQLite read snapshot.
 
     Catalog memberships authorize editions; the active revision must reference
@@ -361,6 +430,7 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
     """
     from carr_library.catalog.membership import Catalog
 
+    validate_ranking(ranking)
     if (not db.in_transaction or not _source_id(workspace)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
@@ -415,7 +485,7 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
     if remaining <= 0:
         raise TimeoutError('catalog thematic search cancelled or timed out')
     hits = search_active(db, workspace, allowed, query, limit=limit,
-                         timeout=remaining, cancelled=stopped)
+                         timeout=remaining, cancelled=stopped, ranking=ranking)
     for hit in hits:
         check()
         if assets.get(hit['edition_id']) != hit['asset_sha256']:
@@ -478,7 +548,8 @@ def extract_query_terms(query: str) -> list[str]:
 # SOFTWARE.
 
 
-def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, work_ids=None):
+def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, work_ids=None,
+                         ranking='diverse'):
     """Fuse already-authorized locator keys; never construct or resolve quotes.
 
     Each key is (workspace, edition, revision, passage). The trusted caller
@@ -487,9 +558,11 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     backend is represented by an empty ranking, not synthetic vectors.
     Optional trusted work_ids diversify the entire fused ranking before the
     result cap: one per work, then one per unused edition, then repeats.
+    Relevance ordering preserves the fused rank before the same result cap.
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
+    validate_ranking(ranking)
     if (not _source_id(workspace) or len(workspace) > 256 or type(limit) is not int or not 1 <= limit <= 100):
         raise ValueError('explicit workspace and bounded fusion limit required')
 
@@ -507,8 +580,8 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
         return seen
 
     allowed = validated(authorized)
-    for ranking in (lexical, semantic):
-        if not validated(ranking) <= allowed:
+    for candidate_ranking in (lexical, semantic):
+        if not validated(candidate_ranking) <= allowed:
             raise ValueError('ranking contains unauthorized locator key')
     if work_ids is not None and (not isinstance(work_ids, dict) or set(work_ids) != allowed
             or any(not _source_id(work) or len(work) > 256 for work in work_ids.values())):
@@ -520,31 +593,13 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
                        'semantic': [tokens[key] for key in semantic]})
     ranked = [(keys[int(token)], score) for token, score in scores.items()]
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
-    if work_ids is None:
+    if work_ids is None or ranking == 'relevance':
         return ranked[:limit]
-    first, deferred, second, rest = [], [], [], []
-    works, editions = set(), set()
-    for pair in ranked:
-        key = pair[0]
-        work = work_ids[key]
-        if work in works:
-            deferred.append(pair)
-        else:
-            works.add(work)
-            editions.add(key[1])
-            first.append(pair)
-    for pair in deferred:
-        edition = pair[0][1]
-        if edition in editions:
-            rest.append(pair)
-        else:
-            editions.add(edition)
-            second.append(pair)
-    return (first + second + rest)[:limit]
+    return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]))[:limit]
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
-                  timeout=5.0, cancelled=lambda: False):
+                  timeout=5.0, cancelled=lambda: False, ranking='diverse'):
     """Candidate hybrid handoff over one caller-authorized active snapshot.
 
     The optional local ranker receives (query, ((locator_key, exact_text), ...))
@@ -554,9 +609,10 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     hybrid mode are RRF ranks, not probabilities of relevance. The bounded
     synchronous ranker must cooperate with the caller's runtime budget.
     """
+    validate_ranking(ranking)
     if semantic_ranker is None:
         return search(workspace, passages, query, limit=limit, timeout=timeout,
-                      cancelled=cancelled)
+                      cancelled=cancelled, ranking=ranking)
     if (not callable(semantic_ranker) or not _source_id(workspace)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
@@ -597,7 +653,7 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
         raise TimeoutError('hybrid search cancelled or timed out')
     # Native BM25 also verifies every source anchor before the model sees text.
     lexical = search(workspace, refs, query, limit=100, timeout=remaining,
-                     cancelled=stopped)
+                     cancelled=stopped, ranking=ranking)
     check()
     by_key = {(p.workspace, p.edition_id, p.revision_id, p.passage_id): p for p in refs}
     keys = list(by_key)
@@ -609,7 +665,8 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
                                             for key, p in by_key.items()))
     check()
     fused = fuse_scoped_rankings(workspace, keys, lex_keys, semantic, limit=limit,
-                                  work_ids={key: p.work_id for key, p in by_key.items()})
+                                  work_ids={key: p.work_id for key, p in by_key.items()},
+                                  ranking=ranking)
     check()
     if not semantic:
         return lexical[:limit]

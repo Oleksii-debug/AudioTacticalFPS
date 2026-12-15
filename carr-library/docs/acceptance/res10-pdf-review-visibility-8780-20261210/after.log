@@ -1,0 +1,136 @@
+RUN: required suite: tests/ui/test_source_review.py
+RUN: required suite: tests/ui/test_remaining_dialog_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /dev/shm/d18-preflight-required-8780/carr-ci-wfh04_3c/pytest-cache
+rootdir: /tmp/d10-review-guard-8780
+configfile: pyproject.toml
+collecting ... collected 52 items
+
+tests/ui/test_remaining_dialog_locale.py::test_review_chrome_changes_without_changing_full_source_or_recording_review[en] PASSED [  1%]
+tests/ui/test_remaining_dialog_locale.py::test_review_chrome_changes_without_changing_full_source_or_recording_review[uk] PASSED [  3%]
+tests/ui/test_remaining_dialog_locale.py::test_review_keeps_reviewer_literal_and_captured_locale_in_validation[en] PASSED [  5%]
+tests/ui/test_remaining_dialog_locale.py::test_review_keeps_reviewer_literal_and_captured_locale_in_validation[uk] PASSED [  7%]
+tests/ui/test_remaining_dialog_locale.py::test_review_worker_uses_same_scope_and_literal_identity_with_captured_messages[en] PASSED [  9%]
+tests/ui/test_remaining_dialog_locale.py::test_review_worker_uses_same_scope_and_literal_identity_with_captured_messages[uk] PASSED [ 11%]
+tests/ui/test_remaining_dialog_locale.py::test_revoke_decline_preserves_review_and_localizes_owned_confirmation[en] PASSED [ 13%]
+tests/ui/test_remaining_dialog_locale.py::test_revoke_decline_preserves_review_and_localizes_owned_confirmation[uk] PASSED [ 15%]
+tests/ui/test_remaining_dialog_locale.py::test_signed_permission_text_and_identity_stay_literal_until_explicit_acceptance[en] PASSED [ 17%]
+tests/ui/test_remaining_dialog_locale.py::test_signed_permission_text_and_identity_stay_literal_until_explicit_acceptance[uk] PASSED [ 19%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_status_localizes_only_owned_paragraphs_and_keeps_source_details[en] PASSED [ 21%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_status_localizes_only_owned_paragraphs_and_keeps_source_details[uk] PASSED [ 23%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_picker_cancel_preserves_controller_and_modal[permission-en] PASSED [ 25%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_picker_cancel_preserves_controller_and_modal[permission-uk] PASSED [ 26%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_picker_cancel_preserves_controller_and_modal[update-en] PASSED [ 28%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_picker_cancel_preserves_controller_and_modal[update-uk] PASSED [ 30%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_worker_captures_locale_without_changing_review_object[en] PASSED [ 32%]
+tests/ui/test_remaining_dialog_locale.py::test_trust_worker_captures_locale_without_changing_review_object[uk] PASSED [ 34%]
+tests/ui/test_remaining_dialog_locale.py::test_signed_update_review_displays_the_exact_release_document_and_cancel_writes_nothing[en] PASSED [ 36%]
+tests/ui/test_remaining_dialog_locale.py::test_signed_update_review_displays_the_exact_release_document_and_cancel_writes_nothing[uk] PASSED [ 38%]
+tests/ui/test_remaining_dialog_locale.py::test_book_review_localizes_chrome_and_keeps_exact_source_output_and_fingerprints[en] PASSED [ 40%]
+tests/ui/test_remaining_dialog_locale.py::test_book_review_localizes_chrome_and_keeps_exact_source_output_and_fingerprints[uk] PASSED [ 42%]
+tests/ui/test_remaining_dialog_locale.py::test_book_measured_formatter_keeps_literal_notice_names_and_exact_frame_mapping[en] PASSED [ 44%]
+tests/ui/test_remaining_dialog_locale.py::test_book_measured_formatter_keeps_literal_notice_names_and_exact_frame_mapping[uk] PASSED [ 46%]
+tests/ui/test_remaining_dialog_locale.py::test_book_constructor_names_progress_and_state_are_localized_without_protocol_rewrites[en] PASSED [ 48%]
+tests/ui/test_remaining_dialog_locale.py::test_book_constructor_names_progress_and_state_are_localized_without_protocol_rewrites[uk] PASSED [ 50%]
+tests/ui/test_remaining_dialog_locale.py::test_book_busy_controls_preserve_usable_focus[report_box-en] PASSED [ 51%]
+tests/ui/test_remaining_dialog_locale.py::test_book_busy_controls_preserve_usable_focus[report_box-uk] PASSED [ 53%]
+tests/ui/test_remaining_dialog_locale.py::test_book_busy_controls_preserve_usable_focus[close-en] PASSED [ 55%]
+tests/ui/test_remaining_dialog_locale.py::test_book_busy_controls_preserve_usable_focus[close-uk] PASSED [ 57%]
+tests/ui/test_remaining_dialog_locale.py::test_book_accepted_submission_preserves_owned_focus_after_shared_status[preview-en] PASSED [ 59%]
+tests/ui/test_remaining_dialog_locale.py::test_book_accepted_submission_preserves_owned_focus_after_shared_status[preview-uk] PASSED [ 61%]
+tests/ui/test_remaining_dialog_locale.py::test_book_accepted_submission_preserves_owned_focus_after_shared_status[report_box-en] PASSED [ 63%]
+tests/ui/test_remaining_dialog_locale.py::test_book_accepted_submission_preserves_owned_focus_after_shared_status[report_box-uk] PASSED [ 65%]
+tests/ui/test_remaining_dialog_locale.py::test_book_accepted_submission_preserves_owned_focus_after_shared_status[close-en] PASSED [ 67%]
+tests/ui/test_remaining_dialog_locale.py::test_book_accepted_submission_preserves_owned_focus_after_shared_status[close-uk] PASSED [ 69%]
+tests/ui/test_remaining_dialog_locale.py::test_book_submission_focus_never_overrides_changed_owner_or_newer_result[scope] PASSED [ 71%]
+tests/ui/test_remaining_dialog_locale.py::test_book_submission_focus_never_overrides_changed_owner_or_newer_result[closing] PASSED [ 73%]
+tests/ui/test_remaining_dialog_locale.py::test_book_submission_focus_never_overrides_changed_owner_or_newer_result[new_token] PASSED [ 75%]
+tests/ui/test_remaining_dialog_locale.py::test_book_submission_focus_never_overrides_changed_owner_or_newer_result[completed] PASSED [ 76%]
+tests/ui/test_remaining_dialog_locale.py::test_book_submission_focus_never_overrides_changed_owner_or_newer_result[other_focus] PASSED [ 78%]
+tests/ui/test_remaining_dialog_locale.py::test_book_progress_translates_only_known_envelopes_and_preserves_opaque_detail PASSED [ 80%]
+tests/ui/test_remaining_dialog_locale.py::test_book_partial_export_receipt_keeps_captured_dialog_language_and_literal_destinations[en] PASSED [ 82%]
+tests/ui/test_remaining_dialog_locale.py::test_book_partial_export_receipt_keeps_captured_dialog_language_and_literal_destinations[uk] PASSED [ 84%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_labels_precede_readonly_text_and_keep_full_literal_values[en] PASSED [ 86%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_labels_precede_readonly_text_and_keep_full_literal_values[uk] PASSED [ 88%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_capability_changes_move_focus_before_disabling[publish_button] PASSED [ 90%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_capability_changes_move_focus_before_disabling[restore_button] PASSED [ 92%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_capability_changes_move_focus_before_disabling[cancel_button] PASSED [ 94%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_busy_state_preserves_usable_text_and_close_focus[preview] PASSED [ 96%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_busy_state_preserves_usable_text_and_close_focus[status] PASSED [ 98%]
+tests/ui/test_remaining_dialog_locale.py::test_portable_busy_state_preserves_usable_text_and_close_focus[close_button] PASSED [100%]
+
+- generated xml file: /dev/shm/d18-preflight-required-8780/carr-ci-wfh04_3c/junit.xml -
+============================= slowest 5 durations ==============================
+0.63s setup    tests/ui/test_remaining_dialog_locale.py::test_revoke_decline_preserves_review_and_localizes_owned_confirmation[uk]
+0.59s setup    tests/ui/test_remaining_dialog_locale.py::test_review_chrome_changes_without_changing_full_source_or_recording_review[uk]
+0.57s setup    tests/ui/test_remaining_dialog_locale.py::test_review_chrome_changes_without_changing_full_source_or_recording_review[en]
+0.49s setup    tests/ui/test_remaining_dialog_locale.py::test_review_worker_uses_same_scope_and_literal_identity_with_captured_messages[en]
+0.48s setup    tests/ui/test_remaining_dialog_locale.py::test_revoke_decline_preserves_review_and_localizes_owned_confirmation[en]
+============================== 52 passed in 7.88s ==============================
+PASS: tests/ui/test_remaining_dialog_locale.py: junit_passed=52, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.37
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /dev/shm/d18-preflight-required-8780/carr-ci-2_b6dwk5/pytest-cache
+rootdir: /tmp/d10-review-guard-8780
+configfile: pyproject.toml
+collecting ... collected 47 items
+
+tests/ui/test_source_review.py::test_preview_and_opening_original_do_not_approve_extraction PASSED [  2%]
+tests/ui/test_source_review.py::test_viewer_edits_preserve_originals_and_cannot_receive_approval PASSED [  4%]
+tests/ui/test_source_review.py::test_review_requires_explicit_boolean_confirmation[False] PASSED [  6%]
+tests/ui/test_source_review.py::test_review_requires_explicit_boolean_confirmation[None] PASSED [  8%]
+tests/ui/test_source_review.py::test_review_requires_explicit_boolean_confirmation[1] PASSED [ 10%]
+tests/ui/test_source_review.py::test_review_requires_explicit_boolean_confirmation[yes] PASSED [ 12%]
+tests/ui/test_source_review.py::test_review_requires_independent_reviewer_identity[] PASSED [ 14%]
+tests/ui/test_source_review.py::test_review_requires_independent_reviewer_identity[ ] PASSED [ 17%]
+tests/ui/test_source_review.py::test_review_requires_independent_reviewer_identity[first\nsecond] PASSED [ 19%]
+tests/ui/test_source_review.py::test_review_requires_independent_reviewer_identity[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 21%]
+tests/ui/test_source_review.py::test_approval_uses_actual_service_without_approving_printed_numbers PASSED [ 23%]
+tests/ui/test_source_review.py::test_revocation_denies_fresh_copy_and_cannot_be_undone_here PASSED [ 25%]
+tests/ui/test_source_review.py::test_changed_review_status_invalidates_open_dialog PASSED [ 27%]
+tests/ui/test_source_review.py::test_changed_selection_and_removed_membership_cannot_be_approved PASSED [ 29%]
+tests/ui/test_source_review.py::test_original_drift_blocks_open_and_approval_but_not_revocation[changed] PASSED [ 31%]
+tests/ui/test_source_review.py::test_original_drift_blocks_open_and_approval_but_not_revocation[missing] PASSED [ 34%]
+tests/ui/test_source_review.py::test_revocation_only_session_never_grants_original_source_authority[changed] PASSED [ 36%]
+tests/ui/test_source_review.py::test_revocation_only_session_never_grants_original_source_authority[missing] PASSED [ 38%]
+tests/ui/test_source_review.py::test_revocation_only_session_rechecks_selected_collection_and_identity PASSED [ 40%]
+tests/ui/test_source_review.py::test_archived_topic_denies_preview_open_and_approval PASSED [ 42%]
+tests/ui/test_source_review.py::test_topic_is_rechecked_inside_shared_source_launch_read PASSED [ 44%]
+tests/ui/test_source_review.py::test_archived_topic_denies_revocation_in_existing_session PASSED [ 46%]
+tests/ui/test_source_review.py::test_cancelled_or_failed_render_does_not_create_review PASSED [ 48%]
+tests/ui/test_source_review.py::test_logical_segments_cannot_receive_pdf_review[txt] PASSED [ 51%]
+tests/ui/test_source_review.py::test_logical_segments_cannot_receive_pdf_review[docx] PASSED [ 53%]
+tests/ui/test_source_review.py::test_dialog_cancel_restores_result_focus_without_saving PASSED [ 55%]
+tests/ui/test_source_review.py::test_scope_change_while_dialog_open_does_not_restore_old_focus_or_save PASSED [ 57%]
+tests/ui/test_source_review.py::test_changed_result_after_confirmation_is_rejected_before_worker PASSED [ 59%]
+tests/ui/test_source_review.py::test_panel_bound_to_another_topic_cannot_open_review PASSED [ 61%]
+tests/ui/test_source_review.py::test_same_ids_in_another_data_root_cannot_use_old_dialog PASSED [ 63%]
+tests/ui/test_source_review.py::test_root_switch_after_queueing_cannot_write_the_old_library PASSED [ 65%]
+tests/ui/test_source_review.py::test_successful_review_invalidates_stale_result_labels PASSED [ 68%]
+tests/ui/test_source_review.py::test_native_dialog_defaults_to_cancel_and_unconfirmed PASSED [ 70%]
+tests/ui/test_source_review.py::test_dialog_accept_still_checks_source_before_returning_confirmation PASSED [ 72%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0491-\u0433] PASSED [ 74%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u0490-\u0413] PASSED [ 76%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u02bc-\u2019] PASSED [ 78%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2019-'] PASSED [ 80%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2013-\u2014] PASSED [ 82%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[\u2014--] PASSED [ 85%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[page ending-page end] PASSED [ 87%]
+tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page[two  spaces-two spaces] PASSED [ 89%]
+tests/ui/test_source_review.py::test_review_accepts_exact_unchanged_unicode_with_native_line_endings[\r\n] PASSED [ 91%]
+tests/ui/test_source_review.py::test_review_accepts_exact_unchanged_unicode_with_native_line_endings[\n] PASSED [ 93%]
+tests/ui/test_source_review.py::test_opening_new_viewing_copy_resets_previous_confirmation PASSED [ 95%]
+tests/ui/test_source_review.py::test_revocation_dialog_has_no_default_and_cancel_keeps_review PASSED [ 97%]
+tests/ui/test_source_review.py::test_native_revocation_action_can_withdraw_after_original_disappears PASSED [100%]
+
+- generated xml file: /dev/shm/d18-preflight-required-8780/carr-ci-2_b6dwk5/junit.xml -
+============================= slowest 5 durations ==============================
+1.54s call     tests/ui/test_source_review.py::test_approval_uses_actual_service_without_approving_printed_numbers
+1.24s setup    tests/ui/test_source_review.py::test_successful_review_invalidates_stale_result_labels
+0.77s setup    tests/ui/test_source_review.py::test_changed_result_after_confirmation_is_rejected_before_worker
+0.70s setup    tests/ui/test_source_review.py::test_preview_and_opening_original_do_not_approve_extraction
+0.68s setup    tests/ui/test_source_review.py::test_archived_topic_denies_revocation_in_existing_session
+============================= 47 passed in 23.31s ==============================
+PASS: tests/ui/test_source_review.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.77
+Required suites complete: 2; passed=2; failed=0

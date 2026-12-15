@@ -2,6 +2,30 @@
 from .studio_dialog_language import dialog_translator
 
 _UK = {
+    'The library folder changed. Choose the backup again.': 'Папка бібліотеки змінилася. Виберіть резервне копіювання знову.',
+    'The library folder changed before backup started.': 'Папка бібліотеки змінилася до початку резервного копіювання.',
+    'Choose a parent folder for a backup of libraries and retained import jobs': 'Виберіть батьківську папку для резервної копії бібліотек і збережених завдань імпорту',
+    'Backup complete': 'Резервне копіювання завершено',
+    'Backup folder: {path}': 'Папка резервної копії: {path}',
+    'All completed libraries, original files, saved evidence, notes, tags, searches, '
+    'reading positions, bookmarks and saved reading-copy projects are included. '
+    'Retained import jobs, required source snapshots and pending reviews are included. '
+    'External model packs and credentials require separate recovery; inspect the manifest.':
+        'Включено всі завершені бібліотеки, оригінальні файли, збережені джерельні свідчення, нотатки, мітки, пошуки, '
+        'позиції читання, закладки та збережені проєкти читацьких копій. '
+        'Включено збережені завдання імпорту, необхідні знімки джерел і незавершені перевірки. '
+        'Зовнішні пакети моделей і облікові дані потребують окремого відновлення; перегляньте маніфест.',
+    'Keep this checksum separately; it is needed to verify a restore:': 'Збережіть цю контрольну суму окремо; вона потрібна для перевірки відновлення:',
+    'Select the backup folder': 'Виберіть папку резервної копії',
+    'Verify backup': 'Перевірити резервну копію',
+    'Paste the manifest checksum saved when this backup was created.': 'Вставте контрольну суму маніфесту, збережену під час створення цієї копії.',
+    'Choose a parent folder for the restored libraries': 'Виберіть батьківську папку для відновлених бібліотек',
+    'Backup restored successfully. Open the restored libraries now?': 'Резервну копію успішно відновлено. Відкрити відновлені бібліотеки зараз?',
+    'Restore complete': 'Відновлення завершено',
+    'Open restored libraries': 'Відкрити відновлені бібліотеки',
+    'Open later': 'Відкрити пізніше',
+    'Restored library folder: {path}': 'Папка відновленої бібліотеки: {path}',
+    'You can open it later through Library, Open existing library folder.': 'Її можна відкрити пізніше через меню «Бібліотека», «Відкрити наявну папку бібліотеки».',
     'Initialize a new local repository': 'Створити нове локальне сховище',
     'Create snapshot of all libraries and retained inputs': 'Створити знімок усіх бібліотек і збережених вхідних даних',
     'List completed snapshot identities (payloads not verified)': 'Перелік завершених знімків (вміст не перевірено)',
@@ -57,6 +81,13 @@ _UK = {
     'Choose the capacity profile for this complete backup. The large profile is required for explicitly prepared large TXT/PDF requests. Individual audio and other sidecar limits remain unchanged.': 'Виберіть профіль місткості повної резервної копії. Для явно підготовлених запитів великих TXT/PDF потрібен великий профіль. Ліміти окремих аудіофайлів та інших супровідних даних залишаються незмінними.',
     'Complete-backup capacity': 'Місткість повної резервної копії',
     'Choose an explicit complete-backup capacity profile.': 'Виберіть конкретний профіль місткості повної резервної копії.',
+    'The backup capacity dialog did not confirm closure.': 'Закриття діалогу місткості резервної копії не підтверджено.',
+    'Backup capacity dialog cleanup also failed: {error}': 'Також не вдалося закрити діалог місткості резервної копії: {error}',
+    'The backup dialog did not confirm closure.': 'Закриття діалогу резервного копіювання не підтверджено.',
+    'Backup dialog cleanup also failed: {error}': 'Також не вдалося закрити діалог резервного копіювання: {error}',
+    'Backup selection not completed: {error}': 'Вибір параметрів резервної копії не завершено: {error}',
+    'Restore selection not completed: {error}': 'Вибір параметрів відновлення не завершено: {error}',
+    'Backup restored to {path}; opening confirmation did not complete: {error}': 'Резервну копію відновлено до {path}; підтвердження відкриття не завершено: {error}',
 }
 
 

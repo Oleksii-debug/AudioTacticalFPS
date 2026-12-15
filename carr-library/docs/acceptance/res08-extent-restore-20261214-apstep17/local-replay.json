@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "scope": "D08-A finite declared-extent reader settlement; no CEU promotion",
+  "base_sha": "106930d7c12f8124fadab915d226b5aa086403dd",
+  "base_tree": "4e099f04e2d1f354f41c3dfe71da90de37281bf5",
+  "source_preimage": "94169e828d4f7b1cd222bd462fee111861009703",
+  "test_preimage": "5e90d3bafc204c37bb0bd45d565b5dff1476b74c",
+  "local_runtime": "Linux CPython 3.13.5, pytest 9.0.2, FFmpeg 7.1.5; git checkout unavailable (DNS); exact extracted production function, exact check body and minimal AudioError import adapter; real files; no full package",
+  "local_replay": {
+    "original_fragment": {
+      "chars": 4733,
+      "fnv1a": "202aa042",
+      "sha256": "fe739d2a5662b4c780e219188fa493f7b8dc79f4b7f84fe598b0fc4f450c1c95"
+    },
+    "fixed_fragment": {
+      "chars": 5142,
+      "fnv1a": "5d3f6a57",
+      "sha256": "afaa3b1698e5c99be9625fbcb4fad452c4f773c9e14e13086f67d54a5cb894e9"
+    },
+    "added_test_fragment": {
+      "chars": 4708,
+      "fnv1a": "1abd4c86",
+      "sha256": "545a0dccd9a0523ccc6a3cc4fc97a2b577d7dea0cebf076576cea60c885aea26"
+    },
+    "baseline": {
+      "pass": 13,
+      "fail": 8,
+      "skip": 0,
+      "exit": 1,
+      "log_sha256": "a2af88d984b8a13f7cbc7058e4aaf89419e2fbd8abbd51c0f6798ae1ee91024a",
+      "failures": "Five missed late Stops; three cleanup failures replaced invalid-header/read/Stop primary errors."
+    },
+    "fixed": {
+      "pass": 21,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "log_sha256": "b90e7b36e126a76e6729ad424f3c9d0a6d739d09c958cfad28aa36e3d7e55a3e"
+    },
+    "real_media": [
+      {
+        "format": "avi",
+        "extent": null,
+        "stop": "InterruptedError",
+        "retry": "PASS",
+        "decode_exit": 0,
+        "bytes": 102790,
+        "sha256": "8bd5961c2712a0bbc943864c480b96b790038562cc13a40d19282d8f98ed96c6"
+      },
+      {
+        "format": "flac",
+        "extent": [
+          48000,
+          48000
+        ],
+        "stop": "InterruptedError",
+        "retry": "PASS",
+        "decode_exit": 0,
+        "bytes": 21517,
+        "sha256": "9eba743d584df5fee57cf11353cd4c4a467329cfe8fc260f0ef8b7ec0ce776d1"
+      }
+    ],
+    "real_media_manifest_sha256": "3efd77b52e83b61ae6441bee957b135187b8f20909f8640a95bc4f103850916a"
+  },
+  "source_ci": {
+    "command": "PYTHONPATH=src:. python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py",
+    "existing_workflow": ".github/workflows/res08-source-qualification.yml",
+    "windows": "NOT_RUN",
+    "linux_full_module": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "native_manual": "NOT_RUN"
+  },
+  "limits": "Only check_declared_extent's own cursor restoration; ASF and other per-format helper settlement independent. #4157 adds helper read checks and appends tests; preserve both. No model, release, format or workflow changes."
+}

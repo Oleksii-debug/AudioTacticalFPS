@@ -1,0 +1,84 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_stop_during_section_inventory_settles_before_further_sections ______
+
+ready = (<carr_library.assistant.translation.TranslationService object at 0x7fdf8513cbf0>, ProviderProfile(id='google-test', n...est_translation.Vault object at 0x7fdf849fcd40>, <tests.assistant.test_translation.Transport object at 0x7fdf84f33440>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdf84e0f830>
+
+    def test_stop_during_section_inventory_settles_before_further_sections(ready, monkeypatch):
+        service, profile, _, transport = ready
+        source = '\n\n'.join('Source paragraph number ' + str(i) + '.' for i in range(12))
+        document = translation_structure.capture_text(source)
+        permit = translation_approval(profile, source, 'en', 'uk', 2_000_000, structure=document)
+        identity = service.submit(profile, source, 'en', 'uk', approval=permit, structure=document)
+        before = service.jobs.load(identity)
+        stop, visited, inside = Event(), [], False
+        boundaries = translation.job_section_boundaries
+        section_parts = translation_structure.section_parts
+    
+        def observe_section(section, *, splitter=None):
+            if inside:
+                visited.append(section['text'])
+                stop.set()  # A user Stop arrives after the first real section.
+            return section_parts(section, splitter=splitter)
+    
+        def observe_inventory(job, **options):
+            nonlocal inside
+            inside = True
+            try:
+                return boundaries(job, **options)
+            finally:
+                inside = False
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(translation, 'job_section_boundaries', observe_inventory)
+            patch.setattr(translation_structure, 'section_parts', observe_section)
+            summary = service.resume(identity, cancelled=stop.is_set)
+    
+>       assert len(visited) == 1, 'Stop must prevent the next source section from being counted.'
+E       AssertionError: Stop must prevent the next source section from being counted.
+E       assert 34 == 1
+E        +  where 34 = len(['Source paragraph number 0.', '\n', '\n', 'Source paragraph number 1.', '\n', '\n', ...])
+
+tests/assistant/test_res09_resume_preparation_stop.py:44: AssertionError
+_____ test_stop_during_accepted_prefix_preserves_receipts_and_no_rebilling _____
+
+ready = (<carr_library.assistant.translation.TranslationService object at 0x7fdf84a91100>, ProviderProfile(id='google-test', n...est_translation.Vault object at 0x7fdf84a91130>, <tests.assistant.test_translation.Transport object at 0x7fdf84a90fb0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdf84a91070>
+
+    def test_stop_during_accepted_prefix_preserves_receipts_and_no_rebilling(ready, monkeypatch):
+        service, profile, _, transport = ready
+        identity = submit(service, profile, 'A complete source paragraph. ' * 1400)
+        stop = Event()
+        first = service.resume(identity, cancelled=stop.is_set,
+            progress=lambda done, *_: stop.set() if done == 3 else None)
+        assert first['status'] == 'paused' and first['completed'] == 3
+        before = service.jobs.load(identity)
+        receipts = deepcopy(before['receipts'])
+        ledger = service.gateway.ledger.report(identity)
+        calls = len(text_calls(transport))
+        stop.clear()
+        visited = []
+        increment = translation.output_increment
+    
+        def observe_prefix(parts, existing, index, result, boundaries):
+            visited.append(index)
+            stop.set()  # Stop while accounting for the retained accepted prefix.
+            return increment(parts, existing, index, result, boundaries)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(translation, 'output_increment', observe_prefix)
+            summary = service.resume(identity, cancelled=stop.is_set)
+    
+>       assert visited == [0], 'Stop must prevent accounting for later accepted receipts.'
+E       AssertionError: Stop must prevent accounting for later accepted receipts.
+E       assert [0, 1, 2] == [0]
+E         
+E         Left contains 2 more items, first extra item: 1
+E         Use -v to get more diff
+
+tests/assistant/test_res09_resume_preparation_stop.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_section_inventory_settles_before_further_sections
+FAILED tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_accepted_prefix_preserves_receipts_and_no_rebilling
+2 failed in 0.21s

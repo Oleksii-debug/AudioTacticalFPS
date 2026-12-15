@@ -13,10 +13,11 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import sys
 from typing import Any
 
 from ..native_file_metadata import stream_change_time
-from .jobs import _open_json_file, file_identity
+from .jobs import _open_json_file, _windows_drive_type, file_identity
 from .paths import filename_component
 
 
@@ -47,7 +48,11 @@ def local_path(path: Path | str, *, must_exist: bool = True) -> Path:
             filename_component(name)
     except ValueError as exc:
         raise ModelManifestError(str(exc)) from exc
-    for part in (path, *path.parents):
+    if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+        raise ModelManifestError('Choose a local path, not a mapped network drive.')
+    # Inspect ancestors before their descendants: lstat of a child already
+    # traverses any symlink/reparse point in its parent path.
+    for part in (*reversed(path.parents), path):
         try:
             info = part.lstat()
         except FileNotFoundError:

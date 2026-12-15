@@ -2,7 +2,7 @@ name: RES-07 source qualification
 
 on:
   pull_request:
-    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff', 'carr-library']
+    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff', 'resonance/product-completion-current-20261204', 'carr-library']
     paths:
       - 'carr-library/scripts/qualification/res07/**'
       - 'carr-library/scripts/supplied_asr_v43_bridge.py'
@@ -65,9 +65,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Install test tooling only
+      - name: Install test tooling and declared native-lock dependency
         run: |
-          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          PYTHONPATH=src python -c "from importlib.metadata import version; from carr_library.operations._locks import NativeLock; assert version('filelock') == '3.29.0'"
       - name: Test live process and metadata boundaries from exact source
         run: |
           git rev-parse HEAD
@@ -85,16 +86,34 @@ jobs:
           python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
       - name: Test optimal word-edit trace and pinned batch arithmetic
         run: |
-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch'
+          mkdir -p ci-results/res07-source
+          git rev-parse HEAD > ci-results/res07-source/tokenization-source-sha.txt
+          git rev-parse HEAD:carr-library > ci-results/res07-source/tokenization-product-tree-sha.txt
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch' --junitxml=ci-results/res07-source/tokenization-stop.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          rows = list(ET.parse('ci-results/res07-source/tokenization-stop.xml').iter('testcase'))
+          prefixes = (
+              'test_word_tokenization_stops_after_normalization_before_limit',
+              'test_word_tokenization_stops_inside_one_long_word',
+              'test_word_tokenization_stop_at_limit_precedes_budget_error',
+              'test_character_tokenization_stop_at_limit_precedes_budget_error',
+              'test_character_tokenization_stops_inside_attached_marks',
+          )
+          selected = [row for row in rows if row.get('name', '').startswith(prefixes)]
+          if len(selected) != 6 or any(row.find(kind) is not None for row in selected for kind in ('failure', 'error', 'skipped')):
+              raise SystemExit('Expected all six tokenization Stop regressions to pass.')
+          PY
       - name: Test speaker repeatability contracts
         run: |
-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py tests/test_transcription_repeat_stability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
       - name: Test declared fixture voice admission and transactional publication
         run: |
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_voice_admission.py
       - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
         if: runner.os == 'Linux'
         run: |
+          set -euo pipefail
           missing=()
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             missing+=(ffmpeg)
@@ -106,9 +125,19 @@ jobs:
             missing+=(espeak-ng)
           fi
           if (( ${#missing[@]} )); then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+            # These fixture packages are in Ubuntu's signed archive, not vendor feeds.
+            ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+            test -f "$ubuntu_sources" && test -s "$ubuntu_sources" || {
+              echo 'The Ubuntu runner is missing its official APT source list.' >&2
+              exit 2
+            }
+            apt_sources=(-o "Dir::Etc::sourcelist=$ubuntu_sources" -o 'Dir::Etc::sourceparts=-')
+            sudo apt-get "${apt_sources[@]}" -o APT::Update::Error-Mode=any update -q
+            sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends "${missing[@]}"
           fi
+          for tool in ffmpeg ffprobe espeak espeak-ng; do
+            command -v "$tool" >/dev/null
+          done
           dpkg-query -W ffmpeg espeak espeak-ng || true
       - name: Generate and verify actual synthetic English fixture audio and video
         if: runner.os == 'Linux'
@@ -145,6 +174,18 @@ jobs:
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_batch_observations.py -k real_mov_pcm_video_batch
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'real_video_repeatability or video_corrupt_bytes_rejected'
+
+      - name: Retain strict tokenization Stop case receipts
+        if: ${{ always() && !cancelled() && hashFiles('carr-library/ci-results/res07-source/tokenization-stop.xml') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-tokenization-stop-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            carr-library/ci-results/res07-source/tokenization-stop.xml
+            carr-library/ci-results/res07-source/tokenization-source-sha.txt
+            carr-library/ci-results/res07-source/tokenization-product-tree-sha.txt
+          if-no-files-found: error
+          retention-days: 14
 
   production-source:
     strategy:
@@ -194,7 +235,14 @@ jobs:
       - name: Exercise integrated preparer, historical schema and saved CLI regressions
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_numeric_admission.py tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_numeric_admission.py tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_cli_reprepare_flags.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          rows = list(ET.parse('ci-results/res07-source/regressions.xml').iter('testcase'))
+          selected = [row for row in rows if row.get('name', '').startswith('test_reading_edit_stop_before_size_diagnostic')]
+          if len(selected) != 9 or any(row.find(kind) is not None for row in selected for kind in ('failure', 'error', 'skipped')):
+              raise SystemExit('Expected all nine CLI reading-edit Stop regressions to pass.')
+          PY
       - name: Verify smoke fixture and prepared definition authority (no inference)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
@@ -206,7 +254,7 @@ jobs:
       - name: Exercise accessible presentation lifecycle (synthetic service)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_diarization.py tests/ui/test_res07_transcription_progress_delivery.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/presentation.xml tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_diarization.py tests/ui/test_res07_transcription_progress_delivery.py tests/ui/test_legacy_transcription_recovery.py
       - name: Install declared companion build tooling
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         id: companion_dependencies

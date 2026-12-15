@@ -129,17 +129,31 @@ def test_peak_scan_cancellation_is_speech_cancellation(tmp_path, monkeypatch):
 
 
 def test_same_size_swap_between_geometry_and_peak(tmp_path, monkeypatch):
-    if sys.platform == 'win32':
-        pytest.skip('POSIX replacement test; Windows retains a deny-write/delete handle')
     wav = reference(tmp_path / 'reference.wav', 72000, 'normal')
     alternate = reference(tmp_path / 'alternate.wav', 72000, 'quiet')
     scan = ffmpeg.measure_peak
     def swap(path, *, cancelled):
-        alternate.replace(path)
+        attempted.append(True)
+        if sys.platform == 'win32':
+            # Native retained read handle must deny the same replacement attempt.
+            with pytest.raises(PermissionError) as denied:
+                alternate.replace(path)
+            assert denied.value.winerror in (5, 32)
+        else:
+            alternate.replace(path)
         return scan(path, cancelled=cancelled)
+    attempted = []
+    before = wav.read_bytes()
+    replacement = alternate.read_bytes()
     monkeypatch.setattr(ffmpeg, 'measure_peak', swap)
-    with pytest.raises(RuntimeError, match='changed'):
+    if sys.platform == 'win32':
         omni._reference(wav)
+        assert wav.read_bytes() == before and alternate.read_bytes() == replacement
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            omni._reference(wav)
+        assert wav.read_bytes() == replacement and not alternate.exists()
+    assert attempted == [True]
 
 
 @pytest.mark.parametrize('frames', [71999, 720001])

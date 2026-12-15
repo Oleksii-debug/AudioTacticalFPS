@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from carr_library.catalog.membership import Catalog
+from carr_library.catalog import read_views
 from carr_library.search.literal import search_catalog_file, search_file
 from carr_library.storage.revisions import Page, Storage
 
@@ -59,16 +60,16 @@ class CatalogSearchAPI(unittest.TestCase):
             search_catalog_file(self.path, 'alpha', '', collection='c')
 
     def test_real_wal_commit_between_catalog_and_search(self):
-        original = Catalog.editions
-        def race(catalog, collection):
-            rows = original(catalog, collection)
+        original = read_views._selection
+        def race(catalog, **filters):
+            rows = original(catalog, **filters)
             self.assertTrue(catalog.db.in_transaction)
             with self.storage.transaction():
                 self.assertTrue(Catalog(self.db, 'alpha').remove('c', 'same'))
                 self.storage.stage_revision('alpha', 'same', 'new', self.asset,
                                             'new extraction', [Page('new token', 3)])
             return rows
-        with patch.object(Catalog, 'editions', race):
+        with patch.object(read_views, '_selection', race):
             hits = search_catalog_file(self.path, 'alpha', 'Straße', collection='c')
         self.assertEqual([h['revision_id'] for h in hits], ['alphasame'])
         self.assertEqual(search_catalog_file(self.path, 'alpha', 'new token', collection='c'), [])
@@ -85,12 +86,19 @@ class CatalogSearchAPI(unittest.TestCase):
         real_connect = sqlite3.connect
         state = dict(started=False, pulses=0)
         def trace(sql):
-            if sql.lstrip().startswith('SELECT e.id,e.work,e.asset'):
+            if sql.lstrip().startswith('WITH selected AS (') and 'JOIN selected s' in sql:
                 state['started'] = True
+        class FrequentProgressConnection(sqlite3.Connection):
+            def set_progress_handler(self, handler, n):
+                # Force a deterministic interrupt inside the real scoped SQL,
+                # independent of planner/runtime instruction-count differences.
+                return super().set_progress_handler(handler, 1 if handler else n)
         def connect(*args, **kwargs):
-            db = real_connect(*args, **kwargs)
-            db.set_trace_callback(trace)
-            return db
+            if args[0] != ':memory:':
+                db = real_connect(*args, factory=FrequentProgressConnection, **kwargs)
+                db.set_trace_callback(trace)
+                return db
+            return real_connect(*args, **kwargs)
         def cancel():
             if state['started'] and state['pulses'] == 0:
                 state['pulses'] += 1

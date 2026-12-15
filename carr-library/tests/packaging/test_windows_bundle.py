@@ -96,7 +96,9 @@ class WindowsBundleTests(unittest.TestCase):
             "CheckInstallation.cmd", "Install.cmd", "ResearchLibrary.cmd",
             "Setup.cmd", "SetupOnThisPC.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
             "SetupLocalModel.cmd", "StartLocalModel.cmd",
+            "SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd",
             "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd",
+            "SetupRetrievalResource.cmd",
         }
         packaging = ROOT / "packaging"
         self.assertEqual({path.name for path in packaging.glob("*.cmd")},
@@ -195,6 +197,79 @@ class WindowsBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 
+    def test_retrieval_setup_seals_the_existing_producer_and_complete_source_closure(self):
+        self.build()
+        installer.verify(self.output)
+        files = json.loads((self.output / 'bundle-manifest.json').read_bytes())['files']
+        lock = json.loads((ROOT / 'packaging/p8-setup/source-lock.json').read_bytes())
+        relative = ['packaging/prepare_p8_windows.py', 'packaging/p8-setup/source-lock.json']
+        relative += [row['path'] for row in lock['source_files']]
+        expected = {'tools/p8-setup/' + name: ROOT / name for name in relative}
+        expected['SetupRetrievalResource.cmd'] = ROOT / 'packaging/SetupRetrievalResource.cmd'
+        expected['LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt'] = ROOT / 'docs/LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt'
+        for name, source in expected.items():
+            self.assertEqual((self.output / name).read_bytes(), source.read_bytes())
+            self.assertEqual(files[name], hashlib.sha256(source.read_bytes()).hexdigest())
+        self.assertEqual({name for name in files if name.startswith('tools/p8-setup/')},
+                         {name for name in expected if name.startswith('tools/p8-setup/')})
+        setup = self.output / 'tools/p8-setup'
+        helper = setup / 'packaging/prepare_p8_windows.py'
+        # A fresh isolated command cannot borrow the already imported source
+        # package from this test process or need an installed application wheel.
+        result = subprocess.run([os.sys.executable, '-I', '-B', str(helper), 'plan'],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        plan = json.loads(result.stdout)
+        self.assertEqual(plan['status'], 'INERT_PLAN')
+        self.assertEqual(plan['model_calls'], 0)
+        self.assertFalse(plan['production_activation'])
+        self.assertEqual(plan['bounds']['hard_seconds'], 900)
+        code = '''
+import pathlib, sys
+root = pathlib.Path(sys.argv[1]) / 'src'
+sys.path.insert(0, str(root))
+from carr_library.audio import windows_job, cleanup, capture_types
+from carr_library import offline_policy, installation_lease
+for module in (windows_job, cleanup, capture_types, offline_policy, installation_lease):
+    assert pathlib.Path(module.__file__).absolute().is_relative_to(root)
+assert not any(name.split('.')[0] in ('onnx', 'numpy', 'onnxruntime', 'torch') for name in sys.modules)
+'''
+        result = subprocess.run([os.sys.executable, '-I', '-B', '-S', '-c', code, str(setup)],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        (setup / 'src/carr_library/installation_lease.py').write_bytes(b'changed lease')
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_local_research_model_setup_and_start_have_exact_sealed_source_closure(self):
+        from carr_library.installed_setup import RESEARCH_REQUIRED
+
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            name: ROOT / "packaging" / name
+            for name in ("SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd")
+        }
+        expected["tools/research-model-setup/setup_local_research_model.py"] = (
+            ROOT / "packaging/setup_local_research_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN3_LICENSE.txt", "QWEN3_MODEL_CARD.md", "QUANT_MODEL_CARD.md"):
+            expected["tools/research-model-setup/" + name] = ROOT / "packaging/research-model-setup" / name
+        self.assertEqual(set(expected), set(RESEARCH_REQUIRED))
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/research-model-setup/")},
+                         {name for name in expected if name.startswith("tools/research-model-setup/")})
+        self.assertFalse(any(name.endswith(".gguf") for name in manifest))
+        self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
+        sealed_lock = self.output / "tools/research-model-setup/source-lock.json"
+        sealed_lock.write_bytes(sealed_lock.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            installer.verify(self.output)
+
     def test_cpu_voice_setup_seals_the_exact_local_package_verifier_and_guide(self):
         self.build()
         installer.verify(self.output)
@@ -230,6 +305,8 @@ class WindowsBundleTests(unittest.TestCase):
         for name in ("source-lock.json", "resonance_hymt3_protocol.py",
                      "resonance_hymt3_bridge.py", "NOTICES.txt"):
             expected["tools/hymt3-setup/" + name] = ROOT / "packaging/hymt3-setup" / name
+        for name in ("resonance_hymt3_protocol.py", "resonance_hymt3_bridge.py"):
+            expected["tools/hymt3-setup/context-v1/" + name] = ROOT / "packaging/hymt3-setup/context-v1" / name
         for name, source in expected.items():
             raw = (self.output / name).read_bytes()
             self.assertEqual(raw, source.read_bytes(), name)

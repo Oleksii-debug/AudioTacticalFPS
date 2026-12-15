@@ -332,7 +332,7 @@ def test_selected_book_import_uses_exact_pages_and_retains_revision(tmp_path):
     frame = SimpleNamespace(library=app, active=(workspace, None), working=False, busy=False,
         _workspace=lambda: workspace, book=SimpleNamespace(GetPage=lambda index: panel),
         cancel_event=SimpleNamespace(is_set=lambda: False), report=reports.append)
-    frame.run_job = lambda label, action, done: done(action())
+    frame.run_job = lambda label, action, done, failed=None: done(action())
     class Studio:
         def __init__(self, parent, controller):
             captured.append(controller)
@@ -675,3 +675,341 @@ def test_assistant_plan_opens_as_an_exact_editable_studio_project(tmp_path):
     with pytest.raises(ValueError, match='does not reconstruct'):
         StudioController.from_production_plan(root, replace(plan, roles=(
             plan.roles[0], replace(plan.roles[1], voice='another:voice'))))
+
+
+# RES-03: exact text-import decoding and no-mutation boundary.
+
+
+def _res03_import_dialog(controller, source):
+    from carr_library.ui.audio_studio import AudioStudioDialog
+
+    calls, errors = [], []
+
+    def record(name, value=None):
+        calls.append(name)
+        return value
+
+    dialog = SimpleNamespace(
+        controller=controller, busy=False, parent=SimpleNamespace(ui_language='uk'),
+        _unsaved=lambda: record('unsaved', True),
+        _file=lambda *args, **kwargs: record('file', source),
+        _stop_for_project_change=lambda: record('stop', True),
+        _refresh_text=lambda: record('refresh'),
+        _message=lambda *args, **kwargs: record('message'),
+        _error=errors.append,
+    )
+    AudioStudioDialog.import_text(dialog)
+    return calls, errors
+
+
+_RES03_TEXT_ENCODINGS = (
+    ('utf-8', b''), ('utf-8', b'\xef\xbb\xbf'),
+    ('utf-16-le', b'\xff\xfe'), ('utf-16-be', b'\xfe\xff'),
+    ('utf-32-le', b'\xff\xfe\x00\x00'), ('utf-32-be', b'\x00\x00\xfe\xff'),
+)
+
+
+@pytest.mark.parametrize('encoding,bom', _RES03_TEXT_ENCODINGS)
+def test_res03_file_import_preserves_exact_unicode(controller, tmp_path, encoding, bom):
+    text = 'Пам’я́ть — voice 𝄞.\r\nНаступний рядок.\r\n'
+    payload = bom + text.encode(encoding)
+    source = tmp_path / 'Оригінал.txt'
+    source.write_bytes(payload)
+    calls, errors = _res03_import_dialog(controller, source)
+    assert calls == ['unsaved', 'file', 'stop', 'refresh', 'message'] and not errors
+    assert controller.draft.source_text == controller.script == text
+    assert controller.draft.source_id == 'text-file:' + hashlib.sha256(text.encode('utf-8')).hexdigest()
+    assert controller.source_reference['bytes_sha256'] == hashlib.sha256(payload).hexdigest()
+    assert source.read_bytes() == payload
+
+
+@pytest.mark.parametrize('encoding,bom', _RES03_TEXT_ENCODINGS)
+def test_res03_file_import_rejects_embedded_nul(controller, tmp_path, encoding, bom):
+    source = tmp_path / 'invalid.txt'
+    source.write_bytes(bom + 'First\x00Second'.encode(encoding))
+    controller.new('Existing project')
+    before = controller.to_dict()
+    calls, errors = _res03_import_dialog(controller, source)
+    assert calls == ['unsaved', 'file']
+    assert len(errors) == 1 and str(errors[0]) == 'Imported text contains a NUL character. Choose a plain Unicode text file.'
+    assert controller.to_dict() == before
+
+
+@pytest.mark.parametrize('payload', (
+    b'\xffbad', b'\xff\xfeA', b'\xfe\xffA',
+    b'\xff\xfe\x00\x00A', b'\x00\x00\xfe\xffA',
+    b'\xff\xfe\x00\x00\x00\x00\x11\x00',
+    b'\x00\x00\xfe\xff\x00\x00\xd8\x00',
+))
+def test_res03_file_import_rejects_malformed_unicode(controller, tmp_path, payload):
+    source = tmp_path / 'invalid.txt'
+    source.write_bytes(payload)
+    controller.new('Existing project')
+    before = controller.to_dict()
+    calls, errors = _res03_import_dialog(controller, source)
+    assert calls == ['unsaved', 'file']
+    assert len(errors) == 1 and str(errors[0]) == 'Choose valid UTF-8, UTF-16 or UTF-32 text.'
+    assert controller.to_dict() == before
+
+
+@pytest.mark.parametrize('boundary,old_fails', [
+    ('enable', False), ('enable', True), ('cancel_disable', False),
+    ('progress_finish', False), ('progress_tick', False), ('close', False),
+    ('ordinary', False), ('ordinary', True), ('chain', False),
+])
+def test_studio_terminal_delivery_does_not_overwrite_reentrant_job(boundary, old_fails):
+    from concurrent.futures import Future
+    from contextlib import nullcontext
+    import threading
+    from carr_library.ui.audio_studio import AudioStudioDialog
+
+    queued, old_done, old_failed, new_done, errors, progress_errors, closes = ([] for _ in range(7))
+    armed, fired = [False], [False]
+    enabled = {'first': True, 'second': True, 'cancel': False}
+
+    def submit(action):
+        future = Future()
+        queued.append((action, future))
+        return future
+
+    def settle(index):
+        action, future = queued[index]
+        try:
+            value = action()
+        except Exception as exc:
+            future.set_exception(exc)
+        else:
+            future.set_result(value)
+
+    def replace_job():
+        if not armed[0] or fired[0]:
+            return
+        fired[0] = True
+        assert AudioStudioDialog._run(view, 'Replacement', lambda: 'new',
+                                     new_done.append, stop_playback=False, quiet=True)
+
+    def enable(name, value=True):
+        enabled[name] = value
+        if name == 'first' and boundary == 'enable':
+            replace_job()
+        if name == 'first' and boundary == 'close' and armed[0]:
+            view.closed = True
+            view.cancelled.set()
+
+    def control(name):
+        def disable():
+            enabled[name] = False
+            if name == 'cancel' and boundary == 'cancel_disable':
+                replace_job()
+        return SimpleNamespace(Enable=lambda value=True: enable(name, value), Disable=disable)
+
+    def finish_progress(*args, **kwargs):
+        if boundary == 'progress_finish':
+            replace_job()
+
+    def tick():
+        if boundary == 'progress_tick':
+            replace_job()
+
+    def close():
+        closes.append(True)
+        view.closed = True
+
+    progress = SimpleNamespace(
+        start=lambda *a, **k: SimpleNamespace(token='old-progress'),
+        bind=lambda *a: nullcontext(), finish_result=finish_progress, tick=tick,
+        fail=lambda *a, **k: progress_errors.append('fail'),
+        cancel=lambda *a, **k: progress_errors.append('cancel'))
+    view = SimpleNamespace(
+        busy=False, closed=False, close_pending=False, cancelled=threading.Event(),
+        controls=[control('first'), control('second')], cancel_button=control('cancel'),
+        windows_playback_controls=(), playback=SimpleNamespace(native=object()),
+        executor=SimpleNamespace(submit=submit), wx=SimpleNamespace(CallAfter=lambda f: f()),
+        operation_progress=progress, _message=lambda *a, **k: None,
+        _error=errors.append, close=close)
+
+    def action():
+        if old_fails:
+            raise ValueError('old worker failure')
+        return 'old'
+
+    def done(value):
+        old_done.append(value)
+        if boundary == 'chain':
+            replace_job()
+            # A pending close of the newer job belongs to its own settlement.
+            view.close_pending = True
+
+    assert AudioStudioDialog._run(view, 'Original', action, done,
+                                 failed=old_failed.append, stop_playback=False)
+    armed[0] = True
+    settle(0)
+
+    if boundary in {'enable', 'cancel_disable', 'progress_finish', 'progress_tick'}:
+        assert old_done == []
+        assert len(old_failed) == 1 and isinstance(old_failed[0], InterruptedError)
+        assert errors == [] and progress_errors == []
+        assert len(queued) == 2 and view.busy
+        assert enabled == {'first': False, 'second': False, 'cancel': True}
+        settle(1)
+        assert new_done == ['new'] and not view.busy
+    elif boundary == 'close':
+        assert view.closed and old_done == [] and len(old_failed) == 1
+        assert isinstance(old_failed[0], InterruptedError)
+        assert errors == [] and progress_errors == []
+    elif boundary == 'chain':
+        assert old_done == ['old'] and old_failed == []
+        assert view.busy and view.close_pending and closes == []
+        settle(1)
+        assert new_done == ['new'] and closes == [True]
+    elif old_fails:
+        assert old_done == [] and len(old_failed) == 1
+        assert isinstance(old_failed[0], ValueError)
+        assert errors == old_failed and progress_errors == ['fail']
+    else:
+        assert old_done == ['old'] and old_failed == [] and errors == []
+
+
+@pytest.mark.parametrize('boundary,mode', [
+    ('observe', 'replace'), ('content_close', 'replace'), ('stop', 'replace'),
+    ('observe', 'closed'), ('content_close', 'closed'), ('stop', 'closed'),
+    ('stop', 'replace_then_raise'), ('stop', 'settled'), ('stop', 'ordinary'),
+    ('stop', 'ordinary_error'),
+])
+def test_studio_playback_preflight_preserves_new_operation_authority(boundary, mode):
+    from concurrent.futures import Future
+    import threading
+    from carr_library.ui.audio_studio import AudioStudioDialog
+
+    calls, queued, old_done, old_failed, new_done, errors = ([] for _ in range(6))
+    enabled = {'work': True, 'cancel': False}
+    def submit(action):
+        future = Future()
+        queued.append((action, future))
+        return future
+
+    def settle(index):
+        action, future = queued[index]
+        future.set_result(action())
+
+    def control(name):
+        return SimpleNamespace(
+            Enable=lambda value=True: enabled.__setitem__(name, value),
+            Disable=lambda: enabled.__setitem__(name, False))
+
+    def preflight(name):
+        calls.append(name)
+        if name != boundary:
+            return
+        if mode == 'closed':
+            view.closed = True
+            return
+        if mode == 'ordinary_error':
+            raise ValueError('ordinary playback failure')
+        if mode == 'ordinary':
+            return
+        assert AudioStudioDialog._run(view, 'Replacement', lambda: 'new',
+                                     new_done.append, stop_playback=False, quiet=True)
+        if mode == 'settled':
+            settle(0)
+        if mode == 'replace_then_raise':
+            raise ValueError('abandoned playback failure')
+
+    view = SimpleNamespace(
+        busy=False, closed=False, close_pending=False, cancelled=threading.Event(),
+        controls=[control('work')], cancel_button=control('cancel'),
+        windows_playback_controls=(), queue_state=SimpleNamespace(
+            observe=lambda: preflight('observe')),
+        playback=SimpleNamespace(native=object(), stop=lambda: preflight('stop')),
+        _cancel_content_request=lambda: preflight('content_close'),
+        executor=SimpleNamespace(submit=submit), wx=SimpleNamespace(CallAfter=lambda f: f()),
+        _message=lambda *a, **k: None, _error=errors.append)
+    admitted = AudioStudioDialog._run(view, 'Original', lambda: 'old', old_done.append,
+                                     failed=old_failed.append, quiet=True)
+    order = ['observe', 'content_close', 'stop']
+    assert calls == order[:order.index(boundary) + 1]
+    if mode == 'ordinary':
+        assert admitted and len(queued) == 1 and not old_failed
+        settle(0)
+        assert old_done == ['old'] and not view.busy and not errors
+    else:
+        assert not admitted and not old_done and len(old_failed) == 1
+        if mode == 'ordinary_error':
+            assert errors == old_failed and not queued and not view.busy
+        else:
+            assert not errors
+            if mode != 'replace_then_raise':
+                assert isinstance(old_failed[0], InterruptedError)
+            if mode == 'closed':
+                assert view.closed and not queued and not view.busy
+            elif mode == 'settled':
+                assert len(queued) == 1 and new_done == ['new'] and not view.busy
+            else:
+                assert len(queued) == 1 and view.busy
+                assert enabled == {'work': False, 'cancel': True}
+                settle(0)
+                assert new_done == ['new'] and not view.busy
+
+@pytest.mark.parametrize('remaining', [0, 2])
+def test_kx47_menu_exposes_explicit_private_scratch_cleanup_retry(monkeypatch, remaining):
+    from threading import Event
+    from carr_library.audio import cleanup
+    from carr_library.ui import audio_studio, research_actions
+
+    dialogs, calls = [], {}
+
+    class Choice:
+        def __init__(self, _window, _prompt, _title, choices):
+            self.choices = choices
+            self.destroyed = False
+        def ShowModal(self):
+            return 1
+        def GetSelection(self):
+            return 6
+        def Destroy(self):
+            self.destroyed = True
+
+    def choice(*args):
+        dialog = Choice(*args)
+        dialogs.append(dialog)
+        return dialog
+
+    monkeypatch.setattr(audio_studio, '_studio_text',
+                        lambda _studio, message, **values: message.format(**values))
+    monkeypatch.setattr(research_actions, 'localize_dialog_buttons', lambda *args: None)
+    monkeypatch.setattr(cleanup, 'retry_retained_private_cleanup', lambda: remaining)
+
+    studio = audio_studio.AudioStudioDialog.__new__(audio_studio.AudioStudioDialog)
+    studio.busy = False
+    studio.closed = False
+    studio.close_pending = False
+    studio._omnivoice_setup_active = False
+    studio.wx = SimpleNamespace(ID_OK=1, SingleChoiceDialog=choice)
+    studio.dialog = object()
+    studio.parent = object()
+    studio.controller = object()
+    studio._job_token = None
+    studio.cancelled = Event()
+    studio._message = lambda message, focus=False: calls.update(message=message, focus=focus)
+
+    def run(label, action, done, **kwargs):
+        calls['label'] = label
+        calls['stop_playback'] = kwargs.get('stop_playback', True)
+        calls['result'] = action()
+        done(calls['result'])
+        return True
+
+    studio._run = run
+    studio.kx47_voice()
+
+    assert dialogs[0].choices[-1] == 'Retry retained KX-47 private scratch cleanup'
+    assert dialogs[0].destroyed
+    assert calls['label'] == 'Retrying retained KX-47 private scratch cleanup'
+    assert calls['stop_playback'] is False
+    assert calls['result'] == remaining
+    assert calls['message'] == (
+        'KX-47 private scratch cleanup retry finished. Remaining cleanup owners: '
+        f'{remaining}.'
+    )
+    assert calls['focus'] is True
+    assert not studio.cancelled.is_set()

@@ -30,6 +30,7 @@ class Controller:
     def __init__(self, path, methods):
         self.input_kind='script'; self.output_dir=path; self.private_root=path
         self.project_id='project-a'; self.source_reference=None; self.output_settings={}
+        self.asset_favorites=[]
         self.draft=SimpleNamespace(source_sha256='a'*64, source_id='source-a', assert_source=lambda: None)
         self.script='hello'; self.title='Title'; self.voice='voice'; self.language='en'
         self._output_folder=lambda p:p

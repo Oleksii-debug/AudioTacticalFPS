@@ -297,7 +297,10 @@ class VoiceWorkshopReview:
         with jobs.project_lock(parent, lock_name='.' + lock_name + '.lock'):
             updating = target == self.output
             if updating:
-                _, existing_hash = _rows(target)
+                try:
+                    _, existing_hash = _rows(target)
+                except FileNotFoundError as exc:
+                    raise FileNotFoundError('The reviewed copy is missing. Save to a new file.') from exc
                 if existing_hash != self._saved_hash:
                     raise ValueError('The reviewed copy changed on disk. Save to a new file.')
             if updating:
@@ -308,7 +311,10 @@ class VoiceWorkshopReview:
                 try:
                     with os.fdopen(descriptor, 'wb') as stream:
                         stream.write(raw)
-                    jobs.publish_noreplace(stage, target)
+                    try:
+                        jobs.publish_noreplace(stage, target)
+                    except FileExistsError as exc:
+                        raise FileExistsError('A reviewed copy already exists at the selected path. Choose a new file.') from exc
                 finally:
                     stage.unlink(missing_ok=True)
         self.output = target
@@ -685,6 +691,26 @@ def _valid_transcript_comparison(value):
         if (not 0 < reference <= limit or not 0 <= candidate <= limit
                 or not abs(reference - candidate) <= value[edits] <= max(reference, candidate)):
             return False
+    # The worker counts nonempty tokens and joins exactly those tokens for CER.
+    # Independent bounds cannot establish that both counts describe one pair.
+    if (value['reference_characters'] < value['reference_words']
+            or value['candidate_characters'] < value['candidate_words']
+            or (value['candidate_words'] == 0) != (value['candidate_characters'] == 0)
+            or (value['word_edits'] == 0 and value['character_edits'] != 0)):
+        return False
+    # A single word edit changes exactly one nonempty token. With unequal
+    # word counts it is an insertion/deletion, so CER edits equal the signed
+    # character length change; with equal counts it is a substitution.
+    if value['word_edits'] == 1:
+        rw, cw = value['reference_words'], value['candidate_words']
+        rc, cc = value['reference_characters'], value['candidate_characters']
+        ce = value['character_edits']
+        if rw != cw:
+            change = (cc - rc) if cw > rw else (rc - cc)
+            if change <= 0 or ce != change:
+                return False
+        elif not 1 <= ce <= max(rc, cc) - (rw - 1):
+            return False
     return True
 
 
@@ -732,15 +758,22 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
         report_progress(phase='Measuring speech pitch, pauses and tempo with local VoiceWorkshop')
         _run_workshop(_MEASUREMENT_WORKER, assets, request, exported, cancelled=cancelled, timeout=180)
 
+        receipts = {}
+
+        def receipt(relative, limit):
+            raw = jobs.read_json_bytes(exported / relative, limit=limit)
+            receipts[relative] = (len(raw), sha256(raw).digest(), limit)
+            return jobs.decode_json_bytes(raw)
+
         for label, (audio, seconds, checksum, transcript, text_sha) in inputs.items():
-            profile = jobs.read_json(exported / label / 'profile.json', limit=16 * 1024**2)
+            profile = receipt(label + '/profile.json', 16 * 1024**2)
             quality = profile.get('quality') if type(profile) is dict else None
             observed = quality.get('duration_s') if type(quality) is dict else None
             if (not _valid_measurement_number(observed) or not math.isclose(seconds, observed, abs_tol=.01)
                     or profile.get('sha256') != checksum
                     or _comparison_inputs(audio, transcript, cancelled) != (audio, seconds, checksum, transcript, text_sha)):
                 raise ValueError('A VoiceWorkshop measurement differs from the selected source bytes.')
-        result = jobs.read_json(exported / 'comparison.json', limit=65536)
+        result = receipt('comparison.json', 65536)
         if (type(result) is not dict or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1
                 or result.get('reference') != 'reference/profile.json'
@@ -755,7 +788,26 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
                                    'reference_pause_median_s', 'candidate_pause_median_s'))
                 or _workshop_fingerprint(assets, _WORKSHOP_MEASUREMENT_FILES, cancelled) != fingerprints):
             raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
+        for label in ('reference', 'candidate'):
+            pause = result[label + '_pause_median_s']
+            # No observed pause can exceed the selected recording duration.
+            # Match the existing 10 ms tolerance for decoded duration.
+            if pause is not None and pause > inputs[label][1] + .01:
+                raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
         # Exit the reader fences before the irreversible publication.
         guard.close()
-        _publish_workshop_output(exported, destination, cancelled)
+
+        def publication_guard():
+            if cancelled():
+                return True
+            # The publisher observes Stop both before and after its flush.
+            # Recheck the accepted receipt bytes after each external observer,
+            # without another observer between this check and publication.
+            for relative, (length, checksum, limit) in receipts.items():
+                raw = jobs.read_json_bytes(exported / relative, limit=limit)
+                if len(raw) != length or sha256(raw).digest() != checksum:
+                    raise ValueError('The verified VoiceWorkshop comparison changed before publication.')
+            return False
+
+        _publish_workshop_output(exported, destination, publication_guard)
     return result

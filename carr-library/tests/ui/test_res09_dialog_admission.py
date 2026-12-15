@@ -12,9 +12,6 @@ from uuid import uuid4
 import pytest
 import carr_library
 
-from carr_library.ui.studio_dialog_language import dialog_translator
-from carr_library.ui.translation_labels import UK
-
 
 def callbacks(frame, service, *, current_job=None):
     override = os.environ.get('RES09_DIALOG_SOURCE')
@@ -29,26 +26,45 @@ def callbacks(frame, service, *, current_job=None):
     factory = ast.parse('''
 def harness(frame, service, current_job):
     alive, busy = True, False
-    t = dialog_translator(frame, UK)
+    closing = False
+    export_request = None
+    history_request = None
     source_codes, target_codes, structured_source = [], [], None
+    # Lifecycle/read-only history checks carry no provider execution authority.
+    policy_admission_failed, preference_store, preference_project = False, None, 'library'
     scoped_library = frame.library
     cancel = Event()
     report, controls = Mock(), Mock()
-    controller = SimpleNamespace(reviewed=('old preview',))
+    controller = SimpleNamespace(reviewed=('old preview',), task_policy=None,
+                                 terminology_selection=None, check_policy=Mock())
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
-                         DirDialog=Mock(return_value=chooser))
+    wx = SimpleNamespace(ID_OK=1, ID_CLOSE=2, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
+                         DirDialog=Mock(return_value=chooser), YES=1, YES_NO=2,
+                         NO_DEFAULT=4, ICON_QUESTION=8, MessageBox=Mock(return_value=1))
     dialog = Mock()
     profiles = [SimpleNamespace(fingerprint='fp', provider='qwen-translation-local')]
+    t = lambda message, **kwargs: message.format(**kwargs)
     QWEN_TRANSLATION_PROVIDER = 'qwen-translation-local'
     LOCAL_TRANSLATION_PROVIDERS = {QWEN_TRANSLATION_PROVIDER}
+    from carr_library.ui.translation_dialog import supports_background
+    from carr_library.ui.translation_terminology import terminology_key
+    from carr_library.assistant.models import canonical
+    edit_terminology = Mock(return_value=(True, [[['Original', 'Оригінал']]]))
+    terminology_fragments = Mock(return_value=[{'text': 'Original text', 'translatable': True}])
     rendered_translation = Mock(return_value='Porch 123')
+    source_text = Mock(return_value='Retained document')
+    capture_text = Mock(return_value={'documents': [{}]})
     def profile():
         return profiles[0]
-    source, target, provider, job_title, glossary, selected, result_view, budget, rate = [Mock() for _ in range(9)]
+    source, target, provider, job_title, glossary, selected, result_view, budget, rate, background = [Mock() for _ in range(10)]
+    background.GetValue.return_value = ''
     provider.GetSelection.return_value = 0
+    source.GetValue.return_value = 'en'
+    target.GetValue.return_value = 'uk'
+    def values():
+        return profile(), selected.GetValue(), source.GetValue(), target.GetValue(), '0'
     def state():
         return busy, current_job, controller.reviewed
     def languages_state():
@@ -56,21 +72,34 @@ def harness(frame, service, current_job):
     def change_job():
         nonlocal current_job
         current_job = 'different-job'
+    def change_review():
+        controller.reviewed = object()
+    def change_structure():
+        nonlocal structured_source
+        structured_source = {'documents': [{'new': True}]}
     def stopped():
         return cancel.is_set()
-    def close():
-        nonlocal alive
-        alive = False
-        cancel.set()
+    def lifecycle():
+        return alive, closing, cancel.is_set()
     return SimpleNamespace(begin=begin, jobs=jobs, charges=charges, export=export, state=state, close=close, cancel=cancel,
         report=report, controls=controls, chooser=chooser, selected=selected, rate=rate, change_job=change_job,
         rendered=rendered_translation, languages_state=languages_state, load_languages=load_languages,
         source=source, target=target, provider=provider, job_title=job_title, glossary=glossary,
-        result_view=result_view, budget=budget)
+        result_view=result_view, budget=budget, choose_documents=choose_documents,
+        preserve_structure=preserve_structure, change_review=change_review,
+        change_structure=change_structure, capture_text=capture_text,
+        review_terms=review_terms, controller=controller, editor=edit_terminology,
+        terms_message=wx.MessageBox, active_profile=profiles[0], background=background,
+        history_factory=wx.SingleChoiceDialog, dialog=dialog, lifecycle=lifecycle)
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('begin', 'jobs', 'load_languages',
-                            'charges', 'export', 'scope_current') if name in helpers]
+    factory.body[-1:-1] = [helpers[name] for name in ('begin', 'close', 'jobs', 'load_languages',
+                            'charges', 'export', 'scope_current', 'captured',
+                            'choose_documents', 'preserve_structure',
+                            'source_selection_snapshot', 'source_selection_current', 'review_terms') if name in helpers]
     namespace = dict(globals())
+    # The extracted closures still perform production-relative imports. Resolve
+    # those imports from their real package, not the test module's package.
+    namespace['__package__'] = 'carr_library.ui'
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(path), 'exec'), namespace)
     return namespace['harness'](frame, service, current_job)
 
@@ -208,7 +237,10 @@ def test_failed_saved_derivative_render_preserves_entire_display(scenario, prior
     assert h.languages_state() == ([], [])
     for widget in (h.source, h.target, h.provider, h.job_title, h.glossary,
                    h.selected, h.result_view, h.budget, h.rate):
-        assert not widget.mock_calls
+        # History now reads the editable state; no setter or other mutation
+        # is allowed on failed preparation.
+        assert all(call[0] in ('GetValue', 'GetSelection') for call in widget.mock_calls)
+    h.background.ChangeValue.assert_not_called()
     h.report.assert_called_once_with('synthetic derivative render rejected')
     h.chooser.Destroy.assert_called_once()
 
@@ -339,3 +371,346 @@ def test_changed_job_during_export_modal_is_not_admitted(scenario):
     h.export(None)
     frame.run_job.assert_not_called()
     service.export.assert_not_called()
+
+
+@pytest.mark.parametrize('route', ['documents', 'structure'])
+@pytest.mark.parametrize('change', ['saved_job', 'close', 'library', 'text', 'title', 'review', 'structure'])
+def test_retired_source_chooser_cannot_replace_newer_selection(scenario, monkeypatch, route, change):
+    from carr_library.ui import translation_sources
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+
+    def retired(*args):
+        if change == 'saved_job':
+            h.change_job()
+        elif change == 'close':
+            h.close()
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=service.root)
+        elif change == 'text':
+            h.selected.GetValue.return_value = 'New text'
+        elif change == 'title':
+            h.job_title.GetValue.return_value = 'New title'
+        elif change == 'review':
+            h.change_review()
+        else:
+            h.change_structure()
+        return {'documents': [{}]} if route == 'documents' else 1
+
+    if route == 'documents':
+        monkeypatch.setattr(translation_sources, 'choose_translation_sources', retired)
+        h.choose_documents()
+    else:
+        h.chooser.ShowModal.side_effect = retired
+        h.preserve_structure()
+        h.chooser.Destroy.assert_called_once()
+    assert not submitted
+    h.capture_text.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+
+
+@pytest.mark.parametrize('route', ['documents', 'structure'])
+def test_current_source_chooser_retains_exact_selected_input(scenario, monkeypatch, route):
+    from carr_library.ui import translation_sources
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+    if route == 'documents':
+        monkeypatch.setattr(translation_sources, 'choose_translation_sources',
+                            lambda *args: {'documents': [{}]})
+        h.choose_documents()
+        assert not submitted
+    else:
+        h.chooser.GetSelection.return_value = 1
+        h.preserve_structure()
+        assert len(submitted) == 1
+        operation, callbacks_ = submitted[0]
+        result = operation()
+        frame.working = False
+        callbacks_['done'](result)
+        assert h.capture_text.call_args.args == ('Original text',)
+        assert h.capture_text.call_args.kwargs['title'] == 'Original title'
+        assert h.capture_text.call_args.kwargs['markdown'] is True
+    h.selected.ChangeValue.assert_called_once_with('Retained document')
+    assert h.state()[2] is None
+
+
+def test_late_structure_worker_does_not_replace_changed_source(scenario):
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+    h.preserve_structure()
+    assert len(submitted) == 1
+    operation, callbacks_ = submitted[0]
+    result = operation()
+    h.selected.GetValue.return_value = 'Replacement source'
+    frame.working = False
+    callbacks_['done'](result)
+    h.selected.ChangeValue.assert_not_called()
+    assert h.state()[2] == ('old preview',)
+
+
+@pytest.mark.parametrize('boundary', ['list', 'modal', 'selection', 'destroy'])
+@pytest.mark.parametrize('change', ['job', 'review', 'closing', 'working'])
+def test_retired_history_chooser_cannot_replace_current_job(scenario, boundary, change):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+
+    def changed(value):
+        if change == 'job':
+            h.change_job()
+        elif change == 'review':
+            h.change_review()
+        elif change == 'closing':
+            frame._closing = True
+        else:
+            frame.working = True
+        return value
+
+    if boundary == 'list':
+        service.list.side_effect = lambda: changed([dict(id='new-job', title='Saved',
+            status='paused', completed=1, total=2, target='en')])
+    elif boundary == 'modal':
+        h.chooser.ShowModal.side_effect = lambda: changed(1)
+    elif boundary == 'selection':
+        h.chooser.GetSelection.side_effect = lambda: changed(0)
+    else:
+        h.chooser.Destroy.side_effect = lambda: changed(None)
+    h.jobs(None)
+    service.jobs.load.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+    assert h.state()[1] == ('different-job' if change == 'job' else 'previous-job')
+
+
+def test_history_reentry_keeps_one_native_chooser_and_allows_next_attempt(scenario):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+
+    def nested():
+        h.chooser.ShowModal.side_effect = None
+        h.jobs(None)
+        return 1
+
+    h.chooser.ShowModal.side_effect = nested
+    h.jobs(None)
+    service.list.assert_called_once()
+    service.jobs.load.assert_called_once_with('new-job')
+    h.chooser.Destroy.assert_called_once()
+    assert h.state()[1] == 'new-job'
+    h.jobs(None)
+    assert service.jobs.load.call_count == 2
+
+
+@pytest.mark.parametrize('boundary', ['list', 'constructor', 'modal', 'selection', 'destroy', 'load'])
+@pytest.mark.parametrize('field', ['selected', 'job_title', 'glossary', 'background', 'budget',
+                                   'rate', 'source', 'target', 'provider', 'terms'])
+def test_history_preserves_newer_unsaved_inputs(scenario, boundary, field):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job=None)
+    h.controller.reviewed = None
+    editable = (h.selected, h.job_title, h.glossary, h.background, h.budget, h.rate)
+    choices = (h.source, h.target, h.provider)
+    for widget in editable:
+        widget.GetValue.return_value = 'old draft'
+    for widget in choices:
+        widget.GetSelection.return_value = 0
+    sentinel = ('new reviewed terms',)
+    if field == 'terms':
+        getter, newer = None, sentinel
+    else:
+        widget = getattr(h, field)
+        getter = widget.GetSelection if field in ('source', 'target', 'provider') else widget.GetValue
+        newer = 1 if field in ('source', 'target', 'provider') else 'нові дані'
+
+    def changed(value):
+        if getter is None:
+            h.controller.terminology_selection = sentinel
+        else:
+            getter.return_value = newer
+        return value
+
+    mock, value = {
+        'list': (service.list, service.list.return_value),
+        'constructor': (h.history_factory, h.chooser),
+        'modal': (h.chooser.ShowModal, 1),
+        'selection': (h.chooser.GetSelection, 0),
+        'destroy': (h.chooser.Destroy, None),
+        'load': (service.jobs.load, service.jobs.load.return_value),
+    }[boundary]
+    mock.side_effect = lambda *args, **kwargs: changed(value)
+    h.jobs(None)
+    assert h.state()[1:] == (None, None)
+    for widget in editable + (h.result_view,):
+        widget.ChangeValue.assert_not_called()
+    for widget in choices:
+        widget.SetSelection.assert_not_called()
+        widget.SetItems.assert_not_called()
+    if getter is None:
+        assert h.controller.terminology_selection is sentinel
+    else:
+        assert getter.return_value == newer
+    if boundary != 'load':
+        service.jobs.load.assert_not_called()
+    else:
+        service.jobs.load.assert_called_once_with('new-job')
+        h.rendered.assert_not_called()
+
+
+def test_history_snapshot_failure_releases_request(scenario):
+    frame, service, _ = scenario
+    h = callbacks(frame, service)
+    h.selected.GetValue.side_effect = OSError('native control unavailable')
+    h.jobs(None)
+    service.list.assert_not_called()
+    h.selected.ChangeValue.assert_not_called()
+    h.report.assert_called_once_with('native control unavailable')
+    h.selected.GetValue.side_effect = None
+    h.jobs(None)
+    service.jobs.load.assert_called_once_with('new-job')
+    assert h.state()[1] == 'new-job'
+
+
+def configure_terminology(h, route):
+    from carr_library.providers import LOCAL_TRANSLATION_PROVIDER, HYMT_CONTEXT_MODEL
+    from carr_library.ui.translation_terminology import terminology_key
+    h.selected.GetValue.return_value = 'Original text'
+    h.job_title.GetValue.return_value = 'Original title'
+    if route == 'local':
+        h.active_profile.provider = LOCAL_TRANSLATION_PROVIDER
+        h.active_profile.model = HYMT_CONTEXT_MODEL
+        h.active_profile.local = True
+        h.active_profile.credential_ref = None
+    key = terminology_key(h.active_profile, 'Original text', 'en', 'uk', None)
+    h.controller.terminology_selection = (key, '[[["Original","Старий"]]]')
+    return key
+
+
+@pytest.mark.parametrize('route', ['local', 'clear'])
+@pytest.mark.parametrize('change', ['saved_job', 'close', 'library', 'text', 'review',
+                                    'terminology', 'policy', 'account', 'pair', 'structure'])
+def test_retired_terminology_modal_preserves_current_authority(scenario, route, change):
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    configure_terminology(h, route)
+    observed = []
+
+    def retired(*args):
+        if change == 'saved_job':
+            h.change_job()
+        elif change == 'close':
+            h.close()
+        elif change == 'library':
+            frame.library = SimpleNamespace(root=service.root)
+        elif change == 'text':
+            h.selected.GetValue.return_value = 'New text'
+        elif change == 'review':
+            h.change_review()
+        elif change == 'terminology':
+            h.controller.terminology_selection = object()
+        elif change == 'policy':
+            h.controller.task_policy = object()
+        elif change == 'account':
+            h.active_profile.fingerprint = 'replacement'
+        elif change == 'pair':
+            h.target.GetValue.return_value = 'de'
+        else:
+            h.change_structure()
+        observed.append((h.controller.terminology_selection, h.controller.reviewed))
+        return (True, [[['Original', 'Оригінал']]]) if route == 'local' else 1
+
+    modal = h.editor if route == 'local' else h.terms_message
+    modal.side_effect = retired
+    h.review_terms()
+    modal.assert_called_once()
+    assert len(observed) == 1
+    assert h.controller.terminology_selection is observed[0][0]
+    assert h.controller.reviewed is observed[0][1]
+    h.controls.assert_not_called()
+    assert not submitted
+
+
+@pytest.mark.parametrize('route', ['local', 'clear'])
+@pytest.mark.parametrize('accepted', [True, False])
+def test_current_terminology_modal_changes_only_on_acceptance(scenario, route, accepted):
+    frame, service, submitted = scenario
+    h = callbacks(frame, service)
+    key = configure_terminology(h, route)
+    old = h.controller.terminology_selection
+    preview = h.controller.reviewed
+    if route == 'local':
+        h.editor.return_value = (accepted, [[['Original', 'Оригінал']]])
+    else:
+        h.terms_message.return_value = 1 if accepted else 0
+    h.review_terms()
+    (h.editor if route == 'local' else h.terms_message).assert_called_once()
+    if accepted:
+        assert h.controller.reviewed is None
+        if route == 'local':
+            assert h.controller.terminology_selection[0] == key
+            assert json.loads(h.controller.terminology_selection[1]) == [[['Original', 'Оригінал']]]
+        else:
+            assert h.controller.terminology_selection is None
+        h.controls.assert_called_once()
+    else:
+        assert h.controller.terminology_selection is old
+        assert h.controller.reviewed is preview
+        h.controls.assert_not_called()
+    assert not submitted
+
+
+@pytest.mark.parametrize('previous_stop', [False, True])
+def test_workspace_failed_native_close_keeps_original_stop_and_allows_retry(scenario, previous_stop):
+    frame, service, _ = scenario
+    h = callbacks(frame, service)
+    if previous_stop:
+        h.cancel.set()
+    h.dialog.EndModal.side_effect = [RuntimeError('Native close failed'), None]
+    h.close()
+    assert h.lifecycle() == (True, False, previous_stop)
+    h.report.assert_called_once_with('Native close failed')
+    h.close()
+    assert h.lifecycle() == (False, True, True)
+    h.close()
+    assert h.dialog.EndModal.call_count == 2
+
+
+@pytest.mark.parametrize('fail', [False, True])
+def test_workspace_close_rejects_reentrant_close_and_new_worker(scenario, fail):
+    frame, service, _ = scenario
+    h = callbacks(frame, service)
+    operation = Mock()
+    def dismiss(code):
+        h.close()
+        assert h.begin('New work', operation, Mock()) is False
+        if fail:
+            raise RuntimeError('Native close failed')
+    h.dialog.EndModal.side_effect = dismiss
+    h.close()
+    h.dialog.EndModal.assert_called_once_with(2)
+    frame.run_job.assert_not_called()
+    operation.assert_not_called()
+    assert h.lifecycle() == ((True, False, False) if fail else (False, True, True))
+    if fail:
+        assert h.begin('Retry work', operation, Mock()) is True
+        frame.run_job.assert_called_once()
+
+
+def test_workspace_failed_native_close_does_not_cancel_admitted_worker(scenario):
+    frame, service, queued = scenario
+    h = callbacks(frame, service)
+    operation, completed = Mock(return_value='retained result'), Mock()
+    assert h.begin('Translate', operation, completed)
+    h.dialog.EndModal.side_effect = RuntimeError('Native close failed')
+    h.close()
+    assert h.lifecycle() == (True, False, False)
+    work, callbacks_ = queued.pop()
+    result = work()
+    frame.working = False
+    callbacks_['done'](result)
+    completed.assert_called_once_with('retained result')
+    operation.assert_called_once()
+    assert h.state()[0] is False

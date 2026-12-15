@@ -20,7 +20,7 @@ def db(tmp_path):
     connection = sqlite3.connect(tmp_path / 'academic.sqlite', isolation_level=None)
     connection.execute('PRAGMA foreign_keys=ON')
     connection.execute('PRAGMA recursive_triggers=ON')
-    connection.executescript('BEGIN;\n' + SCHEMAS[CURRENT_SCHEMA_VERSION] + '\nCOMMIT;')
+    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])
     for identity in ('first', 'second'):
         connection.execute('INSERT INTO workspace VALUES(?)', (identity,))
         connection.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', (identity, identity))
@@ -383,6 +383,84 @@ def test_exports_use_selected_scope_and_do_not_silently_export_only_first_page(d
     assert [row['id'] for row in one] == [rows[2].id]
     with pytest.raises(ValueError, match='unavailable'):
         library.export((other.id,), format='text')
+
+
+@pytest.mark.parametrize('format', ['csl-json', 'ris', 'bibtex', 'csv', 'text', 'plain'])
+def test_selected_export_budget_rejects_before_decoding(db, library, monkeypatch, format):
+    rows = tuple(library.create(title=f'Reference {number}', notes='Ж' * 1000)
+                 for number in range(2))
+    stored = db.execute(f'SELECT {academic._SELECT} FROM academic_reference').fetchall()
+    sizes = [sum(len(str(value).encode('utf-8')) for value in row if value is not None)
+             for row in stored]
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', max(sizes))
+    before = db.total_changes
+    decoded = []
+    original = academic._row_reference
+
+    def decode(row):
+        decoded.append(row)
+        return original(row)
+
+    monkeypatch.setattr(academic, '_row_reference', decode)
+    with pytest.raises(ValueError, match='metadata exceeds'):
+        library.export(tuple(row.id for row in rows), format=format)
+    assert decoded == []
+    assert db.total_changes == before
+    assert db.in_transaction
+
+
+def test_selected_export_budget_is_exact_utf8_and_preserves_order_and_scope(db, library, monkeypatch):
+    active = library.create(title='Дослідження 📚', notes='Ж' * 200, authors=('Šimko, Ján',))
+    archived = library.create(title='Archived selection', archived=True, notes='Selected private note')
+    selected = (archived.id, active.id)
+    stored = db.execute(f'SELECT {academic._SELECT} FROM academic_reference').fetchall()
+    size = sum(len(str(value).encode('utf-8')) for row in stored for value in row if value is not None)
+    assert size > sum(len(str(value)) for row in stored for value in row if value is not None)
+    library.create(title='Unselected', notes='Ж' * 10000)
+    AcademicLibrary(db, 'second').create(title='Foreign', notes='Ж' * 10000)
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size)
+    exported = json.loads(library.export(selected, format='csl-json', include_notes=True))
+    assert [row['id'] for row in exported] == list(selected)
+    assert [row['note'] for row in exported] == [archived.notes, active.notes]
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size - 1)
+    with pytest.raises(ValueError, match='metadata exceeds'):
+        library.export(selected, format='csl-json')
+    assert library.get(active.id) == active
+    assert library.get(archived.id) == archived
+
+
+def test_selected_export_checks_the_whole_selection_with_bounded_sql_parameters(db, library, monkeypatch):
+    rows = tuple(library.create(title=f'Reference {number}') for number in range(600))
+    stored = db.execute(f'SELECT {academic._SELECT} FROM academic_reference').fetchall()
+    size = sum(len(str(value).encode('utf-8')) for row in stored for value in row if value is not None)
+    selected = tuple(row.id for row in reversed(rows))
+    previous_limit = db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 300)
+    try:
+        monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size)
+        assert [row['id'] for row in json.loads(library.export(selected, format='csl-json'))] == list(selected)
+        monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', size - 1)
+        decoded = []
+        original = academic._row_reference
+
+        def decode(row):
+            decoded.append(row)
+            return original(row)
+
+        monkeypatch.setattr(academic, '_row_reference', decode)
+        with pytest.raises(ValueError, match='metadata exceeds'):
+            library.export(selected, format='csl-json')
+        assert decoded == []
+    finally:
+        db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, previous_limit)
+
+
+def test_selected_export_empty_and_duplicate_selection_semantics(library, monkeypatch):
+    row = library.create(title='Existing reference')
+    monkeypatch.setattr(academic, 'MAX_REFERENCE_SCAN_BYTES', 0)
+    assert json.loads(library.export((), format='csl-json')) == []
+    assert json.loads(library.export([], format='csl-json')) == []
+    with pytest.raises(ValueError, match='Invalid reference export selection'):
+        library.export((row.id, row.id), format='csl-json')
 
 
 def test_csv_untrusted_text_is_formula_safe_and_reversible(library):
@@ -756,3 +834,178 @@ def test_duplicate_lookup_keeps_complete_stored_metadata_validation(library, db,
     with pytest.raises(ValueError):
         library.import_preview(b'[{"title":"Incoming"}]', format='csl-json')
     assert db.total_changes == before
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'])
+def test_res11_ris_continuations_fold_before_vendor(monkeypatch, tag, field, newline):
+    from carr_library.catalog._rispy_parser import RisParser
+    original = RisParser.parse_lines
+    seen = []
+
+    def observe(self, lines):
+        physical = list(lines)
+        seen.extend(physical)
+        return original(self, iter(physical))
+
+    monkeypatch.setattr(RisParser, 'parse_lines', observe)
+    parts = ['Початок', 'Štúdia', '', '  leading', 'ER  -', 'TY  - BOOK', 'Кінець']
+    data = newline.join(['1.', 'TY  - BOOK', 'TI  - Study',
+        tag + '  - ' + parts[0], *('      ' + part for part in parts[1:]),
+        'ER  -', '', '2.', 'TY  - BOOK', 'TI  - Next', 'ER  -', ''])
+    parsed, _ = academic._parse_import(data.encode(), 'ris')
+    assert len(parsed) == 2
+    assert parsed[0][0][field] == '\n'.join(parts)
+    assert parsed[1][0]['title'] == 'Next'
+    assert parsed[1][0][field] == ''
+    assert seen == ['TY  - BOOK', 'TI  - Study',
+        tag + '  - ' + '\n'.join(parts), 'ER  -',
+        'TY  - BOOK', 'TI  - Next', 'ER  -']
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+def test_res11_ris_multiline_bound_before_vendor(monkeypatch, tag, field):
+    from carr_library.catalog._rispy_parser import RisParser
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('oversized field reached the vendor parser')
+
+    monkeypatch.setattr(RisParser, 'parse_lines', unexpected)
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - ' + 'ї' * 50000
+            + '\n      ' + 'x' * 50000 + '\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS multiline field exceeds 100,000 characters'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+def test_res11_ris_multiline_exact_bound(tag, field):
+    # 100,000 Unicode code points, not bytes; preserve the exact boundary.
+    body = 'ї' * 49999 + '\n' + 'x' * 50000
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - '
+            + body.replace('\n', '\n      ') + '\nER  -\n').encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert parsed[0][0][field] == body
+
+
+def test_res11_ris_repeated_notes_remain_distinct_and_ordered():
+    data = ('TY  - BOOK\nTI  - Study\nN1  - First\n      one\n'
+            'N1  - Second\n      two\nRN  - Third\n      three\nER  -\n')
+    parsed, _ = academic._parse_import(data.encode(), 'ris')
+    assert parsed[0][0]['notes'] == 'First\none\n\nSecond\ntwo\n\nThird\nthree'
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_res11_ris_full_field_limit_accounts_for_framing(tag, field, wrapped):
+    # The six-character syntax is not part of the stored metadata limit.
+    body = '\n' + 'ї' * 99999 if wrapped else 'ї' * 100000
+    framed = body.replace('\n', '\n      ')
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - ' + framed + '\nER  -\n').encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert parsed[0][0][field] == body
+
+
+@pytest.mark.parametrize('tag', ['AB', 'N2', 'N1', 'RN'])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_res11_ris_still_refuses_oversized_field(tag, wrapped):
+    body = '\n' + 'ї' * 100000 if wrapped else 'ї' * 100001
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - '
+            + body.replace('\n', '\n      ') + '\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS (line or line-count limit exceeded|multiline field exceeds)'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize('body', [' ' * 100001, '1' * 100000 + '.'], ids=['blank', 'numbered'])
+def test_res11_ris_unframed_line_limit_unchanged(body):
+    data = (body + '\nTY  - BOOK\nTI  - Study\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS line or line-count limit exceeded'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize('body', ['ї' * 100000, '\n' + 'ї' * 99999], ids=['single', 'wrapped'])
+def test_res11_ris_export_roundtrip_at_field_limit(library, body):
+    original = library.create(title='Boundary', abstract=body, notes=body)
+    exported = library.export((original.id,), format='ris', include_notes=True)
+    preview = library.import_preview(exported.encode(), format='ris')
+    assert len(preview.entries) == 1
+    assert preview.entries[0].fields['abstract'] == original.abstract
+    assert preview.entries[0].fields['notes'] == original.notes
+
+
+@pytest.mark.parametrize('tags', [
+    ('N1', 'RN', 'N1'), ('RN', 'N1', 'RN'), ('RN', 'N1'),
+    ('N1', 'RN'), ('RN', 'RN'), ('N1', 'N1'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n'], ids=['lf', 'crlf'])
+def test_res11_ris_note_aliases_preserve_physical_order(tags, newline):
+    notes = tuple(f'{i}: Україна / Slovensko / English\n  continuation {i}'
+                  for i in range(len(tags)))
+    def framed(tag, value):
+        return tag + '  - ' + value.replace('\n', '\n      ')
+    lines = ['TY  - BOOK', 'TI  - Study',
+             *(framed(tag, value) for tag, value in zip(tags, notes)),
+             'ER  -', 'TY  - BOOK', 'TI  - Second', 'RN  - Separate',
+             'ER  -', '']
+    data = newline.join('\n'.join(lines).split('\n')).encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert len(parsed) == 2
+    assert parsed[0][0]['notes'] == '\n\n'.join(notes)
+    assert parsed[1][0]['notes'] == 'Separate'
+    assert parsed[0][0]['abstract'] == ''
+
+
+@pytest.mark.parametrize('tags', [
+    ('UK', 'ZZ'), ('ZZ', 'UK', 'Z0'), ('UK', 'UK', 'Z9'), ('ZZ', 'UK', 'ZZ'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'], ids=['lf', 'crlf', 'cr'])
+def test_res11_ris_reserved_unknown_tag_does_not_corrupt_parser(library, tags, newline):
+    lines = ['TY  - BOOK', 'TI  - Дослідження — Štúdia — Study', 'AU  - Šimko, Ján',
+             'A1  - Іваненко, Олена', 'ET  - Друге', 'SP  - iv', 'EP  - x',
+             'N1  - First', '      line', 'RN  - Друге',
+             *(f'{tag}  - PRIVATE-{i}' for i, tag in enumerate(tags)),
+             'L1  - PRIVATE-PATH', 'AB  - Before', '      UK  - literal',
+             '      ZZ  - literal', 'ER  -', 'TY  - JOUR', 'TI  - Second', 'ER  -', '']
+    data = newline.join(lines).encode()
+    existing = library.create(title='Existing local reference', notes='Unchanged')
+    preview = library.import_preview(data, format='ris')
+    first, second = preview.entries
+    fields = first.fields
+    assert fields['title'] == 'Дослідження — Štúdia — Study'
+    assert fields['authors'] == ('Šimko, Ján', 'Іваненко, Олена')
+    assert fields['edition'] == 'Друге'
+    assert fields['pages'] == 'iv-x'
+    assert fields['notes'] == 'First\nline\n\nДруге'
+    assert fields['abstract'] == 'Before\nUK  - literal\nZZ  - literal'
+    assert first.warnings == ('RIS fields not imported: ' + ', '.join(sorted(set(tags) | {'L1'})) + '.',
+                              'Attachment paths are ignored; no referenced file is opened.')
+    assert 'PRIVATE-' not in repr(first)
+    assert second.title == 'Second' and not second.warnings
+    assert library.list() == (existing,)
+    assert library.get(existing.id) == existing
+
+
+@pytest.mark.parametrize('tags', [('UK',), ('ZZ', 'Z0'), ('C1', 'L4')])
+def test_res11_ris_unsupported_tag_warning_stays_explicit(tags):
+    wire = '\n'.join(['TY  - BOOK', 'TI  - Control',
+                      *(tag + '  - hidden' for tag in tags), 'ER  -'])
+    [(fields, warnings)], _ = academic._parse_import(wire.encode(), 'ris')
+    assert fields['title'] == 'Control'
+    assert warnings[0] == 'RIS fields not imported: ' + ', '.join(sorted(tags)) + '.'
+    assert 'hidden' not in repr((fields, warnings))
+
+
+@pytest.mark.parametrize('wire', [
+    'UK  - outside\nTY  - BOOK\nTI  - Valid\nER  -',
+    'TY  - BOOK\nTI  - Valid\nUK  - unsupported\n      ambiguous\nER  -',
+])
+def test_res11_ris_unsupported_tag_does_not_bypass_framing(wire):
+    with pytest.raises(ValueError, match='outside a record|Malformed RIS'):
+        academic._parse_import(wire.encode(), 'ris')

@@ -8,6 +8,7 @@ from datetime import date
 from hashlib import sha256
 import math
 import re
+import unicodedata
 from time import perf_counter_ns
 
 from ..assistant.translation_literals import LINE_BREAK_CHARACTERS, backtick_run_links
@@ -337,7 +338,12 @@ _UNIT_SPACE = r'[ \t\u00a0\u202f]*'
 # finite unit lookup. An unknown denominator or exponent must not turn a
 # familiar prefix into a different spoken physical quantity. Atomic matching
 # avoids repartitioning long continuations during scanner backtracking.
-_UNIT_CONTINUATION = r'(?>(?:[/·⋅*][^\W\d_]\w*|\^[+−-]?[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)'
+# Symbolic, decimal and compact parenthesized exponents remain unsupported whole.
+# Degree-prefixed temperature units are also possible compound operands.
+# Compact parenthesized operands are protected as unsupported compound
+# quantities too; do not expand just the familiar numerator.
+_UNIT_CONTINUATION = (r'(?>(?:[/·⋅*]\(°?[^\W\d_][\w°/·⋅*^+−⁺⁻-]*\)'
+                      r'|[/·⋅*]°?[^\W\d_]\w*|\^(?:\([\w.,/+−*×÷^\-]+\)|[+−-]?[^\W\d_]\w*|[+−-]?[0-9]+(?:[.,][0-9]+)?)|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)')
 # Preserve numeric-looking identifiers or malformed punctuation across a
 # nonbreaking group boundary instead of converting just their first digits.
 _GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
@@ -356,6 +362,22 @@ _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et ceter
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
 _ABBREVIATIONS = '|'.join(re.escape(key) for key in sorted(
     {*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS}, key=len, reverse=True))
+_ABBREVIATION_TOKEN = r'(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w)'
+MAX_ABBREVIATION_CHARACTERS = max(map(len, (*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS)))
+
+
+def _combining_boundary(match):
+    value = match.string
+    return ((match.start() > 0 and unicodedata.category(value[match.start() - 1]).startswith('M'))
+            or (match.end() < len(value) and unicodedata.category(value[match.end()]).startswith('M')))
+
+
+def abbreviation_ranges(text):
+    """Exact spans of the finite pronunciation-profile abbreviations."""
+    return (match.span() for match in re.finditer(_ABBREVIATION_TOKEN, text)
+            if (not _combining_boundary(match)
+                and (match.group().casefold() in _EN_ABBREVIATIONS
+                     or match.group().casefold() in _UK_ABBREVIATIONS)))
 _OPERATORS = {
     '+': ('plus', 'плюс'), '-': ('minus', 'мінус'), '−': ('minus', 'мінус'),
     '*': ('times', 'помножити на'), '×': ('times', 'помножити на'),
@@ -373,8 +395,19 @@ _SYMBOLS = {
     '∫': ('integral sign', 'знак інтеграла'),
 }
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
+# Preserve common ASCII dot-atom punctuation in mailbox local parts. Keep
+# backticks outside this class: the reader's existing inline-code scanner
+# retains their delimiter authority. This is not an address validator.
+_MAILBOX_LOCAL = r"[\w.!#$%&'*+/=?^{}|~\-\u0300-\u036f]"
 _TOKEN = re.compile(
-    r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+    # Protect common Unicode mailbox/domain spellings and case-insensitive
+    # explicit web/mailto prefixes, including query parameters.
+    # This is a reading-copy guard, not an email deliverability check.
+    r'(?P<protected>(?i:https?://|www\.|mailto:)[^\s<>]+'
+    r'|(?<!' + _MAILBOX_LOCAL + r')' + _MAILBOX_LOCAL + r'+'
+    r'@(?:[^\W_]|[.\-\u0300-\u036f])+\.'
+    r'(?:(?i:xn--)[A-Za-z0-9-]+|(?:[^\W\d_][\u0300-\u036f]*){2,})'
+    r'(?![\w\-\u0300-\u036f])'
     r'|' + _SCIENTIFIC_EXPRESSION
     + r'|(?<![\w])' + _SCIENTIFIC_NUM + r'(?!\w)'
     r')|(?P<inline_ticks>`+)'
@@ -385,7 +418,7 @@ _TOKEN = re.compile(
     r'|(?P<identifier>(?<![\w.-])(?=[\w.-]*[0-9])(?:[^\W\d_][\w.-]*|[0-9][\w.-]*[^\W\d_][\w.-]*)(?!\w)'
     r'|(?<!\w)[0-9]+(?:,[0-9]+){2,}(?!\w))'
     r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*(?>' + _GROUPED_LEXEME + r'|' + _NUM + r'))+' + _NUMBER_END + r')'
-    r'|(?P<abbreviation>(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w))'
+    r'|(?P<abbreviation>' + _ABBREVIATION_TOKEN + r')'
     r'|(?P<number>(?<![\w.,])' + _NUM + _NUMBER_END + r')'
     r'|(?P<symbol>[' + re.escape(''.join(_SYMBOLS)) + r'])'
 )
@@ -492,6 +525,11 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
     def convert(match, following):
         kind, token = match.lastgroup, match.group()
         if kind in ('protected', 'identifier', 'grouped_literal'):
+            return token, kind
+        # A regex word boundary is not a Unicode combining boundary. Keep
+        # keycap emoji, marked numerals and adjacent decomposed identifiers
+        # literal rather than moving their marks onto expanded speech words.
+        if _combining_boundary(match):
             return token, kind
         if kind == 'footnote':
             if options.footnotes == 'skip':

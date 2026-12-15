@@ -1,0 +1,272 @@
+﻿2026-12-10T00:20:19.3886519Z Current runner version: '2.338.2'
+2026-12-10T00:20:19.3907100Z ##[group]Runner Image Provisioner
+2026-12-10T00:20:19.3907917Z Hosted Compute Agent
+2026-12-10T00:20:19.3908428Z Version: 20261111.635
+2026-12-10T00:20:19.3909035Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T00:20:19.3909661Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T00:20:19.3910238Z Worker ID: {11423bc8-1ea5-498f-8cad-dc89e1d1b3f7}
+2026-12-10T00:20:19.3910860Z Region: westus2
+2026-12-10T00:20:19.3911333Z Cloud: Azure
+2026-12-10T00:20:19.3912113Z ##[endgroup]
+2026-12-10T00:20:19.3913776Z ##[group]Operating System
+2026-12-10T00:20:19.3914335Z Ubuntu
+2026-12-10T00:20:19.3914898Z 24.04.5
+2026-12-10T00:20:19.3915391Z LTS
+2026-12-10T00:20:19.3915825Z ##[endgroup]
+2026-12-10T00:20:19.3916376Z ##[group]Runner Image
+2026-12-10T00:20:19.3916926Z Image: ubuntu-24.04
+2026-12-10T00:20:19.3917445Z Version: 20261129.29.1
+2026-12-10T00:20:19.3918558Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T00:20:19.3919833Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T00:20:19.3920635Z ##[endgroup]
+2026-12-10T00:20:19.3921678Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T00:20:19.3923570Z Actions: read
+2026-12-10T00:20:19.3924137Z Contents: write
+2026-12-10T00:20:19.3924639Z Metadata: read
+2026-12-10T00:20:19.3925124Z ##[endgroup]
+2026-12-10T00:20:19.3926844Z Secret source: Actions
+2026-12-10T00:20:19.3927691Z Cache mode: write
+2026-12-10T00:20:19.3928336Z Prepare workflow directory
+2026-12-10T00:20:19.4368128Z Prepare all required actions
+2026-12-10T00:20:19.4425082Z Getting action download info
+2026-12-10T00:20:19.8987036Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T00:20:20.0614938Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-10T00:20:20.3208200Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T00:20:20.5137281Z Complete job name: retain
+2026-12-10T00:20:20.5797726Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T00:20:20.5799074Z with:
+2026-12-10T00:20:20.5799624Z   persist-credentials: false
+2026-12-10T00:20:20.5800480Z   sparse-checkout: .github/scripts/retain_qualified_draft.py
+2026-12-10T00:20:20.5801463Z   sparse-checkout-cone-mode: false
+2026-12-10T00:20:20.5802256Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:20.5809055Z   token: ***
+2026-12-10T00:20:20.5809614Z   ssh-strict: true
+2026-12-10T00:20:20.5810180Z   ssh-user: git
+2026-12-10T00:20:20.5810723Z   clean: true
+2026-12-10T00:20:20.5811158Z   fetch-depth: 1
+2026-12-10T00:20:20.5811557Z   fetch-tags: false
+2026-12-10T00:20:20.5812015Z   show-progress: true
+2026-12-10T00:20:20.5812526Z   lfs: false
+2026-12-10T00:20:20.5813113Z   submodules: false
+2026-12-10T00:20:20.5813547Z   set-safe-directory: true
+2026-12-10T00:20:20.5813993Z   allow-unsafe-pr-checkout: false
+2026-12-10T00:20:20.5814855Z env:
+2026-12-10T00:20:20.5818700Z   GH_TOKEN: ***
+2026-12-10T00:20:20.5819115Z   GH_REPO: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:20.5819621Z ##[endgroup]
+2026-12-10T00:20:20.9080653Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:20.9083512Z ##[group]Getting Git version info
+2026-12-10T00:20:20.9084996Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T00:20:20.9087061Z [command]/usr/bin/git version
+2026-12-10T00:20:20.9174405Z git version 2.56.1
+2026-12-10T00:20:20.9192767Z ##[endgroup]
+2026-12-10T00:20:20.9201329Z Temporarily overriding HOME='/home/runner/work/_temp/6646aa1a-de23-43e2-a3f8-f12def7c5062' before making global git config changes
+2026-12-10T00:20:20.9204922Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:20:20.9208400Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:20:20.9250238Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T00:20:20.9253659Z ##[group]Determining repository object format
+2026-12-10T00:20:20.9256062Z ##[endgroup]
+2026-12-10T00:20:20.9258064Z ##[group]Initializing the repository
+2026-12-10T00:20:20.9260229Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:20:20.9498605Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T00:20:20.9500450Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T00:20:20.9502339Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T00:20:20.9504047Z hint: call:
+2026-12-10T00:20:20.9504771Z hint:
+2026-12-10T00:20:20.9505700Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T00:20:20.9506938Z hint:
+2026-12-10T00:20:20.9508024Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T00:20:20.9509909Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T00:20:20.9511370Z hint:
+2026-12-10T00:20:20.9512122Z hint: 	git branch -m <name>
+2026-12-10T00:20:20.9513274Z hint:
+2026-12-10T00:20:20.9522017Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T00:20:20.9524868Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T00:20:20.9535818Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:20.9592288Z ##[endgroup]
+2026-12-10T00:20:20.9594671Z ##[group]Disabling automatic garbage collection
+2026-12-10T00:20:20.9596566Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T00:20:20.9629817Z ##[endgroup]
+2026-12-10T00:20:20.9631779Z ##[group]Setting up auth
+2026-12-10T00:20:20.9633402Z Removing SSH command configuration
+2026-12-10T00:20:20.9635858Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:20:20.9677834Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:20:21.0299509Z Removing HTTP extra header
+2026-12-10T00:20:21.0304719Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:20:21.0343903Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:20:21.0542990Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:20:21.0547179Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:20:21.0586914Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:20:21.0796058Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T00:20:21.0844043Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.0899659Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.0951501Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.1020583Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.1066840Z ##[endgroup]
+2026-12-10T00:20:21.1068834Z ##[group]Fetching the repository
+2026-12-10T00:20:21.1077892Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce:refs/remotes/origin/resonance/retain-draft-05d43-4f0c
+2026-12-10T00:20:21.4559968Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:21.4562203Z  * [new ref]         c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce -> origin/resonance/retain-draft-05d43-4f0c
+2026-12-10T00:20:21.4571901Z [command]/usr/bin/git branch --list --remote origin/resonance/retain-draft-05d43-4f0c
+2026-12-10T00:20:21.4614499Z   origin/resonance/retain-draft-05d43-4f0c
+2026-12-10T00:20:21.4622146Z [command]/usr/bin/git rev-parse refs/remotes/origin/resonance/retain-draft-05d43-4f0c
+2026-12-10T00:20:21.4651990Z c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce
+2026-12-10T00:20:21.4657083Z ##[endgroup]
+2026-12-10T00:20:21.4658980Z ##[group]Determining the checkout info
+2026-12-10T00:20:21.4661016Z ##[endgroup]
+2026-12-10T00:20:21.4663108Z ##[group]Setting up sparse checkout
+2026-12-10T00:20:21.4664674Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-10T00:20:21.4701889Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-10T00:20:21.4732301Z .git/info/sparse-checkout
+2026-12-10T00:20:21.4739919Z ##[endgroup]
+2026-12-10T00:20:21.4741341Z ##[group]Checking out the ref
+2026-12-10T00:20:21.4745261Z [command]/usr/bin/git checkout --progress --force -B resonance/retain-draft-05d43-4f0c refs/remotes/origin/resonance/retain-draft-05d43-4f0c
+2026-12-10T00:20:21.7416492Z Switched to a new branch 'resonance/retain-draft-05d43-4f0c'
+2026-12-10T00:20:21.7419996Z branch 'resonance/retain-draft-05d43-4f0c' set up to track 'origin/resonance/retain-draft-05d43-4f0c'.
+2026-12-10T00:20:21.7427946Z ##[endgroup]
+2026-12-10T00:20:21.7474201Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T00:20:21.7506545Z c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce
+2026-12-10T00:20:21.7515658Z ##[group]Removing auth
+2026-12-10T00:20:21.7516629Z Removing SSH command configuration
+2026-12-10T00:20:21.7519824Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:20:21.7559482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:20:21.7775911Z Removing HTTP extra header
+2026-12-10T00:20:21.7778710Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:20:21.7817735Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:20:21.8041895Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:20:21.8045527Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:20:21.8080921Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T00:20:21.8083774Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T00:20:21.8085430Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:20:21.8086812Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:20:21.8090079Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T00:20:21.8120159Z /home/runner/work/_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.8128966Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8497f31c\-32c1\-4882\-b455\-d5ba7f02107b\.config
+2026-12-10T00:20:21.8169675Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T00:20:21.8200255Z /home/runner/work/_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.8209292Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8497f31c\-32c1\-4882\-b455\-d5ba7f02107b\.config
+2026-12-10T00:20:21.8251877Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:20:21.8282374Z /github/runner_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.8290196Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8497f31c\-32c1\-4882\-b455\-d5ba7f02107b\.config
+2026-12-10T00:20:21.8328217Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:20:21.8357773Z /github/runner_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config
+2026-12-10T00:20:21.8364853Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8497f31c\-32c1\-4882\-b455\-d5ba7f02107b\.config
+2026-12-10T00:20:21.8472251Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:20:21.8624473Z Removing credentials config '/home/runner/work/_temp/git-credentials-8497f31c-32c1-4882-b455-d5ba7f02107b.config'
+2026-12-10T00:20:21.8634072Z ##[endgroup]
+2026-12-10T00:20:21.8848131Z ##[group]Run python3 .github/scripts/retain_qualified_draft.py preflight --root "$RUNNER_TEMP/retain-qualified-draft"
+2026-12-10T00:20:21.8850686Z [36;1mpython3 .github/scripts/retain_qualified_draft.py preflight --root "$RUNNER_TEMP/retain-qualified-draft"[0m
+2026-12-10T00:20:21.8894531Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:20:21.8895644Z env:
+2026-12-10T00:20:21.8902630Z   GH_TOKEN: ***
+2026-12-10T00:20:21.8903659Z   GH_REPO: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:21.8904625Z ##[endgroup]
+2026-12-10T00:20:22.7133273Z Original source and two immutable artifact identities verified.
+2026-12-10T00:20:22.7359872Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T00:20:22.7361139Z with:
+2026-12-10T00:20:22.7362144Z   name: Resonance-Online-Windows-05d43d697af1e13768b530cb8cff512e296d494d
+2026-12-10T00:20:22.7363658Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:22.7364596Z   run-id: 48434832333
+2026-12-10T00:20:22.7371376Z   github-token: ***
+2026-12-10T00:20:22.7372317Z   path: /home/runner/work/_temp/retain-qualified-draft/product
+2026-12-10T00:20:22.7373547Z   merge-multiple: false
+2026-12-10T00:20:22.7374291Z env:
+2026-12-10T00:20:22.7380809Z   GH_TOKEN: ***
+2026-12-10T00:20:22.7381580Z   GH_REPO: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:20:22.7382475Z ##[endgroup]
+2026-12-10T00:20:22.8757925Z Downloading single artifact
+2026-12-10T00:20:22.8834269Z (node:2219) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T00:20:22.8836396Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T00:20:22.8997202Z (node:2219) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T00:20:23.1301237Z Preparing to download the following artifacts:
+2026-12-10T00:20:23.1304142Z - Resonance-Online-Windows-05d43d697af1e13768b530cb8cff512e296d494d (ID: 16348408447, Size: 660642712, Expected Digest: sha256:b2c63ae5d3ba3933c99509a7acbdae8d00a95727c5b0a36e91af3faa7812a373)
+2026-12-10T00:20:23.1332975Z Downloading artifact '16348408447' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-10T00:20:23.4719316Z Redirecting to blob download url: https://productionresultssa30.blob.core.windows.net/actions-results/98a2b435-d739-8dfb-8192-385c8c1d467f/workflow-job-run-b32dd472-51a0-598f-8e1f-f46ff2ba7697/artifacts/2aa0e5d7e38fe10e4fc9ce499eb076157bc42d4d774ed6b05c2644a4e0d191fa.zip
+2026-12-10T00:20:23.4721323Z Starting download of artifact to: /home/runner/work/_temp/retain-qualified-draft/product
+2026-12-10T00:20:23.8200038Z (node:2219) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T00:21:02.5699090Z SHA256 digest of downloaded artifact is b2c63ae5d3ba3933c99509a7acbdae8d00a95727c5b0a36e91af3faa7812a373
+2026-12-10T00:21:02.5699934Z Artifact download completed successfully.
+2026-12-10T00:21:02.5703386Z Total of 1 artifact(s) downloaded
+2026-12-10T00:21:02.5720759Z Download artifact has finished successfully
+2026-12-10T00:21:02.5891141Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T00:21:02.5891491Z with:
+2026-12-10T00:21:02.5891786Z   name: Resonance-Online-Qualification-05d43d697af1e13768b530cb8cff512e296d494d
+2026-12-10T00:21:02.5892160Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:21:02.5892402Z   run-id: 48434832333
+2026-12-10T00:21:02.5894802Z   github-token: ***
+2026-12-10T00:21:02.5895085Z   path: /home/runner/work/_temp/retain-qualified-draft/qualification
+2026-12-10T00:21:02.5895389Z   merge-multiple: false
+2026-12-10T00:21:02.5895580Z env:
+2026-12-10T00:21:02.5897446Z   GH_TOKEN: ***
+2026-12-10T00:21:02.5897646Z   GH_REPO: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:21:02.5897874Z ##[endgroup]
+2026-12-10T00:21:02.7127090Z Downloading single artifact
+2026-12-10T00:21:02.7203126Z (node:2242) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T00:21:02.7203858Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T00:21:02.7358926Z (node:2242) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T00:21:02.9401394Z Preparing to download the following artifacts:
+2026-12-10T00:21:02.9403132Z - Resonance-Online-Qualification-05d43d697af1e13768b530cb8cff512e296d494d (ID: 16347849217, Size: 74289, Expected Digest: sha256:c2e3dec84f6ccfb88308aa03361d11cbe9adcb1bba4c15229645bf92c6e673ef)
+2026-12-10T00:21:02.9434611Z Downloading artifact '16347849217' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-10T00:21:03.1957256Z Redirecting to blob download url: https://productionresultssa30.blob.core.windows.net/actions-results/98a2b435-d739-8dfb-8192-385c8c1d467f/workflow-job-run-b32dd472-51a0-598f-8e1f-f46ff2ba7697/artifacts/77af62799d026acfc83da1e6e17c0f687737bea5c9f073fdd91308aefb43b8a7.zip
+2026-12-10T00:21:03.1959342Z Starting download of artifact to: /home/runner/work/_temp/retain-qualified-draft/qualification
+2026-12-10T00:21:03.5170213Z (node:2242) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T00:21:03.6576871Z SHA256 digest of downloaded artifact is c2e3dec84f6ccfb88308aa03361d11cbe9adcb1bba4c15229645bf92c6e673ef
+2026-12-10T00:21:03.6581443Z Artifact download completed successfully.
+2026-12-10T00:21:03.6581850Z Total of 1 artifact(s) downloaded
+2026-12-10T00:21:03.6582207Z Download artifact has finished successfully
+2026-12-10T00:21:03.6708062Z ##[group]Run python3 .github/scripts/retain_qualified_draft.py retain --root "$RUNNER_TEMP/retain-qualified-draft"
+2026-12-10T00:21:03.6708864Z [36;1mpython3 .github/scripts/retain_qualified_draft.py retain --root "$RUNNER_TEMP/retain-qualified-draft"[0m
+2026-12-10T00:21:03.6748116Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:21:03.6748392Z env:
+2026-12-10T00:21:03.6750386Z   GH_TOKEN: ***
+2026-12-10T00:21:03.6750601Z   GH_REPO: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:21:03.6750835Z ##[endgroup]
+2026-12-10T00:21:09.9379872Z {"status": "FAIL", "error_type": "RuntimeError", "release_id": null}
+2026-12-10T00:21:09.9480806Z ##[error]Process completed with exit code 1.
+2026-12-10T00:21:09.9538372Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:21:09.9538694Z with:
+2026-12-10T00:21:09.9538887Z   name: Resonance-Draft-Retention-05d43
+2026-12-10T00:21:09.9539388Z   path: /home/runner/work/_temp/retain-qualified-draft/preflight.json
+/home/runner/work/_temp/retain-qualified-draft/draft-retention.json
+
+2026-12-10T00:21:09.9539858Z   if-no-files-found: warn
+2026-12-10T00:21:09.9540068Z   retention-days: 14
+2026-12-10T00:21:09.9540248Z   compression-level: 6
+2026-12-10T00:21:09.9540428Z   overwrite: false
+2026-12-10T00:21:09.9540609Z   include-hidden-files: false
+2026-12-10T00:21:09.9540806Z   archive: true
+2026-12-10T00:21:09.9540972Z env:
+2026-12-10T00:21:09.9543107Z   GH_TOKEN: ***
+2026-12-10T00:21:09.9543324Z   GH_REPO: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:21:09.9543560Z ##[endgroup]
+2026-12-10T00:21:10.0698291Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-10T00:21:10.0700836Z The least common ancestor is /home/runner/work/_temp/retain-qualified-draft. This will be the root directory of the artifact
+2026-12-10T00:21:10.0701870Z With the provided path, there will be 2 files uploaded
+2026-12-10T00:21:10.0736891Z Artifact name is valid!
+2026-12-10T00:21:10.0737262Z Root directory input is valid!
+2026-12-10T00:21:10.4604819Z Uploading artifact: Resonance-Draft-Retention-05d43.zip
+2026-12-10T00:21:10.4634428Z Beginning upload of artifact content to blob storage
+2026-12-10T00:21:10.7919489Z Uploaded bytes 1071
+2026-12-10T00:21:10.8691148Z Finished uploading artifact content to blob storage!
+2026-12-10T00:21:10.8691825Z SHA256 digest of uploaded artifact is 2cba7214391e921d49be367e8cfa853793935cabff152aef5f123117ee7886c6
+2026-12-10T00:21:10.8692430Z Finalizing artifact upload
+2026-12-10T00:21:11.3969258Z Artifact Resonance-Draft-Retention-05d43 successfully finalized. Artifact ID 16350603873
+2026-12-10T00:21:11.3969928Z Artifact Resonance-Draft-Retention-05d43 has been successfully uploaded! Final size is 1071 bytes. Artifact ID is 16350603873
+2026-12-10T00:21:11.3972631Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48438722451/artifacts/16350603873
+2026-12-10T00:21:11.4156267Z Post job cleanup.
+2026-12-10T00:21:11.4871942Z [command]/usr/bin/git version
+2026-12-10T00:21:11.4912572Z git version 2.56.1
+2026-12-10T00:21:11.4944232Z Temporarily overriding HOME='/home/runner/work/_temp/eb498620-80ee-44ed-9f03-1bfc35b5a6cc' before making global git config changes
+2026-12-10T00:21:11.4945026Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:21:11.4948653Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:21:11.4978481Z Removing SSH command configuration
+2026-12-10T00:21:11.4983899Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:21:11.5016714Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:21:11.5258031Z Removing HTTP extra header
+2026-12-10T00:21:11.5263548Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:21:11.5308579Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:21:11.5533498Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:21:11.5538471Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:21:11.5583380Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:21:11.5957103Z Cleaning up orphan processes
+2026-12-10T00:21:11.6254526Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

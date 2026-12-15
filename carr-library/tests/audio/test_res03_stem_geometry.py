@@ -160,9 +160,9 @@ def test_stop_after_final_stage_callback(tmp_path, rate, trigger, monkeypatch):
         if trigger == 'concat':
             stop = True
         return result
-    def header(path):
+    def header(path, **kwargs):
         nonlocal stop
-        result = real_header(path)
+        result = real_header(path, **kwargs)
         if trigger == 'header' and Path(path).name == 'stem-001.wav':
             stop = True
         return result

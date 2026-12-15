@@ -1,17 +1,18 @@
 name: RES-11 exact source convergence
 on:
   push:
-    branches: ['resonance/res11-convergence-*']
+    branches: ['resonance/res11-convergence-*', 'resonance/product-completion-res11-catalog-stop-20261214-apstep15']
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   pull_request:
-    branches: [carr-library]
+    branches: [carr-library, resonance/product-completion-current-20261204]
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: res11-source-${{ github.ref }}
-  cancel-in-progress: true
+  # The shared product PR must retain its active Windows/Linux proof while newer heads queue.
+  cancel-in-progress: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.number == 2204) }}
 jobs:
   source:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -20,7 +21,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    # Windows filesystem-heavy suites have exceeded the outer 25-minute job
+    # envelope; keep every strict per-suite watchdog and selector unchanged.
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && 40 || 25 }}
     defaults:
       run:
         shell: bash
@@ -73,6 +76,48 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-source-results/dependencies.json
+      - name: Require notebook inner cursor settlement and ordinary saved-source recovery
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/research/test_res11_notebook_read_admission.py tests/research/test_res11_notebook_signals.py tests/research/test_notebook_search.py tests/e2e/test_notebook_research_workflow.py 2>&1 | tee res11-source-results/notebook-inner-cursor-receiver.txt
+      - name: Require complete literal search and locator admission on the received source
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/search/test_res11_large_catalog_complete.py tests/test_res11_catalog_file_snapshot.py tests/search/test_res11_search_locator.py tests/search/test_res11_literal_admission.py tests/e2e/test_res10_mixed_corpus.py 2>&1 | tee res11-source-results/complete-literal-receiver.txt
+      # POSIX-only FIFO/open-file mutation fixtures remain mandatory on Linux.
+      # Windows must execute every portable case with no accepted skips.
+      - name: Strict bibliography admission including POSIX filesystem fixtures
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/test_bibliography_file_admission.py 2>&1 | tee res11-source-results/bibliography-admission.txt
+      - name: Strict Windows bibliography admission and cleanup
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python - <<'PY' 2>&1 | tee res11-source-results/bibliography-admission.txt
+          import ast
+          from pathlib import Path
+          import subprocess
+          import sys
+          path = 'tests/test_bibliography_file_admission.py'
+          module = ast.parse(Path(path).read_text(encoding='utf-8'))
+          posix = {'test_fifo_rejected_before_open', 'test_mutation_after_admission',
+                   'test_path_replaced_after_admission'}
+          portable = {'test_exact_bytes', 'test_exact_budget', 'test_oversize_rejected_before_open',
+                      'test_windows_aliases_rejected_before_io', 'test_directory_rejected_before_open',
+                      'test_links_rejected', 'test_replacement_before_descriptor_open',
+                      'test_native_change_time_contract', 'test_custom_style_uses_same_admission',
+                      'test_metadata_stream_cleanup_preserves_primary_and_retry',
+                      'test_metadata_descriptor_cleanup_records_secondary_control_failure'}
+          found = {node.name for node in module.body
+                   if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')}
+          if found != portable | posix or portable & posix:
+              raise SystemExit('Bibliography test inventory changed; review platform applicability.')
+          print('POSIX-only fixtures required in Linux job:', ', '.join(sorted(posix)), flush=True)
+          subprocess.check_call([sys.executable, 'scripts/ci_check.py', '--jobs', '2',
+                                 *[path + '::' + name for name in sorted(portable)]])
+          PY
       - name: Strict offline source qualification, skips are not passes
         run: |
           set -euo pipefail
@@ -98,6 +143,7 @@ jobs:
             tests/e2e/test_academic_workflow.py \
             tests/e2e/test_academic_workflows.py \
             tests/citations/test_bibliography_workbench.py \
+            tests/research/test_outline_export.py \
             tests/citations/test_custom_workbench.py \
             tests/citations/test_csl.py \
             tests/ui/test_res11_academic_edition.py \
@@ -107,9 +153,12 @@ jobs:
             tests/ui/test_academic_library_dialog.py \
             tests/ui/test_academic_tools.py \
             tests/ui/probe_catalog_insights_actions.py \
+            tests/catalog/test_insights_budget.py \
             tests/ui/test_export_destination_approval.py \
             tests/reader/test_file_export.py \
             tests/ui/test_search_panel_accessibility.py \
+            tests/ui/test_query_manager_actions.py \
+            tests/ui/test_res11_query_definition_modal.py \
             tests/ui/test_literal_static_text.py \
             tests/ui/test_accessibility_provider_values.py \
             tests/search/test_res11_exact_edition.py \
@@ -121,22 +170,34 @@ jobs:
             tests/ui/test_res11_exact_edition_search.py \
             tests/search/test_res11_window_identity_admission.py \
             tests/search/test_res11_evaluation_input_integrity.py \
+            tests/search/test_res11_model_free_evaluation.py \
             tests/citations/test_res11_word_transport_boundaries.py \
             tests/search/test_res11_excerpt_control_signals.py \
             tests/search/test_res11_literal_control_signals.py \
             tests/search/test_res11_search_locator.py \
             tests/search/test_res11_literal_admission.py \
             tests/ui/test_search_paging.py \
+            tests/ui/test_page_context_ui.py \
+            tests/ui/test_res11_context_settlement.py \
             tests/search/test_res11_model_manifest_admission.py \
             tests/test_res11_metadata_aliases.py \
             tests/test_res11_metadata_cleanup.py \
             tests/research/test_res11_topic_search_signals.py \
             tests/research/test_res11_saved_query_binding.py \
             tests/research/test_res11_saved_query_fts.py \
+            tests/e2e/test_res11_search_read_settlement.py \
             tests/research/test_res11_export_preflight.py \
             tests/research/test_res11_dossier_admission.py \
+            tests/research/test_res11_visible_edition_base.py \
+            tests/test_res11_evidence_id_projection.py \
+            tests/research/test_saved_evidence_read_bounds.py \
             tests/research/test_res11_export_roundtrip.py \
+            tests/research/test_review_matrix.py \
+            tests/ui/test_res11_matrix_installed_consumer.py \
             tests/catalog/test_res11_catalog_topic_preflight.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_catalog_reports.py \
+            tests/e2e/test_catalog_tools.py \
             tests/citations/test_res11_underline_exports.py \
             tests/e2e/test_res11_topic_export_cancellation.py \
             tests/search/test_thematic_budget.py \
@@ -157,6 +218,7 @@ jobs:
             tests/search/test_source_pagination.py \
             tests/search/test_res11_threshold_selection.py \
             tests/search/test_res11_prominence_diagnostic.py \
+            tests/search/test_res11_prominence_cli.py \
             tests/search/test_res11_diagnostic_admission.py \
             tests/search/test_res11_source_evidence_admission.py \
             tests/search/test_res11_hybrid_terminal_admission.py \
@@ -172,7 +234,10 @@ jobs:
             tests/ui/test_desktop_handlers.py \
             tests/extract/test_document_formats_text.py \
             tests/extract/test_document_formats_xml.py \
+            tests/extract/test_res10_discovery_deadline.py \
+            tests/extract/test_res10_fingerprint_deadline.py \
             tests/citations/test_pdf_review_attestation.py \
+            tests/ui/test_source_review.py \
             tests/ui/test_res13_job_control_state.py \
             tests/ui/test_res13_keyboard_refresh_guide.py \
             tests/ui/test_res13_job_status_locale.py \
@@ -184,6 +249,8 @@ jobs:
             tests/citations/test_res11_span_preflight.py \
             tests/research/test_res11_csl_metadata_roundtrip.py \
             tests/research/test_res11_ris_date_interchange.py \
+            tests/reader/test_res11_topic_tree_read_admission.py \
+            tests/reader/test_topic_tree.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

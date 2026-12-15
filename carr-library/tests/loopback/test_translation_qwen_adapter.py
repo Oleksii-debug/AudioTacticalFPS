@@ -397,20 +397,110 @@ def test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boun
     assert (tmp_path / 'current-export/translated.txt').read_bytes() == original.encode()
 
 
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('checkpoint_schema', [
+    'carr-translation-job/8', 'carr-translation-job/6', 'carr-translation-job/7',
+], ids=['current-v8', 'historical-v6', 'historical-v7'])
+def test_qwen_url_boundaries_keep_approved_receipts_on_resume(
+        local, tmp_path, monkeypatch, source, target, checkpoint_schema):
+    from carr_library.assistant import translation as service_module
+    from carr_library.assistant import translation_state as state_module
+
+    historical = checkpoint_schema != state_module.QWEN_SCHEMA
+
+    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
+    url = 'https://example.test/path?item=QX-17#frag'
+    original = '!' * (capacity - 5) + url + ' end'
+    document = capture_text(original, markdown=False)
+    assert qwen.identifier_split_text(original) != qwen.split_text(original)
+
+    def create_job():
+        permit = translation_approval(local.profile, original, source, target, 0,
+                                      structure=document)
+        return local.service.submit(local.profile, original, source, target,
+                                    approval=permit, structure=document)
+
+    if historical:
+        with monkeypatch.context() as legacy:
+            legacy.setattr(service_module, 'QWEN_SCHEMA', checkpoint_schema)
+            legacy.setattr(service_module, 'profile_splitter',
+                           lambda provider, model=None, **kwargs: state_module.profile_splitter(
+                               provider, model, schema=checkpoint_schema))
+            identity = create_job()
+    else:
+        identity = create_job()
+
+    initial = local.service.jobs.load(identity)
+    assert initial['schema'] == checkpoint_schema
+    parts, mask = job_parts(initial)
+    assert parts == (qwen.identifier_split_text(original) if historical else qwen.split_text(original))
+    assert ''.join(parts) == original
+    assert (sum(part.count(url) for part in parts) == 1) is not historical
+    assert initial['approval']['max_calls'] == sum(mask)
+    assert initial['approval']['budget_micros'] == 0
+    stopped = Event()
+    assert local.service.resume(identity, cancelled=stopped.is_set,
+        progress=lambda *args: stopped.set() if any(
+            row[0] == 'POST' for row in local.state.calls) else None)['status'] == 'paused'
+    saved = local.service.jobs.load(identity)
+    accepted = deepcopy(saved['receipts'])
+    assert len(accepted) == 1
+    calls_before = len([row for row in local.state.calls if row[0] == 'POST'])
+    reopened = TranslationService(local.app.root)
+    assert reopened.resume(identity)['status'] == 'complete'
+    complete = reopened.jobs.load(identity)
+    assert complete['schema'] == initial['schema']
+    assert complete['approval'] == initial['approval']
+    assert complete['receipts'][:len(accepted)] == accepted
+    assert len([row for row in local.state.calls if row[0] == 'POST']) == sum(mask)
+    assert calls_before == 1
+    calls_before = len(local.state.calls)
+    assert reopened.resume(identity)['status'] == 'complete'
+    reopened.export(identity, tmp_path / 'url-export')
+    assert len(local.state.calls) == calls_before
+    assert (tmp_path / 'url-export/original.txt').read_bytes() == original.encode()
+    assert (tmp_path / 'url-export/translated.txt').read_bytes() == original.encode()
+    assert all(row['estimate_micros'] == 0 for row in reopened.gateway.ledger.report(identity))
+
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+def test_oversized_qwen_url_is_refused_before_any_new_request_or_checkpoint(local, source, target):
+    original = 'https://example.test/' + 'a' * 4000
+    before = list(local.state.calls)
+    identities = local.service.jobs.identities()
+    with pytest.raises(ValueError, match='exact source URL'):
+        translation_approval(local.profile, original, source, target, 0)
+    with pytest.raises(ValueError, match='exact source URL'):
+        local.service.preview(local.profile, original, source, target)
+    assert local.state.calls == before
+    assert local.service.jobs.identities() == identities
+
+
 @pytest.mark.parametrize('source,target,left,right', [
     ('en', 'uk', 'Olena 17.', 'Check QX-17.'),
     ('uk', 'en', 'Олена 17.', 'Перевірте QX-17.'),
 ])
 @pytest.mark.parametrize('gap_length', [200000, 200001])
 @pytest.mark.parametrize('pause_after', [1, 2])
+@pytest.mark.parametrize('historical_suffix', [False, True])
 def test_long_exact_whitespace_receipt_survives_reopen_and_export(
-        local, tmp_path, source, target, left, right, gap_length, pause_after):
+        local, tmp_path, source, target, left, right, gap_length, pause_after, historical_suffix):
     from carr_library.assistant.translation_state import text_hash
     from carr_library.assistant.translation_structure import section_results
 
     gap = ' ' * (gap_length - 1) + '\t'
     original = left + gap + right
     document = capture_text(original, markdown=False)
+    # Preserve the canonical retained two-literal suffix as well as today's
+    # single protected suffix. Existing section inventories own their receipt
+    # indexes; a newer capture policy must never repartition a saved document.
+    suffix = (' QX-17', '.') if historical_suffix else (' QX-17.',)
+    if historical_suffix:
+        sections = document['documents'][0]['sections']
+        last_section = sections[-1]
+        assert last_section['kind'] == 'literal' and last_section['text'] == ' QX-17.'
+        sections[-1:] = [dict(last_section, text=part) for part in suffix]
     permit = translation_approval(local.profile, original, source, target, 0,
                                   structure=document)
     identity = local.service.submit(local.profile, original, source, target,
@@ -421,10 +511,10 @@ def test_long_exact_whitespace_receipt_survives_reopen_and_export(
     # Plain capture also protects the exact identifier and adjacent punctuation;
     # only the two prose chunks may admit provider requests.
     assert job_parts(queued) == (
-        (left, gap, right.removesuffix(' QX-17.'), ' QX-17', '.'),
-        (True, False, True, False, False))
+        (left, gap, right.removesuffix(' QX-17.'), *suffix),
+        (True, False, True, *(False for _ in suffix)))
     assert queued['approval']['max_calls'] == 2
-    assert queued['allocations'] == [0, None, 0, None, None]
+    assert queued['allocations'] == [0, None, 0, *(None for _ in suffix)]
 
     stopped = Event()
     assert local.service.resume(identity, cancelled=stopped.is_set,
@@ -442,7 +532,7 @@ def test_long_exact_whitespace_receipt_survives_reopen_and_export(
     assert complete['receipts'][1]['text'] == gap
     assert complete['receipts'][1]['operation_id'] is None
     assert complete['receipts'][1]['request_hash'] is None
-    assert [row['text'] for row in complete['receipts'][3:]] == [' QX-17', '.']
+    assert [row['text'] for row in complete['receipts'][3:]] == list(suffix)
     assert all(row['operation_id'] is row['request_hash'] is row['response_sha256'] is None
                for row in complete['receipts'][3:])
     transmitted = [json.loads(body['prompt'].split('<|im_start|>user\n', 1)[1]
@@ -526,82 +616,3 @@ def test_long_historical_plain_structure_keeps_three_receipt_layout(
     assert (output / 'translated.txt').read_bytes() == original.encode('utf-8')
     assert reopened.resume(identity)['status'] == 'complete'
     assert sum(c[0] == 'POST' for c in local.state.calls) == 2
-
-
-@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
-@pytest.mark.parametrize('checkpoint_schema', [
-    'carr-translation-job/8', 'carr-translation-job/6', 'carr-translation-job/7',
-], ids=['current-v8', 'historical-v6', 'historical-v7'])
-def test_qwen_url_boundaries_keep_approved_receipts_on_resume(
-        local, tmp_path, monkeypatch, source, target, checkpoint_schema):
-    from carr_library.assistant import translation as service_module
-    from carr_library.assistant import translation_state as state_module
-
-    historical = checkpoint_schema != state_module.QWEN_SCHEMA
-
-    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
-    url = 'https://example.test/path?item=QX-17#frag'
-    original = '!' * (capacity - 5) + url + ' end'
-    document = capture_text(original, markdown=False)
-    assert qwen.identifier_split_text(original) != qwen.split_text(original)
-
-    def create_job():
-        permit = translation_approval(local.profile, original, source, target, 0,
-                                      structure=document)
-        return local.service.submit(local.profile, original, source, target,
-                                    approval=permit, structure=document)
-
-    if historical:
-        with monkeypatch.context() as legacy:
-            legacy.setattr(service_module, 'QWEN_SCHEMA', checkpoint_schema)
-            legacy.setattr(service_module, 'profile_splitter',
-                           lambda provider, model=None, **kwargs: state_module.profile_splitter(
-                               provider, model, schema=checkpoint_schema))
-            identity = create_job()
-    else:
-        identity = create_job()
-
-    initial = local.service.jobs.load(identity)
-    assert initial['schema'] == checkpoint_schema
-    parts, mask = job_parts(initial)
-    assert parts == (qwen.identifier_split_text(original) if historical else qwen.split_text(original))
-    assert ''.join(parts) == original
-    assert (sum(part.count(url) for part in parts) == 1) is not historical
-    assert initial['approval']['max_calls'] == sum(mask)
-    assert initial['approval']['budget_micros'] == 0
-    stopped = Event()
-    assert local.service.resume(identity, cancelled=stopped.is_set,
-        progress=lambda *args: stopped.set() if any(
-            row[0] == 'POST' for row in local.state.calls) else None)['status'] == 'paused'
-    saved = local.service.jobs.load(identity)
-    accepted = deepcopy(saved['receipts'])
-    assert len(accepted) == 1
-    calls_before = len([row for row in local.state.calls if row[0] == 'POST'])
-    reopened = TranslationService(local.app.root)
-    assert reopened.resume(identity)['status'] == 'complete'
-    complete = reopened.jobs.load(identity)
-    assert complete['schema'] == initial['schema']
-    assert complete['approval'] == initial['approval']
-    assert complete['receipts'][:len(accepted)] == accepted
-    assert len([row for row in local.state.calls if row[0] == 'POST']) == sum(mask)
-    assert calls_before == 1
-    calls_before = len(local.state.calls)
-    assert reopened.resume(identity)['status'] == 'complete'
-    reopened.export(identity, tmp_path / 'url-export')
-    assert len(local.state.calls) == calls_before
-    assert (tmp_path / 'url-export/original.txt').read_bytes() == original.encode()
-    assert (tmp_path / 'url-export/translated.txt').read_bytes() == original.encode()
-    assert all(row['estimate_micros'] == 0 for row in reopened.gateway.ledger.report(identity))
-
-
-@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
-def test_oversized_qwen_url_is_refused_before_any_new_request_or_checkpoint(local, source, target):
-    original = 'https://example.test/' + 'a' * 4000
-    before = list(local.state.calls)
-    identities = local.service.jobs.identities()
-    with pytest.raises(ValueError, match='exact source URL'):
-        translation_approval(local.profile, original, source, target, 0)
-    with pytest.raises(ValueError, match='exact source URL'):
-        local.service.preview(local.profile, original, source, target)
-    assert local.state.calls == before
-    assert local.service.jobs.identities() == identities

@@ -1,0 +1,220 @@
+{
+  "schema": "qwen-source-reception-independent-review/1",
+  "reviewer": "/root/plan_audit_3",
+  "verdict": "ACCEPT_SCOPED_SOURCE_RECEPTION_NO_BLOCKING_FINDING",
+  "reviewed_source": "a4f76daec900e16e68f8fe645553e2ee6293461e",
+  "reviewed_tree": "30060a0fa8255983a3aa7246c296b0f63063ef57",
+  "base": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "pr": 3756,
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3756",
+  "canonical_source": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+      "sha256": "febc3008ca832e0c112466f96e222faf2075fcb4480660fbe1fd630942d8fbcc",
+      "bytes": 17497,
+      "worktree_exact": true,
+      "canonical_c03_bytes_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "blob": "3ff4698f63c411b0fdd48ea5f75e5ce94b66d62b",
+      "sha256": "547886b1f2405c64c6e103fa2dde5839657faed239fa55fc2934ae6c8ffae4a2",
+      "bytes": 37684,
+      "worktree_exact": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_qwen_control_preflight.py",
+      "blob": "8e4fe09de61e49606314530a480625fd1f5d158f",
+      "sha256": "1e21d9f01594a44af51c1a97242eb424b0cd2c98258056f2ce1efbf982032069",
+      "bytes": 8318,
+      "worktree_exact": true,
+      "canonical_c03_bytes_exact": true,
+      "removed_previous_test_functions": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_qwen_receipt_json.py",
+      "blob": "a0271ae20a6c1a105215d880f9faee091bda90a1",
+      "sha256": "ec3c890435963de854591a286844ac4fa129016e69e7ee8d2a301a991bfab5d4",
+      "bytes": 9467,
+      "worktree_exact": true,
+      "canonical_c03_bytes_exact": true,
+      "removed_previous_test_functions": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation.py",
+      "blob": "a210b23333f65294fc42891c369e47fb52fd10a2",
+      "sha256": "5633a5128a0e9ee05226210ed9a404b2ea739bb8a88e14f92f6ff3b6ef60f8df",
+      "bytes": 28079,
+      "worktree_exact": true,
+      "removed_previous_test_functions": []
+    },
+    {
+      "path": "carr-library/tests/loopback/test_res09_context_gateway.py",
+      "blob": "2ea9b974158c57437515f43ecf2f6b92944034ef",
+      "sha256": "fe35f5d8e4e48f144cfc0312d0efb0b1fe292ef60cf09be07e4d4ea49f305872",
+      "bytes": 39695,
+      "worktree_exact": true,
+      "removed_previous_test_functions": []
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "blob": "f1cad86c68a7868d46aaca430718acc2cdaaee69",
+      "sha256": "5463fa3c6c6e66f9b571e08147204c5c8cb27cb7c933883f44c21c7aad480678",
+      "bytes": 23976,
+      "worktree_exact": true,
+      "removed_previous_test_functions": []
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+      "blob": "a25fe4d0f2c6a2e7870ac53fb58aef7b5b6901fd",
+      "sha256": "21cb6342eab4a2aeb5321029e84c6bbd13ef804c5d45d2e51b5ae7ee500d6b94",
+      "bytes": 14953,
+      "worktree_exact": true,
+      "removed_previous_test_functions": []
+    }
+  ],
+  "source_review": {
+    "legacy_qwen_v5": "The old legacy splitter remains; exact old request boundaries and ordered approval hashes survive synthetic historical-envelope resume/export/restore.",
+    "legacy_qwen_v6_v7": "Both versions route to identifier_split_text. Historical identifier and URL-crossing boundaries retain their original approved requests; the new URL splitter is not imposed on them.",
+    "new_qwen_v8": "New jobs use the unshared /8 policy and intact identifier/URL spans. /8 requires Qwen provider; explicit local/Hy rebinding is rejected. Original bytes, prompt/wire limits and immutable source are retained.",
+    "canonical_runtime": "Qwen runtime plus control and receipt regression files are exact canonical c03 bytes. New literal-preservation checks constrain output; they add no endpoint, credential, network approval or model authority.",
+    "hy_policies": "Historical schema4-wide partition, exact provider/model binding for shared Hy /6-/7, context /10-/11 and terminology /12 remain. All Hy splitters, job_splitter, is_hymt_job, terminology_inventory and job_request_options are AST-identical to base.",
+    "memo_admission": "Cache lookup/insertion now requires type(part) is str. Other chunk objects reach the existing typed translation_request before custom hash/equality hooks. Per-validation memo lifetime, (text,terms) discrimination, ordered duplicate hashes and every retained receipt check remain.",
+    "backup_authority": "Tests preserve checkpoint bytes, approvals and accepted receipts across backup/restore. Credentials and original ledger are absent; queued/paused resume is refused without authority. Export evidence changes only from ledger-bound to checkpoint-only as explicitly asserted.",
+    "tests": "No pre-existing named test function was removed. Changed old expectations select historical identifier_split_text versus new URL-aware split_text. New synthetic loopback histories check real request order, partial pause, reopening, no duplicate calls, export bytes, backup/restore and database lineage."
+  },
+  "state_changed_symbols": [
+    "profile_splitter",
+    "validate_translation_job"
+  ],
+  "unchanged_hy_symbols": {
+    "_hymt_sentence_end": true,
+    "_hymt_split_text": true,
+    "_hymt_sentence_split_text": true,
+    "is_hymt_job": true,
+    "job_splitter": true,
+    "terminology_inventory": true,
+    "job_request_options": true
+  },
+  "verification": {
+    "producer": "/root/plan_audit_1",
+    "method": "Independent immutable Git/source diff, byte/SHA256/AST comparisons, primary local log/JUnit inspection; no duplicate test runs by reviewer.",
+    "full_suite_tested_source": "28369e433fc1c0b9c1718fe6848bfd30b87f1108",
+    "full_suite_scope": "11 modules, 560 main cases passed plus 40 subtests; JUnit declares 600 including subtests, not 600 separate main testcases.",
+    "successor_carry": {
+      "delta_paths": [
+        "carr-library/tests/loopback/test_translation_qwen_adapter.py"
+      ],
+      "exact_delta": "Removed one terminal newline from test adapter; before == after + newline; complete AST identical; all product files identical.",
+      "diff_check": "PASS"
+    },
+    "runs": {
+      "final": {
+        "junit_counts": {
+          "tests": 596,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "main_testcase_nodes": 556,
+        "by_class": {
+          "tests.assistant.test_res09_qwen_control_preflight": 95,
+          "tests.assistant.test_res09_qwen_receipt_json": 165,
+          "tests.assistant.test_translation": 55,
+          "tests.assistant.test_translation_local_wire": 34,
+          "tests.assistant.test_translation_checkpoint_validation": 14,
+          "tests.loopback.test_translation_qwen_adapter": 48,
+          "tests.loopback.test_translation_schema_convergence": 31,
+          "tests.loopback.test_res12_qwen_versioned_backup": 2,
+          "tests.loopback.test_translation_local_adapter": 78,
+          "tests.loopback.test_res09_context_gateway.ContextGatewayTest": 18,
+          "tests.storage.test_res12_qwen_export_provenance": 16
+        },
+        "artifacts": {
+          "qwen-canonical-835d-final.xml": {
+            "bytes": 285727,
+            "sha256": "ed8707d1f499bbb2cd755d5317a9161aa59294aa68bebae512385b82243e74af"
+          },
+          "qwen-canonical-835d-final.log": {
+            "bytes": 3506,
+            "sha256": "e854db0f45737e19448ae0ddb29684a208571967186b7ed8c81a39f4ff9405e9"
+          }
+        },
+        "summary": "1 failed, 555 passed, 40 subtests passed in 80.60s (0:01:20)",
+        "failed_cases": [
+          "test_nonbuiltin_chunk_reaches_typed_admission_without_hash_or_equality_hooks"
+        ]
+      },
+      "focused": {
+        "junit_counts": {
+          "tests": 49,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "main_testcase_nodes": 49,
+        "by_class": {
+          "tests.assistant.test_translation_checkpoint_validation": 14,
+          "tests.loopback.test_translation_schema_convergence": 35
+        },
+        "artifacts": {
+          "qwen-canonical-835d-focused.xml": {
+            "bytes": 9132,
+            "sha256": "478409cdaa95da6dcaece8ff071b125dd583b60e588dcd40a677baf6b229b00f"
+          },
+          "qwen-canonical-835d-focused.log": {
+            "bytes": 99,
+            "sha256": "a2c2385e7c6416368d903c993a1971a09fcbd03bb5b0433ad1550820e9ad875e"
+          }
+        },
+        "summary": "49 passed in 5.88s",
+        "failed_cases": []
+      },
+      "final-pass": {
+        "junit_counts": {
+          "tests": 600,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "main_testcase_nodes": 560,
+        "by_class": {
+          "tests.assistant.test_res09_qwen_control_preflight": 95,
+          "tests.assistant.test_res09_qwen_receipt_json": 165,
+          "tests.assistant.test_translation": 55,
+          "tests.assistant.test_translation_local_wire": 34,
+          "tests.assistant.test_translation_checkpoint_validation": 14,
+          "tests.loopback.test_translation_qwen_adapter": 48,
+          "tests.loopback.test_translation_schema_convergence": 35,
+          "tests.loopback.test_res12_qwen_versioned_backup": 2,
+          "tests.loopback.test_translation_local_adapter": 78,
+          "tests.loopback.test_res09_context_gateway.ContextGatewayTest": 18,
+          "tests.storage.test_res12_qwen_export_provenance": 16
+        },
+        "artifacts": {
+          "qwen-canonical-835d-final-pass.xml": {
+            "bytes": 284008,
+            "sha256": "f9295bc863ddd762c65a3de09f1d42c9fbc1cd6bb8dcf74777e0b2efaa1382c5"
+          },
+          "qwen-canonical-835d-final-pass.log": {
+            "bytes": 723,
+            "sha256": "e9d463cebbb8ccd536189d3e5c62376d99711d2af4816d5895f8fe686dcdf31b"
+          }
+        },
+        "summary": "560 passed, 40 subtests passed in 83.51s (0:01:23)",
+        "failed_cases": []
+      }
+    },
+    "initial_failure": "Unchanged test_nonbuiltin_chunk_reaches_typed_admission_without_hash_or_equality_hooks exposed pre-existing memo admission regression; original one-failure run remains retained. Minimal source guard fixes it; focused and complete reruns pass.",
+    "new_executions_by_reviewer": 0
+  },
+  "limits": [
+    "Source and synthetic owned-loopback protocol/backup tests only; no new native Windows, installed package, real model inference, model quality, physical keyboard, NVDA or human listening acceptance.",
+    "Historical jobs use explicit synthetic old-format envelopes with fixed original partition oracles and newly produced loopback receipts. They are not recovered private user files or execution of historical binaries.",
+    "No whole-plan DONE, final release or broad provider quality claim is supported by this review.",
+    "Review performed without product edits, commits, PR mutations, merges or remote state changes."
+  ],
+  "recommendation": "Receive this exact eight-file source patch after normal expected-head reconciliation. Preserve the initial failure and distinguish the source/loopback result from model/native/product acceptance."
+}

@@ -1,0 +1,97 @@
+name: Resonance source-only parent PR admission
+
+on:
+  pull_request:
+    branches: [res14/receive-product-privacy-https-20261208, carr-library]
+    paths:
+      - '.github/workflows/carr-audio.yml'
+      - '.github/workflows/carr-bibliography.yml'
+      - '.github/workflows/carr-managed-update.yml'
+      - '.github/workflows/carr-publication.yml'
+      - '.github/workflows/carr-sync.yml'
+      - '.github/workflows/carr-trusted-client.yml'
+      - '.github/workflows/carr-windows.yml'
+      - '.github/workflows/res15-source-only-parent-pr.yml'
+      - 'carr-library/tests/packaging/test_res15_source_only_parent_pr.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-admission:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    name: Source admission only / final build and install NOT_RUN
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source test dependency only
+        run: |
+          python -m pip install --only-binary=:all: pytest==9.0.2
+      - name: Check every protected job against the event matrix
+        id: contracts
+        run: python -B scripts/ci_check.py tests/packaging/test_res15_source_only_parent_pr.py
+      - name: Record actual scope and deferred qualification
+        if: always()
+        shell: python
+        env:
+          CONTRACT_OUTCOME: ${{ steps.contracts.outcome }}
+        run: |
+          import json, os
+          from pathlib import Path
+          event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+          pr = event.get('pull_request', {})
+          source_only = (
+              os.environ['GITHUB_EVENT_NAME'] == 'pull_request'
+              and pr.get('number') == 2204
+              and pr.get('head', {}).get('repo', {}).get('full_name') == os.environ['GITHUB_REPOSITORY']
+              and pr.get('head', {}).get('ref') == 'resonance/product-completion-current-20261204'
+              and pr.get('base', {}).get('ref') == 'carr-library'
+          )
+          deferred = [
+              'carr-audio.yml:windows-audio',
+              'carr-bibliography.yml:windows-bibliography',
+              'carr-managed-update.yml:managed-update',
+              'carr-publication.yml:installed-conformance',
+              'carr-sync.yml:windows-sync',
+              'carr-trusted-client.yml:signed-client',
+              'carr-windows.yml:integrated-desktop',
+              'carr-windows.yml:keyboard-native',
+              'carr-windows.yml:portable-shared-contracts',
+          ]
+          receipt = {
+              'source_commit': pr.get('head', {}).get('sha') or os.environ['GITHUB_SHA'],
+              'event': os.environ['GITHUB_EVENT_NAME'],
+              'source_contract_outcome': os.environ['CONTRACT_OUTCOME'],
+              'application_build': 'NOT_RUN',
+              'installed_acceptance': 'NOT_RUN',
+              'source_only_parent_pr': source_only,
+              'deferred_jobs': deferred if source_only else [],
+              'next_action': 'Full original qualification remains required after its prerequisites and explicit authorization.',
+          }
+          output = Path(os.environ['RUNNER_TEMP']) / 'source-pr-admission.json'
+          output.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('## Source-only parent PR admission\n\n'
+                            'Source contract check: ' + receipt['source_contract_outcome'] + '.\n\n'
+                            'New application build and installed acceptance: **NOT_RUN**.\n\n'
+                            'Deferred jobs for this event: ' + str(len(receipt['deferred_jobs'])) + '.\n\n'
+                            + receipt['next_action'] + '\n')
+      - name: Retain text admission evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: source-pr-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source-pr-admission.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "kind": "read_only_scoped_merge_policy_observation",
+  "observed_at_utc": "2026-12-09T23:09:43Z",
+  "instructions": {
+    "revision": "57251fb4ea1ce00d50df71426f3a96774d778c2e",
+    "path": "AGENTS.md",
+    "finding": "Root policy permits scoped merges with adequate evidence and preserves domain correctness and externally enforced branch protections. It names no required workflow status and requires a failed wider acceptance scope to remain open."
+  },
+  "observations": {
+    "target_branch": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/branches/res14/receive-product-privacy-https-20261208",
+      "name": "res14/receive-product-privacy-https-20261208",
+      "head_sha": "34a75d83ccba8037bb561078485613889b5c62fb",
+      "protected": false,
+      "protection": {
+        "enabled": false,
+        "required_status_checks": {
+          "enforcement_level": "off",
+          "contexts": [],
+          "checks": []
+        }
+      }
+    },
+    "rulesets": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/rulesets?includes_parents=true",
+      "rulesets": []
+    },
+    "pull_request": {
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769",
+      "number": 3769,
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "mergeable": true,
+      "mergeable_state": "unstable",
+      "head_ref": "resfinish/usability-7d77-20261209",
+      "head_sha": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+      "reported_base_ref": "res14/receive-product-privacy-https-20261208",
+      "reported_base_sha": "2241bcf4a0394c650b2e9370a5337efe2a2c3484"
+    },
+    "legacy_commit_status": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/86dd75ccb737ea3c41a58180de31f1f963db47a9/status",
+      "statuses": [],
+      "note": "Empty legacy statuses do not erase Actions check-run results."
+    }
+  },
+  "assessment": {
+    "enforced_required_workflow_names_observed": [],
+    "native_director_gate": "FAIL: UK run 48424213607, Studio voice discovery settled timed out after 30 seconds; remains unresolved.",
+    "scope": "The observed root policy and branch metadata do not make this failed wider director run an automatic required-status bar for the three scoped fixes. This observation is not a waiver of product correctness, an unconditional merge approval, or a full-product acceptance.",
+    "limits": [
+      "Read-only snapshot; branch protection and rules may change.",
+      "Raw PR metadata reported base 2241bc while the branch endpoint had advanced to 34a75d83; no qualification is carried automatically to the newer target.",
+      "The scope source/native/wheel qualification binds 86dd75 only; current director UK FAIL remains distinct from the native reader 36/36 PASS."
+    ]
+  }
+}

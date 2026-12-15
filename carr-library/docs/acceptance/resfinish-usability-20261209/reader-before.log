@@ -1,0 +1,46 @@
+FF..                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-False] _
+tests/ui/test_narration_editor.py:423: in test_native_multiline_normalization_only_enters_saved_text_after_an_edit
+    result = open_narration_editor(None, store, project, dialogs=Dialogs([]),
+src/carr_library/ui/narration_editor.py:877: in open_narration_editor
+    dialog.ShowModal()
+tests/ui/test_narration_editor.py:337: in ShowModal
+    queue.pop(0)()
+tests/ui/test_narration_editor.py:368: in <lambda>
+    AcceleratorTable=lambda rows: rows, CallAfter=lambda fn, *args: queue.append(lambda: fn(*args)))
+                                                                                         ^^^^^^^^^
+tests/ui/test_narration_editor.py:412: in ready
+    assert speech == expected
+E   AssertionError: assert 'Exact 🙂 orig...угий рядок.\n' == 'Exact 🙂 orig...ий рядок.\r\n'
+E     
+E     - Exact 🙂 original.
+E     ?                  -
+E     + Exact 🙂 original.
+E     - Другий рядок.
+E     ?              -
+E     + Другий рядок.
+_ test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-True] _
+tests/ui/test_narration_editor.py:423: in test_native_multiline_normalization_only_enters_saved_text_after_an_edit
+    result = open_narration_editor(None, store, project, dialogs=Dialogs([]),
+src/carr_library/ui/narration_editor.py:877: in open_narration_editor
+    dialog.ShowModal()
+tests/ui/test_narration_editor.py:337: in ShowModal
+    queue.pop(0)()
+tests/ui/test_narration_editor.py:368: in <lambda>
+    AcceleratorTable=lambda rows: rows, CallAfter=lambda fn, *args: queue.append(lambda: fn(*args)))
+                                                                                         ^^^^^^^^^
+tests/ui/test_narration_editor.py:412: in ready
+    assert speech == expected
+E   AssertionError: assert 'Exact 🙂 orig...угий рядок.\n' == 'Exact 🙂 orig...ий рядок.\r\n'
+E     
+E     - Exact 🙂 original.
+E     ?                  -
+E     + Exact 🙂 original.
+E     - Другий рядок.
+E     ?              -
+E     + Другий рядок.
+=========================== short test summary info ============================
+FAILED tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-False]
+FAILED tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-True]
+2 failed, 2 passed, 18 deselected in 0.74s

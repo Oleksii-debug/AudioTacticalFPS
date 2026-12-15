@@ -5,7 +5,6 @@ concatenation only writes a standard RIFF/RF64 container; DSP stays in FFmpeg.
 """
 from __future__ import annotations
 
-from array import array
 from contextlib import ExitStack
 from dataclasses import dataclass
 import math
@@ -13,7 +12,6 @@ import os
 from pathlib import Path
 import struct
 import subprocess
-import sys
 import tempfile
 import time
 
@@ -23,6 +21,7 @@ from .loudness_measurement import parse_loudnorm_input
 from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
 from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
+from .pcm_peak import pcm16_peak
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
 
@@ -64,7 +63,7 @@ def denoise_cache_identity(effects):
 
 def mp3_gapless_cache_identity(format, sample_rate):
     """Revisit affected completed exports while retaining all synthesis chunks."""
-    return {'mp3_gapless_revision': 1} if format == 'mp3' and sample_rate < 32000 else {}
+    return {'mp3_gapless_revision': 2} if format == 'mp3' and sample_rate < 32000 else {}
 
 
 @dataclass(frozen=True)
@@ -276,7 +275,7 @@ def _tempo_filters(value):
     return filters
 
 
-def _extended_effect(effect, sample_rate):
+def _extended_effect(effect, sample_rate, *, index=0):
     p = dict(effect.parameters)
     values = {name: p.get(name, spec[0])
               for name, spec in EFFECT_CONTROLS[effect.kind].items()}
@@ -306,14 +305,31 @@ def _extended_effect(effect, sample_rate):
         # Four bounded reflections, not convolution or an RT60 simulation.
         # FFmpeg aecho rejects zero decay, including values rounded to zero.
         # Preserve the delay/decay pairing when an inaudible reflection drops out.
-        reflections = [(f'{v["room_ms"] * factor:.8f}',
+        reflections = [(f'{v["pre_delay_ms"] + v["room_ms"] * factor:.8f}',
                         f'{v["mix"] * v["decay"] ** i:.8f}')
                        for i, factor in enumerate((1, 1.73, 2.39, 3.11), 1)]
         reflections = [(delay, decay) for delay, decay in reflections if float(decay) > 0]
         if not reflections:
             return []
         delays, decays = ('|'.join(values) for values in zip(*reflections))
-        return [f'aecho=1:{1 / (1 + v["mix"]):.8f}:{delays}:{decays}']
+        level = 1 / (1 + v["mix"])
+        if v['damping'] == 0:
+            # Preserve the exact historical filter for absent/neutral damping.
+            return [f'aecho=1:{level:.8f}:{delays}:{decays}']
+        # A low-pass belongs on the reflected signal only. aecho in_gain=0
+        # removes its direct signal while keeping the delayed contributions.
+        # Distinct internal labels permit several reverbs in an ordered chain.
+        # Relative cutoff stays below the actual input Nyquist at every rate.
+        cutoff = sample_rate * 0.49 * 0.05 ** v['damping']
+        label = f'carr_rv{index}'
+        return [
+            f'asplit=2[{label}dry][{label}wet];'
+            f'[{label}dry]volume={level:.8f}[{label}direct];'
+            f'[{label}wet]lowpass=f={cutoff:.8f},'
+            f'aecho=0:{level:.8f}:{delays}:{decays}[{label}reflected];'
+            f'[{label}direct][{label}reflected]'
+            'amix=inputs=2:duration=longest:dropout_transition=0:normalize=0'
+        ]
     if kind == 'chorus':
         if v['mix'] == 0:
             return []
@@ -351,7 +367,7 @@ def effect_filters(effects, *, sample_rate=48000):
     if type(sample_rate) is not int or not 8000 <= sample_rate <= 192000:
         raise ValueError('Unsupported effect input sample rate.')
     filters = []
-    for effect in effects:
+    for index, effect in enumerate(effects):
         if not isinstance(effect, Effect):
             raise ValueError('Expected a typed audio effect.')
         if not effect.enabled or neutral_timing_effect(effect):
@@ -378,7 +394,31 @@ def effect_filters(effects, *, sample_rate=48000):
                 selected += f":ratio={p['ratio']:.8f}"
             if 'reduction_db' in p:
                 selected += f":range={10 ** (p['reduction_db'] / 20):.10f}"
-            filters.append(selected)
+            hold = p.get('hold_ms', 0)
+            if hold:
+                # The product supplies mono or stereo here. FFmpeg val(1)
+                # reads the final available channel for mono. Use the linked
+                # absolute input as a detector, not as audible output. Track
+                # the last threshold crossing (sample index + 1; zero means
+                # never triggered), with constant memory across frame blocks.
+                # A held detector is above the native soft knee; the native
+                # sidechain gate still owns attack, release, ratio and range.
+                label = f'carr_gt{index}'
+                detector = (
+                    'st(0,(abs(val(0))+abs(val(1)))/2);'
+                    f'st(1,if(gte(ld(0),{threshold:.10f}),n+1,ld(1)));'
+                    f'if(gt(ld(1),0)*lte(n+1-ld(1),{hold:.8f}*s/1000),'
+                    f'max(ld(0),{threshold * 2:.10f}),ld(0))'
+                )
+                options = selected.removeprefix('agate=')
+                filters.append(
+                    f'asplit=2[{label}main][{label}detector];'
+                    f"[{label}detector]aeval=exprs='{detector}':c=mono[{label}side];"
+                    f'[{label}main][{label}side]sidechaingate={options}'
+                )
+            else:
+                # Zero/omitted hold is the byte-identical historical graph.
+                filters.append(selected)
         elif effect.kind == 'compressor':
             threshold = 10 ** (p.get('threshold_db', -20) / 20)
             selected = f"acompressor=threshold={threshold:.10f}:ratio={p.get('ratio', 3):.8f}:attack={p.get('attack_ms', 20):.8f}:release={p.get('release_ms', 250):.8f}"
@@ -410,7 +450,7 @@ def effect_filters(effects, *, sample_rate=48000):
             filters.extend((f'aresample={sample_rate}', f'apad=pad_len={delay}',
                             selected, f'atrim=start_sample={delay}', 'asetpts=PTS-STARTPTS'))
         else:
-            filters.extend(_extended_effect(effect, sample_rate))
+            filters.extend(_extended_effect(effect, sample_rate, index=index))
     return filters
 
 
@@ -550,9 +590,12 @@ def _write_header(stream, frames, rate, channels):
 
 
 def silence(output, frames, *, sample_rate=48000, channels=2, cancelled=lambda: False):
-    output = _destination(output)
-    if type(frames) is not int or frames < 1 or sample_rate not in SAMPLE_RATES or channels not in (1, 2):
+    check_cancelled(cancelled)
+    if (type(frames) is not int or frames < 1 or type(sample_rate) is not int
+            or sample_rate not in SAMPLE_RATES or type(channels) is not int or channels not in (1, 2)):
         raise ValueError('Invalid silence format or duration.')
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.silence-', dir=output.parent) as temp:
         target = Path(temp) / 'silence.wav'
         with target.open('wb') as stream:
@@ -563,6 +606,7 @@ def silence(output, frames, *, sample_rate=48000, channels=2, cancelled=lambda: 
                 size = min(remaining, len(zero))
                 stream.write(zero[:size])
                 remaining -= size
+            check_cancelled(cancelled)
             stream.flush()
             os.fsync(stream.fileno())
         check_cancelled(cancelled)
@@ -576,24 +620,45 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
     Inputs must already share rate/channels. No ceiling on final duration;
     callers enforce their user-selected storage budget before starting.
     """
-    output = _destination(output)
-    inputs = tuple(Path(p) for p in inputs)
-    if not inputs:
+    check_cancelled(cancelled)
+    iterator = iter(inputs)
+    entries, frames = [], 0
+    # A long queue must stop during enumeration and header preflight, not
+    # only when PCM copying starts. Do not create the output directory yet.
+    while True:
+        check_cancelled(cancelled)
+        try:
+            raw = next(iterator)
+        except StopIteration:
+            break
+        check_cancelled(cancelled)
+        path = Path(raw)
+        identity = file_identity(regular_file(path))
+        check_cancelled(cancelled)
+        info = wav_info(path, expected_identity=identity)
+        check_cancelled(cancelled)
+        if entries:
+            if (info.rate, info.channels) != (rate, channels):
+                raise ValueError('Audio segments have different formats; convert them first.')
+        else:
+            rate, channels = info.rate, info.channels
+        entries.append((path, info, identity))
+        frames += info.frames
+    check_cancelled(cancelled)
+    if not entries:
         raise ValueError('Choose at least one audio segment.')
-    identities = [file_identity(regular_file(p)) for p in inputs]
-    descriptions = [wav_info(p) for p in inputs]
-    rate, channels = descriptions[0].rate, descriptions[0].channels
-    if any((i.rate, i.channels) != (rate, channels) for i in descriptions):
-        raise ValueError('Audio segments have different formats; convert them first.')
-    frames = sum(i.frames for i in descriptions)
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.assemble-', dir=output.parent) as temp:
         target = Path(temp) / 'assembled.wav'
         with target.open('wb') as dest:
             _write_header(dest, frames, rate, channels)
-            for index, (path, info, identity) in enumerate(zip(inputs, descriptions, identities)):
+            for index, (path, info, identity) in enumerate(entries):
                 check_cancelled(cancelled)
-                on_status(f'Assembling segment {index + 1} of {len(inputs)}')
+                on_status(f'Assembling segment {index + 1} of {len(entries)}')
+                check_cancelled(cancelled)
                 with verified_reader(path, expected_identity=identity) as source:
+                    check_cancelled(cancelled)
                     source.seek(info.data_offset)
                     remaining = info.data_size
                     while remaining:
@@ -603,10 +668,43 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
                             raise ValueError('An audio segment was truncated during assembly.')
                         dest.write(block)
                         remaining -= len(block)
+            check_cancelled(cancelled)
             dest.flush()
             os.fsync(dest.fileno())
-        if wav_info(target).frames != frames:
-            raise RuntimeError('The assembled duration is incorrect.')
+        check_cancelled(cancelled)
+        result = wav_info(target)
+        check_cancelled(cancelled)
+        if (result.frames, result.rate, result.channels) != (frames, rate, channels):
+            raise RuntimeError('The assembled duration or format is incorrect.')
+        check_cancelled(cancelled)
+        publish_noreplace(target, output, cancelled=cancelled)
+    return output
+
+
+def downmix_stereo_stem(source, output, *, ffmpeg, cancelled=lambda: False):
+    """Fold an isolated stereo stem into one channel, preserving exact frames.
+
+    Equal 0.5 coefficients cannot increase either input's peak. No normalization
+    or master processing is added. Hold the source lease through the DSP read.
+    """
+    check_cancelled(cancelled)
+    output = _destination(output)
+    with tempfile.TemporaryDirectory(prefix='.mono-fold-', dir=output.parent) as temp:
+        target = Path(temp) / 'mono.wav'
+        with ExitStack() as readers:
+            source = _retain_dsp_input(readers, source, cancelled)
+            info = wav_info(source)
+            if info.channels != 2 or info.frames < 1:
+                raise ValueError('A mono role stem requires a nonempty stereo source.')
+            check_cancelled(cancelled)
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                '-vn', '-af', 'pan=mono|c0=0.5*c0+0.5*c1', '-ar', str(info.rate),
+                '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(target)],
+                cancelled=cancelled)
+            check_cancelled(cancelled)
+            measured = wav_info(target)
+            if (measured.frames, measured.rate, measured.channels) != (info.frames, info.rate, 1):
+                raise RuntimeError('The mono stem changed its measured timeline or format.')
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
@@ -677,13 +775,15 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
     return output
 
 
-def measure_peak(path, *, cancelled=lambda: False):
+def measure_peak(path, *, cancelled=lambda: False, expected_identity=None):
     """Integer peak measurement in 1 MiB blocks, independent of project length."""
     check_cancelled(cancelled)
     identity = file_identity(regular_file(path))
+    if expected_identity is not None and identity != expected_identity:
+        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
     check_cancelled(cancelled)
     with verified_reader(path, expected_identity=identity) as source:
-        info, peak = wav_info(path), 0
+        info, peak = wav_info(path, expected_identity=identity), 0
         check_cancelled(cancelled)
         source.seek(info.data_offset)
         remaining = info.data_size
@@ -692,11 +792,7 @@ def measure_peak(path, *, cancelled=lambda: False):
             block = source.read(min(1024 * 1024, remaining))
             if not block:
                 raise ValueError('Truncated audio while measuring peak.')
-            values = array('h')
-            values.frombytes(block)
-            if sys.byteorder != 'little':
-                values.byteswap()
-            peak = max(peak, abs(min(values)), abs(max(values)))
+            peak = max(peak, pcm16_peak(block))
             remaining -= len(block)
     check_cancelled(cancelled)
     return {'peak': peak / 32768, 'clipped': peak >= 32767,
@@ -708,14 +804,30 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
     from contextlib import ExitStack
     with ExitStack() as readers:
         path = _retain_dsp_input(readers, path, cancelled)
-        wav_info(path)
+        info = wav_info(path)
         check_cancelled(cancelled)
-        log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
-                                 '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-                         cancelled=cancelled, loglevel='info')
-        check_cancelled(cancelled)
+        meter = 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json'
+
+        def measure(filters):
+            log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
+                                     '-af', filters, '-f', 'null', '-'],
+                             cancelled=cancelled, loglevel='info')
+            check_cancelled(cancelled)
+            return parse_loudnorm_input(log)
+
+        report = measure(meter)
+        method = 'FFmpeg loudnorm input measurements'
+        # Very short nonzero PCM can yield an undefined native true peak because
+        # the analysis window never drains. Meter a zero-padded copy in the
+        # filter graph only; do not report its different LUFS/LRA as measured
+        # properties of the original duration. Silence stays undefined.
+        if report['true_peak_dbfs'] is None and 0 < info.frames < info.rate:
+            padded = measure(f'apad=whole_len={info.rate},' + meter)
+            if padded['true_peak_dbfs'] is not None:
+                report['true_peak_dbfs'] = padded['true_peak_dbfs']
+                method += '; true peak only uses zero padding to one second'
     check_cancelled(cancelled)
-    return {**parse_loudnorm_input(log), 'measurement': 'FFmpeg loudnorm input measurements'}
+    return {**report, 'measurement': method}
 
 
 def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):
@@ -749,8 +861,25 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
                 # FFmpeg 7.1.5 writes non-syncsafe CHAP/CTOC sizes in ID3v2.4.
                 # Version 2.3 uses big-endian sizes and preserves long Unicode chapters.
                 args += ['-id3v2_version', '3']
-            if gain_db:
-                args += ['-af', f'volume={gain_db:.8f}dB']
+            if format == 'flac' and 0 < info.frames < 16:
+                # FLAC STREAMINFO requires a nominal block of at least 16 samples;
+                # the final block may be smaller (RFC 9639). New FFmpeg can
+                # infer an invalid nominal block from a tiny first/last frame.
+                # Set the encoder block size, never pad the lossless PCM.
+                args += ['-frame_size', '16']
+            filters = [f'volume={gain_db:.8f}dB'] if gain_db else []
+            if format == 'opus' and info.rate != 48000 and 0 < info.frames < 128:
+                # The default native resampler can drain no frames at all for
+                # tiny input, leaving an Ogg header without an audio packet.
+                # Feed a bounded zero tail to drain it, then trim the padding
+                # at the exact ceil of the source timeline in 48 kHz frames.
+                # The original PCM is never changed; normal-length exports
+                # and already-48-kHz inputs retain their original route.
+                frames = (info.frames * 48000 + info.rate - 1) // info.rate
+                filters.extend(('apad=pad_len=128', 'aresample=48000',
+                                f'atrim=end_sample={frames}'))
+            if filters:
+                args += ['-af', ','.join(filters)]
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
             if format in ('m4a', 'm4b') and info.rate in SAMPLE_RATES:
@@ -772,7 +901,7 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
             if format == 'mp3':
                 correct_ffmpeg_mp3_delay(target, expected_rate=info.rate,
                     expected_channels=info.channels, expected_frames=info.frames,
-                    check=lambda: check_cancelled(cancelled))
+                    exact_long_tail=True, check=lambda: check_cancelled(cancelled))
             check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)

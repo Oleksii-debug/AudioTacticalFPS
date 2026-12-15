@@ -73,6 +73,14 @@ def test_native_ukrainian_keyboard_dialog_and_launcher(tmp_path):
         manager.apply_overrides({identity: 'Ctrl+Alt+9'})
         before = manager.store.path.read_bytes()
         frame.set_interface_language('uk')
+        # These are actual historical menu-path registrations, not hand-built
+        # labels. The launcher and settings must use the same presentation.
+        fallback = next(command for command in manager.registry.commands('main')
+                        if command.label == 'File — Save current changes')
+        assert fallback.command_id.startswith('menu.')
+        assert manager.bindings[fallback.command_id].item.GetItemLabel().startswith('Зберегти поточні зміни')
+        assert command_label('uk', fallback) == 'Файл — Зберегти поточні зміни'
+        assert matches_command('uk', fallback, manager.shortcut(fallback.command_id), 'поточні зміни')
         settings = KeyboardSettingsDialog(frame, manager)
         try:
             assert settings.dialog.GetTitle() == 'Клавіатурні скорочення'
@@ -135,3 +143,75 @@ def test_native_ukrainian_keyboard_dialog_and_launcher(tmp_path):
     finally:
         frame.Close()
         wx.YieldIfNeeded()
+
+
+@pytest.mark.parametrize(('path', 'translated', 'query'), [
+    ('File — Save current changes', 'Файл — Зберегти поточні зміни', 'поточні зміни'),
+    ('File — Save all changes', 'Файл — Зберегти всі зміни', 'зберегти всі'),
+    ('Research — Build advanced query', 'Дослідження — Створити розширений запит', 'розширений запит'),
+    ('Audio — Open Audio Studio', 'Аудіо — Відкрити аудіостудію', 'аудіостудію'),
+    ('Options — Interface language', 'Параметри — Мова інтерфейсу', 'мова інтерфейсу'),
+    ('File — Custom operation Ω', 'Файл — Custom operation Ω', 'файл'),
+])
+def test_legacy_menu_path_labels_are_bilingual(path, translated, query):
+    from carr_library.ui.command_registry import CommandSpec
+    from hashlib import sha256
+
+    identity = 'menu.' + sha256(path.replace(' — ', '/').encode('utf-8')).hexdigest()[:24]
+    command = CommandSpec(identity, path, 'main')
+    assert command_label('en', command) == path
+    assert command_label('uk', command) == translated
+    assert matches_command('uk', command, '', query)
+    assert matches_command('en', command, '', query)
+    assert matches_command('uk', command, '', path.split(' — ')[-1])
+    assert command.command_id == identity and command.label == path
+
+
+def test_unknown_explicit_label_is_not_interpreted_as_legacy_menu_path():
+    command = SimpleNamespace(command_id='custom.operation', label='File — Custom operation Ω')
+    assert command_label('uk', command) == command.label
+
+
+# Restored exact RES-13 notice-localization regression from cloud-handoff.
+"""Presentation-only keyboard notices preserve technical diagnostics and language switching."""
+from types import SimpleNamespace
+import pytest
+from carr_library.ui.keyboard_settings import KeyboardManager
+
+@pytest.mark.parametrize(("prefix", "translated"), [
+    ("Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. ", "Не вдалося завантажити налаштування клавіатури. Діють типові скорочення. Наявний файл збережено. Для виправлення відкрийте Параметри, Клавіатурні скорочення. "),
+    ("Some keyboard settings conflict with newly installed commands. Safe defaults are active; conflicting defaults are unassigned. The saved file was kept. Review Options, Keyboard shortcuts. ", "Деякі налаштування клавіатури конфліктують із новими командами. Діють безпечні типові скорочення; конфліктні типові скорочення не призначено. Збережений файл не змінено. Перевірте Параметри, Клавіатурні скорочення. "),
+    ("The canonical keyboard preferences were kept unchanged. Review Options, Keyboard shortcuts before using them. ", "Канонічні налаштування клавіатури залишено без змін. Перед використанням перевірте Параметри, Клавіатурні скорочення. "),
+    ("The older keyboard preferences were kept unchanged. Review Options, Keyboard shortcuts before using them. ", "Попередні налаштування клавіатури залишено без змін. Перед використанням перевірте Параметри, Клавіатурні скорочення. "),
+])
+def test_notice_switches_without_mutating_original(prefix, translated):
+    frame = SimpleNamespace(ui_language="en")
+    manager = KeyboardManager(frame)
+    detail = "C:\\Резонанс\\keymap.json: Ctrl+Alt+9 / E123"
+    manager.load_notice = prefix + detail
+    assert manager.load_notice == prefix + detail
+    frame.ui_language = "uk"
+    assert manager.load_notice == translated + detail
+    frame.ui_language = "en"
+    assert manager.load_notice == prefix + detail
+
+@pytest.mark.parametrize("notice", ["", "Unexpected diagnostic: Ctrl+N", "Помилка диска"])
+def test_unknown_notices_are_preserved(notice):
+    from carr_library.ui.keyboard_labels import localize_load_notice
+    assert localize_load_notice("uk", notice) == notice
+    assert localize_load_notice("en", notice) == notice
+
+def test_invalid_store_uses_localized_notice_without_writing():
+    class BrokenStore:
+        def load(self):
+            raise ValueError("fixture error E123")
+        def save(self, *args, **kwargs):
+            pytest.fail("invalid preferences must not be overwritten")
+    frame = SimpleNamespace(ui_language="uk")
+    manager = KeyboardManager(frame, store=BrokenStore())
+    assert manager.overrides == {}
+    assert manager.load_notice.startswith("Не вдалося завантажити")
+    assert manager.load_notice.endswith("fixture error E123")
+    frame.ui_language = "en"
+    assert manager.load_notice.startswith("Keyboard settings could not be loaded.")
+    assert manager.load_notice.endswith("fixture error E123")

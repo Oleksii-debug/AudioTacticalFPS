@@ -1,0 +1,282 @@
+{
+  "schema": "plan7-independent-provider-preferences-review/1",
+  "reviewed_head": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+  "source_tree": "1f79adde0e14ef1bded677f71c9cec0da812b732",
+  "verdict": "SOURCE_GATE_PASS_WITH_ASSIGNED_CORRECTIONS_PENDING_COMPOSITION",
+  "run": 48338394730,
+  "jobs": {
+    "windows": 148425692156,
+    "linux": 148425692663
+  },
+  "artifacts": {
+    "windows": 16303395572,
+    "linux": 16301659856
+  },
+  "primary_artifact_review": [
+    {
+      "platform": "windows",
+      "path": "/tmp/provider-pref-ad81-windows.zip",
+      "zip_bytes": 38420,
+      "zip_sha256": "9118799fb8403f654afc82c454bb2fd5024d59738f11cd4f6e57638cee599424",
+      "receipt_sha256": "d522cbd04a771dea64b7f09a7d8d9847703092894864d5b6b5a2fdf7d4a700f7",
+      "tested_commit": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+      "source_tree": "1f79adde0e14ef1bded677f71c9cec0da812b732",
+      "receipt_source": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+      "status": "PASS",
+      "modules": 21,
+      "passed": 589,
+      "failed": 0,
+      "skipped": 0,
+      "source_hashes": 490,
+      "source_hash_mismatches": [],
+      "source_unchanged": true,
+      "suite_rows_match": true
+    },
+    {
+      "platform": "linux",
+      "path": "/tmp/provider-pref-ad81-linux.zip",
+      "zip_bytes": 38137,
+      "zip_sha256": "f7d096bbd11ab5be9b4dbad568edbae60cbace6be30ee90a171e76fae044e5b6",
+      "receipt_sha256": "6aad276a439f0b6fddb0571f5e12d92d7a595c4c26be0349f4f5fb066c6e1468",
+      "tested_commit": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+      "source_tree": "1f79adde0e14ef1bded677f71c9cec0da812b732",
+      "receipt_source": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+      "status": "PASS",
+      "modules": 21,
+      "passed": 589,
+      "failed": 0,
+      "skipped": 0,
+      "source_hashes": 490,
+      "source_hash_mismatches": [],
+      "source_unchanged": true,
+      "suite_rows_match": true
+    }
+  ],
+  "committed_local_receipt_review": {
+    "head": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+    "recorded_tested_source": "992777e691af264b07ef456bfedae63826f6d185",
+    "current_source_tree": "1f79adde0e14ef1bded677f71c9cec0da812b732",
+    "recorded_maps": 490,
+    "missing": [],
+    "mismatch": [],
+    "log_modules": 21,
+    "log_cases": 589,
+    "receipt_modules": 21,
+    "receipt_cases": 589,
+    "suite_rows_match": true,
+    "log_sha256": "3ce1bbd569678682f016f94d443c8836939a4c163adf5684cf89d7329c0c7d05",
+    "scope": "independent source/primary local receipt audit; recorded local commit is not available in local object store, its entire checked source map was directly compared to published head; no new tests executed"
+  },
+  "accepted_receiver_carry": {
+    "accepted_receiver": "8fe52d6382209c3a750edd42ace96fca48d1f7d3",
+    "accepted_importer": "82d1152057278d415594fc4aa48992e95859f357",
+    "providers_blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+    "importer_methods": "EXACT_SOURCE_AND_AST",
+    "importer_ui_source_sha256": "671864df489d25f5a23b1fc1976d2b9d5591508e01ecbefdfe4fe8f3620d8def",
+    "outer_destruction_ast_sha256": "91ec66dc16b40a7abc7db987b8da888ad5dae10b880f86bd65436fb0cb0513dd",
+    "native_import_inputs": "UNCHANGED",
+    "selected_profile_and_library_checks": "PRESERVED_WITH_ADDITIONAL_TASK_POLICY_CHECK"
+  },
+  "accepted_narrow_source_donor": {
+    "sha": "d6688900ad8e7cee502d1b207a4c169464ed7223",
+    "parent": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+    "scope": "Two explicit mode/account admission handlers retain refusal until successful deliberate admission; four regression cases added in existing full module. No jobs, persistence, native or workflow changes.",
+    "review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3695#issuecomment-7556679071",
+    "primary_validation": {
+      "baseline": {
+        "tests": 4,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0,
+        "junit_sha256": "25b0ff87b918e4420625df7656aadaad346c5201ae5bdfe15716d9c5abc41730"
+      },
+      "fixed": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_sha256": "edaa06b24a07d0330800cc7a8fcc4710ff407ce991177896778cd3adc19c7edf"
+      },
+      "complete_modules": [
+        {
+          "path": "tests/ui/test_translation_provider_preferences.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/ui/test_provider_preference_dispatch_review.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/ui/test_translation_locale.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16
+        }
+      ],
+      "passed": 57,
+      "log_sha256": "b6115a52aae81eae7c0223503db37c09a43e632d02d8f81982ec1d49e91437d1"
+    },
+    "publication": {
+      "sha": "f742842d724c4c80d10e022478184050b5153f38",
+      "tree": "7181c2f1fd89a96852ad743da0696b4017550c30",
+      "remote_diff_matches_reviewed_donor": true,
+      "exact_source_workflow": 48339710867,
+      "workflow_state_at_review": "IN_PROGRESS"
+    }
+  },
+  "remaining_assigned_corrections": [
+    {
+      "scope": "Saved account-B job must bind current task policy before resuming in original library",
+      "owner_comment": 7556473322,
+      "old_failure": "e271 strict 1 FAIL and ad81 jobs() AST identical",
+      "review_test": "055b255e3891530329aace0d9615c8b7688d7a6b",
+      "state": "CORRECTION_RECEIVED_IN_E7A_WITH_REQUIRED_REGRESSION"
+    },
+    {
+      "scope": "Same-path physical-root replacement/restoration must remain passive pending explicit rebind",
+      "owner_comment": 7556350672
+    },
+    {
+      "scope": "Existing Ukrainian capability caption localization regression",
+      "severity": "presentation",
+      "state": "already reported to parent; no new gate"
+    }
+  ],
+  "native_preferences_task_override_restored_choices": "PENDING_EXISTING_COMMON_JOURNEY",
+  "new_test_or_workflow_runs_by_this_review": "NONE",
+  "historical_failures": "e271 missing ReportLab, disallowed-default automatic override, ad81 explicit LOCAL_ONLY refresh, and saved-job policy mismatch retain original FAIL; no relabeling",
+  "accepted_saved_job_source_donor": {
+    "sha": "54a463c1bfe00b9e52847e63626caa70180f0b8d",
+    "parent": "ad81a2a95dba23ef2670dddb977451ffde7a1aeb",
+    "source_review_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3695#issuecomment-7556763083",
+    "source_scope": "ProfileChoice import and jobs() current saved account/mode/token/live-policy binding, plus complete four-case regression module",
+    "primary_baseline_and_tail_review": {
+      "baseline": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "junit_sha256": "30d402c14a76a6de5a02796982146ec4c2cf74f8ef02da0ac8a77bbc093d2cde"
+      },
+      "focused": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "junit_sha256": "92061261bd210bb2a5faadcc9d7819af7fa7673bb150207b4d895651cdfffdf3"
+      },
+      "complete_modules": [
+        {
+          "path": "tests/ui/test_provider_preference_dispatch_review.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/ui/test_translation_provider_preferences.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/ui/test_translation_locale.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/ui/test_translation_structure.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/assistant/test_translation.py",
+          "passed": 50
+        }
+      ],
+      "passed": 112,
+      "log_sha256": "1fa0ed9f30aab56f9684858d4e9d202b8eee938c95ef90493ae6ea1ea64f9440",
+      "review_type": "read existing immutable donor and primary logs; no additional test run"
+    },
+    "primary_complete_new_module_review": {
+      "reviewed_donor": "54a463c1bfe00b9e52847e63626caa70180f0b8d",
+      "log_sha256": "01997436d3fe33a20764f57dc955ab91ad969943517950227f6140fa168cacd5",
+      "strict_modules": [
+        [
+          "tests/ui/test_provider_preference_saved_job_review.py",
+          "4"
+        ]
+      ],
+      "source_hashes": {
+        "carr-library/src/carr_library/ui/translation_dialog.py": "819a904d503be735781b4bc6496000a3130262e346ad835bce13aec0388d44e4",
+        "carr-library/tests/ui/test_provider_preference_saved_job_review.py": "06282c220fa654fa82669f0458c12238af8735d9b389e85d28cc3528be85cb57"
+      }
+    },
+    "combined_cases_in_reviewed_logs": 116,
+    "publication": {
+      "sha": "e7a414bd2ea64ad12db438aca716c97d1578b158",
+      "tree": "c8f990aa9f0eef3419c7d19064ea98f1309551b6",
+      "complete_module_required_in_source_workflow": true
+    },
+    "new_test_execution_by_this_reviewer": false
+  },
+  "physical_root_review_dependencies": [
+    {
+      "comment": 7556769364,
+      "requirement": "Reject ordinary save over restored_inactive preferences; retain all historical scopes until explicit all-scope rebind."
+    },
+    {
+      "comment": 7556796948,
+      "requirement": "Sole native recovery helper must admit inert snapshot return contract and prove LOCAL_ONLY/no choices/exact original bytes instead of obsolete another-library exception."
+    }
+  ],
+  "e7a_composition": {
+    "head": "e7a414bd2ea64ad12db438aca716c97d1578b158",
+    "tree": "c8f990aa9f0eef3419c7d19064ea98f1309551b6",
+    "source_tree": "6c205519dad2bf440c1d1272388f1722d92550ef",
+    "checks": {
+      "f742_select_policy_retained": true,
+      "f742_load_languages_retained": true,
+      "54a_jobs_retained": true,
+      "run_unchanged": true,
+      "new_unchanged": true,
+      "carr-library/src/carr_library/ui/api_connections.py_unchanged_from_ad81": true,
+      "carr-library/src/carr_library/providers.py_unchanged_from_ad81": true,
+      "carr-library/src/carr_library/provider_preferences.py_unchanged_from_ad81": true,
+      "carr-library/src/carr_library/provider_preference_transfer.py_unchanged_from_ad81": true
+    },
+    "all_pass": true
+  },
+  "e7a_local_source_gate": {
+    "published_head": "e7a414bd2ea64ad12db438aca716c97d1578b158",
+    "recorded_local_source": "702b1c021b50de80353ce31270c3d83465925d55",
+    "source_hashes": 490,
+    "source_mismatches": [],
+    "complete_modules": 22,
+    "passed": 597,
+    "failed": 0,
+    "skipped": 0,
+    "source_unchanged": true,
+    "log_sha256": "40434da84822e7b5208f178092991eda013d2eb2f2a2d1667e41d1f8122f6722",
+    "suite_rows_match": true
+  },
+  "e7a_remote_workflow": {
+    "run": 48341774574,
+    "state_at_review": "QUEUED"
+  },
+  "translation_label_followup": {
+    "comment": 7557053532,
+    "requirement": "Add new physical-root captions to the separate Translation dictionary as well as API dictionary; current b712 alone only covers API Settings.",
+    "state": "CLOSED_IN_531_BOTH_MAPS"
+  },
+  "successor_current_source_qualification": {
+    "sha": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "run": 48342875725,
+    "windows_cases": 608,
+    "linux_cases": 608,
+    "modules_each": 22,
+    "source_hashes_each": 490,
+    "source_scope": "DONE",
+    "native_scope": "PENDING",
+    "details": "PR3695_PHYSICAL_ROOT_REVIEW.json"
+  }
+}

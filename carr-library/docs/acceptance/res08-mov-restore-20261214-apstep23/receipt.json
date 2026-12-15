@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "scope": "D08-A finite MOV position-restoration settlement with ordinary persisted historical conversion job; no whole CEU promotion",
+  "base_sha": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_preimage": "1df8f97a49c785133a68bdac2c219592949c7688",
+  "source_postimage": "04692c7ece57cba6281caa70312b8c9643413d8e",
+  "workflow_preimage": "5f762fa9ec5017e896ead28b3cfaa20ea0d60942",
+  "workflow_postimage": "23cd0c0045ffd6ac989d55050493dcda29348d21",
+  "source_composed": "dec335c5dadc95d8e08306cd7b6309c076a2a0aa",
+  "prior_prospective": "0be8e95e2b120044e2818d99a887dd147f4fbacf",
+  "new_donor": {
+    "pr": 4228,
+    "head": "5fb346d390b47d6c9fc2826d3dc2f20e10ddbc35",
+    "run": 49218805351,
+    "status": "QUEUED",
+    "scope": "two exact immediate MOV header checks; independent of final restoration"
+  },
+  "test": {
+    "path": "carr-library/tests/audio/test_res08_mov_restore_settlement.py",
+    "blob": "4df612bc6e4f2631586a93b76d92717c49749cd9",
+    "sha256": "05e229933b0ac44e94095cc0bf4e36891fd981764b0ec658e5fc2361bb0930cb",
+    "cases": 5,
+    "command": "From carr-library: python -B -m pytest -q -s tests/audio/test_res08_mov_restore_settlement.py",
+    "historical_command": "Set RES08_LEGACY_PYTHON to absolute path of separately installed historical wheel Python and RES08_LEGACY_WHEEL to exact original wheel; run same test. Optional legacy producer subprocess invoked -I -B; ordinary CI path needs no historical wheel."
+  },
+  "historical_producer": {
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "run": 49199833949,
+    "artifact": 16715140965,
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578",
+    "package_files": 594,
+    "payload_manifest_sha256": "6ee082a32ea95828c6548ba53965c752600437f9d0c944a60747953d44a8358a",
+    "method": "APSTEP22 actual venv installed exact wheel, local inherited host dependencies; each test starts a new historical -I -B subprocess, generates lawful synthetic WAV/M4A using actual FFmpeg, prepares the two-item job, publishes first WAV, stops, verifies cancelled count1 and exact historical package bytes before and after. Producer then exits; current source service reads saved job from disk, never shares in-memory result.",
+    "first_sha256": "b8cb3f2fc0cf53331978addd65e0295de6f02fe974d6f7fa9fd224a5bff498cc"
+  },
+  "local_runtime": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "method": "APSTEP22 historical unpacked wheel with exact current loaded source projection; no fresh qualification of current installed package. Fixed independent projection 67 current +1 new worker; combined projection 66 current +2 composed media modules. Non-truncated live Git source tree verified.",
+    "loaded_fixed": "edd34745cf5bae0ed961e399b65ccee9e0081bbd",
+    "loaded_composed": "c8653c5b59995779f4e66b1c5633f34b1f1b84ea",
+    "loaded_count": 68
+  },
+  "runs": [
+    {
+      "variant": "current pinned base on historical persisted jobs",
+      "pass": 2,
+      "fail": 3,
+      "skip": 0,
+      "exit": 1,
+      "seconds": 12.35,
+      "log_sha256": "1c1d113acf505c5809e069e0566c3dd18b2dd003ecffae6268a819c6352c732d",
+      "excerpt": "baseline-excerpt.log",
+      "excerpt_sha256": "343eeb77f7da77a7f8c3c4fcc7e4b42579eb593bd2fc3e47087fcb003c63c97b",
+      "failures": [
+        "late-stop invoked PCM recipe after cursor restore",
+        "read-error replaced genuine primary OSError by restoration OSError",
+        "read-stop hid primary ResourceCancelled behind restoration OSError"
+      ]
+    },
+    {
+      "variant": "independent fix on historical persisted jobs",
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 12.4,
+      "log": "fixed.log",
+      "log_sha256": "a186aae14ebea06b59698b7b85e830fa8274c042bf3bddc5aa3c5652e25059fb"
+    },
+    {
+      "variant": "fix + #4228 + prior APSTEP22 six-fix prospective runtime on historical persisted jobs",
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 11.69,
+      "log": "composed.log",
+      "log_sha256": "dd2fdc4ab4899884f33cd5092bd5f751461fb19068d1c34e2c8abcff58245957"
+    },
+    {
+      "variant": "independent fix ordinary source fixture, no legacy environment",
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "seconds": 8.21,
+      "log": "ordinary.log",
+      "log_sha256": "791877a2be4c4aeb7c03b6aa428f82622b2ee14afa762e5788091309aefcc768"
+    }
+  ],
+  "observations": [
+    "Normal M4A route succeeds; cleanup-only error still fails; real read error survives secondary cleanup; late Stop and read Stop retain cancelled status and primary cancellation with secondary diagnostic note where applicable.",
+    "For every fault the previously published WAV and receipt remain unchanged, no unpublished second result, no leftover .work-* stages or leases; fresh application reopens, resumes only item2 (normal completed route resumes none), verifies definition/source/retained bytes and exports both exact output digests.",
+    "New test module selected in existing RES08 Windows/Linux source qualification. Same-function #4228 read-boundary checks remain distinct and compose exactly; no duplication of its existing run or modifications to original PR branch."
+  ],
+  "limits": "No full source checkout, fresh current installed package, Windows/native/manual NVDA, physical audio or whole CEU acceptance. Original five CI and #4228 pending. Historical package 594 files verified byte-identical; its test output is not new current installed PASS. No premature product merge, no final release.",
+  "next_action": "Consume new natural source gate and original pending CI; verify actual current receiver function/test/workflow preimages, retain separate #4228, #4234, #4197, #4242, #4246, #4247 and parser contributions, qualify integrated source/installed candidate. D08-C physical/manual remains separate.",
+  "apstep": "[APSTEP:scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:23]"
+}

@@ -6,13 +6,15 @@ Evidence integrity checks; it cannot turn a caller's verification flag into
 source authorization. It performs no database or network I/O and never opens
 a caller-provided source or destination path.
 """
-from collections import OrderedDict
 from html import escape
 from io import BytesIO
 import unicodedata
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from .evidence_export import Evidence, _encoded, _locator, _records
+from ..citations.anchors import has_visible_label_base
+from .evidence_export import (Evidence, _encoded, _locator, _records,
+                              _reference_fields, _source_groups, _source_label,
+                              _validate_document_title)
 
 
 _TEXT_FIELDS = ('workspace_id', 'topic_id', 'evidence_id', 'edition_id',
@@ -45,11 +47,9 @@ def _prepare(workspace, topic, rows):
     # Exhaust the validator, including its final complete-span check, before
     # either renderer is invoked. A late corrupt row cannot produce a dossier.
     items = tuple(_records(workspace, topic, typed()))
-    groups = OrderedDict()
-    for row in items:
-        groups.setdefault(row.evidence_id, []).append(row)
+    groups = _source_groups(items)
     bibliography, keys, references = [], {}, []
-    for slices in groups.values():
+    for slices in groups:
         first = slices[0]
         # A different immutable description is a different bibliography entry,
         # even when edition/revision IDs happen to match. Never merge by title.
@@ -59,7 +59,7 @@ def _prepare(workspace, topic, rows):
             keys[key] = len(bibliography) + 1
             bibliography.append(first)
         references.append(keys[key])
-    return tuple(tuple(slices) for slices in groups.values()), tuple(bibliography), tuple(references)
+    return groups, tuple(bibliography), tuple(references)
 
 
 def _source_text(value, label, kind):
@@ -75,7 +75,7 @@ def _source_text(value, label, kind):
 def _bibliography_text(row):
     author = _metadata(row.author) if row.author.strip() else 'Author unknown'
     title = _metadata(row.title) if row.title.strip() else 'Title unknown'
-    edition = _metadata(row.edition) if row.edition.strip() else 'unknown'
+    edition = _metadata(row.edition) if has_visible_label_base(row.edition) else 'unknown'
     volume = _metadata(row.volume) if row.volume.strip() else 'unknown'
     return f'{author}. {title}. Edition {edition}; volume {volume}.'
 
@@ -85,24 +85,34 @@ def _blocks(workspace, topic, title, groups, bibliography, references):
     yield 'paragraph', ('Source quotations and research notes from the selected topic. '
                         'Quotations retain their saved source locations; notes remain separate.')
     count = sum(len(slices) for slices in groups)
-    yield 'paragraph', (f'Evidence records: {len(groups)}. Source slices: {count}. '
+    numbers = {evidence: number for number, evidence in enumerate(
+        dict.fromkeys(slices[0].evidence_id for slices in groups), 1)}
+    notes = {slices[0].evidence_id: slices[0].note for slices in groups
+             if slices[0].source_index == 1}
+    yield 'paragraph', (f'Evidence records: {len(numbers)}. Source slices: {count}. '
                         f'Bibliography entries: {len(bibliography)}.')
     yield 'heading1', 'Evidence'
     if not groups:
         yield 'paragraph', 'No saved evidence in this topic.'
-    for number, (slices, reference) in enumerate(zip(groups, references), 1):
-        yield 'heading2', f'Evidence {number}'
+    for slices, reference in zip(groups, references):
+        first = slices[0]
+        number = numbers[first.evidence_id]
+        if first.source_index == 1:
+            yield 'heading2', f'Evidence {number}'
+        if first.source_count > 1:
+            yield 'heading3', _source_label(first.source_index, first.source_count)
         yield 'paragraph', f'Bibliography reference {reference}.'
         for row in slices:
             if len(slices) > 1:
                 yield 'heading3', f'Source slice {row.span_index} of {row.span_count}'
             yield 'paragraph', _metadata(_locator(row))
             yield from _source_text(row.quote, 'Exact quotation', 'quotation')
-        yield 'heading3', 'Research note'
-        if slices[0].note:
-            yield from _source_text(slices[0].note, 'Note text', 'note')
-        else:
-            yield 'paragraph', 'No research note recorded.'
+        if first.source_index == first.source_count:
+            yield 'heading3', 'Research note'
+            if notes[first.evidence_id]:
+                yield from _source_text(notes[first.evidence_id], 'Note text', 'note')
+            else:
+                yield 'paragraph', 'No research note recorded.'
 
     yield 'heading1', 'Bibliography'
     if not bibliography:
@@ -120,15 +130,22 @@ def _blocks(workspace, topic, title, groups, bibliography, references):
     yield 'paragraph', 'Topic identifier: ' + _metadata(topic)
     if not groups:
         yield 'paragraph', 'No source slices to describe.'
-    for number, (slices, reference) in enumerate(zip(groups, references), 1):
+    for slices, reference in zip(groups, references):
         first = slices[0]
-        yield 'heading2', f'Evidence {number}'
-        yield 'provenance', '\n'.join((
+        number = numbers[first.evidence_id]
+        if first.source_index == 1:
+            yield 'heading2', f'Evidence {number}'
+        if first.source_count > 1:
+            yield 'heading3', _source_label(first.source_index, first.source_count)
+        provenance = (
             'Evidence identifier: ' + _metadata(first.evidence_id),
             f'Bibliography reference: {reference}',
             'Edition identifier: ' + _metadata(first.edition_id),
             'Revision identifier: ' + _metadata(first.revision_id),
-            'Source file SHA-256: ' + first.asset_sha256))
+            'Source file SHA-256: ' + first.asset_sha256)
+        provenance += tuple(label + ': ' + _metadata(value)
+                            for label, value in _reference_fields(first.source_references))
+        yield 'provenance', '\n'.join(provenance)
         for row in slices:
             yield 'provenance', '\n'.join((
                 f'Source slice {row.span_index} of {row.span_count}: ' + _metadata(_locator(row)),
@@ -290,8 +307,7 @@ def export_document(workspace_id, topic_id, rows, *, format='docx', title='Resea
     """
     if format not in ('docx', 'html'):
         raise ValueError('unsupported academic document format')
-    if not isinstance(title, str) or not title.strip() or len(title) > 512:
-        raise ValueError('document title must contain 1 to 512 characters')
+    _validate_document_title(title)
     groups, bibliography, references = _prepare(workspace_id, topic_id, rows)
     blocks = tuple(_blocks(workspace_id, topic_id, title, groups, bibliography, references))
     return _docx(blocks) if format == 'docx' else _html(blocks)

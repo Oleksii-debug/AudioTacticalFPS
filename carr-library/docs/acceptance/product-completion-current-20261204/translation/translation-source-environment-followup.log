@@ -1,0 +1,121 @@
+RUN: required suite: tests/reader/test_res02_capture_original.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-final-installed-7096a59715ad/bin/python-qualification
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[1] PASSED [  3%]
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[25] PASSED [  7%]
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[330] PASSED [ 11%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\u0417\u0430\u0301\u043c\u043e\u043a\r\nEnglish.\x0c\x0c\u5b57 \U0001f4da.\r\n] PASSED [ 14%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\ufeff\u041a\u0438\u0457\u0432\r\n\x0c\x0cEnglish.\x0c] PASSED [ 18%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\x0c\x0cA\x0c\x0c] PASSED [ 22%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[same-size-restored-mtime] PASSED [ 25%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[replacement] PASSED [ 29%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[hardlink] PASSED [ 33%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[alternate-suffix] PASSED [ 37%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[missing] PASSED [ 40%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[workspace] PASSED [ 44%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[topic] PASSED [ 48%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[metadata] PASSED [ 51%]
+tests/reader/test_res02_capture_original.py::test_matching_forged_page_and_stored_hash_do_not_override_original PASSED [ 55%]
+tests/reader/test_res02_capture_original.py::test_index_does_not_approve_printed_label PASSED [ 59%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[first-index] PASSED [ 62%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[last-index] PASSED [ 66%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[page] PASSED [ 70%]
+tests/reader/test_res02_capture_original.py::test_cancelled_preflight_starts_no_original_reader PASSED [ 74%]
+tests/reader/test_res02_capture_original.py::test_new_validation_cannot_reuse_previous_calls_index PASSED [ 77%]
+tests/reader/test_res02_capture_original.py::test_final_phase_rechecks_original_after_first_owner_closed PASSED [ 81%]
+tests/reader/test_res02_capture_original.py::test_earlier_ordered_source_is_rechecked_after_later_capture PASSED [ 85%]
+tests/reader/test_res02_capture_original.py::test_ordinary_single_page_reader_does_not_open_capture_owner PASSED [ 88%]
+tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor PASSED [ 92%]
+tests/reader/test_res02_capture_original.py::test_capture_owner_cannot_be_reused_after_its_phase PASSED [ 96%]
+tests/reader/test_res02_capture_original.py::test_final_guard_mutation_is_checked_before_capture_return PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4gxzdkd8/junit.xml --------------
+============================= slowest 5 durations ==============================
+10.60s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[330]
+0.52s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[25]
+0.43s call     tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor
+0.11s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[1]
+0.07s call     tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\x0c\x0cA\x0c\x0c]
+============================= 27 passed in 12.65s ==============================
+PASS: tests/reader/test_res02_capture_original.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.28
+RUN: required suite: tests/security/test_academic_managed_migration.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-final-installed-7096a59715ad/bin/python-qualification
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/security/test_academic_managed_migration.py::test_exact_current_edition_roundtrip_preserves_every_typed_catalog_row_and_original PASSED [  3%]
+tests/security/test_academic_managed_migration.py::test_frozen_populated_v5_rows_survive_the_current_column_and_inverse PASSED [  6%]
+tests/security/test_academic_managed_migration.py::test_new_edition_bytes_are_never_dropped_by_an_automatic_inverse PASSED [  9%]
+tests/security/test_academic_managed_migration.py::test_the_historical_descriptor_v6_is_not_the_current_academic_transition PASSED [ 12%]
+tests/security/test_academic_managed_migration.py::test_preserved_snapshot_and_passive_restore_keep_v5_until_explicit_normal_open PASSED [ 15%]
+tests/security/test_academic_managed_migration.py::test_missing_selector_refuses_v5_using_only_the_existing_read_only_reader PASSED [ 18%]
+tests/security/test_academic_managed_migration.py::test_only_explicit_integer_five_admits_the_preserved_source_route[False] PASSED [ 21%]
+tests/security/test_academic_managed_migration.py::test_only_explicit_integer_five_admits_the_preserved_source_route[True] PASSED [ 25%]
+tests/security/test_academic_managed_migration.py::test_only_explicit_integer_five_admits_the_preserved_source_route[0] PASSED [ 28%]
+tests/security/test_academic_managed_migration.py::test_only_explicit_integer_five_admits_the_preserved_source_route[4] PASSED [ 31%]
+tests/security/test_academic_managed_migration.py::test_only_explicit_integer_five_admits_the_preserved_source_route[6] PASSED [ 34%]
+tests/security/test_academic_managed_migration.py::test_only_explicit_integer_five_admits_the_preserved_source_route[5] PASSED [ 37%]
+tests/security/test_academic_managed_migration.py::test_preserved_source_backup_does_not_chain_upgrade_an_older_catalog[3] PASSED [ 40%]
+tests/security/test_academic_managed_migration.py::test_preserved_source_backup_does_not_chain_upgrade_an_older_catalog[4] PASSED [ 43%]
+tests/security/test_academic_managed_migration.py::test_equal_byte_foreign_native_identity_cannot_rebind_the_prepared_plan[catalog] PASSED [ 46%]
+tests/security/test_academic_managed_migration.py::test_equal_byte_foreign_native_identity_cannot_rebind_the_prepared_plan[originals] PASSED [ 50%]
+tests/security/test_academic_managed_migration.py::test_a_post_migration_user_edit_is_not_overwritten_or_inverted PASSED [ 53%]
+tests/security/test_academic_managed_migration.py::test_cancellation_retains_the_exact_observed_side_for_owned_recovery[before] PASSED [ 56%]
+tests/security/test_academic_managed_migration.py::test_cancellation_retains_the_exact_observed_side_for_owned_recovery[after] PASSED [ 59%]
+tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[name-arbitrary-sql; DROP TABLE workspace_meta] PASSED [ 62%]
+tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[from_schema-True] PASSED [ 65%]
+tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[to_schema-6] PASSED [ 68%]
+tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[from_fingerprint-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 71%]
+tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[to_fingerprint-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 75%]
+tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[catalog-value5] PASSED [ 78%]
+tests/security/test_academic_managed_migration.py::test_unexpected_observed_schema_is_refused_without_initialization[0] PASSED [ 81%]
+tests/security/test_academic_managed_migration.py::test_unexpected_observed_schema_is_refused_without_initialization[7] PASSED [ 84%]
+tests/security/test_academic_managed_migration.py::test_schema_change_before_exact_storage_admission_cannot_initialize_empty_database PASSED [ 87%]
+tests/security/test_academic_managed_migration.py::test_named_replacement_after_observer_close_cannot_enter_storage PASSED [ 90%]
+tests/security/test_academic_managed_migration.py::test_observed_connection_is_closed_before_exact_current_storage_owner PASSED [ 93%]
+tests/security/test_academic_managed_migration.py::test_catalog_cancellation_preserves_source_and_complete_backup PASSED [ 96%]
+tests/security/test_academic_managed_migration.py::test_real_hot_journal_recovers_v5_without_initialization_or_upgrade PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5itd_pu7/junit.xml --------------
+============================= slowest 5 durations ==============================
+10.31s call     tests/security/test_academic_managed_migration.py::test_real_hot_journal_recovers_v5_without_initialization_or_upgrade
+0.34s call     tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[name-arbitrary-sql; DROP TABLE workspace_meta]
+0.25s call     tests/security/test_academic_managed_migration.py::test_missing_selector_refuses_v5_using_only_the_existing_read_only_reader
+0.23s call     tests/security/test_academic_managed_migration.py::test_exact_current_edition_roundtrip_preserves_every_typed_catalog_row_and_original
+0.19s call     tests/security/test_academic_managed_migration.py::test_journal_fields_cannot_supply_another_transition[from_fingerprint-0000000000000000000000000000000000000000000000000000000000000000]
+============================= 32 passed in 15.34s ==============================
+PASS: tests/security/test_academic_managed_migration.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.83
+RUN: required suite: tests/e2e/test_managed_ocr_import.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-final-installed-7096a59715ad/bin/python-qualification
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-final-product-7096a59715ad/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/e2e/test_managed_ocr_import.py::test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes PASSED [ 14%]
+tests/e2e/test_managed_ocr_import.py::test_tampered_managed_model_blocks_reviewed_resume_without_publication PASSED [ 28%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore PASSED [ 42%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0] PASSED [ 57%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90] PASSED [ 71%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180] PASSED [ 85%]
+tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mw9iggo7/junit.xml --------------
+============================= slowest 5 durations ==============================
+7.52s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[270]
+7.17s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[90]
+6.27s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[0]
+5.81s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_orientation_is_separate_from_source_evidence[180]
+5.30s call     tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore
+============================== 7 passed in 40.04s ==============================
+PASS: tests/e2e/test_managed_ocr_import.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=40.59
+Required suites complete: 3; passed=3; failed=0

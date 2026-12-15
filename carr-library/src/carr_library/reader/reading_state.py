@@ -254,10 +254,13 @@ class ReadingState:
             raise ValueError('Reading-state file could not be opened safely.') from exc
         try:
             stream = os.fdopen(descriptor, 'rb')
-        except BaseException:
-            os.close(descriptor)
+        except BaseException as primary:
+            try:
+                os.close(descriptor)
+            except Exception as cleanup:
+                primary.add_note('Reading-state descriptor cleanup failure: ' + type(cleanup).__name__)
             raise
-        with stream:
+        try:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
                     or getattr(opened, 'st_file_attributes', 0) & 0x400
@@ -268,6 +271,14 @@ class ReadingState:
             if (stream_change_time(stream) != native_before
                     or _file_identity(os.fstat(stream.fileno())) != _file_identity(before)):
                 raise ValueError('Reading-state file changed while reading.')
+        except BaseException as primary:
+            try:
+                stream.close()
+            except Exception as cleanup:
+                primary.add_note('Reading-state stream cleanup failure: ' + type(cleanup).__name__)
+            raise
+        else:
+            stream.close()
         if len(raw) != before.st_size or _file_identity(self.path.lstat()) != _file_identity(before):
             raise ValueError('Reading-state file changed while reading.')
         return raw, _file_identity(before)
@@ -299,7 +310,16 @@ class ReadingState:
 
     def _read(self, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
-        raw, identity = self._snapshot()
+        try:
+            raw, identity = self._snapshot()
+        except Exception as read_error:
+            # Stop may arrive while the bounded sidecar snapshot is in progress.
+            # Report cancellation without discarding the underlying read failure.
+            if cancelled():
+                raise InterruptedError(
+                    'Reading-state operation cancelled; nothing was saved.'
+                ) from read_error
+            raise
         _check_cancelled(cancelled)
         if raw is None:
             return {}, {}, None
@@ -311,12 +331,21 @@ class ReadingState:
         raw = _encode(positions, bookmarks).encode('utf-8')
         temporary = None
         try:
-            with NamedTemporaryFile(mode='wb', prefix='.reading-state-', suffix='.tmp',
-                                    dir=self.root, delete=False) as output:
+            output = NamedTemporaryFile(mode='wb', prefix='.reading-state-', suffix='.tmp',
+                                        dir=self.root, delete=False)
+            try:
                 temporary = Path(output.name)
                 output.write(raw)
                 output.flush()
                 os.fsync(output.fileno())
+            except BaseException as primary:
+                try:
+                    output.close()
+                except Exception as cleanup:
+                    primary.add_note(f'Reading-state stage close also failed ({type(cleanup).__name__}).')
+                raise
+            else:
+                output.close()
             # Run the final caller callback before checking destination identity.
             # A callback may yield to external work; do not overwrite a change
             # made while it ran. The cooperative lock is not a storage CAS.
@@ -330,9 +359,13 @@ class ReadingState:
                 raise ValueError('Reading state changed before saving. Try the action again.')
             os.replace(temporary, self.path)
             temporary = None
-        finally:
+        except BaseException as primary:
             if temporary is not None:
-                temporary.unlink(missing_ok=True)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except Exception as cleanup:
+                    primary.add_note(f'Reading-state stage removal also failed ({type(cleanup).__name__}).')
+            raise
 
     @staticmethod
     def _scope(workspace, edition):

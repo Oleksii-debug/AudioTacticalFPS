@@ -25,6 +25,8 @@ _UK = {
     "Edition: {edition}; volume: {volume}": "Видання: {edition}; том: {volume}",
     "Topic: {topic}": "Тема: {topic}",
     "Tags: {tags}": "Мітки: {tags}",
+    "Primary source {number} of {total}": "Основне джерело {number} із {total}",
+    "Referenced source {number} of {total}": "Пов’язане джерело {number} із {total}",
     "Source part {number}. Citation:": "Частина джерела {number}. Посилання:",
     "Exact quotation:": "Точна цитата:",
     "Research note, separate from the source:": "Дослідницька нотатка, окремо від джерела:",
@@ -50,6 +52,7 @@ _UK = {
     "C&lose": "Закрити (&L)",
     "{number}. {title}; {author}; edition {edition}; volume {volume}; {count} saved evidence items": "{number}. {title}; {author}; видання {edition}; том {volume}; збережених матеріалів: {count}",
     "{sources} source versions; {count} saved evidence items.": "Версій джерел: {sources}; збережених матеріалів: {count}.",
+    "{sources} source versions; 1 saved evidence item.": "Версій джерел: {sources}; збережених матеріалів: 1.",
     "No saved evidence matches these options.": "Немає збережених матеріалів за цими параметрами.",
     "{number}. {topic}; {locations}; tags: {tags}": "{number}. {topic}; {locations}; мітки: {tags}",
     "Choose a source and a saved evidence item.": "Виберіть джерело та збережений матеріал.",
@@ -114,7 +117,22 @@ def evidence_text(source, evidence, *, topic_path=None, tr=_EN):
                 volume=source.volume or tr('unknown')),
              tr('Topic: {topic}', topic=topic_path or evidence.topic_name),
              tr('Tags: {tags}', tags='; '.join(evidence.tags) or tr('(none)'))]
-    for number, (quote, citation) in enumerate(zip(evidence.quotes, evidence.citations), 1):
+    # Related spans can come from different places in one edition. Announce
+    # the boundary before reading the first slice of each independent span.
+    boundaries = {}
+    offset = 0
+    for span in getattr(evidence, 'source_spans', ()):
+        if span.count > 1:
+            boundaries[offset] = span
+        offset += len(span.anchors)
+    number = 0
+    for offset, (quote, citation) in enumerate(zip(evidence.quotes, evidence.citations)):
+        if offset in boundaries:
+            span = boundaries[offset]
+            label = 'Primary source {number} of {total}' if span.index == 1 else 'Referenced source {number} of {total}'
+            parts.append(tr(label, number=span.index, total=span.count))
+            number = 0
+        number += 1
         parts.extend((tr('Source part {number}. Citation:', number=number), citation,
                       tr('Exact quotation:'), quote))
     parts.extend((tr('Research note, separate from the source:'), evidence.note or tr('(No saved note)'),
@@ -219,8 +237,10 @@ def make_matrix_dialog(parent, matrix, *, include_descendants=True, tag_filter=N
                 self.sources.Append(tr('{number}. {title}; {author}; edition {edition}; volume {volume}; {count} saved evidence items',
                     number=number, title=source.title or tr('Unknown title'), author=source.author or tr('Unknown author'),
                     edition=source.edition or tr('unknown'), volume=source.volume or tr('unknown'), count=len(rows)))
-            count = sum(len(rows) for source, rows in self.source_rows)
+            count = len({(row.topic_id, row.evidence_id) for _, rows in self.source_rows for row in rows})
             self.summary.ChangeValue(tr('Choose a valid theme or tag first.') if tag is _INVALID_TAG else
+                                     tr('{sources} source versions; 1 saved evidence item.', sources=len(self.source_rows))
+                                     if count == 1 else
                                      tr('{sources} source versions; {count} saved evidence items.', sources=len(self.source_rows), count=count)
                                      if count else tr('No saved evidence matches these options.'))
             self.themes.ChangeValue(theme_summary(self.source_rows, tr=tr))

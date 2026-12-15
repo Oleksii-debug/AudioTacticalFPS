@@ -1,0 +1,105 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-director-native-retirement-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 74 items
+
+tests/ui/test_nvda_owned_research.py::OwnedOptionsTests::test_complete_owned_request_requires_source_and_genuine_espeak PASSED [  1%]
+tests/ui/test_nvda_owned_research.py::OwnedOptionsTests::test_legacy_installed_and_source_modes_remain_explicit PASSED [  2%]
+tests/ui/test_nvda_owned_research.py::OwnedOptionsTests::test_partial_or_text_only_owned_request_cannot_fall_back_to_legacy 
+tests/ui/test_nvda_owned_research.py::OwnedOptionsTests::test_partial_or_text_only_owned_request_cannot_fall_back_to_legacy PASSED [  4%]
+tests/ui/test_nvda_owned_research.py::ResearchProfileTests::test_fresh_profile_disables_modal_prompts_without_overwriting_existing_profile PASSED [  5%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_absent_window_does_not_authorize_any_native_message PASSED [  6%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated PASSED [  8%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_nonzero_graceful_exit_is_not_passed_or_sent_another_quit PASSED [  9%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_premature_exit_never_counts_as_controlled_shutdown 
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_premature_exit_never_counts_as_controlled_shutdown PASSED [ 10%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_rejected_quit_is_failure_even_when_owned_fallback_stops_process PASSED [ 12%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_shutdown_timeout_remains_failure_after_owned_fallback PASSED [ 13%]
+tests/ui/test_nvda_owned_research.py::OwnedShutdownTests::test_verified_window_receives_quit_and_normal_exit_is_recorded PASSED [ 14%]
+tests/ui/test_nvda_owned_research.py::DirectorLiveShutdownTests::test_dispatcher_must_still_be_alive_after_normal_process_exit PASSED [ 16%]
+tests/ui/test_nvda_owned_research.py::DirectorLiveShutdownTests::test_foreign_window_worker_failure_is_never_promoted_to_retirement PASSED [ 17%]
+tests/ui/test_nvda_owned_research.py::DirectorLiveShutdownTests::test_nonzero_process_exit_remains_failure_through_the_worker PASSED [ 18%]
+tests/ui/test_nvda_owned_research.py::DirectorLiveShutdownTests::test_owned_exit_can_wait_for_gui_dispatch_without_blocking_its_thread PASSED [ 20%]
+tests/ui/test_nvda_owned_research.py::DirectorLiveShutdownTests::test_stopped_dispatcher_refuses_before_native_quit_or_worker_submission PASSED [ 21%]
+tests/ui/test_nvda_owned_research.py::ProductLocationsTests::test_fresh_locations_restore_existing_and_absent_environment_on_failure PASSED [ 22%]
+tests/ui/test_nvda_owned_research.py::ResearchModuleOriginsTests::test_research_scope_cannot_omit_bootstrap_identity PASSED [ 24%]
+tests/ui/test_nvda_owned_research.py::ResearchModuleOriginsTests::test_research_scope_requires_its_real_modules_without_forcing_reader_imports PASSED [ 25%]
+tests/ui/test_nvda_owned_research.py::NativeFailureRegressionTests::test_both_fresh_profiles_explicitly_choose_the_pinned_language_voice 
+tests/ui/test_nvda_owned_research.py::NativeFailureRegressionTests::test_both_fresh_profiles_explicitly_choose_the_pinned_language_voice PASSED [ 27%]
+tests/ui/test_nvda_owned_research.py::NativeFailureRegressionTests::test_director_failure_dispatches_only_one_deferred_unwind PASSED [ 28%]
+tests/ui/test_nvda_owned_research.py::NativeFailureRegressionTests::test_failure_inside_modal_schedules_the_outer_loop_and_preserves_reason PASSED [ 29%]
+tests/ui/test_nvda_owned_research.py::NativeFailureRegressionTests::test_primary_reason_survives_all_cleanup_errors_and_repeated_watchdog PASSED [ 31%]
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_continuation_observation_consumes_the_same_native_search_deadline PASSED [ 32%]
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_empty_window_uses_native_next_mnemonic_and_one_shared_deadline PASSED [ 33%]
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_exhausted_empty_search_is_failure_not_an_unbounded_retry PASSED [ 35%]
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_expired_continuation_observation_cannot_send_the_next_key PASSED [ 36%]
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_expired_total_deadline_never_accepts_late_results_or_sends_another_key PASSED [ 37%]
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_first_page_result_keeps_exact_single_result_and_focus_requirement 
+tests/ui/test_nvda_owned_research.py::NativeSearchPageTests::test_first_page_result_keeps_exact_single_result_and_focus_requirement PASSED [ 39%]
+tests/ui/test_nvda_owned_research.py::NativeContinuationFocusTests::test_continuation_focus_uses_only_bounded_native_reverse_tabs 
+tests/ui/test_nvda_owned_research.py::NativeContinuationFocusTests::test_continuation_focus_uses_only_bounded_native_reverse_tabs PASSED [ 40%]
+tests/ui/test_nvda_owned_research.py::NativeContinuationFocusTests::test_focus_navigation_cannot_outlive_the_shared_search_deadline PASSED [ 41%]
+tests/ui/test_nvda_owned_research.py::NativeContinuationFocusTests::test_hidden_or_disabled_continuation_refuses_native_input 
+tests/ui/test_nvda_owned_research.py::NativeContinuationFocusTests::test_hidden_or_disabled_continuation_refuses_native_input PASSED [ 43%]
+tests/ui/test_nvda_owned_research.py::NativeContinuationFocusTests::test_missing_native_focus_fails_after_the_existing_key_bound PASSED [ 44%]
+tests/ui/test_nvda_owned_research.py::VoiceObservationTests::test_passive_observers_read_voice_identity_from_actual_driver PASSED [ 45%]
+tests/ui/test_nvda_owned_research.py::VoiceObservationTests::test_reader_fresh_profile_uses_the_actual_uk_interface_voice PASSED [ 47%]
+tests/ui/test_nvda_owned_research.py::VoiceObservationTests::test_research_startup_rejects_missing_or_wrong_actual_voice_before_returning 
+tests/ui/test_nvda_owned_research.py::VoiceObservationTests::test_research_startup_rejects_missing_or_wrong_actual_voice_before_returning PASSED [ 48%]
+tests/ui/test_nvda_owned_research.py::AudioDiagnosticHookTests::test_absent_endpoint_or_dead_process_never_selects_default_or_calls_observer PASSED [ 50%]
+tests/ui/test_nvda_owned_research.py::AudioDiagnosticHookTests::test_diagnostic_error_is_data_while_interrupts_remain_interrupts PASSED [ 51%]
+tests/ui/test_nvda_owned_research.py::AudioDiagnosticHookTests::test_only_exact_live_owned_pid_and_endpoint_are_passed_to_passive_observer PASSED [ 52%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_abort_releases_pending_keys_once_and_prohibits_further_input PASSED [ 54%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_changed_source_mid_chord_releases_only_this_reader_keys PASSED [ 55%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_generator_keeps_read_command_and_actual_synth_check_in_one_12_second_wait PASSED [ 56%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_generator_primary_exception_survives_owned_release_failure PASSED [ 58%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_keydown_false_or_exception_releases_all_attempted_edges 
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_keydown_false_or_exception_releases_all_attempted_edges PASSED [ 59%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_long_unchanged_source_uses_real_ctrl_home_then_nvda_down_with_separate_turns PASSED [ 60%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_missing_exact_quotation_cannot_start_reading PASSED [ 62%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_native_caret_must_reach_start_before_nvda_receives_read_command PASSED [ 63%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_primary_input_exception_survives_failed_cleanup_of_owned_keys PASSED [ 64%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_release_failure_keeps_releasing_other_owned_modifiers PASSED [ 66%]
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_wrong_focus_owner_mutability_handle_or_changed_bytes_stop_before_input 
+tests/ui/test_nvda_owned_research.py::NativeReadAllTests::test_wrong_focus_owner_mutability_handle_or_changed_bytes_stop_before_input PASSED [ 67%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_32_native_lines_are_a_hard_input_bound PASSED [ 68%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_ambiguous_or_midline_quotation_cannot_start_native_input 
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_ambiguous_or_midline_quotation_cannot_start_native_input PASSED [ 70%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_exact_32_line_boundary_can_reach_original_quote PASSED [ 71%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_exact_native_prefix_reaches_quotation_before_real_read_all PASSED [ 72%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_inconsistent_native_prefix_never_becomes_a_caret_position PASSED [ 74%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_mutation_after_cursor_move_preserves_failure_and_releases_owned_key PASSED [ 75%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_native_caret_overshoot_cannot_qualify_another_line PASSED [ 77%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_native_crlf_utf16_and_wrapped_lines_preserve_exact_source PASSED [ 78%]
+tests/ui/test_nvda_owned_research.py::NativeExcerptNavigationTests::test_stalled_native_down_fails_before_read_all PASSED [ 79%]
+tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_clipboard_comparison_does_not_normalize_line_endings PASSED [ 81%]
+tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_native_short_sentence_is_independent_of_default_fixture_match PASSED [ 82%]
+tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_unavailable_or_failed_clipboard_read_cannot_accept_stale_text PASSED [ 83%]
+tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_word_only_changed_case_or_extra_text_cannot_replace_the_quote 
+tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_word_only_changed_case_or_extra_text_cannot_replace_the_quote PASSED [ 85%]
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_exact_localized_success_and_existing_flush_suffix_are_accepted 
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_exact_localized_success_and_existing_flush_suffix_are_accepted PASSED [ 86%]
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_failed_or_missing_status_never_qualifies_matching_clipboard_text PASSED [ 87%]
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_idle_restored_focus_cannot_precede_actual_copy_status PASSED [ 89%]
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_prior_success_cannot_make_stale_clipboard_a_fresh_publication PASSED [ 90%]
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_unknown_copy_locale_is_refused PASSED [ 91%]
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_wrong_library_locale_or_unapproved_suffix_never_qualifies 
+tests/ui/test_nvda_owned_research.py::FreshCopyPublicationTests::test_wrong_library_locale_or_unapproved_suffix_never_qualifies PASSED [ 93%]
+tests/ui/test_nvda_owned_research.py::NativeSearchContinuationTests::test_empty_page_requires_real_next_key_and_original_result_focus_with_one_deadline PASSED [ 94%]
+tests/ui/test_nvda_owned_research.py::NativeSearchContinuationTests::test_expired_initial_deadline_never_sends_continuation_or_grants_new_budget PASSED [ 95%]
+tests/ui/test_nvda_owned_research.py::NativeSearchContinuationTests::test_failed_native_continuation_key_cannot_receive_success_receipt PASSED [ 97%]
+tests/ui/test_nvda_owned_research.py::NativeSearchContinuationTests::test_small_original_journey_keeps_result_assertion_without_next_key PASSED [ 98%]
+tests/ui/test_nvda_owned_research.py::NativeSearchContinuationTests::test_target_created_first_can_follow_an_empty_restored_source_page PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-07kt07xz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.98s call     tests/ui/test_nvda_owned_research.py::NativeSearchContinuationTests::test_target_created_first_can_follow_an_empty_restored_source_page
+0.09s call     tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_word_only_changed_case_or_extra_text_cannot_replace_the_quote
+0.05s call     tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_clipboard_comparison_does_not_normalize_line_endings
+0.05s call     tests/ui/test_nvda_owned_research.py::NativeClipboardExpectationTests::test_unavailable_or_failed_clipboard_read_cannot_accept_stale_text
+0.04s call     tests/ui/test_nvda_owned_research.py::DirectorLiveShutdownTests::test_dispatcher_must_still_be_alive_after_normal_process_exit
+==================== 74 passed, 48 subtests passed in 1.81s ====================
+PASS: tests/ui/test_nvda_owned_research.py: junit_passed=74, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.20
+Required suites complete: 2; passed=2; failed=0

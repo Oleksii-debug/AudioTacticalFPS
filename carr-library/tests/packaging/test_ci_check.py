@@ -92,7 +92,7 @@ def test_unselected_skip(): pass
     def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
         result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
         self.assertNotIn('PASS: test_sample.py::test_missing:', result.stdout)
         self.assertIn('ERROR: not found:', result.stderr)
         self.assertIn('test_sample.py::test_missing', result.stderr)
@@ -315,11 +315,28 @@ def test_offline():
         self.assertEqual(result.returncode, 1)
         self.assertIn('failed=1', result.stdout)
 
+    def test_abrupt_exit_keeps_return_code_when_junit_was_not_created(self):
+        result = self.run_fixture('import os\ndef test_exit(): os._exit(23)\n',
+                                  'test_sample.py')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FileNotFoundError', result.stdout)
+        self.assertIn('pytest_exit=23', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
+
+    def test_exit_zero_without_junit_is_failed_with_its_actual_return_code(self):
+        result = self.run_fixture('import os\ndef test_exit(): os._exit(0)\n',
+                                  'test_sample.py')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FileNotFoundError', result.stdout)
+        self.assertIn('pytest_exit=0', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
+
     def test_empty_not_green(self):
         result = self.run_fixture('# no tests\n', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertIn('ValueError: Missing or inconsistent JUnit cases', result.stdout)
         self.assertNotIn('PASS: test_sample.py:', result.stdout)
+        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
 
     def test_skipped_not_green(self):
         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'test_sample.py')
@@ -836,6 +853,80 @@ def test_local_only():
             self.assertEqual(len(processes), 1)
             self.assertTrue(processes[0]._carr_family_quiescent)
 
+
+
+    def test_owned_runner_preserves_failure_when_family_settlement_raises(self):
+        spec = importlib.util.spec_from_file_location('family_settlement_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        actual = runner._process_owner()
+        for primary_type in (None, ValueError, KeyboardInterrupt, SystemExit):
+            for cleanup_type in (None, OSError, KeyboardInterrupt, SystemExit):
+                with self.subTest(primary=primary_type, cleanup=cleanup_type):
+                    primary = primary_type('initial failure') if primary_type else None
+                    cleanup = cleanup_type('cleanup signal') if cleanup_type else None
+                    children, streams, relays, stopped = [], [], [], []
+
+                    def start(command, **options):
+                        streams.extend((options['stdout'], options['stderr']))
+                        process = actual.start_owned_process(command, **options)
+                        children.append(process)
+
+                        def wait(*, timeout):
+                            if primary is not None:
+                                raise primary
+                            return process.wait(timeout=timeout)
+
+                        return types.SimpleNamespace(real=process, wait=wait)
+
+                    def stop(wrapper):
+                        self.assertTrue(all(not stream.closed for stream in streams))
+                        actual.stop_owned_process(wrapper.real)
+                        self.assertTrue(wrapper.real._carr_family_quiescent)
+                        stopped.append(wrapper.real)
+                        if cleanup is not None:
+                            raise cleanup
+
+                    def relay(stream, descriptor):
+                        self.assertEqual(len(stopped), 1)
+                        self.assertFalse(stream.closed)
+                        relays.append(descriptor)
+
+                    owner = types.SimpleNamespace(start_owned_process=start,
+                                                  stop_owned_process=stop)
+                    expected = primary or cleanup
+                    note = None
+                    if primary is not None and cleanup is not None:
+                        if isinstance(primary, Exception) and not isinstance(cleanup, Exception):
+                            expected = cleanup
+                            note = 'Required test process failed before cleanup: ' + type(primary).__name__
+                        else:
+                            note = 'Required test family cleanup also failed: ' + type(cleanup).__name__
+                    command = [sys.executable, '-I', '-B', '-c',
+                               'pass' if primary is None else 'import time; time.sleep(30)']
+                    try:
+                        with (mock.patch.object(runner, '_process_owner', return_value=owner),
+                              mock.patch.object(runner, '_relay_process_log', side_effect=relay)):
+                            try:
+                                result = runner._run_test_process(command, env=dict(os.environ), timeout=10)
+                            except BaseException as caught:
+                                self.assertIs(caught, expected)
+                                if note:
+                                    self.assertIn(note, getattr(caught, '__notes__', ()))
+                            else:
+                                self.assertIsNone(expected)
+                                self.assertEqual(result, 0)
+                        self.assertEqual(len(stopped), 1)
+                        self.assertEqual(len(children), 1)
+                        self.assertTrue(children[0]._carr_family_quiescent)
+                        self.assertIsNotNone(children[0].poll())
+                        self.assertTrue(all(stream.closed for stream in streams))
+                        self.assertEqual(relays, [] if cleanup is not None or (
+                            primary is not None and not isinstance(primary, Exception)) else [1, 2])
+                    finally:
+                        for process in children:
+                            if not getattr(process, '_carr_family_quiescent', False):
+                                actual.stop_owned_process(process)
 
 
     def _actual_pipe_parent(self, mode):

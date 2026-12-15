@@ -1,0 +1,382 @@
+RUN: required suite: tests/ui/test_studio_voice_discovery_editing.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_studio_voice_discovery_editing.py::test_slow_discovery_keeps_editing_and_real_save_available FAILED [  8%]
+tests/ui/test_studio_voice_discovery_editing.py::test_save_all_commits_current_draft_while_discovery_stays_pending FAILED [ 16%]
+tests/ui/test_studio_voice_discovery_editing.py::test_autosave_preserves_edit_without_finishing_inventory FAILED [ 25%]
+tests/ui/test_studio_voice_discovery_editing.py::test_discovery_does_not_admit_a_second_worker_or_project_replacement PASSED [ 33%]
+tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_inventory_cannot_replace_the_current_voice_list FAILED [ 41%]
+tests/ui/test_studio_voice_discovery_editing.py::test_late_inventory_cannot_replace_another_controllers_choices FAILED [ 50%]
+tests/ui/test_studio_voice_discovery_editing.py::test_close_waits_for_discovery_cleanup_then_honors_unsaved_decision PASSED [ 58%]
+tests/ui/test_studio_voice_discovery_editing.py::test_mutating_operation_cannot_borrow_previous_discovery_edit_permission PASSED [ 66%]
+tests/ui/test_studio_voice_discovery_editing.py::test_initial_discovery_keeps_unsaved_explicit_voice_selection FAILED [ 75%]
+tests/ui/test_studio_voice_discovery_editing.py::test_explicit_reload_does_not_take_focus_after_intervening_edit FAILED [ 83%]
+tests/ui/test_studio_voice_discovery_editing.py::test_cancel_after_worker_return_before_ui_acceptance_preserves_choices FAILED [ 91%]
+tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_reloaded_registry_never_replaces_previous_registry FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_slow_discovery_keeps_editing_and_real_save_available ___________
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f89965448c0>, entered=<threading.Event at ...7f8996544860: unset>, posted=[], messages=[('Discovering installed local voices', {})], errors=[], cancelled_checks=[])
+
+    def test_slow_discovery_keeps_editing_and_real_save_available(studio):
+        view = studio.view
+        begin(studio)
+>       assert all(control.enabled for control in view._draft_controls)
+E       assert False
+E        +  where False = all(<generator object test_slow_discovery_keeps_editing_and_real_save_available.<locals>.<genexpr> at 0x7f89963fc1c0>)
+
+tests/ui/test_studio_voice_discovery_editing.py:125: AssertionError
+______ test_save_all_commits_current_draft_while_discovery_stays_pending _______
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f8996544560>, entered=<threading.Event at ...7f8996545640: unset>, posted=[], messages=[('Discovering installed local voices', {})], errors=[], cancelled_checks=[])
+
+    def test_save_all_commits_current_draft_while_discovery_stays_pending(studio):
+        view = studio.view
+        begin(studio)
+        edit(view, 'Save All during voice discovery')
+        summaries = []
+        assert view._save_coordinator.save_all(summaries.append)
+>       assert len(summaries) == 1 and summaries[0].complete
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len([SaveSummary(saved=(), remaining=(('Audio Studio \u2014 Pending discovery', 'An Audio Studio operation is running; the draft remains open.'),), cancelled=False)])
+E        +  and   False = SaveSummary(saved=(), remaining=(('Audio Studio \u2014 Pending discovery', 'An Audio Studio operation is running; the draft remains open.'),), cancelled=False).complete
+
+tests/ui/test_studio_voice_discovery_editing.py:149: AssertionError
+___________ test_autosave_preserves_edit_without_finishing_inventory ___________
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f89965268a0>, entered=<threading.Event at ...7f8996524b90: unset>, posted=[], messages=[('Discovering installed local voices', {})], errors=[], cancelled_checks=[])
+
+    def test_autosave_preserves_edit_without_finishing_inventory(studio):
+        view = studio.view
+        begin(studio)
+        edit(view, 'Autosaved while local voices are pending')
+        view.autosave()
+>       assert view.controller.project_path is not None
+E       assert None is not None
+E        +  where None = <carr_library.ui.audio_studio.StudioController object at 0x7f8996526240>.project_path
+E        +    where <carr_library.ui.audio_studio.StudioController object at 0x7f8996526240> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f89965268a0>.controller
+
+tests/ui/test_studio_voice_discovery_editing.py:162: AssertionError
+________ test_cancelled_inventory_cannot_replace_the_current_voice_list ________
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f89964300b0>, entered=<threading.Event at ...s loaded. Choose a voice for this project.\nfixture: available', {'focus': True})], errors=[], cancelled_checks=[True])
+
+    def test_cancelled_inventory_cannot_replace_the_current_voice_list(studio):
+        view = studio.view
+        existing = [{'id': 'fixture:previous', 'name': 'Previous', 'languages': ['en']}]
+        view.voice_rows = list(existing)
+        begin(studio)
+        view.cancel()
+        complete(studio)
+        assert studio.cancelled_checks == [True]
+>       assert view.voice_rows == existing
+E       AssertionError: assert [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''}] == [{'id': 'fixture:previous', 'name': 'Previous', 'languages': ['en']}]
+E         
+E         At index 0 diff: {'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''} != {'id': 'fixture:previous', 'name': 'Previous', 'languages': ['en']}
+E         
+E         Full diff:
+E           [
+E               {
+E         +         'available': True,
+E         +         'controls': (
+E         +             'rate',
+E         +             'volume',
+E         +         ),
+E         +         'engine': 'fixture',
+E         -         'id': 'fixture:previous',
+E         ?                        ^^ -----
+E         +         'id': 'fixture:voice',
+E         ?                        ^^^^
+E         -         'languages': [
+E         ?                      ^
+E         +         'languages': (
+E         ?                      ^
+E                       'en',
+E         -         ],
+E         ?         ^
+E         +         ),
+E         ?         ^
+E         -         'name': 'Previous',
+E         +         'license': 'Installed separately; voice-specific terms apply',
+E         +         'name': 'Local fixture',
+E         +         'reason': '',
+E         +         'revision': '',
+E               },
+E           ]
+
+tests/ui/test_studio_voice_discovery_editing.py:188: AssertionError
+________ test_late_inventory_cannot_replace_another_controllers_choices ________
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f89965276b0>, entered=<threading.Event at ...eferences can be saved and bound to already installed voices.', {'focus': True})], errors=[], cancelled_checks=[False])
+
+    def test_late_inventory_cannot_replace_another_controllers_choices(studio):
+        view = studio.view
+        begin(studio)
+        view.controller = StudioController(private_root=view.controller.private_root)
+        view.voice_rows = [{'id': 'replacement:voice'}]
+        complete(studio)
+>       assert view.voice_rows == [{'id': 'replacement:voice'}]
+E       AssertionError: assert [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''}] == [{'id': 'replacement:voice'}]
+E         
+E         At index 0 diff: {'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''} != {'id': 'replacement:voice'}
+E         
+E         Full diff:
+E           [
+E               {
+E         +         'available': True,
+E         +         'controls': (
+E         +             'rate',
+E         +             'volume',
+E         +         ),
+E         +         'engine': 'fixture',
+E         -         'id': 'replacement:voice',
+E         ?                  ---------
+E         +         'id': 'fixture:voice',
+E         ?                +++++
+E         +         'languages': (
+E         +             'en',
+E         +         ),
+E         +         'license': 'Installed separately; voice-specific terms apply',
+E         +         'name': 'Local fixture',
+E         +         'reason': '',
+E         +         'revision': '',
+E               },
+E           ]
+
+tests/ui/test_studio_voice_discovery_editing.py:199: AssertionError
+________ test_initial_discovery_keeps_unsaved_explicit_voice_selection _________
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f8996439a60>, entered=<threading.Event at ... loaded. Choose a voice for this project.\nfixture: available', {'focus': True})], errors=[], cancelled_checks=[False])
+
+    def test_initial_discovery_keeps_unsaved_explicit_voice_selection(studio):
+        view = studio.view
+        view.controller.configure(voice='fixture:previous')
+        view.voice_rows = [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ['en']}]
+        view.voice.SetSelection(0)
+        begin(studio)
+        complete(studio)
+>       assert view.voice.GetSelection() == 0
+E       assert -1 == 0
+E        +  where -1 = GetSelection()
+E        +    where GetSelection = <test_studio_voice_discovery_editing.Control object at 0x7f899643a810>.GetSelection
+E        +      where <test_studio_voice_discovery_editing.Control object at 0x7f899643a810> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f8996439a60>.voice
+
+tests/ui/test_studio_voice_discovery_editing.py:233: AssertionError
+_______ test_explicit_reload_does_not_take_focus_after_intervening_edit ________
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f8996438e30>, entered=<threading.Event at ... loaded. Choose a voice for this project.\nfixture: available', {'focus': True})], errors=[], cancelled_checks=[False])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f899643b8f0>
+
+    def test_explicit_reload_does_not_take_focus_after_intervening_edit(studio, monkeypatch):
+        view = studio.view
+        registry = view.controller.registry
+        monkeypatch.setattr('carr_library.runtime_settings.configured_voice_registry', lambda *args, **kwargs: registry)
+        view.reload_voices(object())
+        assert studio.entered.wait(2)
+        edit(view, 'Continue typing while reload is pending')
+        complete(studio)
+        assert view.script.GetValue() == 'Continue typing while reload is pending'
+>       assert studio.messages[-1][1] == {'focus': False}
+E       AssertionError: assert {'focus': True} == {'focus': False}
+E         
+E         Differing items:
+E         {'focus': True} != {'focus': False}
+E         
+E         Full diff:
+E           {
+E         -     'focus': False,
+E         ?              ^^^^
+E         +     'focus': True,
+E         ?              ^^^
+E           }
+
+tests/ui/test_studio_voice_discovery_editing.py:247: AssertionError
+____ test_cancel_after_worker_return_before_ui_acceptance_preserves_choices ____
+
+studio = namespace(view=<carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f8996439bb0>, entered=<threading.Event at ... loaded. Choose a voice for this project.\nfixture: available', {'focus': True})], errors=[], cancelled_checks=[False])
+
+    def test_cancel_after_worker_return_before_ui_acceptance_preserves_choices(studio):
+        view = studio.view
+        begin(studio)
+        studio.release.set()
+        assert studio.ready.wait(2)
+        view.voice_rows = [{'id': 'fixture:previous'}]
+        view.cancel()
+        studio.posted[0]()
+>       assert view.voice_rows == [{'id': 'fixture:previous'}]
+E       AssertionError: assert [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''}] == [{'id': 'fixture:previous'}]
+E         
+E         At index 0 diff: {'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''} != {'id': 'fixture:previous'}
+E         
+E         Full diff:
+E           [
+E               {
+E         +         'available': True,
+E         +         'controls': (
+E         +             'rate',
+E         +             'volume',
+E         +         ),
+E         +         'engine': 'fixture',
+E         -         'id': 'fixture:previous',
+E         ?                        ^^ -----
+E         +         'id': 'fixture:voice',
+E         ?                        ^^^^
+E         +         'languages': (
+E         +             'en',
+E         +         ),
+E         +         'license': 'Installed separately; voice-specific terms apply',
+E         +         'name': 'Local fixture',
+E         +         'reason': '',
+E         +         'revision': '',
+E               },
+E           ]
+
+tests/ui/test_studio_voice_discovery_editing.py:258: AssertionError
+______ test_cancelled_reloaded_registry_never_replaces_previous_registry _______
+
+tmp_path = PosixPath('/home/agent/resonance-7d77-tests/carr-ci-_n0ocrsa/pytest/test_cancelled_reloaded_regist0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f899643bc80>
+
+    def test_cancelled_reloaded_registry_never_replaces_previous_registry(tmp_path, monkeypatch):
+        previous, candidate, cancelled = object(), SimpleNamespace(), Event()
+    
+        def voices(**kwargs):
+            cancelled.set()
+            return ()
+    
+        candidate.voices = voices
+        controller = StudioController(private_root=tmp_path, registry=previous)
+        monkeypatch.setattr('carr_library.runtime_settings.configured_voice_registry', lambda *args, **kwargs: candidate)
+>       with pytest.raises(InterruptedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/ui/test_studio_voice_discovery_editing.py:273: Failed
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-_n0ocrsa/junit.xml -
+============================= slowest 5 durations ==============================
+0.11s call     tests/ui/test_studio_voice_discovery_editing.py::test_late_inventory_cannot_replace_another_controllers_choices
+0.00s teardown tests/ui/test_studio_voice_discovery_editing.py::test_slow_discovery_keeps_editing_and_real_save_available
+0.00s teardown tests/ui/test_studio_voice_discovery_editing.py::test_explicit_reload_does_not_take_focus_after_intervening_edit
+0.00s call     tests/ui/test_studio_voice_discovery_editing.py::test_explicit_reload_does_not_take_focus_after_intervening_edit
+0.00s call     tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_inventory_cannot_replace_the_current_voice_list
+=========================== short test summary info ============================
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_slow_discovery_keeps_editing_and_real_save_available - assert False
+ +  where False = all(<generator object test_slow_discovery_keeps_editing_and_real_save_available.<locals>.<genexpr> at 0x7f89963fc1c0>)
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_save_all_commits_current_draft_while_discovery_stays_pending - AssertionError: assert (1 == 1 and False)
+ +  where 1 = len([SaveSummary(saved=(), remaining=(('Audio Studio \u2014 Pending discovery', 'An Audio Studio operation is running; the draft remains open.'),), cancelled=False)])
+ +  and   False = SaveSummary(saved=(), remaining=(('Audio Studio \u2014 Pending discovery', 'An Audio Studio operation is running; the draft remains open.'),), cancelled=False).complete
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_autosave_preserves_edit_without_finishing_inventory - assert None is not None
+ +  where None = <carr_library.ui.audio_studio.StudioController object at 0x7f8996526240>.project_path
+ +    where <carr_library.ui.audio_studio.StudioController object at 0x7f8996526240> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f89965268a0>.controller
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_inventory_cannot_replace_the_current_voice_list - AssertionError: assert [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''}] == [{'id': 'fixture:previous', 'name': 'Previous', 'languages': ['en']}]
+  
+  At index 0 diff: {'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''} != {'id': 'fixture:previous', 'name': 'Previous', 'languages': ['en']}
+  
+  Full diff:
+    [
+        {
+  +         'available': True,
+  +         'controls': (
+  +             'rate',
+  +             'volume',
+  +         ),
+  +         'engine': 'fixture',
+  -         'id': 'fixture:previous',
+  ?                        ^^ -----
+  +         'id': 'fixture:voice',
+  ?                        ^^^^
+  -         'languages': [
+  ?                      ^
+  +         'languages': (
+  ?                      ^
+                'en',
+  -         ],
+  ?         ^
+  +         ),
+  ?         ^
+  -         'name': 'Previous',
+  +         'license': 'Installed separately; voice-specific terms apply',
+  +         'name': 'Local fixture',
+  +         'reason': '',
+  +         'revision': '',
+        },
+    ]
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_late_inventory_cannot_replace_another_controllers_choices - AssertionError: assert [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''}] == [{'id': 'replacement:voice'}]
+  
+  At index 0 diff: {'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''} != {'id': 'replacement:voice'}
+  
+  Full diff:
+    [
+        {
+  +         'available': True,
+  +         'controls': (
+  +             'rate',
+  +             'volume',
+  +         ),
+  +         'engine': 'fixture',
+  -         'id': 'replacement:voice',
+  ?                  ---------
+  +         'id': 'fixture:voice',
+  ?                +++++
+  +         'languages': (
+  +             'en',
+  +         ),
+  +         'license': 'Installed separately; voice-specific terms apply',
+  +         'name': 'Local fixture',
+  +         'reason': '',
+  +         'revision': '',
+        },
+    ]
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_initial_discovery_keeps_unsaved_explicit_voice_selection - assert -1 == 0
+ +  where -1 = GetSelection()
+ +    where GetSelection = <test_studio_voice_discovery_editing.Control object at 0x7f899643a810>.GetSelection
+ +      where <test_studio_voice_discovery_editing.Control object at 0x7f899643a810> = <carr_library.ui.audio_studio.AudioStudioDialog object at 0x7f8996439a60>.voice
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_explicit_reload_does_not_take_focus_after_intervening_edit - AssertionError: assert {'focus': True} == {'focus': False}
+  
+  Differing items:
+  {'focus': True} != {'focus': False}
+  
+  Full diff:
+    {
+  -     'focus': False,
+  ?              ^^^^
+  +     'focus': True,
+  ?              ^^^
+    }
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_cancel_after_worker_return_before_ui_acceptance_preserves_choices - AssertionError: assert [{'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''}] == [{'id': 'fixture:previous'}]
+  
+  At index 0 diff: {'id': 'fixture:voice', 'name': 'Local fixture', 'languages': ('en',), 'engine': 'fixture', 'available': True, 'reason': '', 'controls': ('rate', 'volume'), 'license': 'Installed separately; voice-specific terms apply', 'revision': ''} != {'id': 'fixture:previous'}
+  
+  Full diff:
+    [
+        {
+  +         'available': True,
+  +         'controls': (
+  +             'rate',
+  +             'volume',
+  +         ),
+  +         'engine': 'fixture',
+  -         'id': 'fixture:previous',
+  ?                        ^^ -----
+  +         'id': 'fixture:voice',
+  ?                        ^^^^
+  +         'languages': (
+  +             'en',
+  +         ),
+  +         'license': 'Installed separately; voice-specific terms apply',
+  +         'name': 'Local fixture',
+  +         'reason': '',
+  +         'revision': '',
+        },
+    ]
+FAILED tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_reloaded_registry_never_replaces_previous_registry - Failed: DID NOT RAISE <class 'InterruptedError'>
+========================= 9 failed, 3 passed in 0.42s ==========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/ui/test_studio_voice_discovery_editing.py: junit_passed=3, failed=9, skipped=0, pytest_exit=1, elapsed_seconds=0.76
+Required suites complete: 1; passed=0; failed=1

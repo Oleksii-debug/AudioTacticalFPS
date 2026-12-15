@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "scope": "Static canonical behavior compatibility, independently read exact three-way differences; no product code changes",
+  "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "0a27535ed3462455407383178e911982316f3bf9",
+  "status": "PASS_STATIC_CANONICAL_COMPATIBILITY",
+  "verified_git_blobs": 18,
+  "existing_global_assignments_changed": [],
+  "native_test_claim": "NONE",
+  "rows": [
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "canonical_blob": "97279bd382ad9afd90b805d39ddb55c1387ce067",
+      "receiver_blob": "065ce791f795a413d84460a4008ed92ac9639a33",
+      "reason": "Canonical _require_owner_local_setup and explicit installation_route/setup_entrypoint retained. Ordinary transfer route preserves manifest, runtime redistribution and trusted-payload gates via _admit_base, and adds pre-acquisition refusal. Explicit local-only route rejects CI and dirty/mismatched owner source, labels distribution prohibited. Deferred route validates exact excluded wheels then retains the same redistribution gate for all transferred bytes; validate_base also retains owner-setup and payload verification (helper blob f989d1ed7b8faa34c26423f45ce132b010d3a3af). No canonical admission silently removed from existing default route."
+    },
+    {
+      "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+      "canonical_blob": "d94be57da0f7ffa249779f0392242bb5cc1d20e8",
+      "receiver_blob": "18174e2a0344e337e1679f279cfca67483b9e468",
+      "reason": "Canonical notice path/UTF8 metadata parsing, exact supplemental and embedded notice provenance, reviewed notice tables, strict report publication and NOT_ESTABLISHED clearance retained. Changed copy/license/inventory functions preserve prior identity/final-rehash checks and add finite byte/member/directory budgets, bounded directory enumeration, supported-codec policy and Counter-based identical duplicate handling. Exact shared wheel_metadata supports both new bounded arguments (blob ec09aa7fe94525ef5b32b1ef0290ba794cac3619)."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "canonical_blob": "1080173e58f110f9bb2fd6746454341a79a4fc9f",
+      "receiver_blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
+      "reason": "Canonical public-diagnostic allowlist and fixed exception classification retained unchanged; receiver adds private argparse diagnostics, argv forwarding and fixed KeyboardInterrupt output. Nested and process loaders optionally accept the independent managed-update host's captured source authority; standalone loader behavior remains available. No canonical diagnostic leakage protection removed."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "canonical_blob": "1475d072c4cd80015929925652646489de6540ff",
+      "receiver_blob": "d28816c3078c88388d6861456b075ec4c7ad53ac",
+      "reason": "Canonical _PrivateArgumentParser and _cli are AST-exact, with both parser sites retained. Receiver retains existing owner/independent-host/pre-post identity gates and adds exact-source execution instead of bytecode, finite reviewed helper closure, installed bootstrap binding and strict package import authority. New controls do not replace or bypass canonical CLI privacy behavior."
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "canonical_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+      "receiver_blob": "9fd5fa4519c85595672588deab59225f607615d8",
+      "reason": "All three canonical changed definitions (_handle_change_time, path_change_time, stream_change_time) are AST-exact. Existing global assignments and ctypes API bindings unchanged. Receiver adds contextmanager import and separate read-only snapshot descriptor/selection helpers; no canonical Windows change-time behavior removed."
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "canonical_blob": "2195a131a5f32cb61d267a66f92b7b8bf4473433",
+      "receiver_blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+      "reason": "Entire EngineProfileStore and canonical changed inspect method AST-exact, including unlinked/bounded OmniVoice reference verification, profile_runtime and declared-language validation. Existing globals unchanged. Receiver adds registered-carrier rechecks and private PCM publication/cleanup handling outside that preserved canonical class."
+    }
+  ]
+}

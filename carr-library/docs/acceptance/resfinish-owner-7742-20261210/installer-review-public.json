@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "verdict": "ACCEPT",
+  "scope": "Exact Windows-qualified owner installer handoff and byte-identical flattened user archive",
+  "reviewed_at_utc": "2026-12-10T08:45:04.540253+00:00",
+  "reviewer": "res01_05 independent read-only reception",
+  "application_source_commit": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+  "application_source_tree": "b41210be2aef86dfd0c41533b6a4021216410f6c",
+  "bootstrap_source_commit": "4b567d45531973ee834421de54d934d03951c40b",
+  "primary_runs": [
+    {
+      "id": 48501153890,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+      "path": ".github/workflows/res14-owner-local-package.yml",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "run_attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501153890"
+    },
+    {
+      "id": 48501396354,
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "4b567d45531973ee834421de54d934d03951c40b",
+      "path": ".github/workflows/res14-owner-bootstrap.yml",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "run_attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501396354"
+    }
+  ],
+  "bootstrap_owner_job_id": 148996305214,
+  "bootstrap_owner_steps": "ALL_SUCCESS",
+  "conditional_source_matrix_job": "SKIPPED_BY_DESIGN; complete bootstrap source checks executed inside owner-install",
+  "original_artifact": {
+    "path": "owner-original-48501396354.zip",
+    "bytes": 3620928,
+    "sha256": "1e2c8142300ae6b594093a57772443e5a98264e0581cbe3cc9f53db9147fb0d7",
+    "members": 13,
+    "crc": "PASS",
+    "canonical_regular_members": "PASS",
+    "artifact_id": 16384230939,
+    "artifact_name": "resonance-owner-setup-4b567d45531973ee834421de54d934d03951c40b-app-f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+    "api_digest_match": "PASS"
+  },
+  "diagnostic_artifact": {
+    "path": "owner-evidence-48501396354.zip",
+    "bytes": 82990,
+    "sha256": "daffda1a76959136c99d48c4671b3b59e749e39ba64cca2d378384b4fe262e6e",
+    "members": 51,
+    "crc": "PASS",
+    "canonical_regular_members": "PASS",
+    "artifact_id": 16384046218,
+    "artifact_name": "res14-owner-bootstrap-evidence-4b567d45531973ee834421de54d934d03951c40b-1",
+    "api_digest_match": "PASS"
+  },
+  "delivery_archive": {
+    "path": "Resonance_Windows_f99b4e66.zip",
+    "bytes": 3638535,
+    "sha256": "1e7c516ad6b9f6b0bc69684237cc1a16b0f93d25bfb3eb483a20fa3f37432b7a",
+    "members": 12,
+    "crc": "PASS",
+    "canonical_regular_members": "PASS"
+  },
+  "handoff_files": {
+    "OWNER_SETUP.txt": {
+      "bytes": 8058,
+      "sha256": "a9b6cc95e84d72b6c162698185ffca6e5294c5e5ea44ce01b774a2c4916ca7f3"
+    },
+    "SetupResonance.cmd": {
+      "bytes": 7873,
+      "sha256": "b6e370683fb6441e5e3e01210e8d6a0dd1476d9ebf912f731cbdb03325228560"
+    },
+    "SetupResonance.cmd.in": {
+      "bytes": 7826,
+      "sha256": "477388e0e86ca475e9c47e799316a2d69908039ab6042640839b16ffdd9b02f3"
+    },
+    "core-bundle-manifest.json": {
+      "bytes": 548000,
+      "sha256": "9d11937a95b2c061f389f83edc0efb91a1f727d98e5f20eabddb9d1c949d979e"
+    },
+    "core-installation-binding.json": {
+      "bytes": 890,
+      "sha256": "9d9e88640db4e9936b67265b6a6854bea39cdbfba65e551d744d6bb773950bd5"
+    },
+    "local-bundle-manifest.json": {
+      "bytes": 549037,
+      "sha256": "996b1f682550ede7b0e3326b91b542b1e6a757fbcb7e03f9cc8eaff706c24345"
+    },
+    "native-runtime-manifest.json": {
+      "bytes": 987,
+      "sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948"
+    },
+    "owner-bootstrap-tools.json": {
+      "bytes": 1507,
+      "sha256": "a400b7153892f894204a2c357b11bb6c5657ea1000b2202272250be59ff7af41"
+    },
+    "owner-bootstrap.json": {
+      "bytes": 2679,
+      "sha256": "246beeafb6bea3779815ed31be478495aa38f9eed9e29a30dfd0fa3baa0c09b4"
+    },
+    "setup_owner.py": {
+      "bytes": 62809,
+      "sha256": "633a363e6a64f5f635e3f7cb1d6802b4c4fce10a4a74798a12d9249427930b6c"
+    },
+    "universal_research_library-0.2.0.dev3-py3-none-any.whl": {
+      "bytes": 3251780,
+      "sha256": "0433e7e2985fc7ed55ea29302766ba8d10e694d685ce1aaf1213c1ec3cf095ab"
+    },
+    "windows-qualification.json": {
+      "bytes": 685,
+      "sha256": "4b660ed31b1ba044df5de0be2b951ed83cd8303c259cdd8a80bd18f2973d24c4"
+    }
+  },
+  "exact_package_file_count": 12,
+  "delivery_original_byte_equality": "PASS",
+  "extracted_original_byte_equality": "PASS",
+  "bootstrap_sources_equal_committed_bytes": "PASS",
+  "executed_existing_verifiers": {
+    "setup_owner._admit": "PASS",
+    "res10_core_delivery.read_proofs": "PASS",
+    "source_wheel.verify_application_wheel": "PASS",
+    "wheel_source_proof": {
+      "source_commit": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+      "source_tree": "b41210be2aef86dfd0c41533b6a4021216410f6c",
+      "wheel_sha256": "0433e7e2985fc7ed55ea29302766ba8d10e694d685ce1aaf1213c1ec3cf095ab",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "payload_files": 608,
+      "required_runtime_files": 536
+    },
+    "core_binding": {
+      "core_manifest_sha256": "9d11937a95b2c061f389f83edc0efb91a1f727d98e5f20eabddb9d1c949d979e",
+      "core_payload_files": 4372,
+      "installed_scope": "locally acquired and augmented bundle",
+      "kind": "owner-local-base-to-installation",
+      "local_manifest_sha256": "996b1f682550ede7b0e3326b91b542b1e6a757fbcb7e03f9cc8eaff706c24345",
+      "native_additions": 9,
+      "native_manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948",
+      "nvda": "NOT_CLAIMED",
+      "platform": "win32",
+      "schema": 2,
+      "signed_release": "NOT_CLAIMED",
+      "source_commit": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+      "status": "PASS",
+      "transferred_native_runtime": false,
+      "transferred_runtime_payloads": false,
+      "transferred_scope": "first-party wheel, setup source and receipts only",
+      "windows_qualification_sha256": "4b660ed31b1ba044df5de0be2b951ed83cd8303c259cdd8a80bd18f2973d24c4"
+    }
+  },
+  "application_prerequisite_artifact": {
+    "id": 16383085424,
+    "name": "res14-owner-local-package-evidence-f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+    "size_in_bytes": 3977368,
+    "expired": false,
+    "digest": "sha256:8bef6814453153e0e7c50b7c81a5ef928824d8229ae011446ec3cd160d036773",
+    "workflow_run": {
+      "id": 48501153890,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/finish-product-7742-20261210",
+      "head_sha": "f99b4e66fd918c36831285ad04a1ddb5654cf79e"
+    }
+  },
+  "recipe_sha256": "246beeafb6bea3779815ed31be478495aa38f9eed9e29a30dfd0fa3baa0c09b4",
+  "qualification_receipt": {
+    "sha256": "9366f592bbf0d65d0bb98e913ab12d594b750c614e7f33dc9e5974638b3de38c",
+    "status": "PASS",
+    "required_gates": {
+      "owner_cmd": "PASS",
+      "installed_launchers": "PASS",
+      "installed_desktop": "PASS",
+      "persistent_native_audio": "PASS",
+      "unchanged_handoff": "PASS",
+      "ukrainian_voice_registration": "PASS",
+      "three_speaker_synthesis": "PASS",
+      "windows_bootstrap_source": "PASS",
+      "declined_cmd_consent": "PASS",
+      "start_menu_shortcut": "PASS",
+      "exact_piper_crt": "PASS",
+      "outer_semantic_launcher": "PASS",
+      "installed_semantic_suite": "PASS"
+    },
+    "exact_handoff_hashes": "PASS",
+    "same_in_primary_and_diagnostic_artifacts": "PASS"
+  },
+  "observed_windows_results": {
+    "owner_installation": "INSTALLED",
+    "native_ukrainian_desktop": "PASS",
+    "live_window_cleanup": "PASS",
+    "installed_modules_bound_to_wheel": {
+      "desktop": 301,
+      "semantic": 62
+    },
+    "shipped_launcher_checks": 14,
+    "ukrainian_speakers": [
+      {
+        "id": "local-0574d9d245f28e9f857218b16a644e4f:b234fd3b7d707c293324a16a:speaker:0",
+        "frames": 51258,
+        "rate": 22050,
+        "sha256": "087921a18e590e57d9e8f8a78b05a9cb8f92596736627452c1d2cc50e07d620d"
+      },
+      {
+        "id": "local-0574d9d245f28e9f857218b16a644e4f:b234fd3b7d707c293324a16a:speaker:1",
+        "frames": 63802,
+        "rate": 22050,
+        "sha256": "dd4a3bc3b3f7a8ced5e8a539c3f9976d98a87cb0781cbe849e5bb59455f87269"
+      },
+      {
+        "id": "local-0574d9d245f28e9f857218b16a644e4f:b234fd3b7d707c293324a16a:speaker:2",
+        "frames": 56634,
+        "rate": 22050,
+        "sha256": "fef7244358c9cfb6c634378a5024835fad156bd40ab65fe7237bb2f598db270e"
+      }
+    ],
+    "prior_voice_profile": "PRESERVED_UNCHANGED",
+    "exact_piper_crt": "PASS",
+    "persistent_audio": "PASS",
+    "start_menu_shortcut": "PASS",
+    "start_menu_name": "Резонанс (Resonance).lnk",
+    "unicode_shortcut_actual_shell_launch": "PASS",
+    "unicode_helper_causal_baseline": "EXPECTED_FAIL_RETAINED",
+    "unicode_helper_fixed_nested_utf8": "PASS",
+    "declined_consent_no_download": "PASS",
+    "outer_cmd_semantic_inference": "PASS",
+    "semantic_installed_suite": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native_outbound_blocked_interpreters": 4,
+    "sealed_bundle_unchanged": true,
+    "external_model_unchanged": true,
+    "exact_source_receipt_files": 20
+  },
+  "diagnostic_file_hashes": {
+    "bootstrap-results/application-run.json": "e691feed505dac77dea0614242e04ba8aaac0d8425dfa21b5e1315d3b7fdc207",
+    "bootstrap-results/bootstrap-qualification.json": "9366f592bbf0d65d0bb98e913ab12d594b750c614e7f33dc9e5974638b3de38c",
+    "bootstrap-results/installed-audio.json": "d2976b5f8142087a5651d8b2dacc91b6ee75595bd95594e5d9d87e2b93edd979",
+    "bootstrap-results/installed-desktop.json": "8299ea8d93e9d531355232707d52ebd4561406cd732f5ee61d20818a2d83113e",
+    "bootstrap-results/installed-semantic.json": "279fbbd1efe47219135b6773149bb5bdaa8c5ebf225e6317a179e2d66fe49add",
+    "bootstrap-results/owner-inner-local-install.json": "072a12fb9b8abf42642530bb88131b0e0cb7fa05f8ec5d7dd0fb74b899edf4d8",
+    "bootstrap-results/owner-installation.json": "506ff6360ba53fe44f52f9bff9b39c001a2dbcbd38a2e4024c0cc1aaccfff4aa",
+    "bootstrap-results/package-before.json": "bb91c983d8103994367fb10f992b0b1edbfadd3a6e14081996975476a61ab755",
+    "bootstrap-results/prior-profile-location.json": "6abd403a41250a6e0d36bee1473aed25483c22652c7dba1bdc65fe0fca983d0e",
+    "bootstrap-results/prior-profile.json": "95d2209b7977f0c3197d6169dc00b4f2359a5b36b49dd673114041cf3d8af26b",
+    "bootstrap-results/semantic-blocked-programs.json": "4cfc2b9695f53c489ba17b56a94fadde7bc8b73a96960a118c94808d700339ab",
+    "bootstrap-results/start-menu-shortcut.json": "4203628631d7062f9b350f7d06543e9d34e00e63dcfac5609079d931c8647976",
+    "bootstrap-results/start-menu-validation.json": "82702ee11a1b05acba3844f22f68147903fc72d33ce6b9324108067060f96f81",
+    "bootstrap-results/unicode-shortcut-before.json": "de5f6fd97379cbe19f4ba9010e036abe55c60b4f3123f3b396aff0ac9b36ae92",
+    "bootstrap-results/unicode-shortcut-regression.json": "35ffd88822c2b8457d449e55933f985ff36a1cd5806600e3d65aab89c60f5ff3",
+    "bootstrap-source/carr-library/owner-source-results/source.json": "7cc24b0c9d36c194640eb3816b9a2ec0b810e0ec71dfe70226e0435109f6f2e9",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-baseline-ensurepip.json": "93911feb616cd923f0134bc4434b0326fa78e599fda0bacfb07ffc3a6d73a8b0",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-baseline-nested.json": "2ff3eb245fd6a306212634f54bdc1e81dee33e8ff2116bd2e334581ca147dda1",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-baseline-outer.json": "438bd2690a5eb89d8c76eb32dafa064929d98c90fda0750a54db2393697536a0",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-baseline-venv.json": "25b67deb110d003b00223da92a0823ec04dd8579795d8d7b5188036116556035",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-fixed-ensurepip.json": "0f862e9cc830ddb68e65c7f6ab28aeb1b654ad2aa82dd7dd9a0cf992978d7e5e",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-fixed-nested.json": "e2f51feb3a2f1ada91b574c6bbbf5cad7bbd1e1833513be223bbf7ed7336c525",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-fixed-outer.json": "831a2b0f6caafe9c0fa8e6a7b61292660867631ce545b8f88ce68d4bcd52cf10",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-fixed-pip-version.json": "b8c3020c6b94f033ca6e5b41c96e5a3b89c28286109f64dcf1a132112249bf0a",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-fixed-venv.json": "280771844b5986082a9e70614c529ea13bf9432242a84f980c10c3cf1c0222fd",
+    "bootstrap-source/carr-library/owner-source-results/unicode-helper-result.json": "2acd2f12e5b2e820f472458df27effcb5c6d3d4bfd98a72de1cb05d9fda9d4dd",
+    "bootstrap-source/carr-library/owner-source-results/windows-consent.json": "1f31718c746a1671055a41074472886dbdc09a9ee238a3051ef172974956c4b3"
+  },
+  "limitations": {
+    "source_tests_rerun_during_this_review": false,
+    "model_inference_rerun_during_this_review": false,
+    "user_machine_installation": "NOT_RUN",
+    "nvda_manual_acceptance": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "signed_release": "NOT_CLAIMED",
+    "full_product_plan_completion": "NOT_INFERRED_FROM_INSTALLER_ACCEPTANCE"
+  },
+  "repository_mutations": "NONE",
+  "remote_mutations": "NONE"
+}

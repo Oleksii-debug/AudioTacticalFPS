@@ -250,6 +250,60 @@ def test_reference_preview_waits_for_reverification_and_uses_existing_media_hand
     assert not requests[0].alive()
 
 
+def test_pending_reference_preview_keeps_status_readable_and_playback_stop_available(tmp_path):
+    from carr_library.ui.operation_progress import OperationProgress
+    from tests.ui.test_operation_progress import Control as ProgressControl, NativeBoundary, Notifications
+
+    view, finish, pump = view_fixture(tmp_path)
+    original = wav(tmp_path / 'original.wav')
+    ready_reference(view, original)
+    native = NativeBoundary()
+    native.active = view.frame
+    presenter = OperationProgress(view.frame, ProgressControl(), ProgressControl(),
+        wx_module=native, notifications=Notifications(), start_timer=False)
+    view.progress = presenter
+    try:
+        # Positive control through the real media handoff: a reviewed current
+        # preview starts, so the stopped case cannot pass by disabling all sound.
+        view.preview()
+        finish()
+        view.player.play.assert_called_once_with(original)
+        view.preview()
+        assert view.session.busy
+        assert view.status.enabled and view.details.enabled
+        assert view.buttons['stop_preview'].enabled and view.buttons['cancel'].enabled
+        assert not view.fields['name'].enabled and not view.fields['local'].enabled
+        assert not view.buttons['preview'].enabled and not view.buttons['save'].enabled
+        stopped_before = view.player.stop.call_count
+        view.stop_preview_clicked()
+        assert view.player.stop.call_count == stopped_before + 1
+        finish()
+        # The late completed verification reaches ordinary OperationProgress;
+        # its invalidated preview must never call the player again.
+        view.player.play.assert_called_once_with(original)
+        assert view._content.closed and not presenter._requests and not presenter._holds
+        assert not view.session.busy and not view.session.cancel.is_set()
+    finally:
+        presenter.close()
+
+
+def test_active_reference_can_stop_during_profile_refresh_without_cancelling_worker(tmp_path):
+    view, finish, pump = view_fixture(tmp_path)
+    ready_reference(view, wav(tmp_path / 'original.wav'))
+    active = SimpleNamespace(close=Mock())
+    view._content = active
+    view.player.state = 'playing'
+    view.refresh()
+    assert view.session.busy and view.buttons['stop_preview'].enabled
+    assert view.status.enabled and view.details.enabled
+    view.stop_preview_clicked()
+    active.close.assert_called_once()
+    view.player.stop.assert_called_once()
+    assert view.session.busy and not view.session.cancel.is_set()
+    finish()
+    assert not view.session.busy and view.status.enabled and view.details.enabled
+
+
 def test_modal_close_keeps_same_native_cleanup_owner_until_confirmed_quiet(tmp_path, monkeypatch):
     view, finish, pump = view_fixture(tmp_path)
     quiet = [False]

@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "scope": "Three bounded source corrections: exact narration text/offset handoff; draft editing and saving during optional Studio voice discovery; retained resource-admission timeout cause.",
+  "tested_revision": "a428acecdee183dd161b190e577cb0466b0c333d",
+  "receiver_base": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+  "source_status": "PASS",
+  "native_windows_status": "NOT_RUN",
+  "complete_modules": 15,
+  "unique_test_cases": 475,
+  "failed": 0,
+  "skipped": 0,
+  "module_results": [
+    {
+      "path": "tests/operations/test_resources.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_narration_editor.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_live_reading.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res02_narration_editor_localization.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_narration.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/test_reader_document_admission.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_document_native_freshness.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_studio_voice_discovery_editing.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_audio_studio.py",
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_audio_studio_entry_locale.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_save_all_current_drafts.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_audio_playback_controls.py",
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_managed_playback_queue.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res13_studio_progress_titles.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_nvda_director_modal_cleanup.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "donor_commits": {
+    "resource": "8186ea3a0b46a2c7badc2f6968e3b9bf380cc6f7",
+    "reader": "11b9e6c50b09fcd7397fcc95037bd6e03f1aa329",
+    "studio": "e28bb9044086f54d889f57ee01dff7f5727fbbb0"
+  },
+  "unchanged_boundaries": [
+    "No full original plan or final product acceptance is inferred.",
+    "The original Windows director failure48408716608 is preserved.",
+    "No resource reservation thresholds, worker deadline, model quality thresholds, or native30-second discovery bound were weakened.",
+    "Actual synthesis, physical keyboard/NVDA listening and final install are outside this source receipt."
+  ],
+  "evidence": {
+    "resource-before.log": {
+      "bytes": 11637,
+      "sha256": "6ffc4659495a542ba5f61755216b3441ffd6e6836a4141eeef59e7b7dedd7310"
+    },
+    "resource-before.xml": {
+      "bytes": 12039,
+      "sha256": "12e2e8957e43289009056ca492073bd7f43e865f5e47857655c573ad26855ab7"
+    },
+    "resource-after.xml": {
+      "bytes": 8517,
+      "sha256": "b9f7b88a06cce7638d77dd236bb4401d269351127e02ae6b113274b83ac4bad9"
+    },
+    "resource-independent-review.json": {
+      "bytes": 3212,
+      "sha256": "4de6ee0808f33fe2be3d5dd005dd37ee1a64fc1383e91f2ae8298b6794a44d1b"
+    },
+    "reader-before.log": {
+      "bytes": 2681,
+      "sha256": "27e594c9489cd7df59bd2a95de1d43f4f936b9956a57881ea22f04eb9b1eb0a4"
+    },
+    "reader-after.log": {
+      "bytes": 180,
+      "sha256": "e510ed016756281fe754fc5d8a71bb9f50c0342880975d6ace50be9a4350c85e"
+    },
+    "composed-source.log": {
+      "bytes": 98290,
+      "sha256": "8db566e57865b28caf140291b580d53a5ce18b964d339217e0ba539972074a4f"
+    }
+  }
+}

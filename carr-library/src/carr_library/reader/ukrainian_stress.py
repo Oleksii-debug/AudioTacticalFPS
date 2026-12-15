@@ -1,6 +1,7 @@
 """Reviewed offline lexical stress for the existing Windows KX-47 runtime."""
 import json
 import re
+import unicodedata
 
 from ..audio.engines import _cancelled, _run
 from ..audio.jobs import checked_directory
@@ -10,9 +11,35 @@ from ..audio.model_manifest import digest_file, local_path, offline_environment
 ACUTE = '\u0301'
 VOWELS = 'аеєиіїоуюяАЕЄИІЇОУЮЯ'
 # Keep combining marks inside the complete lexical token, including decomposed ї/й.
-WORD = re.compile(r"(?<![\u0300-\u036f])[\u0300-\u036f]*[А-Яа-яІіЇїЄєҐґ][А-Яа-яІіЇїЄєҐґ\u0300-\u036f]*(?:['’ʼ-][А-Яа-яІіЇїЄєҐґ\u0300-\u036f]+)*")
+# Reject attached foreign letters, numbers, underscores and mixed compounds.
+WORD = re.compile(r"(?<![\w\u0300-\u036f])(?<![\w\u0300-\u036f]['’ʼ-])[\u0300-\u036f]*[А-ЩЬЮЯа-щьюяІіЇїЄєҐґ][А-ЩЬЮЯа-щьюяІіЇїЄєҐґ\u0300-\u036f]*(?:['’ʼ-][А-ЩЬЮЯа-щьюяІіЇїЄєҐґ\u0300-\u036f]+)*(?![\w\u0300-\u036f]|['’ʼ-][\w\u0300-\u036f])")
 _DECOMPOSED = re.compile(r'[Іі]\u0308|[Ии]\u0306')
-_COMBINING = re.compile(r'[\u0300-\u036f]')
+def _opaque_mark(char):
+    category = unicodedata.category(char)
+    # A newer dictionary runtime may recognize a mark that the host does not.
+    # An unassigned codepoint is never a proven lexical separator.
+    return category.startswith('M') or category == 'Cn'
+
+
+def _lexical_shadow(text):
+    # All Unicode mark categories belong to the same lexical boundary.
+    # A one-codepoint sentinel preserves every original source offset.
+    return ''.join('\u0300' if _opaque_mark(char) else char
+                   for char in text)
+
+
+def _has_marks(text):
+    return any(_opaque_mark(char) for char in text)
+
+
+def _worker_input(text):
+    # Preserve the old string wire for ordinary text. On UCD skew, carry the
+    # host's unknown positions so a newer worker cannot treat them as separators.
+    opaque = [index for index, char in enumerate(text)
+              if unicodedata.category(char) == 'Cn']
+    payload = {'text': text, 'opaque': opaque} if opaque else text
+    return json.dumps(payload, ensure_ascii=False).encode('utf-8')
+
 PACKAGE = 'ukrainian_word_stress'
 FILES = {
     '__init__.py': '38b2b19d9c98d3db2d167fe619aa15135ad0a5cf829679bc5865c94cbb7b50df',
@@ -43,16 +70,22 @@ from ukrainian_word_stress import Disambiguation, OnAmbiguity, Stressifier, Stre
 
 dictionary = Stressifier(stress_symbol=StressSymbol.CombiningAcuteAccent,
     disambiguation=Disambiguation.Dictionary, on_ambiguity=OnAmbiguity.Skip)
-text = json.load(sys.stdin)
+payload = json.load(sys.stdin)
+if isinstance(payload, str):
+    text, opaque = payload, set()
+else:
+    text, opaque = payload['text'], set(payload['opaque'])
+opaque.update(index for index, char in enumerate(text)
+              if unicodedata.category(char) == 'Cn')
 
 def process(match):
-    word = match.group()
-    if '\u0301' in word:
+    word = text[match.start():match.end()]
+    if '\u0301' in word or any(index in opaque for index in range(match.start(), match.end())):
         return word
     # Compose only the two Ukrainian letter pairs, not the retained source.
     parts = re.findall(r'[Іі]\u0308|[Ии]\u0306|.', word)
     canonical = ''.join(unicodedata.normalize('NFC', part) for part in parts)
-    if re.search(r'[\u0300-\u036f]', canonical):
+    if any(unicodedata.category(char).startswith('M') for char in canonical):
         return word  # Unqualified combining spelling: never analyze fragments.
     result = dictionary(canonical)
     if canonical == word:
@@ -73,7 +106,15 @@ def process(match):
         raise ValueError('Lexical stress returned an invalid canonical word.')
     return ''.join(output)
 
-sys.stdout.buffer.write(json.dumps(re.sub(pattern, process, text), ensure_ascii=False).encode('utf-8'))
+# Match on a same-length lexical shadow, but emit only original slices.
+shadow = ''.join('\u0300' if index in opaque or unicodedata.category(char).startswith('M') else char
+                 for index, char in enumerate(text))
+output, offset = [], 0
+for match in re.finditer(pattern, shadow):
+    output.extend((text[offset:match.start()], process(match)))
+    offset = match.end()
+output.append(text[offset:])
+sys.stdout.buffer.write(json.dumps(''.join(output), ensure_ascii=False).encode('utf-8'))
 '''
 
 
@@ -85,9 +126,10 @@ def validate_stress_result(original, proposed):
     # returned unchanged, including hyphenated and apostrophized words.
     # Unsupported combining spellings also remain intact; known ї/й pairs
     # are eligible and an accent may follow the complete decomposed ї.
-    protected = iter((match.start(), match.end()) for match in WORD.finditer(original)
-                     if _COMBINING.search(_DECOMPOSED.sub('', match.group())))
-    word = next(protected, None)
+    words = iter((match.start(), match.end(),
+                  _has_marks(_DECOMPOSED.sub('', original[match.start():match.end()])))
+                 for match in WORD.finditer(_lexical_shadow(original)))
+    word = next(words, None)
     position = 0
     for index, char in enumerate(proposed):
         if position < len(original) and char == original[position]:
@@ -95,13 +137,15 @@ def validate_stress_result(original, proposed):
         elif (char != ACUTE or not index
               or not (proposed[index - 1] in VOWELS or
                       proposed[index - 2:index] in ('і\u0308', 'І\u0308'))
-              or (position < len(original) and _COMBINING.fullmatch(original[position]))):
+              or (position < len(original) and _has_marks(original[position]))):
             raise ValueError('The Ukrainian stress suggestion changed original characters.')
         else:
             # position is the source offset immediately after the vowel.
             while word is not None and word[1] < position:
-                word = next(protected, None)
-            if word is not None and word[0] < position <= word[1]:
+                word = next(words, None)
+            if word is None or not word[0] < position <= word[1]:
+                raise ValueError('The Ukrainian stress suggestion changed text outside a complete Ukrainian word.')
+            if word[2]:
                 raise ValueError('The Ukrainian stress suggestion changed an already stressed word or an unsupported combining spelling.')
     if position != len(original):
         raise ValueError('The Ukrainian stress suggestion removed original characters.')
@@ -113,7 +157,7 @@ def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
     _cancelled(cancelled)
     if not isinstance(text, str) or not text.strip() or len(text) > 24000 or '\x00' in text:
         raise ValueError('Choose nonempty reading text of up to 24,000 characters to review Ukrainian stress.')
-    if not WORD.search(text):
+    if not WORD.search(_lexical_shadow(text)):
         return text
     root = checked_directory(local_path(root))
     executable = local_path(root / '.venv-host' / 'Scripts' / 'python.exe')
@@ -129,7 +173,7 @@ def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
 
     verify()
     raw = _run([executable, '-I', '-S', '-B', '-X', 'utf8', '-c', _WORKER, packages, WORD.pattern],
-               data=json.dumps(text, ensure_ascii=False).encode('utf-8'), env=offline_environment(),
+               data=_worker_input(text), env=offline_environment(),
                timeout=25, cancelled=cancelled)
     verify()
     _cancelled(cancelled)

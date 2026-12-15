@@ -1,0 +1,56 @@
+name: RES-09 pinned asset bounded acquisition source
+on:
+  pull_request:
+    branches: [res14/receive-product-privacy-https-20261208]
+    paths:
+      - '.github/workflows/res09-asset-deadline-source.yml'
+      - 'carr-library/packaging/setup_local_translation.py'
+      - 'carr-library/tests/packaging/test_local_translation_setup.py'
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install declared dependencies only
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies']])
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must not be installed for source qualification.')
+          PY
+      - name: Full setup and loopback gateway source contracts
+        working-directory: carr-library
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s tests/packaging -p test_local_translation_setup.py -v
+          python -B -m unittest discover -s tests/loopback -p test_res09_context_gateway.py -v

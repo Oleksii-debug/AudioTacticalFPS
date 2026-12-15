@@ -45,7 +45,7 @@ def recovery(tmp_path):
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(Panel=object, YES=1, ID_OK=1, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8,
+    wx = SimpleNamespace(Panel=object, YES=1, ID_OK=1, ID_CANCEL=0, YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8,
                          MessageBox=Mock(return_value=1), SingleChoiceDialog=Mock(return_value=chooser),
                          CallAfter=queued.append)
     env = dict(wx=wx, replace=replace, format_citation=format_citation)
@@ -248,3 +248,257 @@ def test_declined_or_failed_discard_keeps_scope_open(recovery):
     panel._recovery_store.discard = Mock(side_effect=OSError('Disk unavailable'))
     assert not env['_confirm'](frame)
     assert panel.note.GetValue() == 'Keep unless explicitly discarded'
+
+
+@pytest.mark.parametrize('language,choices,title,statuses', [
+    ('en', ('Recover unsaved draft', 'Discard this recovery copy', 'Keep recovery copy for later'),
+     'Recover research note', ('Research note draft recovered.', 'Recovery copy discarded.', 'Recovery copy kept.')),
+    ('uk', ('Відновити незбережену чернетку', 'Відкинути цю копію для відновлення', 'Залишити копію для відновлення на потім'),
+     'Відновити дослідницьку нотатку', ('Чернетку дослідницької нотатки відновлено.', 'Копію для відновлення відкинуто.', 'Копію для відновлення залишено.')),
+])
+@pytest.mark.parametrize('choice', [0, 1, 2])
+def test_recovery_language_keeps_choices_and_note_identity(recovery, language, choices, title, statuses, choice):
+    panel, app, chooser, wx, _ = recovery
+    panel.frame.ui_language = language
+    original = panel.displayed
+    text = 'Не перекладати {note} & English'
+    draft = panel._recovery_store.checkpoint(original, text)
+    chooser.GetSelection.return_value = choice
+    panel.recover_draft()
+    _, _, caption, options = wx.SingleChoiceDialog.call_args.args
+    assert caption == title
+    assert tuple(options) == choices
+    chooser.SetSelection.assert_called_once_with(2)
+    assert panel.status.GetValue().startswith(statuses[choice])
+    assert panel.note.GetValue() == (text if choice == 0 else original.note)
+    assert app.evidence(panel.workspace, panel.topic)[0] == original
+    assert panel._recovery_store.get(*draft.key) == (None if choice == 1 else draft)
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', 'Review earlier recovery copy (read only)'),
+    ('uk', 'Переглянути попередню копію для відновлення (лише читання)'),
+])
+def test_earlier_recovery_choice_is_read_only_in_both_languages(recovery, language, expected):
+    panel, app, _, wx, _ = recovery
+    panel.frame.ui_language = language
+    draft = panel._recovery_store.checkpoint(panel.displayed, 'Original {draft}')
+    with app.evidence_transaction(panel.workspace) as service:
+        service.edit_note(panel.topic, panel.displayed.evidence_id, 'Інший текст {note}')
+    panel.rows = app.evidence(panel.workspace, panel.topic)
+    panel.displayed = panel.rows[0]
+    panel.note.SetValue(panel.displayed.note)
+    panel.recover_draft()
+    assert wx.SingleChoiceDialog.call_args.args[3][0] == expected
+    panel._review_recovery_copy.assert_called_once_with(draft)
+    assert panel.note.GetValue() == 'Інший текст {note}'
+    assert panel._recovery_store.get(*draft.key) == draft
+
+
+@pytest.mark.parametrize('language,load_title,count,save_title,saved', [
+    ('en', 'Loading saved evidence', '1 saved evidence items.', 'Saving research note', 'Note saved.'),
+    ('uk', 'Завантаження збережених доказів', 'Кількість збережених доказів: 1.',
+     'Збереження дослідницької нотатки', 'Нотатку збережено.'),
+])
+def test_evidence_refresh_and_save_feedback_follows_interface_locale(recovery, language, load_title, count, save_title, saved):
+    panel, app, _, _, _ = recovery
+    panel.frame.ui_language = language
+    original = panel.displayed
+    assert panel.refresh()
+    from carr_library.ui.progress_labels import caption
+    assert panel.frame.run_job.call_args.args[0] == 'Loading saved evidence'
+    assert caption(language, panel.frame.run_job.call_args.args[0]) == load_title
+    assert execute(panel)
+    assert panel.status.GetValue() == count
+    assert panel.quote.GetValue() == original.anchor.quote
+    assert panel.citation.GetValue() == format_citation(original.anchor)
+    panel.note.SetValue('Untranslated {note} & Нотатка')
+    assert panel.save_note()
+    assert panel.frame.run_job.call_args.args[0] == 'Saving research note'
+    assert caption(language, panel.frame.run_job.call_args.args[0]) == save_title
+    assert execute(panel)
+    assert panel.status.GetValue() == saved
+    assert panel.note.focused
+    assert app.evidence(panel.workspace, panel.topic)[0].note == 'Untranslated {note} & Нотатка'
+
+
+def test_recovery_fixed_diagnostic_is_localized_without_formatting_error_text(recovery):
+    panel, _, _, _, _ = recovery
+    panel.frame.ui_language = 'uk'
+    panel._authorized_recovery_row = Mock(side_effect=RuntimeError('detail {raw} & unchanged'))
+    panel.recover_draft()
+    assert panel.status.GetValue().startswith('Відновлення недоступне;')
+    assert panel.status.GetValue().endswith('detail {raw} & unchanged')
+    assert panel.status.focused
+    assert panel.note.GetValue() == 'Saved note'
+
+
+
+@pytest.mark.parametrize('language,expected_name,expected_part', [
+    ('en', 'Research note (editable)', 'Source part 1 of 1; '),
+    ('uk', 'Дослідницька нотатка (редагування)', 'Частина джерела 1 з 1; '),
+])
+def test_relabel_does_not_reload_evidence_or_replace_unsaved_text(recovery, language, expected_name, expected_part):
+    panel, _, _, _, _ = recovery
+    panel.frame.ui_language = language
+    original = panel.displayed
+    panel.note.SetValue('Unsaved {note}')
+    named, labelled = Mock(), Mock()
+    panel._language_names = [(named, 'Research note (editable)')]
+    panel._language_labels = [(labelled, 'Research note (editable)')]
+    choice = Mock()
+    choice.GetCount.return_value = 1
+    choice.GetSelection.return_value = 0
+    choice.GetString.return_value = 'Old caption'
+    panel.page_choice = choice
+    panel.Layout = Mock()
+    panel.apply_catalog_language()
+    named.SetName.assert_called_once_with(expected_name)
+    labelled.SetLabel.assert_called_once_with(expected_name)
+    assert choice.SetString.call_args.args == (0, expected_part + original.anchor.locator.display())
+    choice.SetSelection.assert_not_called()
+    panel.frame.run_job.assert_not_called()
+    assert panel.note.GetValue() == 'Unsaved {note}'
+    assert panel.displayed is original
+    assert not panel.note.focused
+
+
+@pytest.mark.parametrize('boundary', [
+    'BoxSizer', 'StaticText', 'TextCtrl', 'Button', 'SetSizer',
+    'SetEscapeId', 'SetFocus', 'ShowModal', None,
+])
+def test_earlier_recovery_dialog_construction_failure_keeps_draft_and_reopens(
+        recovery, monkeypatch, boundary):
+    panel, app, chooser, wx, _ = recovery
+    # Exercise the actual consumer rather than the fixture's review mock.
+    del panel._review_recovery_copy
+    draft = panel._recovery_store.checkpoint(panel.displayed, 'Earlier draft — {literal} 🚂')
+    with app.evidence_transaction(panel.workspace) as service:
+        service.edit_note(panel.topic, panel.displayed.evidence_id, 'Newer saved note')
+    panel.rows = app.evidence(panel.workspace, panel.topic)
+    panel.displayed = panel.rows[0]
+    panel.note.SetValue(panel.displayed.note)
+    row = panel.displayed
+    before = panel._recovery_store.path.read_bytes()
+    assert not draft.matches(row) and draft.source_matches(row)
+    chooser.GetSelection.return_value = 0
+
+    first, second = Mock(), Mock()
+    text_control = Mock()
+    factories = {
+        'Dialog': Mock(side_effect=[first, second]),
+        'BoxSizer': Mock(return_value=Mock()),
+        'StaticText': Mock(return_value=Mock()),
+        'TextCtrl': Mock(return_value=text_control),
+        'Button': Mock(return_value=Mock()),
+    }
+    for name, factory in factories.items():
+        monkeypatch.setattr(wx, name, factory, raising=False)
+    for name in ('VERTICAL', 'EXPAND', 'ALL', 'TE_MULTILINE', 'TE_READONLY', 'ALIGN_RIGHT'):
+        monkeypatch.setattr(wx, name, 1, raising=False)
+    fail_at = None
+    if boundary is not None:
+        fail_at = (factories[boundary] if boundary in factories else
+                   text_control.SetFocus if boundary == 'SetFocus' else getattr(first, boundary))
+        fail_at.side_effect = RuntimeError('synthetic native construction failure')
+
+    def assert_retained():
+        assert panel.note.GetValue() == row.note and panel.displayed == row
+        assert app.evidence(panel.workspace, panel.topic)[0] == row
+        assert panel._recovery_store.path.read_bytes() == before
+        assert panel._recovery_store.get(*draft.key) == draft
+
+    panel.recover_draft()
+    assert_retained()
+    first.Destroy.assert_called_once_with()
+    if boundary is None:
+        first.ShowModal.assert_called_once_with()
+    elif boundary != 'ShowModal':
+        first.ShowModal.assert_not_called()
+    if fail_at is not None:
+        assert 'Recovery unavailable' in panel.status.GetValue()
+        assert panel.status.focused
+        fail_at.side_effect = None
+        panel.recover_draft()
+        second.ShowModal.assert_called_once_with()
+        second.Destroy.assert_called_once_with()
+        assert_retained()
+    assert 'Earlier recovery copy retained' in panel.status.GetValue()
+
+
+@pytest.mark.parametrize('boundary,choice', [
+    ('edit_aba', 0), ('edit_aba', 1), ('epoch', 0), ('epoch', 1),
+    ('snapshot_read_failure', 0), ('retired_exception', 0), ('review_retired', 0),
+    ('normal', 0), ('normal', 1),
+])
+def test_recovery_choice_is_bound_to_original_view_and_edit_generation(
+        recovery, boundary, choice):
+    panel, app, chooser, wx, _ = recovery
+    draft = panel._recovery_store.checkpoint(panel.displayed, 'Earlier draft — {literal} 🚂')
+    if boundary == 'review_retired':
+        with app.evidence_transaction(panel.workspace) as service:
+            service.edit_note(panel.topic, panel.displayed.evidence_id, 'New saved note')
+    # Reopen the real persisted library and draft store before exercising the UI.
+    app = LibraryApp(app.root)
+    panel.transaction = lambda: app.evidence_transaction(panel.workspace)
+    panel.rows = app.evidence(panel.workspace, panel.topic)
+    panel.displayed = row = panel.rows[0]
+    panel.note.SetValue(row.note)
+    panel._recovery_store = EvidenceDrafts(app.root)
+    store = panel._recovery_store
+    original = store.path.read_bytes()
+    chooser.GetSelection.return_value = choice
+
+    def retire_view():
+        panel._evidence_epoch += 1
+        panel.status.SetValue('New view status')
+
+    if boundary == 'edit_aba':
+        def modal():
+            for value in ('Intervening edit', row.note):
+                panel.note.SetValue(value)
+                panel._recovery_edited(SimpleNamespace(Skip=Mock()))
+            return wx.ID_OK
+        chooser.ShowModal.side_effect = modal
+    elif boundary in ('epoch', 'retired_exception'):
+        def modal():
+            retire_view()
+            if boundary == 'retired_exception':
+                raise RuntimeError('Old modal failed')
+            return wx.ID_OK
+        chooser.ShowModal.side_effect = modal
+    elif boundary == 'review_retired':
+        panel._review_recovery_copy.side_effect = lambda _draft: retire_view()
+    elif boundary == 'snapshot_read_failure':
+        panel.note.GetValue = Mock(side_effect=[row.note, RuntimeError('Snapshot read failed')])
+
+    panel.recover_draft()
+    assert app.evidence(panel.workspace, panel.topic)[0] == row
+    if boundary == 'normal':
+        chooser.Destroy.assert_called_once_with()
+        assert panel.note.GetValue() == (draft.text if choice == 0 else row.note)
+        assert store.get(*draft.key) == (draft if choice == 0 else None)
+        return
+    if boundary == 'snapshot_read_failure':
+        wx.SingleChoiceDialog.assert_not_called()
+        chooser.Destroy.assert_not_called()
+        panel.note.GetValue = lambda: panel.note.value
+    else:
+        chooser.Destroy.assert_called_once_with()
+    assert panel.note.GetValue() == row.note
+    assert store.path.read_bytes() == original and store.get(*draft.key) == draft
+    if boundary in ('epoch', 'retired_exception', 'review_retired'):
+        assert panel.status.GetValue() == 'New view status'
+        assert not panel.status.focused
+    if boundary == 'review_retired':
+        panel._review_recovery_copy.assert_called_once_with(draft)
+        return
+
+    # A new explicit decision must still be able to recover the same old bytes.
+    chooser.ShowModal.side_effect = None
+    chooser.ShowModal.return_value = wx.ID_OK
+    chooser.GetSelection.return_value = 0
+    panel.recover_draft()
+    assert panel.note.GetValue() == draft.text
+    assert store.path.read_bytes() == original
+    assert app.evidence(panel.workspace, panel.topic)[0] == row

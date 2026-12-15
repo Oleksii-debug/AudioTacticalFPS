@@ -88,14 +88,14 @@ class SearchPanel(wx.Panel):
         try:
             hit = self.selected()
             from carr_library.ui.search_result_notices import (
-                edition_display, factual_support_notice, source_verification_notice)
+                edition_display, factual_support_notice, retrieval_reason_notice, source_verification_notice)
             from carr_library.ui.search_labels import search_caption
             language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
 
             def caption(text):
                 return search_caption(text, language)
 
-            reason = getattr(hit, 'reason', '')
+            reason = retrieval_reason_notice(getattr(hit, 'reason', ''), language)
             self.details.ChangeValue(
                 source_verification_notice(getattr(hit, 'verified', None), language) + '\n' +
                 factual_support_notice(language) + '\n\n' +

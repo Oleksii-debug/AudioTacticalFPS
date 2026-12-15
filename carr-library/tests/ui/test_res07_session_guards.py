@@ -166,3 +166,105 @@ def test_completed_result_still_delivered_when_stop_arrives_after_worker_settles
     f.working = False
     f.pending[1](value)
     complete.assert_called_once_with('verified')
+
+
+@pytest.mark.parametrize('phase', ['controls', 'status'])
+@pytest.mark.parametrize('action', ['stop', 'close', 'library', 'shared'])
+def test_reentrant_admission_retires_before_dispatch(harness, phase, action):
+    s, f, reports, pump = harness
+    work, complete = Mock(), Mock()
+    def retire():
+        if action == 'stop':
+            s.stop()
+        elif action == 'close':
+            assert not s.request_close()
+        elif action == 'library':
+            f.library = SimpleNamespace(root=f.library.root)
+        else:
+            f.working = True
+
+    if phase == 'controls':
+        def changed():
+            if s.changed.call_count == 1:
+                retire()
+        s.changed.side_effect = changed
+    else:
+        s.announce_admission = True
+        def report(message):
+            reports.append(message)
+            if message == 'First':
+                retire()
+        s.report = report
+    assert not s.submit('First', work, complete, kind='verify')
+    assert not hasattr(f, 'pending')
+    assert not s.busy and s.operation_finished
+    assert s.closed == (action in ('close', 'library'))
+    work.assert_not_called()
+    complete.assert_not_called()
+    if not s.closed:
+        assert 'did not start' in reports[-1]
+        f.working = False
+        assert s.submit('Retry', work, complete, kind='verify')
+        value = f.pending[0]()
+        pump()
+        f.working = False
+        f.pending[1](value)
+        complete.assert_called_once_with(value)
+
+
+@pytest.mark.parametrize('outcome', ['success', 'error'])
+@pytest.mark.parametrize('action', ['new', 'close', 'library'])
+def test_reentrant_settlement_never_delivers_retired_result(harness, outcome, action):
+    s, f, reports, pump = harness
+    first, second = Mock(), Mock()
+    s.announce_admission = True
+    assert s.submit('First', lambda: 'old', first, kind='verify')
+    operation, done, failed = f.pending
+    operation()
+    pump()
+    f.working = False
+    def changed():
+        if s.changed.call_count != 2:
+            return
+        if action == 'new':
+            assert s.submit('Second', lambda: 'new', second, kind='verify')
+        elif action == 'close':
+            assert s.request_close()
+        else:
+            f.library = SimpleNamespace(root=f.library.root)
+    s.changed.side_effect = changed
+    if outcome == 'success':
+        done('old')
+    else:
+        failed(ValueError('old failure'))
+    first.assert_not_called()
+    assert 'old failure' not in reports
+    if action == 'new':
+        assert s.busy and reports[-1] == 'Second'
+        value = f.pending[0]()
+        pump()
+        f.working = False
+        f.pending[1](value)
+        second.assert_called_once_with('new')
+    else:
+        assert s.closed and not s.busy
+
+
+def test_reentrant_refusal_preserves_new_generation(harness):
+    s, f, reports, pump = harness
+    normal = f.run_job
+    f.run_job = Mock(return_value=False)
+    s.announce_admission = True
+    second = Mock()
+    def changed():
+        if s.changed.call_count == 2:
+            f.run_job = normal
+            assert s.submit('Second', lambda: 'new', second, kind='verify')
+    s.changed.side_effect = changed
+    assert not s.submit('First', Mock(), Mock(), kind='verify')
+    assert s.busy and reports[-1] == 'Second'
+    value = f.pending[0]()
+    pump()
+    f.working = False
+    f.pending[1](value)
+    second.assert_called_once_with('new')

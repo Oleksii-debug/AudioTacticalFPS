@@ -1,0 +1,171 @@
+{
+  "from_candidate": "e437951ec887fd50fd543606988a66bdeed4b7f0",
+  "to_candidate": "5708860beae570ec6f11808716472faabee4cac1",
+  "to_tree": "0e5938fc89e268e8c7a0ac092bb1b03e9da06ea2",
+  "to_source_tree": "e4b239cc73f9cd4c70ba1e07dccfd7e52254c714",
+  "changed_paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "before": "63c66e8570cd4238df05c15905eef9b6f701d334",
+      "after": "1838dfca6ea5703aa59bae162faf1502142225f1",
+      "scope": "Only optional OmniVoice adapter; selected graph registers Piper, whose runtime/engines/production/Studio support is unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "before": "65840fe0b8e0a386c92ffc4f54f968a407504344",
+      "after": "4c32933461285a0613a9cafee53ef41c5050114d",
+      "scope": "Only optional OmniVoice adapter; selected graph registers Piper, whose runtime/engines/production/Studio support is unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "before": "0104931f6825731415cc0ac55643ae7fac0d76e8",
+      "after": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "scope": "HTML/MIME/DOCX fidelity and unique locator admission; pending TXT uses unchanged Ingest._plan text/plain branch; actual scan uses unchanged page_ocr."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "before": "725e594d11edb440d003db82b50151b36d28122b",
+      "after": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "scope": "HTML/MIME/DOCX fidelity and unique locator admission; pending TXT uses unchanged Ingest._plan text/plain branch; actual scan uses unchanged page_ocr."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "before": "1e46205f425522367d527c916c3a3704d55c0434",
+      "after": "513535bc7e4ac60cfd7f2ca0e97dcdcbb2c35c41",
+      "scope": "HTML/MIME/DOCX fidelity and unique locator admission; pending TXT uses unchanged Ingest._plan text/plain branch; actual scan uses unchanged page_ocr."
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before": "c198843530e2188f28c2fb6b1a26c062ba13782e",
+      "after": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+      "scope": "Only two new explicit reviewed profile import methods; deleting them in analysis makes entire providers AST identical. Graph does not import profile files."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "before": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+      "after": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "scope": "Only semantic fallback provenance in _rank; graph executes default literal search, not _rank."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "before": "a2c9c91afcbceafc08083443107f8080a7f3f57c",
+      "after": "5174b038d0f36e31654296fe506d1e52dfd94e05",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "before": "59129dea2f4fb853893120e3571e01f7241dd06d",
+      "after": "731e0b2512aaabb82ebf1b71f5f544c7e0882ff1",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "before": "6655ce6ac9dbf34db24015364f8445a442d9961f",
+      "after": "52f2c4c8f0107e5bc4ea0f3280789b65620a5831",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor_labels.py",
+      "before": null,
+      "after": "459a83522f0618609f1948d4a8c2485b91264009",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "before": "5bb57b77d1ae464fbe552be6a22dff2f7a7b86a1",
+      "after": "6a52170e108663ce1a247bbe8bc64bb1c88014ee",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_result_notices.py",
+      "before": "ead3658a02587a3a30164c72772787bbfaab09d9",
+      "after": "edeb27abc2eca28e9e20a3516f529e8795c79fcc",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "before": "af7ceddfefa59c9ce662bf309d0063312dfd256f",
+      "after": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+      "scope": "Separate ordinary UI/label path; source graph does not create it. Protected graph calls unchanged SyncService directly."
+    }
+  ],
+  "provider_existing_AST_equal_after_removing_two_new_import_methods": true,
+  "selected_graph_support_unchanged": [
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_capacity.py",
+      "blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "blob": "bb13977501d3e621510cb55b60967396344ba688"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "blob": "e39d6514b6f99b1503472391bc1d833491985e2c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "blob": "965079180d80e4356d80c8acecd4d596c275fea2"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob": "221439f27eff8f0f334ed467331630ea1153df31"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/piper_module_worker.py",
+      "blob": "f21ad28624d8fd105d0916b43fbdf44be3b713ed"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob": "5e89efafa77d64100db19b446ab05b7e8f0db022"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c"
+    }
+  ],
+  "complete_audio_subtree_claim": "78 of80 bytes-identical to b240; do not extend prior80/80 assertion",
+  "unchanged_translation_sync_transcription": true,
+  "new_product_execution": false,
+  "uncovered_dependency": []
+}

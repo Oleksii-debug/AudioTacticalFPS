@@ -6,6 +6,7 @@ import pytest
 from carr_library.ui.audio_studio import AudioStudioDialog
 from carr_library.ui.playback_queue import StudioQueue
 from carr_library.audio.playlist import QueueChangeCommittedError
+from carr_library.audio.playback_devices import PlaybackDevice
 
 
 class Store:
@@ -43,11 +44,13 @@ class Store:
 def scenario():
     store = Store()
     device = NS(index=1)
+    binding = PlaybackDevice(42, 'Output A', 'interface-a', 1, 2, 3, 2)
     device.GetSelection = lambda: device.index
     errors, messages, installs, plays, jobs, deferred, results = [], [], [], [], [], [], []
     owner = NS(closed=False, busy=False, cancelled=Event(),
                controller=NS(project_id='one', project_path='one.json', result=None),
                playback_device=device, playback_device_ids=[None, 42],
+               playback_device_bindings=[None, binding],
                playlist_choice=NS(SetSelection=lambda value: None),
                _refresh_playback_choices=lambda: None,
                _message=lambda message, **kwargs: messages.append(message),
@@ -62,6 +65,7 @@ def scenario():
 
     owner.playback.set_playlist = install
     owner._selected_playback_context = lambda: AudioStudioDialog._selected_playback_context(owner)
+    owner._selected_playback_binding = lambda selected: AudioStudioDialog._selected_playback_binding(owner, selected)
     queue = StudioQueue.__new__(StudioQueue)
     queue.owner = owner
     queue.library = None
@@ -74,7 +78,7 @@ def scenario():
     queue._managed = lambda: queue.store
     queue.observe = lambda: None
     owner._run = lambda title, action, done, **kw: jobs.append((action, done, kw.get('failed'))) or True
-    owner._playback_action = deferred.append
+    owner._playback_action = lambda action, **kwargs: deferred.append(action)
 
     def execute():
         action, done, failed = jobs.pop(0)
@@ -144,6 +148,7 @@ def test_saved_resume_rejects_replaced_session_or_output(scenario, change):
     s = scenario
     if change == 'same-id-index':
         s.owner.playback_device_ids.append(42)
+        s.owner.playback_device_bindings.append(s.owner.playback_device_bindings[1])
     s.prepare()
     player = s.owner.playback
     if change == 'queue': player._queue = tuple(list(player._queue))
@@ -173,8 +178,62 @@ def test_historical_resume_reports_only_after_actual_dispatch(scenario):
     s.prepare()
     assert not s.messages and not s.plays
     s.activate()
-    assert s.plays == [(0, dict(device_id=42, start_seconds=.5))]
+    binding = s.owner.playback_device_bindings[1]
+    assert s.plays == [(0, dict(device_id=binding, start_seconds=.5))]
+    assert s.plays[0][1]['device_id'] is binding
     assert any('Resuming the historical' in message for message in s.messages)
+
+
+@pytest.mark.parametrize('phase', ['verification', 'quiet-output'])
+@pytest.mark.parametrize('change', ['same-index-other-interface', 'same-value-new-record',
+                                     'same-values-new-list', 'raw-index', 'missing-binding'])
+def test_saved_resume_rejects_stale_stable_binding(scenario, phase, change):
+    s = scenario
+    if phase == 'verification':
+        s.queue.restore(resume=True)
+    else:
+        s.prepare()
+    bindings = s.owner.playback_device_bindings
+    if change == 'same-index-other-interface':
+        bindings[1] = PlaybackDevice(42, 'Output B', 'interface-b', 1, 2, 3, 2)
+    elif change == 'same-value-new-record':
+        from dataclasses import replace
+        bindings[1] = replace(bindings[1])
+    elif change == 'same-values-new-list':
+        s.owner.playback_device_bindings = list(bindings)
+    elif change == 'raw-index':
+        bindings[1] = 42
+    else:
+        bindings.pop()
+    if phase == 'verification':
+        s.execute()
+    s.activate()
+    assert not s.plays and len(s.errors) == 1
+    assert not any('Resuming the historical' in message for message in s.messages)
+
+
+@pytest.mark.parametrize('value', [42, None, PlaybackDevice(42, 'Output A', '', 1, 2, 3, 2)])
+def test_saved_resume_refuses_nonselectable_explicit_binding(scenario, value):
+    s = scenario
+    s.owner.playback_device_bindings[1] = value
+    s.queue.restore(resume=True)
+    assert not s.jobs and not s.installs and not s.plays and len(s.errors) == 1
+
+
+def test_bookmark_activation_forwards_exact_binding(scenario):
+    s = scenario
+    bookmark = NS(label='Chapter')
+    s.store.value.digest = 'same-receipt'
+    s.store.bookmark_position = lambda review, mark: (0, 2000)
+    s.owner.playback.retain_playlist_recording = lambda index: object()
+    binding = s.owner.playback_device_bindings[1]
+    s.queue.restore(bookmark=bookmark, bookmark_review=s.queue.review)
+    s.execute()
+    assert not s.plays and len(s.deferred) == 1
+    s.activate()
+    assert s.plays == [(0, dict(device_id=binding, start_seconds=.25))]
+    assert s.plays[0][1]['device_id'] is binding
+    assert not s.errors
 
 
 def test_explicit_default_device_is_supported(scenario):

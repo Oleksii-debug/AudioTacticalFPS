@@ -89,13 +89,118 @@ def analyze(raw, topic_report, answer_report):
             'modes': modes}
 
 
+def _qrel_diagnostics(order, relevant, k):
+    """Describe fixture capacity and only the rankings retained in a receipt.
+
+    The unit is a distinct fixture edition, even when editions share a work.
+    A qrel missing from the receipt is not evidence that the retrieval engine
+    never found it: the receipt itself can retain a bounded result list.
+    Precision's mathematical ceiling is zero for an empty relevance set;
+    recall's empty-set denominator remains undefined rather than becoming zero.
+    """
+    ranked = tuple(dict.fromkeys(order))
+    count = len(relevant)
+    top = len(set(ranked[:k]) & relevant)
+    below = len(set(ranked[k:]) & relevant)
+    return {
+        'relevant_editions': count,
+        'relevant_in_top_k': top,
+        'relevant_below_cutoff_in_receipt': below,
+        'relevant_not_in_receipt': count - top - below,
+        'precision_ceiling_at_k': min(count, k) / k,
+        'recall_ceiling_at_k': min(count, k) / count if count else None,
+    }
+
+
+def _summarize_qrels(rows):
+    """Macro ceilings use the evaluator's positive-query denominators."""
+    result = {}
+    for axis in ('topic', 'answer'):
+        values = [row['qrels'][axis] for row in rows]
+        positives = [value for value in values if value['relevant_editions']]
+        result[axis] = {
+            'positive_queries': len(positives),
+            'negative_queries': len(values) - len(positives),
+            **{name: sum(value[name] for value in values) for name in (
+                'relevant_editions', 'relevant_in_top_k',
+                'relevant_below_cutoff_in_receipt', 'relevant_not_in_receipt')},
+            'mean_positive_precision_ceiling_at_k': (
+                sum(value['precision_ceiling_at_k'] for value in positives) / len(positives)
+                if positives else None),
+            'mean_positive_recall_ceiling_at_k': (
+                sum(value['recall_ceiling_at_k'] for value in positives) / len(positives)
+                if positives else None),
+        }
+    return result
+
+
+def analyze_pair(topic_raw, topic_report, answer_raw, answer_report):
+    """Audit explicit gold/1 or grouped gold/2 axes without projecting labels.
+
+    Both receipts must match their exact fixture bytes, execution identity and
+    complete recorded ranking. This supplements their unchanged raw metrics
+    with label counts and achievable cut-off ceilings; it makes no acceptance,
+    answer-entailment or new engine-execution decision.
+    """
+    from evaluate_retrieval import load_gold
+    from verify_retrieval_receipt import compare_axes
+
+    differences = compare_axes(topic_raw, topic_report, answer_raw, answer_report)
+    if any(differences.values()):
+        raise ValueError('Intent axes have different ranks; cannot compare labels.')
+    docs, topics, works = load_gold(topic_raw, with_works=True)
+    _, answers = load_gold(answer_raw)
+    ordinals = {key: i for i, key in enumerate(docs, 1)}
+    labels = []
+    for (lang, _, topic), (_, _, answer) in zip(topics, answers, strict=True):
+        if not answer <= topic:
+            raise ValueError('Answer evidence must also be topical.')
+        labels.append((lang, {ordinals[n] for n in topic}, {ordinals[n] for n in answer}))
+    k = topic_report['k']
+    modes = {}
+    for mode in topic_report['executed_modes']:
+        rows = []
+        for i, (case, (lang, topic, answer)) in enumerate(
+                zip(topic_report['modes'][mode]['cases'], labels, strict=True), 1):
+            order = case['returned_document_ordinals']
+            rows.append(dict(ordinal=i, language=lang, **classify(order, topic, answer, k),
+                             qrels={axis: _qrel_diagnostics(order, relevant, k)
+                                    for axis, relevant in (('topic', topic), ('answer', answer))}))
+        languages = sorted({row['language'] for row in rows})
+        modes[mode] = {
+            'overall': summarize(rows), 'cases': rows,
+            'by_language': {lang: summarize([row for row in rows if row['language'] == lang])
+                            for lang in languages},
+            'qrel_summary': _summarize_qrels(rows),
+            'qrels_by_language': {
+                lang: _summarize_qrels([row for row in rows if row['language'] == lang])
+                for lang in languages},
+        }
+    return {
+        'schema': 'carr-retrieval-intent-analysis/2',
+        'input_mode': 'PAIRED_GOLD_FIXTURES',
+        'fixture_schema': 'carr-retrieval-gold/2' if works else 'carr-retrieval-gold/1',
+        'topic_fixture_sha256': sha256(topic_raw).hexdigest(),
+        'answer_fixture_sha256': sha256(answer_raw).hexdigest(),
+        'qrel_unit': 'FIXTURE_EDITION', 'ranking_scope': 'STORED_RECEIPT_ORDINALS',
+        'k': k, 'axis_rank_identity': 'MATCH', 'engine_execution': 'NOT_REVERIFIED',
+        'source_integrity': 'NOT_REVERIFIED', 'qualification': 'NOT_DECIDED',
+        'modes': modes,
+    }
+
+
 def main():
     from evaluate_retrieval import unique_object
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--fixture', required=True, type=Path)
+    fixtures = parser.add_mutually_exclusive_group(required=True)
+    fixtures.add_argument('--fixture', type=Path, help='Original carr-retrieval-intents/1 fixture.')
+    fixtures.add_argument('--topic-fixture', type=Path, help='Explicit topical gold/1 or gold/2 fixture.')
+    parser.add_argument('--answer-fixture', type=Path, help='Matching answer-evidence gold fixture.')
     parser.add_argument('--topic-report', required=True, type=Path)
     parser.add_argument('--answer-report', required=True, type=Path)
     args = parser.parse_args()
+    if (args.topic_fixture is None) != (args.answer_fixture is None):
+        parser.error('Supply both --topic-fixture and --answer-fixture for paired gold analysis.')
 
     def read(path, maximum):
         with path.open('rb') as stream:
@@ -107,8 +212,12 @@ def main():
     def report(path):
         return json.loads(read(path, 4 * 1024 * 1024), object_pairs_hook=unique_object)
 
-    result = analyze(read(args.fixture, 1024 * 1024), report(args.topic_report),
-                     report(args.answer_report))
+    if args.fixture is not None:
+        result = analyze(read(args.fixture, 1024 * 1024), report(args.topic_report),
+                         report(args.answer_report))
+    else:
+        result = analyze_pair(read(args.topic_fixture, 1024 * 1024), report(args.topic_report),
+                              read(args.answer_fixture, 1024 * 1024), report(args.answer_report))
     print(json.dumps(result, allow_nan=False, ensure_ascii=False))
 
 

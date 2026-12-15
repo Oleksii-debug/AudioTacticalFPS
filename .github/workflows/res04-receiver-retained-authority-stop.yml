@@ -1,0 +1,106 @@
+name: RES-04 retained conversion authority and audio Stop
+on:
+  push:
+    branches: [resonance/res04-receiver-retained-authority-stop-0ccf8cd]
+permissions:
+  contents: read
+jobs:
+  graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RETAINED_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p retained-authority-results
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git rev-parse HEAD > retained-authority-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > retained-authority-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > retained-authority-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('retained-authority-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'selected conversion input authority and retained bookmark/PCM Stop',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > retained-authority-results/dependencies.json
+      - name: Require exact donor blobs and complete conversion and audio regressions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/conversion/service.py)" = "a917b5c7f2a3ddfa54d3792b250809f38525725d"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/reader/reading_state.py)" = "d736584413a8fe945a06ef5bc0b9a2e540b5898b"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/book_landmarks.py)" = "0674baa9f46dab5c7a5838116fdbaf1de19d16ed"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/legacy_playlist_state.py)" = "22672fb1005e0389d86b094e4122f56b0174b161"
+          test "$(git rev-parse HEAD:carr-library/tests/conversion/test_conversion.py)" = "30d35112379ecd3c816457add39fda0f7cd5b9af"
+          python -B scripts/ci_check.py --jobs 2 tests/conversion/test_conversion.py tests/conversion/test_reading_handoff.py tests/reader/test_reading_state.py tests/reader/test_res02_reading_state_cancel.py tests/audio/test_book_plans.py tests/audio/test_res04_retained_authority_stop.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py 2>&1 | tee retained-authority-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: retained-authority-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/retained-authority-results/
+          if-no-files-found: error
+          retention-days: 7

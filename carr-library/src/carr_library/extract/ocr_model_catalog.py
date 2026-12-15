@@ -287,15 +287,33 @@ def prepare_offline_pack(source_directory, destination, codes, *, profile='fast'
                 if target.parent != destination and not target.parent.exists():
                     target.parent.mkdir(mode=0o700)
                     created_directories.append(target.parent)
-                _publish(path, target, lambda: _checkpoint(cancelled))
-                published.append(target)
-            for directory in sorted({p.parent for p in published}, reverse=True):
+                # The shared publisher can raise on directory sync AFTER the
+                # no-replace rename. Track ownership even on that error path.
+                owner = file_identity(_stat(path))[:2]
+                try:
+                    _publish(path, target, lambda: _checkpoint(cancelled))
+                finally:
+                    try:
+                        actual = target.lstat()
+                    except OSError:
+                        pass
+                    else:
+                        if file_identity(actual)[:2] == owner:
+                            published.append((target, owner))
+            _checkpoint(cancelled)
+            for directory in sorted({p.parent for p, _ in published}, reverse=True):
                 _sync(directory)
             _sync(parent)
+            _checkpoint(cancelled)
         except BaseException:
-            # Remove only names this operation created, never unknown content.
-            for path in reversed(published):
-                path.unlink(missing_ok=True)
+            # Preserve a replacement or unrelated file; only roll back our
+            # observed moved inode. This is not an atomic compare-and-unlink.
+            for path, owner in reversed(published):
+                try:
+                    if file_identity(path.lstat())[:2] == owner:
+                        path.unlink(missing_ok=True)
+                except OSError:
+                    pass
             for directory in reversed(created_directories):
                 try:
                     directory.rmdir()

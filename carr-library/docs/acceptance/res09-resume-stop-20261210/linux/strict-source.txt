@@ -1,0 +1,219 @@
+RUN: required suite: tests/assistant/test_res09_resume_preparation_stop.py
+RUN: required suite: tests/assistant/test_translation.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: /tmp/carr-ci-t9czxstl/pytest-cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_section_inventory_settles_before_further_sections PASSED [ 50%]
+tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_accepted_prefix_preserves_receipts_and_no_rebilling PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-t9czxstl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.51s call     tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_section_inventory_settles_before_further_sections
+0.32s call     tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_accepted_prefix_preserves_receipts_and_no_rebilling
+0.03s setup    tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_accepted_prefix_preserves_receipts_and_no_rebilling
+0.02s setup    tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_section_inventory_settles_before_further_sections
+0.00s teardown tests/assistant/test_res09_resume_preparation_stop.py::test_stop_during_section_inventory_settles_before_further_sections
+============================== 2 passed in 1.58s ===============================
+PASS: tests/assistant/test_res09_resume_preparation_stop.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.09
+RUN: required suite: tests/assistant/test_res09_chunk_separators.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: /tmp/carr-ci-kjcxu4c5/pytest-cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 57 items
+
+tests/assistant/test_translation.py::test_opening_preview_and_submit_never_send_selected_text PASSED [  1%]
+tests/assistant/test_translation.py::test_typed_translation_never_writes_generic_assistant_checkpoint PASSED [  3%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[xx-uk] PASSED [  5%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-xx] PASSED [  7%]
+tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-en] PASSED [  8%]
+tests/assistant/test_translation.py::test_preview_requires_exact_profile_language_inventory PASSED [ 10%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[text] PASSED [ 12%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[target] PASSED [ 14%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[profile] PASSED [ 15%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[calls] PASSED [ 17%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[mode] PASSED [ 19%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[currency] PASSED [ 21%]
+tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[loopback] PASSED [ 22%]
+tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill PASSED [ 24%]
+tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests PASSED [ 26%]
+tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call PASSED [ 28%]
+tests/assistant/test_translation.py::test_uncertain_charge_survives_restart_without_automatic_retry PASSED [ 29%]
+tests/assistant/test_translation.py::test_lost_paid_output_checkpoint_blocks_rebilling PASSED [ 31%]
+tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 33%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-renamed] PASSED [ 35%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-removed] PASSED [ 36%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[ledger-replaced] PASSED [ 38%]
+tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[root-moved] PASSED [ 40%]
+tests/assistant/test_translation.py::test_unknown_pending_intent_without_ledger_never_restarts_silently PASSED [ 42%]
+tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative PASSED [ 43%]
+tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding PASSED [ 45%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-text] PASSED [ 47%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-detected] PASSED [ 49%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-remove-marker] PASSED [ 50%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[False-remove-ledger-proof] PASSED [ 52%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-text] PASSED [ 54%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-detected] PASSED [ 56%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-remove-marker] PASSED [ 57%]
+tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-remove-ledger-proof] PASSED [ 59%]
+tests/assistant/test_translation.py::test_decoded_receipts_keep_historical_checkpoint_and_offline_export PASSED [ 61%]
+tests/assistant/test_translation.py::test_pure_snapshot_validation_and_same_owner_lock_reuse PASSED [ 63%]
+tests/assistant/test_translation.py::test_snapshot_cannot_borrow_another_threads_live_job_guard PASSED [ 64%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[extra-field] PASSED [ 66%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[source] PASSED [ 68%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash] PASSED [ 70%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[budget-type] PASSED [ 71%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[pending-index] PASSED [ 73%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early] PASSED [ 75%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret] PASSED [ 77%]
+tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order] PASSED [ 78%]
+tests/assistant/test_translation.py::test_snapshot_rejects_unknown_files_and_traversal PASSED [ 80%]
+tests/assistant/test_translation.py::test_chunking_and_integer_allocations_preserve_all_unicode PASSED [ 82%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent] PASSED [ 84%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[accepted-output] PASSED [ 85%]
+tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[ledger-read] PASSED [ 87%]
+tests/assistant/test_translation.py::test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts[6] PASSED [ 89%]
+tests/assistant/test_translation.py::test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts[7] PASSED [ 91%]
+tests/assistant/test_translation.py::test_canonical_qwen_checkpoint_version_keeps_exact_approved_receipts[8] PASSED [ 92%]
+tests/assistant/test_translation.py::test_shared_translation_schema_discriminates_exact_hymt_model[6] PASSED [ 94%]
+tests/assistant/test_translation.py::test_shared_translation_schema_discriminates_exact_hymt_model[7] PASSED [ 96%]
+tests/assistant/test_translation.py::test_rendered_seam_counts_toward_durable_output_budget[2] PASSED [ 98%]
+tests/assistant/test_translation.py::test_rendered_seam_counts_toward_durable_output_budget[3] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kjcxu4c5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s call     tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill
+0.12s call     tests/assistant/test_translation.py::test_decoded_receipts_keep_historical_checkpoint_and_offline_export
+0.11s call     tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-text]
+0.10s call     tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding
+0.10s call     tests/assistant/test_translation.py::test_decoded_receipts_block_rehashed_semantics_without_rebilling[True-remove-marker]
+============================== 57 passed in 3.83s ==============================
+PASS: tests/assistant/test_translation.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.38
+RUN: required suite: tests/assistant/test_res12_translation_preflight.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: /tmp/carr-ci-y_8o26z4/pytest-cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-inventory-queued] PASSED [  3%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-inventory-paused] PASSED [  7%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-inventory-attention] PASSED [ 10%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-direction-queued] PASSED [ 14%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-direction-paused] PASSED [ 17%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-direction-attention] PASSED [ 21%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-inventory-queued] PASSED [ 25%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-inventory-paused] PASSED [ 28%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-inventory-attention] PASSED [ 32%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-direction-queued] PASSED [ 35%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-direction-paused] PASSED [ 39%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-direction-attention] PASSED [ 42%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-inventory-queued] PASSED [ 46%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-inventory-paused] PASSED [ 50%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-inventory-attention] PASSED [ 53%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-direction-queued] PASSED [ 57%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-direction-paused] PASSED [ 60%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-direction-attention] PASSED [ 64%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-inventory-queued] PASSED [ 67%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-inventory-paused] PASSED [ 71%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-inventory-attention] PASSED [ 75%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-direction-queued] PASSED [ 78%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-direction-paused] PASSED [ 82%]
+tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-direction-attention] PASSED [ 85%]
+tests/assistant/test_res12_translation_preflight.py::test_unadmitted_job_is_not_rewritten[binding] PASSED [ 89%]
+tests/assistant/test_res12_translation_preflight.py::test_unadmitted_job_is_not_rewritten[ledger] PASSED [ 92%]
+tests/assistant/test_res12_translation_preflight.py::test_unadmitted_job_is_not_rewritten[uncertain-intent] PASSED [ 96%]
+tests/assistant/test_res12_translation_preflight.py::test_res12_invalid_local_inventory_preserves_rejection_if_attention_write_fails PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-y_8o26z4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-inventory-queued]
+0.00s call     tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-True-direction-attention]
+0.00s setup    tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-True-inventory-attention]
+0.00s call     tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[True-False-direction-paused]
+0.00s setup    tests/assistant/test_res12_translation_preflight.py::test_local_review_rejection_preserves_checkpoint[False-False-inventory-attention]
+============================== 28 passed in 0.27s ==============================
+PASS: tests/assistant/test_res12_translation_preflight.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/assistant/test_translation_checkpoint_validation.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: /tmp/carr-ci-1hbe4rtl/pytest-cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/assistant/test_translation_checkpoint_validation.py::test_duplicate_chunks_compute_once_but_keep_all_ordered_receipts PASSED [  6%]
+tests/assistant/test_translation_checkpoint_validation.py::test_each_validation_recomputes_its_own_request_identities PASSED [ 13%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[profile] PASSED [ 20%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[language] PASSED [ 26%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[protocol] PASSED [ 33%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[prompt] PASSED [ 40%]
+tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[chunk] PASSED [ 46%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[request] PASSED [ 53%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[operation] PASSED [ 60%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[source] PASSED [ 66%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[literal-longer] PASSED [ 73%]
+tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[literal-same-length] PASSED [ 80%]
+tests/assistant/test_translation_checkpoint_validation.py::test_nonbuiltin_chunk_reaches_typed_admission_without_hash_or_equality_hooks PASSED [ 86%]
+tests/assistant/test_translation_checkpoint_validation.py::test_approval_requires_complete_ordered_duplicate_hashes[omitted-duplicate] PASSED [ 93%]
+tests/assistant/test_translation_checkpoint_validation.py::test_approval_requires_complete_ordered_duplicate_hashes[reordered] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1hbe4rtl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/assistant/test_translation_checkpoint_validation.py::test_duplicate_chunks_compute_once_but_keep_all_ordered_receipts
+0.01s setup    tests/assistant/test_translation_checkpoint_validation.py::test_previous_validation_cannot_authorize_changed_request[chunk]
+0.01s setup    tests/assistant/test_translation_checkpoint_validation.py::test_each_validation_recomputes_its_own_request_identities
+0.01s setup    tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[operation]
+0.01s setup    tests/assistant/test_translation_checkpoint_validation.py::test_reused_request_hash_never_skips_corrupt_retained_receipt[request]
+============================== 15 passed in 0.44s ==============================
+PASS: tests/assistant/test_translation_checkpoint_validation.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.76
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: /tmp/carr-ci-dnayfkml/pytest-cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/assistant/test_res09_chunk_separators.py::test_complete_saved_job_exports_missing_separator_without_rewriting_receipts[basic-v2] PASSED [  3%]
+tests/assistant/test_res09_chunk_separators.py::test_complete_saved_job_exports_missing_separator_without_rewriting_receipts[advanced-v3] PASSED [  7%]
+tests/assistant/test_res09_chunk_separators.py::test_complete_saved_job_exports_missing_separator_without_rewriting_receipts[local] PASSED [ 11%]
+tests/assistant/test_res09_chunk_separators.py::test_resume_preserves_accepted_prefix_and_does_not_repeat_provider_calls[basic-v2] PASSED [ 15%]
+tests/assistant/test_res09_chunk_separators.py::test_resume_preserves_accepted_prefix_and_does_not_repeat_provider_calls[advanced-v3] PASSED [ 19%]
+tests/assistant/test_res09_chunk_separators.py::test_resume_preserves_accepted_prefix_and_does_not_repeat_provider_calls[local] PASSED [ 23%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[basic-v2] PASSED [ 26%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[advanced-v3] PASSED [ 30%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[local] PASSED [ 34%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[ ] PASSED [ 38%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\t] PASSED [ 42%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\r\n] PASSED [ 46%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\xa0] PASSED [ 50%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\u2028] PASSED [ 53%]
+tests/assistant/test_res09_chunk_separators.py::test_join_uses_exact_missing_source_whitespace[\t\r\n  ] PASSED [ 57%]
+tests/assistant/test_res09_chunk_separators.py::test_existing_provider_whitespace_is_never_changed_or_duplicated[translated0] PASSED [ 61%]
+tests/assistant/test_res09_chunk_separators.py::test_existing_provider_whitespace_is_never_changed_or_duplicated[translated1] PASSED [ 65%]
+tests/assistant/test_res09_chunk_separators.py::test_existing_provider_whitespace_is_never_changed_or_duplicated[translated2] PASSED [ 69%]
+tests/assistant/test_res09_chunk_separators.py::test_unbroken_source_token_and_explicit_section_boundary_are_not_new_separators PASSED [ 73%]
+tests/assistant/test_res09_chunk_separators.py::test_structured_sections_are_not_mistaken_for_artificial_chunk_seams PASSED [ 76%]
+tests/assistant/test_res09_chunk_separators.py::test_accepted_prefix_preserves_literal_separator_between_documents PASSED [ 80%]
+tests/assistant/test_res09_chunk_separators.py::test_added_separator_counts_toward_output_budget_and_cancellation PASSED [ 84%]
+tests/assistant/test_res09_chunk_separators.py::test_added_separators_count_across_multiple_sections PASSED [ 88%]
+tests/assistant/test_res09_chunk_separators.py::test_saved_job_ui_uses_the_same_accepted_prefix PASSED [ 92%]
+tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[hy-schema6] PASSED [ 96%]
+tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[historical-hy-schema4] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dnayfkml/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.16s call     tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[hy-schema6]
+0.26s call     tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[basic-v2]
+0.21s call     tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[advanced-v3]
+0.21s call     tests/assistant/test_res09_chunk_separators.py::test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export[historical-hy-schema4]
+0.19s call     tests/assistant/test_res09_chunk_separators.py::test_structured_join_retains_markdown_literals_and_exact_source_sections[local]
+============================== 26 passed in 4.47s ==============================
+PASS: tests/assistant/test_res09_chunk_separators.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.87
+Required suites complete: 5; passed=5; failed=0

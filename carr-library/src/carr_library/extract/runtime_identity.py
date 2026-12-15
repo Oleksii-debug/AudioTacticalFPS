@@ -21,11 +21,15 @@ def _hash(path, limit=256 * 1024 * 1024, remaining=lambda: None):
     h = sha256()
     count = 0
     path = Path(path)
+    remaining()
     if not path.is_file():
         raise IdentityError('runtime file unavailable')
     with path.open('rb') as f:
-        while chunk := f.read(1024 * 1024):
+        while True:
+            chunk = f.read(1024 * 1024)
             remaining()
+            if not chunk:
+                break
             count += len(chunk)
             if count > limit:
                 raise IdentityError('runtime file exceeds fingerprint limit')
@@ -33,16 +37,16 @@ def _hash(path, limit=256 * 1024 * 1024, remaining=lambda: None):
     return h.hexdigest()
 
 
-def _source_hashes():
+def _source_hashes(remaining=lambda: None):
     from . import language_manager
     root = Path(__file__).parent
     names = ('page_ocr.py', 'orientation.py', 'ocr_orientation_bridge.py',
              'pinned_tessdata.py', 'runtime_identity.py', 'ocr_languages.py', 'model_catalog.py',
              'ocr_model_store.py', 'managed_ocr.py', 'ocr_model_catalog.py', 'ocr-model-catalog.json',
              'ocr_process.py')
-    return {**{name: _hash(root / name) for name in names},
-            'ocr_runtime.py': _hash(ocr_runtime.__file__),
-            'language_manager.py': _hash(language_manager.__file__)}
+    return {**{name: _hash(root / name, remaining=remaining) for name in names},
+            'ocr_runtime.py': _hash(ocr_runtime.__file__, remaining=remaining),
+            'language_manager.py': _hash(language_manager.__file__, remaining=remaining)}
 
 
 def runtime_identity(config):
@@ -58,8 +62,6 @@ def runtime_identity(config):
     # The binding is private job configuration; the fingerprint retains its
     # manifest identity without disclosing a local model installation path.
     settings.pop('model_pack_path', None)
-    identity = dict(schema=1, config=settings, source_sha256=_source_hashes(),
-                    packages={p: metadata.version(p) for p in ('pypdf', 'pypdfium2', 'Pillow')})
     deadline = time.monotonic() + config.timeout
 
     def remaining():
@@ -67,6 +69,14 @@ def runtime_identity(config):
         if seconds <= 0:
             raise IdentityError('OCR fingerprint timed out')
         return seconds
+
+    source_hashes = _source_hashes(remaining)
+    packages = {}
+    for package in ('pypdf', 'pypdfium2', 'Pillow'):
+        remaining()
+        packages[package] = metadata.version(package)
+    remaining()
+    identity = dict(schema=1, config=settings, source_sha256=source_hashes, packages=packages)
 
     try:
         if getattr(config, 'automatic_languages', False):
@@ -89,9 +99,11 @@ def runtime_identity(config):
         runtime = ocr_runtime.discover_ocr_runtime('eng' if pack_path else config.languages,
                                                   orientation=False if pack_path else config.orientation,
                                                   remaining=remaining, **profile_options)
+        remaining()
         runtime = ocr_runtime.bind_model_pack(runtime, pack_path, getattr(config, 'model_pack_sha256', None),
                                               languages=config.languages, orientation=config.orientation,
                                               remaining=remaining)
+        remaining()
         if runtime is None:
             identity['ocr'] = {'state': 'missing'}
             return identity
@@ -139,4 +151,5 @@ def runtime_identity(config):
         identity['ocr']['model_pack'] = runtime.pack.fingerprint()
     if getattr(runtime, 'managed', False):
         identity['ocr']['managed_models'] = runtime.selection.fingerprint()
+    remaining()
     return identity

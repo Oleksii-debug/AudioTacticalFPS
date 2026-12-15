@@ -256,6 +256,7 @@ def test_sound_cue_same_geometry_collision_never_publishes(tmp_path, ffmpeg, mon
 @pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_musicgen_conversion_refusal_is_not_success(tmp_path, ffmpeg, monkeypatch, rate):
     import sys
+    from tests.audio.musicgen_float_fixture import float_wave
     from types import SimpleNamespace
     root = tmp_path / 'model'
     (root / 'hf-cache').mkdir(parents=True)
@@ -271,10 +272,13 @@ def test_musicgen_conversion_refusal_is_not_success(tmp_path, ffmpeg, monkeypatc
     def run(command, **kwargs):
         if 'data' in kwargs:
             request = json.loads(kwargs['data'])
-            _collision_pcm(Path(request['output']), rate, rate, sample=777)
+            float_wave(Path(request['output']), [777 / 32768] * rate, 1, rate)
             return json.dumps(dict(engine='musicgen', frames=rate,
                                    sample_rate=rate, channels=1)).encode()
-        fired.append(True)
+        # Let the mandatory true-peak measurement run; count only the
+        # final conversion to the pre-existing destination.
+        if Path(command[-1]) == target:
+            fired.append(True)
         return original(command, **kwargs)
 
     monkeypatch.setattr(music, '_run', run)
@@ -323,3 +327,126 @@ def test_transition_collision_never_publishes_and_resume_reuses_chunks(
     assert result['frames'] == 40000
     assert result['provenance']['sha256'] == digest(target)
     assert before == [(digest(p), p.stat().st_mtime_ns) for p in chunks]
+
+
+@pytest.mark.parametrize('fade', [False, True])
+def test_same_geometry_concat_output_tamper_rejected(tmp_path, ffmpeg, monkeypatch, fade):
+    """Actual FFmpeg concat, with one PCM sample changed after child exit."""
+    from carr_library.audio.models import MusicDirection
+    target = tmp_path / 'changed.wav'
+    work = workdir(target)
+    run = music._run
+    fired = []
+
+    def intercept(command, **kwargs):
+        result = run(command, **kwargs)
+        if 'concat' in command:
+            fired.append(True)
+            mutate(Path(command[-1]))
+        return result
+
+    opts = options(ffmpeg)
+    if fade:
+        opts['direction'] = MusicDirection(fade_in=.1)
+    monkeypatch.setattr(music, '_run', intercept)
+    with pytest.raises(ValueError, match='Assembled music PCM differs from accepted chunks'):
+        music.render_music(target, **opts)
+    assert fired == [True]
+    assert not target.exists() and not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert not (work / 'assembled.partial.wav').exists()
+    parts = sorted(work.glob('part-*.wav'))
+    assert len(parts) == 2
+    before = [(digest(p), p.stat().st_mtime_ns) for p in parts]
+    monkeypatch.setattr(music, '_run', run)
+    result = music.render_music(target, **opts)
+    assert result['provenance']['reused_chunks'] == 2
+    assert before == [(digest(p), p.stat().st_mtime_ns) for p in parts]
+    if not fade:
+        with wave.open(str(target), 'rb') as stream:
+            actual = stream.readframes(stream.getnframes())
+        expected = bytearray()
+        for part in parts:
+            with wave.open(str(part), 'rb') as stream:
+                expected.extend(stream.readframes(stream.getnframes()))
+        assert actual == expected
+
+
+def test_untransformed_assembly_digest_survives_late_observer(tmp_path, ffmpeg, monkeypatch):
+    target = tmp_path / 'late.wav'
+    assembled = workdir(target) / 'assembled.partial.wav'
+    verify = music._verify_music_assembly
+    ready = False
+    fired = False
+
+    def observed(*args, **kwargs):
+        nonlocal ready
+        result = verify(*args, **kwargs)
+        ready = True
+        return result
+
+    def observer():
+        nonlocal fired
+        if ready and not fired and assembled.exists():
+            mutate(assembled)
+            fired = True
+        return False
+
+    monkeypatch.setattr(music, '_verify_music_assembly', observed)
+    with pytest.raises(ValueError, match='Assembled music changed before publication'):
+        music.render_music(target, cancelled=observer, **options(ffmpeg))
+    assert fired and not target.exists()
+    assert not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert len(json.loads((workdir(target) / 'state.json').read_text())['chunks']) == 2
+
+
+@pytest.mark.parametrize('which', ['raw_before_fade', 'faded_after_native'])
+def test_fade_cannot_adopt_late_observer_pcm(tmp_path, ffmpeg, monkeypatch, which):
+    """Use actual FFmpeg; preserve the accepted chunks on either refusal."""
+    from carr_library.audio.models import MusicDirection
+    target = tmp_path / 'late-fade.wav'
+    work = workdir(target)
+    verify = music._verify_music_assembly
+    native_run = music._run
+    ready = False
+    fired = False
+
+    def observed(*args, **kwargs):
+        nonlocal ready
+        result = verify(*args, **kwargs)
+        if which == 'raw_before_fade':
+            ready = True
+        return result
+
+    def run(command, **kwargs):
+        nonlocal ready
+        result = native_run(command, **kwargs)
+        if which == 'faded_after_native' and Path(command[-1]).name == 'faded.partial.wav':
+            ready = True
+        return result
+
+    def observer():
+        nonlocal fired
+        candidate = work / ('assembled.partial.wav' if which == 'raw_before_fade' else 'faded.partial.wav')
+        if ready and not fired and candidate.exists():
+            mutate(candidate)
+            fired = True
+        return False
+
+    monkeypatch.setattr(music, '_verify_music_assembly', observed)
+    monkeypatch.setattr(music, '_run', run)
+    opts = dict(options(ffmpeg), direction=MusicDirection(fade_in=.1, fade_out=.1))
+    with pytest.raises(ValueError, match='Assembled music changed before or during transition processing|Faded music changed before publication'):
+        music.render_music(target, cancelled=observer, **opts)
+    assert fired
+    assert not target.exists() and not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert not (work / 'faded.partial.wav').exists()
+    parts = sorted(work.glob('part-*.wav'))
+    assert len(parts) == 2
+    before = [(digest(p), p.stat().st_mtime_ns) for p in parts]
+    result = music.render_music(target, **opts)
+    assert result['provenance']['reused_chunks'] == 2
+    assert result['provenance']['sha256'] == digest(target)
+    assert before == [(digest(p), p.stat().st_mtime_ns) for p in parts]

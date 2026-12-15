@@ -498,3 +498,65 @@ def test_late_queued_speaker_progress_preserves_worker_failure(project, tmp_path
     pump()
     assert 'Synthetic speaker failure' in view.status.GetValue()
     assert view.result is None and not view.session.busy
+
+
+@pytest.mark.parametrize('key', ['media', 'ffmpeg', 'manifest'])
+@pytest.mark.parametrize('retirement', ['close', 'library', 'operation', 'new-selection'])
+def test_retired_speaker_picker_cannot_overwrite_current_owner(
+        project, tmp_path, monkeypatch, key, retirement):
+    view, frame, pump = dialog_fixture(project, tmp_path)
+    admit(view, tmp_path)
+    previous = view.fields[key].GetValue()
+    reviewed = view.reviewed
+    old_choice = str(tmp_path / 'obsolete-picker-result')
+    newer_choice = str(tmp_path / 'newer-selection')
+    runner = Mock(return_value=deepcopy(project))
+    monkeypatch.setattr(ui.diarization, 'diarize_project', runner)
+
+    def nested_modal():
+        if retirement == 'close':
+            view.close()
+        elif retirement == 'library':
+            frame.library = SimpleNamespace(root=tmp_path / 'new-library')
+        elif retirement == 'operation':
+            view.start()
+            assert view.session.busy
+        else:
+            view.fields[key].SetValue(newer_choice)
+            if key == 'manifest':
+                view.model_changed()
+        return view.wx.ID_OK
+
+    picker = SimpleNamespace(ShowModal=nested_modal, GetPath=Mock(return_value=old_choice),
+                             Destroy=Mock())
+    view.wx.FileDialog = Mock(return_value=picker)
+    view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 4, 8
+    view.choose(key)
+    picker.Destroy.assert_called_once()
+    assert view.fields[key].GetValue() == (
+        newer_choice if retirement == 'new-selection' else previous)
+    if retirement == 'new-selection' and key == 'manifest':
+        assert view.reviewed is None
+    else:
+        assert view.reviewed is reviewed
+    assert not runner.called and view.result is None
+    if retirement == 'operation':
+        frame.finish()
+        pump()
+        assert runner.call_count == 1 and view.result == project
+
+
+@pytest.mark.parametrize('language,notice', [
+    ('en', 'The recording has multiple audio tracks. Extract the intended track and transcribe it before speaker detection.'),
+    ('uk', 'Запис містить кілька звукових доріжок. Виділіть потрібну доріжку й транскрибуйте її перед розрізненням мовців.')])
+def test_ambiguous_audio_track_error_is_localized_and_keeps_project(project, tmp_path, monkeypatch, language, notice):
+    view, frame, pump = dialog_fixture(project, tmp_path, language=language)
+    admit(view, tmp_path)
+    monkeypatch.setattr(ui.diarization, 'diarize_project', Mock(side_effect=
+        ui.diarization.AmbiguousDiarizationAudio(ui.diarization.AUDIO_STREAM_ERROR)))
+    view.start()
+    frame.finish()
+    pump()
+    assert view.status.GetValue() == notice
+    assert view.result is None and view.project == project and not view.session.busy
+    view.dialog.EndModal.assert_not_called()

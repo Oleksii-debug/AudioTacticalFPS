@@ -110,7 +110,7 @@ def test_previous_validation_cannot_authorize_changed_request(checkpoint, monkey
     assert checkpoint == before
 
 
-@pytest.mark.parametrize('changed', ['request', 'operation', 'source', 'literal'])
+@pytest.mark.parametrize('changed', ['request', 'operation', 'source', 'literal-longer', 'literal-same-length'])
 def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, changed):
     parts, mask = state.job_parts(checkpoint)
     repeated = next(part for part, remote in zip(parts, mask) if remote
@@ -127,10 +127,17 @@ def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, ch
         row['source_sha256'] = 'e' * 64
     else:
         row = checkpoint['receipts'][next(index for index, remote in enumerate(mask) if not remote)]
-        row['text'] = '!' * len(row['text'])
+        original = row['text']
+        assert original
+        row['text'] = (original + '!' if changed == 'literal-longer'
+                       else '!' * len(original))
+        assert row['text'] != original
+        if changed == 'literal-same-length':
+            assert len(row['text']) == len(original)
         row['translation_sha256'] = state.text_hash(row['text'])
     before = deepcopy(checkpoint)
-    with pytest.raises(ValueError, match='approved request|content check|preserved'):
+    expected = 'preserved' if changed.startswith('literal-') else 'approved request|content check'
+    with pytest.raises(ValueError, match=expected):
         state.validate_translation_job(checkpoint)
     assert checkpoint == before
 
@@ -148,20 +155,22 @@ def test_nonbuiltin_chunk_reaches_typed_admission_without_hash_or_equality_hooks
             observed.append('equality')
             raise AssertionError('Untrusted text equality reached the memo.')
 
-    original_parts = state.job_parts
+    from carr_library.assistant import translation_structure
+
+    original_parts = translation_structure.parts_mask_and_boundaries
     original_request = state.translation_request
 
-    def substituted(value):
-        parts, mask = original_parts(value)
+    def substituted(*args, **kwargs):
+        parts, mask, boundaries = original_parts(*args, **kwargs)
         first = next(index for index, remote in enumerate(mask) if remote)
         return tuple(UntrustedText(part) if index == first else part
-                     for index, part in enumerate(parts)), mask
+                     for index, part in enumerate(parts)), mask, boundaries
 
     def admitted(*args, **kwargs):
         observed.append('typed-admission')
         return original_request(*args, **kwargs)
 
-    monkeypatch.setattr(state, 'job_parts', substituted)
+    monkeypatch.setattr(translation_structure, 'parts_mask_and_boundaries', substituted)
     monkeypatch.setattr(state, 'translation_request', admitted)
     with pytest.raises(ValueError, match='selected Qwen text'):
         state.validate_translation_job(checkpoint)

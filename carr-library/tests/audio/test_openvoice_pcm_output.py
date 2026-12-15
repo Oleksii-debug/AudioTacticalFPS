@@ -121,14 +121,16 @@ def test_enrollment_unaffected(tmp_path):
 
 def test_openvoice_cache_identity_invalidates_old_pcm(monkeypatch):
     from carr_library.audio import kx47_named_voice as named
-    profile = SimpleNamespace(id='synthetic')
-    engine = named.NamedOpenVoiceEngine(None, profile, None)
+    profile = SimpleNamespace(id='synthetic', enabled=True, engine=named.ENGINE, manifest_sha256='b' * 64)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: profile))
+    engine = named.NamedOpenVoiceEngine(store, profile, None)
     runtime = {'synthetic': True}
     manifest = SimpleNamespace(settings={'runtime':runtime},
-                               cache_identity=lambda: {'revision':'a'*64})
+                               cache_identity=lambda: {'revision':'a'*64}, manifest_sha256=profile.manifest_sha256)
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, 'toolkit', {}, None))
     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kwargs: runtime)
     identity = engine.cache_identity(engine.voice_id)
     assert identity == {'revision':'a'*64,'local_profile_id':'synthetic',
-                        'adapter':'kx47-registered-voice-7'}
-    assert identity != {**identity,'adapter':'kx47-registered-voice-2'}
+                        'adapter':'kx47-registered-voice-8'}
+    for old_adapter in ('kx47-registered-voice-2', 'kx47-registered-voice-5', 'kx47-registered-voice-6', 'kx47-registered-voice-7'):
+        assert identity != {**identity, 'adapter': old_adapter}

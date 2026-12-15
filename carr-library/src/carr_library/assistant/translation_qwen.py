@@ -187,7 +187,7 @@ def split_text(value):
 
 
 def identifier_split_text(value):
-    """Historical /6 checkpoints retain their original approved boundaries."""
+    """Historical /6 and /7 checkpoints retain their original approved boundaries."""
     return _split_text(value, preserve_identifiers=True)
 
 

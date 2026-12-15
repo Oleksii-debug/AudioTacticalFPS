@@ -495,7 +495,6 @@ def test_real_hot_journal_recovers_v5_without_initialization_or_upgrade(tmp_path
     assert files(item.app.assets_dir) == item.originals
     assert version(item.app.database) == 5
 
-
 @pytest.mark.parametrize('route,stop_at', [
     ('catalog', 'last-field'),
     ('prepare', 'first-field'),

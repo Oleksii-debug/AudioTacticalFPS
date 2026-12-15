@@ -1,0 +1,50 @@
+{
+  "scope": "D13-A/C UI modal consent for saved citation regeneration. Separate from APSTEP9 backend last-read cancellation, combined on same existing PR and gate; no native wx/NVDA or pinned QuickJS acceptance.",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-xvuqwav%3Achat%3Ageneration-1:10",
+  "previous_pr_head": "d28734775f4216351f6fdf766bf3321d2651e3c5",
+  "previous_pending_run": 49203760654,
+  "source_product_observed": "8fa68c8899b836778e8aeb09bf395c7adbb949fe",
+  "production_before": "eeacb068c47016c774c94dfdda64888d5a4794ae",
+  "production_after": "2bce638853400e20cddba88f6554e01da193bd60",
+  "provenance": {
+    "archive": 16712115607,
+    "run": 49194582904,
+    "archive_source": "2ba8e5ed167cc16efb2362df416fb55d4b582fa4",
+    "archived_ui_blob": "f46ec759a347177aa9532531a859b8c2bccb7d7a",
+    "reconstructed_exact_current_ui_blob": "eeacb068c47016c774c94dfdda64888d5a4794ae",
+    "runtime_scope": "Reconstructed current dialog from archived source plus known receiver changes; exact Git hash verified. Existing archived workbench, citation labels, dialogue language, renderer and source publisher used. Local V8 adapter for bundled citeproc-js, not pinned QuickJS."
+  },
+  "old_data": {
+    "harvard_sha256": "e53ecaeb0b85cd8cde8ae99b2ac8cd3ad7150add13a1dddd57d61441826c6291",
+    "chicago_note_sha256": "4a0167c8468c98e9c186afaaaa320af5e654163d65089dc69369a2352a963bfb",
+    "source": "APSTEP9 separately written persisted DOCX inputs, real LibraryApp reopened workspace and BibliographyWorkbench consumer; six distinct isolated test roots."
+  },
+  "local": {
+    "runtime": "Python 3.13.5; pytest 9.0.2; actual bundled citeproc-js via local V8 adapter; controlled native wx modal boundary",
+    "harness_initial_sha256": "df68989f2c34a228799ff4cd300b320b546d80c793f7d21cf998df9c9b7c66d8",
+    "harness_extended_sha256": "39ffbdd11967bc5013706bc39ccf7ca9cef0c42dbbe109bc8eb9348f27f8c768",
+    "baseline": {
+      "fail": 6,
+      "pass": 0,
+      "log_sha256": "9b00f8fa57827292cde40aa0efc02db2af077ae0f33914d61c91d232766f3694",
+      "junit_sha256": "3acc9b4189ee918791b52b846046b00207181149ac5b80cbcb062b32ecae7062"
+    },
+    "corrected": {
+      "pass": 6,
+      "fail": 0,
+      "log_sha256": "7ec6c67bd16bad5da6f094758aae60ff241c13eb4499dbeb6d1469f3c5fce7cd",
+      "junit_sha256": "96177f5a705eb21722241334f01b99f58fdaaec67f1bee087e44b3490ccba8af"
+    },
+    "owner_exception": {
+      "baseline_fail": 1,
+      "corrected_pass": 1,
+      "baseline_log_sha256": "c0dde968f61b2019ee650066a4a39b3a62f3797a47c2ddfb9daedd683927b6bb",
+      "corrected_log_sha256": "7c4e43fc29e0e571845a3a3fcea1419ee8fcf41a40651a3529b043ba0478f861",
+      "baseline_junit_sha256": "8b91aa8a53593129f0aea6da75f02fa3548374cd6598af87fb4a2c81d556f58f",
+      "corrected_junit_sha256": "69c4fef65a6244d6a37cd2305e68d72308aefe1c6778b6933d3228714e1ee79f"
+    }
+  },
+  "observed": "All six old cases actually created unauthorized DOCX after selection changed, including change-and-restore at each of consent/source/destination. Corrected rejects old requests before job admission, new explicit consent publishes exact original snapshot and document/endnote XML; original bytes unchanged. Separate stale picker exception no longer clears newly running preview or re-enables controls.",
+  "repository_replay": "cd carr-library && PYTHONPATH=src python -m pytest -q tests/ui/test_citation_styles_jobs.py -k 'superseded_regeneration_requires_new_consent or old_regeneration_picker_failure_preserves_new_preview'",
+  "limitations": "Local six cases used historical persisted inputs; committed test cases use equivalent synthetic actual DOCX generator and existing deferred wx fixture. Full exact source suite on declared QuickJS and native Windows/NVDA not run locally. Reuse existing gate, preserve prior run identity, no duplicate unchanged dispatch."
+}

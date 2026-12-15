@@ -1,0 +1,52 @@
+[
+  {
+    "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+    "product_before": "f6fb7c30871071d39bdc79076db5c071f774f6e3",
+    "earlier_resolved": "f10aae003c1014efa1eadd8536ffbd69d24fac7a",
+    "decision": "KEEP_38F9_IDENTICAL_AST",
+    "reason": "Two blank lines only; every existing fixture, test and assertion has identical AST.",
+    "final_blob": "f6fb7c30871071d39bdc79076db5c071f774f6e3",
+    "final_sha256": "0a6bba2c2ff182672fbdf995c1ddf03dd5a22a6e10e845f9b83fd627b80a8bb1",
+    "changed_from_38f9": false
+  },
+  {
+    "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+    "product_before": "2eccd8c6eb503f8cc7ce73b9aca561229a3496c5",
+    "earlier_resolved": "13ac7d9d7507a37865622edf1285d844b8ecddc0",
+    "decision": "KEEP_38F9_STRONGER_RETAINED_SUFFIX_MATRIX",
+    "reason": "Product additionally covers both current one-literal and historical two-literal suffix inventories. Both schema8 assertions already present in this module; no test weakening or redundant overlay.",
+    "final_blob": "2eccd8c6eb503f8cc7ce73b9aca561229a3496c5",
+    "final_sha256": "d111b6ca8d9cefc4683e16e88f83811859e21744213bc1116d9af015a56152ce",
+    "changed_from_38f9": false
+  },
+  {
+    "path": "carr-library/tests/packaging/test_ci_check.py",
+    "product_before": "64f7411e7b266076e4e67cc6c87b2f1c7d55fb3d",
+    "earlier_resolved": "8ab0538f7ac2203bf344a29fb39e3ccb4d28825f",
+    "decision": "KEEP_38F9_EQUIVALENT_CI_COVERAGE",
+    "reason": "All six selector cases, strict UTF-8, both fixture mechanisms, qualified JUnit class names, precise missing-selector, duplicate/overlap/parallel and completion assertions present. Differences are assertion order, equivalent XML attribute order and use of second_fixture_path instead of extra_files for independent parallel files. Root separately verifies runner script contract.",
+    "final_blob": "64f7411e7b266076e4e67cc6c87b2f1c7d55fb3d",
+    "final_sha256": "652c7ed7bda0c518380273a3a788ba2fd8fe74e736ca01e12124b91df8e1bb5c",
+    "changed_from_38f9": false
+  },
+  {
+    "path": "carr-library/tests/test_reader_document_admission.py",
+    "product_before": "78c10edff52e5e5ba5f44205ab54f6c855ccbd53",
+    "earlier_resolved": "24bf1d131ebb2a1595abacdde83a1feec4946bc7",
+    "decision": "ADD_CLOSED_STREAM_ASSERTION",
+    "reason": "Restore observed exactly-one admitted stream closed after each mutation boundary. Preserve real snapshot descriptor and Windows-denied-write handling.",
+    "final_blob": "24bf1d131ebb2a1595abacdde83a1feec4946bc7",
+    "final_sha256": "2bf8648054e41897dbb01c9385972d593ff2f65b28fd1a102a242a0b0abae93c",
+    "changed_from_38f9": true
+  },
+  {
+    "path": "carr-library/tests/ui/test_res11_empty_ranked_guidance.py",
+    "product_before": "5669b6e09f007a5ef6b4fa039fa5612ba4795108",
+    "earlier_resolved": "a9f8d1dd7b737623cb4f189960dd89cf75ecc39b",
+    "decision": "ALIGN_ACCEPTED_THEMATIC_CAPTIONS",
+    "reason": "Four old expected strings fail against actual current EN/UK thematic guidance. Replace only the two expected captions, preserving full49 state/mode/locale and literal diagnostic checks.",
+    "final_blob": "a9f8d1dd7b737623cb4f189960dd89cf75ecc39b",
+    "final_sha256": "dc160181ce039802183a6e1ae05da26fb850ecab789252efaf8aca47f43fc06a",
+    "changed_from_38f9": true
+  }
+]

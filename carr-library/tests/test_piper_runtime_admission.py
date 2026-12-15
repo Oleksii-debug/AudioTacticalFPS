@@ -16,7 +16,7 @@ def digest(path):
 def profile(tmp_path, monkeypatch):
     assets = {name: tmp_path / name for name in ('voice.onnx', 'voice.json', 'manifest.json', 'piper.exe', 'worker.py')}
     for name, path in assets.items():
-        path.write_bytes(b'{"phoneme_type": "espeak"}' if name == 'voice.json' else name.encode())
+        path.write_bytes(b'{"phoneme_type": "espeak", "audio": {"sample_rate": 16000}}' if name == 'voice.json' else name.encode())
     expected = {name: digest(assets[name]) for name in ('voice.onnx', 'voice.json', 'manifest.json')}
 
     class Manifest:
@@ -96,8 +96,16 @@ def test_runtime_mutation_before_publication(profile, monkeypatch, change, volum
     engine = make_engine(profile)
     if change == 'worker.py':
         engine.module_worker = assets['worker.py']
+    render_calls = []
     def render(command, *, output, **kwargs):
+        render_calls.append(command)
         assert kwargs['data'] == 'Привіт, world!'.encode()
+        if engine._windows_raw:
+            assert '--output_raw' in command
+            assert kwargs['pcm_rate'] == 16000
+        else:
+            assert '--output_file' in command
+            assert 'pcm_rate' not in kwargs
         with wave.open(str(output), 'wb') as stream:
             stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
             stream.writeframes(b'\x00\x10' * 160)
@@ -116,6 +124,8 @@ def test_runtime_mutation_before_publication(profile, monkeypatch, change, volum
         assert engine.synthesize('Привіт, world!', target, voice=engine.voice_id, language='uk', volume=volume) == target
         with wave.open(str(target), 'rb') as stream:
             assert stream.getnframes() == 160
+    # A rejected mutation must actually reach the renderer; preflight refusal is not proof.
+    assert len(render_calls) == 1
     assert not list(target.parent.glob('.speech-*'))
 
 

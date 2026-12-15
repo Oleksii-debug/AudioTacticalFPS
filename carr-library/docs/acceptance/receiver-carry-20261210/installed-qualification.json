@@ -1,0 +1,60 @@
+{
+  "schema": "resonance-installed-qualification/1",
+  "base": "c9019299a2d94ec27a4755a5f506fd265c662cd2",
+  "source_commit": "6045645cb53d1750a6c12ba3110caeade375be78",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_owner_semantic_smoke.py",
+      "base": "24274e46860303b9c6976eb0b1b43f3f58923a07",
+      "updated": "eac7b115bdfe724a49b1b6c29209f8a83f9c64ec"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_semantic_qualification.py",
+      "base": "b9a742ba2329a48b20d788eabd1a9f4bbbc03533",
+      "updated": "3cf9e4cd4844f641518f38fa2f62d23c1a77175d"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "base": "30c9be185d1570490c6adf4d5c709f8dff4dea90",
+      "updated": "f8bcb700b2cdf30f01817d142b0798b7eb4b70d0"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "base": "d8f6ac7eff5204aa4f0d5365e80c78a2715486f1",
+      "updated": "592e5dc7bca16b9dabe7c6cb848eb7b075c41ac4"
+    }
+  ],
+  "checks": [
+    {
+      "name": "wheel RECORD and selected imports",
+      "initial": "8 new cases failed on the baseline; unchanged Python source and installation bytes alone were insufficient.",
+      "result": "18 passed, no skips",
+      "cases": [
+        "missing",
+        "duplicate",
+        "digest",
+        "size",
+        "unhashed",
+        "algorithm",
+        "no-owner",
+        "two-owners"
+      ],
+      "original_patch_sha256": "925a76e8d2566b665bcd89dec621e6a85da4aa967ee69f527744a7c5d65c434b"
+    },
+    {
+      "name": "installed bulk qualification",
+      "initial": "489 expected versus 537 packaged files",
+      "result": "29 passed plus 45 subtests; strict check independently rejected modified, missing and additional files.",
+      "preserves": "7505 expected cases not reduced and not claimed to have run.",
+      "original_patch_sha256": "4f96431867f702719e7b899e1398bfb58cbc36e46837fe6b6b77a3c14a5ef1da"
+    }
+  ],
+  "reader": {
+    "path": ".github/workflows/res02-nvda-source-runtime.yml",
+    "base": "16f0080458f6d436f13dd29482253cc50e26ec7e",
+    "updated": "c0674b704aff630f3663bd6d88058ccf0100aa58",
+    "scope": "Exact 489 unique unittest discovery, nonempty modules, loader errors rejected, same attempted run count and no skips required. Local discovery only. Windows execution not claimed."
+  },
+  "method": "Recovered postimages match the pre-disconnection local tests by Git blob SHA-1. Checked paths, original and updated SHA values from non-truncated Git trees. Counts are local observations; raw logs unavailable at publication.",
+  "runtime": "NOT_RUN on these later changes; the earlier 70a1 package has its own separate gates."
+}

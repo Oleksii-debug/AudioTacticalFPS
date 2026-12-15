@@ -1,0 +1,155 @@
+{
+  "schema": "resonance.research-answer-reporter-fix/1",
+  "recorded_utc": "2026-12-09T17:02:34.452230+00:00",
+  "scope": "RES11_FIRST40_REPORTING_20261209",
+  "status": "SOURCE_ONLY_QUALIFIED_NO_MODEL_QUALIFICATION",
+  "base_source": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "implementation_files": [
+    {
+      "path": ".github/workflows/res11-local-research-answers.yml",
+      "bytes": 41805,
+      "sha256": "748c5d65f756d9ff7a15522e81f8aaab088d35fead048627f5d216b067ac841c",
+      "git_blob": "efc096d29586ff6e242024e025391522ae4bbedd"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_cohort_report.py",
+      "bytes": 14220,
+      "sha256": "0dd93bfe41d7ebe1af5d97b705baed4d18881c2f80737b48267eaa34a8175868",
+      "git_blob": "3533e7a1434a478656317b599afe5ae93795dcf0"
+    }
+  ],
+  "base_workflow": {
+    "path": "base-workflow.yml",
+    "bytes": 38678,
+    "sha256": "2b08fa09a5acde4e1938911d44e98009232f900718ae6a2afad8350533548ee1",
+    "git_blob": "93aa772681aed0dc7211635618fa0c1769e83843"
+  },
+  "patch": {
+    "path": "reporter-only.patch",
+    "bytes": 23274,
+    "sha256": "6a3160f44f5d85405b472656b48a88949369613d498c051ec319eeb2b306ca18",
+    "git_blob": "f0b7c07cea308d9c53e7263e591fef71efad9ce7"
+  },
+  "frozen_service_reference": {
+    "path": "carr-library/src/carr_library/research/local_answers.py",
+    "bytes": 22773,
+    "sha256": "1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074",
+    "git_blob": "7a4e261435dafde2c0dd7c06e51a47d4f580ec0a"
+  },
+  "source_invariants": {
+    "workflow_outside_driver_byte_identical": true,
+    "preflight_ast_identical": true,
+    "cohort_execution_loop_ast_identical": true,
+    "original_per_request_role_language_mode_and_prompt_hash_assertion_ast_identical": true,
+    "original_fixed40_success_predicate_retained": true,
+    "added_success_condition": "No outer execution/audit errors.",
+    "qualifier_service_prompt_parser_model_corpus_policy_unchanged": true,
+    "deadlines_model_parameters_network_namespace_source_freezes_unchanged": true
+  },
+  "behavior": {
+    "zero_call": "Require absent request and response files; report NOT DISPATCHED count without opening a nonexistent request.",
+    "one_call": "Audit the actual request against the recorded and frozen language/mode prompt SHA256 even when no response exists.",
+    "audit_failure": "Retain per-case audit errors and continue verifying other recorded requests; never upgrade overall acceptance.",
+    "execution_failure": "Audit already returned cohorts after shared-budget expiry; preserve the original error.",
+    "interrupt": "Publish retained aggregate in finally while propagating KeyboardInterrupt.",
+    "automatic_summary": "Keep automatic_passes before the request audit, distinct from independent claim review."
+  },
+  "tests": {
+    "complete_module": "carr-library/tests/research/test_local_answer_cohort_report.py",
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "receipt": {
+      "path": "source-test-receipt.json",
+      "bytes": 1464,
+      "sha256": "cd647910841722de1b497ac17dfbc9f37c8982b306228de44becebcd95f5e923",
+      "git_blob": "edb1d75d9e4ebf018cc35ffc5ff711cdbc6c8176"
+    },
+    "log": {
+      "path": "source-tests.txt",
+      "bytes": 99,
+      "sha256": "ed3d19286295fd5d35f1c667946a3fa375145539ff7f67689f1f37eb9d00c244",
+      "git_blob": "aa6336ee3d4f6593280c7357c9903ec2674b1895"
+    },
+    "execution": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "carr-library/tests/research/test_local_answer_cohort_report.py"
+      ],
+      "cwd": "/workspace/scratch/6ff0452ce70f/answer-reporter-fix",
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "environment_overrides": {
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "before_sha256": {
+        ".github/workflows/res11-local-research-answers.yml": "748c5d65f756d9ff7a15522e81f8aaab088d35fead048627f5d216b067ac841c",
+        "carr-library/tests/research/test_local_answer_cohort_report.py": "0dd93bfe41d7ebe1af5d97b705baed4d18881c2f80737b48267eaa34a8175868",
+        "carr-library/src/carr_library/research/local_answers.py": "1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074"
+      },
+      "after_sha256": {
+        ".github/workflows/res11-local-research-answers.yml": "748c5d65f756d9ff7a15522e81f8aaab088d35fead048627f5d216b067ac841c",
+        "carr-library/tests/research/test_local_answer_cohort_report.py": "0dd93bfe41d7ebe1af5d97b705baed4d18881c2f80737b48267eaa34a8175868",
+        "carr-library/src/carr_library/research/local_answers.py": "1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074"
+      },
+      "source_unchanged": true,
+      "log_sha256": "ed3d19286295fd5d35f1c667946a3fa375145539ff7f67689f1f37eb9d00c244"
+    },
+    "positive_scenarios": [
+      "35 attempts /34 response files /1 uncertain /5 uncalled:30 automatic passes and overallFAIL, every original cohort result unchanged",
+      "40 complete synthetic receipts retain PENDING independent review",
+      "Shared expiry before third cohort retains and audits20 earlier requests",
+      "KeyboardInterrupt propagates while publishing10 retained requests and FAIL"
+    ],
+    "negative_scenarios": [
+      "Missing request, changed wire prefix and changed receipt hash on first completed or uncertain request (6 cases)",
+      "Unexpected request or response for zero-call case (2 cases)",
+      "Boolean, negative, repeated or string request counts (4 cases)",
+      "Understated cohort call total",
+      "Changed frozen input hash rejected before dispatch"
+    ]
+  },
+  "original_actual_run": {
+    "run": 48346277655,
+    "job": 148454131335,
+    "artifact": 16309090323,
+    "artifact_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+    "untouched": true,
+    "requests_dispatched": 35,
+    "responses_retained": 34,
+    "planned_cases": 40,
+    "automatic_passes": 30,
+    "independent_claim_review": {
+      "completed_outputs_pass": 30,
+      "completed_outputs_fail": 4,
+      "unassessed": 6,
+      "authority": "Separate completed root/ready_pr_review claim review; this reporter does not compute semantic acceptance.",
+      "this_reviewer_subset": "v3 conditional09 and all four returned v4 outputs; seven raw source/quote/wire/backup/restored bindings checked."
+    },
+    "distinctions": "Automatic30 and independently reviewed30PASS/4FAIL are separate judgments even though counts coincide. One unreturned request and five uncalled cases have no semantic quality verdict. Overall original FAIL is retained."
+  },
+  "independent_source_review": {
+    "reviewer": "/root/repo_state",
+    "verdict": "ACCEPT_SCOPED",
+    "rerun": false,
+    "checked": "Exact two hashes, unchanged outside-driver bytes, preflight/dispatch AST, 0/1-call contracts, original result retention, fixed40/PENDING gate, propagated interrupt."
+  },
+  "publication": {
+    "two_file_commit_only": true,
+    "parent": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+    "branch_ref_update": false,
+    "model_trigger": false,
+    "remote_writes_by_this_reviewer": 0,
+    "note": "Immutable handoff for the existing owner; do not advance the coupled inference branch. Review/log/patch are supplemental source evidence; the service copy is unchanged reference material and not a deliverable edit."
+  },
+  "model_calls_by_fix": 0,
+  "case_retries": 0,
+  "original_artifact_rewrites": 0
+}

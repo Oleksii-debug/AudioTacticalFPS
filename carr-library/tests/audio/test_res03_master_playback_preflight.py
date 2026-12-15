@@ -7,12 +7,13 @@ import ast
 import hashlib
 import struct
 from pathlib import Path
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 import wave
 
 import pytest
 from carr_library.audio import player as player_module
 from carr_library.audio.player import WavePlayer
+from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.ui.studio_labels import studio_text
 
 RATES = (8000, 16000, 22050, 24000, 44100, 48000, 96000)
@@ -54,10 +55,16 @@ def handler():
     # from wx. The helper is part of the production method's namespace.
     helper, = [node for node in tree.body if isinstance(node, ast.FunctionDef)
                and node.name == '_studio_text']
-    module = ast.Module(body=[helper, method], type_ignores=[])
+    binding, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                and node.name == '_selected_playback_binding']
+    module = ast.Module(body=[helper, method, binding], type_ignores=[])
     namespace = {'Path': Path, 'studio_text': studio_text, '__package__': 'carr_library.ui'}
     exec(compile(module, str(source), 'exec'), namespace)
-    return namespace[method.name]
+    def invoke(dialog):
+        dialog._selected_playback_binding = MethodType(namespace[binding.name], dialog)
+        return namespace[method.name](dialog)
+
+    return invoke
 
 
 @pytest.fixture(params=RATES)
@@ -86,16 +93,18 @@ def active(tmp_path, monkeypatch, rate, channels):
     return player, native, target, before, digest
 
 
-def studio(player, result, *, dirty=False, selection=0, language='en'):
+def studio(player, result, *, dirty=False, selection=1, language='en'):
     events = []
     messages = []
 
     def message(text, **kwargs):
         events.append('message')
         messages.append((text, kwargs))
+    explicit = PlaybackDevice(7, 'Synthetic output', 'synthetic-interface-7', 1, 2, 3, 2)
     dialog = SimpleNamespace(controller=SimpleNamespace(result=result), editing_dirty=dirty,
         playback=player, playback_device=SimpleNamespace(GetSelection=lambda: selection),
-        playback_device_ids=[7], _last_playback_error='previous',
+        playback_device_ids=[None, explicit.index], playback_device_bindings=[None, explicit],
+        _last_playback_error='previous',
         parent=SimpleNamespace(ui_language=language), messages=messages,
         _refresh_playback_choices=lambda: events.append('choices'),
         refresh_playback=lambda: events.append('status'),
@@ -130,17 +139,18 @@ def test_invalid_studio_navigation_preserves_existing_audio(active, handler, bad
     handler(dialog)
     assert len(native.calls) == 1, 'invalid metadata interrupted the old recording'
     assert snapshot(player) == before
-    assert len(events) == 1 and isinstance(events[0], Exception)
+    assert len(events) == 1 and isinstance(events[0], (ValueError, KeyError))
     assert dialog._last_playback_error == 'previous'
     assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
 
 
-@pytest.mark.parametrize('output', ('wav', 'mp3', 'no-chapters', 'shared-frame', 'last-frame', 'long-title'))
+@pytest.mark.parametrize('output', ('wav', 'mp3', 'no-chapters', 'shared-frame', 'last-frame', 'long-title', 'literal-marker', 'long-marker'))
 @pytest.mark.parametrize('language', ('en', 'uk'))
 def test_valid_studio_navigation_starts_once(active, handler, rate, output, language):
     player, native, target, before, digest = active
     result = result_for(target)
-    expected = ((0.0, 'Розділ'), (1 / rate, 'Marker: Реакція'))
+    prefix = 'Маркер: ' if language == 'uk' else 'Marker: '
+    expected = ((0.0, 'Розділ'), (1 / rate, prefix + 'Реакція'))
     if output == 'mp3':
         result['output'] = str(target.with_suffix('.mp3'))
     elif output == 'no-chapters':
@@ -149,13 +159,19 @@ def test_valid_studio_navigation_starts_once(active, handler, rate, output, lang
     elif output == 'shared-frame':
         result['chapters'].append({'start_frame': 0, 'title': 'Друга глава'})
         result['playback_markers'][0]['frame'] = 0
-        expected = ((0.0, 'Розділ — Друга глава — Marker: Реакція'),)
+        expected = ((0.0, 'Розділ — Друга глава — ' + prefix + 'Реакція'),)
     elif output == 'last-frame':
         result['playback_markers'][0]['frame'] = 63
-        expected = ((0.0, 'Розділ'), (63 / rate, 'Marker: Реакція'))
+        expected = ((0.0, 'Розділ'), (63 / rate, prefix + 'Реакція'))
     elif output == 'long-title':
         result['chapters'][0]['title'] = 'а' * 550
-        expected = ((0.0, 'а' * 500), (1 / rate, 'Marker: Реакція'))
+        expected = ((0.0, 'а' * 500), (1 / rate, prefix + 'Реакція'))
+    elif output == 'literal-marker':
+        result['playback_markers'][0]['label'] = 'Marker: {title} — Реакція'
+        expected = ((0.0, 'Розділ'), (1 / rate, prefix + 'Marker: {title} — Реакція'))
+    elif output == 'long-marker':
+        result['playback_markers'][0]['label'] = 'ї' * 550
+        expected = ((0.0, 'Розділ'), (1 / rate, (prefix + 'ї' * 550)[:500]))
     dialog, events = studio(player, result, language=language)
     handler(dialog)
     assert events == ['choices', 'status', 'message']
@@ -167,7 +183,8 @@ def test_valid_studio_navigation_starts_once(active, handler, rate, output, lang
     assert dialog.messages == [(expected_message, {'focus': True})]
     assert dialog._last_playback_error is None
     assert len(native.calls) == 2 and native.calls[-1][0] == target
-    assert native.calls[-1][1]['device_id'] == 7
+    assert native.calls[-1][1]['device_id'] is dialog.playback_device_bindings[1]
+    assert native.calls[-1][1]['device_id'].index == 7
     assert player.segments == expected
     assert player.playlist == (target,) and player.playlist_index == 0
     assert player._ab is None
@@ -199,16 +216,21 @@ def test_backend_rejection_does_not_publish_new_navigation(active):
     assert len(native.calls) == 2 and snapshot(player) == before
 
 
-@pytest.mark.parametrize('mode', ('missing-result', 'dirty', 'missing-master'))
+@pytest.mark.parametrize('mode', ('missing-result', 'dirty', 'missing-master', 'invalid-device'))
 def test_studio_guard_prevents_device_call(active, handler, mode):
     player, native, target, before, digest = active
     result = None if mode == 'missing-result' else result_for(target)
     if mode == 'missing-master':
         result['output'] = str(target.parent / 'absent' / 'master.mp3')
-    dialog, events = studio(player, result, dirty=mode == 'dirty')
+    dialog, events = studio(player, result, dirty=mode == 'dirty',
+                            selection=-1 if mode == 'invalid-device' else 1)
     handler(dialog)
     assert len(native.calls) == 1 and snapshot(player) == before
     assert len(events) == 1 and isinstance(events[0], Exception)
+    assert not isinstance(events[0], AttributeError)
+    if mode == 'invalid-device':
+        assert isinstance(events[0], ValueError)
+        assert str(events[0]) == 'Choose an available playback output.'
 
 
 def rf64(path, rate, channels, frames):
@@ -247,6 +269,7 @@ def test_corrupt_master_keeps_old_selection(active, handler, rate, channels, kin
     handler(dialog)
     assert len(native.calls) == 1 and snapshot(player) == before
     assert len(events) == 1 and isinstance(events[0], Exception)
+    assert not isinstance(events[0], AttributeError)
 
 
 def test_invalid_navigation_does_not_halt_ffplay(active, monkeypatch):

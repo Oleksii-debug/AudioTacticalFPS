@@ -1,0 +1,100 @@
+FFFFFFFF....                                                             [100%]
+=================================== FAILURES ===================================
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[1-sealed] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[1-baseline] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[1-optimized] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[1-vulkan] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[2-sealed] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[2-baseline] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[2-optimized] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+_ test_real_registration_and_reservation_keep_runtime_routes_separate[2-vulkan] _
+tests/audio/test_omnivoice_runtime_union.py:187: in test_real_registration_and_reservation_keep_runtime_routes_separate
+    registry.synthesize('Синтетичний маршрут.', output, voice=voice, language='uk', volume=0.5)
+src/carr_library/audio/engines.py:1342: in synthesize
+    return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
+src/carr_library/audio/kx47_omnivoice.py:789: in synthesize
+    _run([*command, worker, root / _SCRIPT, runtime_assets[_SCRIPT],
+tests/audio/test_omnivoice_runtime_union.py:153: in owned_run
+    assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'RESONANCE_OMNIVOICE_RUNTIME'
+=========================== short test summary info ============================
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[1-sealed]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[1-baseline]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[1-optimized]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[1-vulkan]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[2-sealed]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[2-baseline]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[2-optimized]
+FAILED tests/audio/test_omnivoice_runtime_union.py::test_real_registration_and_reservation_keep_runtime_routes_separate[2-vulkan]
+8 failed, 4 passed in 1.22s

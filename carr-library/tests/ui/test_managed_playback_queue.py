@@ -7,6 +7,7 @@ from threading import RLock
 import pytest
 
 from carr_library.audio.playback import PlaybackStatus
+from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.audio.player import WavePlayer
 from carr_library.audio.playlist import PlaylistStore
 from carr_library.ui.audio_studio import AudioStudioDialog
@@ -74,7 +75,8 @@ class Device:
     def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
         self.plays.append((path, start_seconds, device_id))
         self.snapshot = PlaybackStatus(state='playing', path=str(path), position_frames=4000,
-            sample_rate=8000, total_frames=8000, channels=1, device_id=device_id,
+            sample_rate=8000, total_frames=8000, channels=1,
+            device_id=device_id.index if type(device_id) is PlaybackDevice else device_id,
             position_accuracy='completed_buffers')
 
 
@@ -89,11 +91,13 @@ def window(project):
         close_pending=False, cancelled=threading.Event(), executor=DeferredExecutor(),
         controls=[], windows_playback_controls=[], cancel_button=Field(), playlist_choice=Field(),
         playback_device=Field(), playback_device_ids=[None, 4],
+        playback_device_bindings=[None, PlaybackDevice(4, 'Output A', 'interface-a', 1, 2, 3, 2)],
         wx=SimpleNamespace(CallAfter=callbacks.append), operation_progress=None,
         _cancel_content_request=lambda: None, _refresh_playback_choices=lambda: None,
         _message=lambda text, **kwargs: reports.append(text), _error=errors.append)
     owner._run = MethodType(AudioStudioDialog._run, owner)
     owner._selected_playback_context = MethodType(AudioStudioDialog._selected_playback_context, owner)
+    owner._selected_playback_binding = MethodType(AudioStudioDialog._selected_playback_binding, owner)
     owner._playback_action = lambda action: action()
     queue = owner.queue_state = StudioQueue(owner)
     queue.bind()
@@ -109,7 +113,7 @@ def window(project):
 
 def measured(window):
     owner, queue, *_ = window
-    owner.playback.play_index(1, device_id=4)
+    owner.playback.play_index(1, device_id=owner.playback_device_bindings[1])
     queue.observe()
     assert queue.cursor == (1, 4000, 'completed_buffers')
 
@@ -189,7 +193,9 @@ def test_restore_is_inert_and_explicit_resume_uses_fresh_output_choice(window):
     queue.restore(resume=True)
     owner.executor.complete()
     drain()
-    assert owner.playback.native.plays[-1] == (queue.store.paths(queue.review)[1], .5, 4)
+    assert owner.playback.native.plays[-1] == (queue.store.paths(queue.review)[1], .5,
+                                              owner.playback_device_bindings[1])
+    assert owner.playback.native.plays[-1][2] is owner.playback_device_bindings[1]
     assert len(owner.playback.native.plays) == count + 1 and not errors
 
 

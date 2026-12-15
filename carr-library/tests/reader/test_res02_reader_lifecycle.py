@@ -22,6 +22,7 @@ else:
 @pytest.fixture
 def reader():
     r = object.__new__(ui.LiveReadingDialog)
+    r.native_alive = True
     r.closed = r.close_pending = r.cleanup_pending = False
     r.playing = r.through_book = r.auto_advance = r.pause_requested = False
     r.future = r.session = r.media_request = None

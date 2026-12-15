@@ -1,6 +1,7 @@
 """Exercise the shared adapter at real cancellation boundaries; no model inference."""
 from hashlib import sha256
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 import wave
 
@@ -8,6 +9,7 @@ import pytest
 
 from carr_library.assistant import production as p
 from carr_library.audio.jobs import RenderCancelled
+from carr_library.audio import production
 
 
 @pytest.mark.parametrize('when', ['entry', 'registry', 'enumeration', None])
@@ -137,3 +139,84 @@ def test_render_dispatch_cancellation(tmp_path, monkeypatch, when):
             assert (project / 'master.wav').is_file() and (project / 'stem.wav').is_file()
         else:
             assert not project.exists()
+
+
+@pytest.mark.parametrize('signal', ['event', 'explicit', 'deadline', 'pause', 'cancel'])
+def test_assistant_run_reaches_renderer_with_pure_control(tmp_path, monkeypatch, signal):
+    from carr_library.application import LibraryApp
+    from carr_library.assistant import AssistantService, Plan, Scope, Step
+    from carr_library.assistant import production as adapter_module
+    from carr_library.assistant import service as service_module
+    from carr_library.operations import ResourceBroker
+
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'output'
+    output.mkdir()
+    event, clock = Event(), [1_000_000_000]
+    monkeypatch.setattr(service_module, 'perf_counter_ns', lambda: clock[0])
+    monkeypatch.setattr(adapter_module, 'resolve_ffmpeg', lambda value: Path('fixture-ffmpeg'))
+    monkeypatch.setattr(ResourceBroker, 'for_app', staticmethod(lambda *a, **k: object()))
+    observer_calls, seen = [], []
+
+    def observer():
+        observer_calls.append('observer')
+        return event.is_set()
+
+    def renderer(*args, content_cancelled, **kwargs):
+        before = len(observer_calls)
+        assert content_cancelled() is False
+        assert len(observer_calls) == before
+        if signal == 'deadline':
+            clock[0] += 1_000_000_000
+        elif signal in ('pause', 'cancel'):
+            getattr(service, signal)(identity)
+        else:
+            event.set()
+        assert content_cancelled() is True
+        assert len(observer_calls) == before
+        seen.append('stopped')
+        raise RenderCancelled('Pure content control stopped the renderer')
+
+    monkeypatch.setattr(adapter_module, 'render_project', renderer)
+    adapter = adapter_module.LocalProduction(app.root, renderer=renderer)
+    service = AssistantService(app, production=adapter)
+    script = production.parse_script('[pause 0.1]', title='Bounded Stop fixture').to_dict()
+    identity = service.submit(Plan(Scope(output_root=output, max_seconds=1),
+        (Step('audio.produce', {'script': script}),)))
+    options = {'content_cancelled': event.is_set} if signal == 'explicit' else {}
+    result = service.run(identity, cancelled=event.is_set if signal == 'event' else observer,
+                         **options)
+    assert result.status == ('cancelled' if signal == 'cancel' else 'paused'), result.message
+    assert result.completed == 0 and result.results == ()
+    assert seen == ['stopped'] and list(output.iterdir()) == []
+
+
+@pytest.mark.parametrize('legacy', ['adapter', 'renderer'])
+def test_injected_legacy_production_protocol_is_unchanged(tmp_path, monkeypatch, legacy):
+    from carr_library.application import LibraryApp
+    from carr_library.assistant import AssistantService, Plan, Scope, Step
+    from carr_library.assistant import production as adapter_module
+
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'output'
+    output.mkdir()
+    calls = []
+
+    def old_adapter(arguments, destination, cancelled, progress):
+        calls.append('adapter')
+        raise RenderCancelled('Legacy adapter cancellation')
+
+    def old_renderer(plan, destination, *, engine, ffmpeg, cancelled, on_status):
+        calls.append('renderer')
+        raise RenderCancelled('Legacy renderer cancellation')
+
+    monkeypatch.setattr(adapter_module, 'resolve_ffmpeg', lambda value: Path('fixture-ffmpeg'))
+    adapter = (old_adapter if legacy == 'adapter' else
+               adapter_module.LocalProduction(app.root, renderer=old_renderer))
+    service = AssistantService(app, production=adapter)
+    script = production.parse_script('[pause 0.1]', title='Legacy Stop fixture').to_dict()
+    identity = service.submit(Plan(Scope(output_root=output),
+        (Step('audio.produce', {'script': script}),)))
+    result = service.run(identity, content_cancelled=Event().is_set)
+    assert result.status == 'paused' and result.completed == 0, result.message
+    assert calls == [legacy] and list(output.iterdir()) == []

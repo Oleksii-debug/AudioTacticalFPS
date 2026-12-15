@@ -1,0 +1,79 @@
+{
+  "schema": "res12-backup-merge-receiver-carry/1",
+  "status": "DONE_RECEIVED_COMPONENT",
+  "scope": "Original V3-06 conflict preview and non-destructive complete-backup merge into a new destination; whole Plan7 common acceptance remains separately owned.",
+  "source_commit": "022e598a19a44ef1788699c95c238a03999c5e87",
+  "receiver_merge": "fa7db4bff38ffa492e49738c36277eccc7745158",
+  "receiver_merge_parents": [
+    "8e1cad85536bfd54163a8035f66ee906924bd8b1",
+    "022e598a19a44ef1788699c95c238a03999c5e87"
+  ],
+  "receiver_merge_tree": "0a107418d0d180630d80797cf3deadb53847a957",
+  "source": {
+    "run_id": 48341236812,
+    "jobs": {
+      "linux": 148435963687,
+      "windows": 148435964820
+    },
+    "modules_per_os": 19,
+    "passed_per_os": 285,
+    "failed": 0,
+    "skipped": 0,
+    "source_unchanged": true,
+    "review": "Both primary logs and final exact-source receipts independently consumed.",
+    "artifacts": {
+      "linux": 16303607762,
+      "windows": 16303574645
+    }
+  },
+  "native": {
+    "run_id": 48341236583,
+    "jobs": {
+      "uk": 148435971973,
+      "en": 148435972699
+    },
+    "source_contracts_per_locale": 194,
+    "actual_checks_per_locale": 586,
+    "semantic_merge_checks_per_locale": 45,
+    "failures": [],
+    "artifacts": {
+      "uk": 16303502478,
+      "en": 16302863654
+    },
+    "review": "Both primary logs independently consumed; final source, owned cleanup and native-exit gates passed. ZIP/source-import rehashing belongs to the retained original a5 audit below, not this current-log review.",
+    "unchanged_original_assertions": "Real first Cancel, both checksum reviews, opposite choices, exact selected/losing history, default Open later, ordinary reopen and return to same frame, no provider send."
+  },
+  "receiver_composition": {
+    "receiver": "7014f019482baa4a6a38eeaec9ad09ebf4e14dff",
+    "passed": 125,
+    "failed": 0,
+    "skipped": 0,
+    "modules": {
+      "tests/storage/test_backup_merge_identity_and_recordings.py": 7,
+      "tests/ui/test_backup_merge_dialog.py": 14,
+      "tests/ui/test_desktop_handlers.py": 104
+    },
+    "followup_receiver": "8e1cad85536bfd54163a8035f66ee906924bd8b1",
+    "followup_delta": "Four acceptance documents only; independently compared."
+  },
+  "retained_original_native": {
+    "source_commit": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+    "run_id": 48339781479,
+    "en_artifact": 16301653993,
+    "en_zip_sha256": "b2afdc48bcb2995c705713f8712c6fb58bea856db175e40c581ffbbd9be92671",
+    "uk_artifact": 16304046377,
+    "uk_zip_sha256": "5b7f27aa0b948323fd3ed64c1a4644209835159bb2bd308b4ac576ef290e257f",
+    "audit_sha256": "80d61c036298b27cdcf1f165afa9ca1a4280be6da743f5f53a3c8192ddd913d1",
+    "review": "Both ZIPs hash/CRC checked; 292 executed source imports per locale, helper identities and actual transcript membership independently compared.",
+    "existing_record": "PR3690_NATIVE_A5_ACCEPTANCE.md"
+  },
+  "preserved_failure_status": "Earlier a665 and39c native runs remain FAIL. No failed receipt is promoted.",
+  "subsequent_required_composition": "Canonical provider graph coupling is the sole cc618871dd03e21f562fa963510b1dd1dcd668b5 leaf with192e/531 source proof in provider-history-merge; its actual receive is tracked separately.",
+  "boundaries": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "paid_vendor_call": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "manual_listening": "NOT_RUN"
+  }
+}

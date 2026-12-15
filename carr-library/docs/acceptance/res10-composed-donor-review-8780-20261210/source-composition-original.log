@@ -1,0 +1,466 @@
+RUN: required suite: tests/ui/test_import_center.py
+RUN: required suite: tests/ui/test_import_scan_pages.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-4pq1bbwr/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/ui/test_import_center.py::test_import_report_keeps_file_changed_during_report_render[new] PASSED [  4%]
+tests/ui/test_import_center.py::test_import_report_keeps_file_changed_during_report_render[confirmed-existing] PASSED [  8%]
+tests/ui/test_import_center.py::test_plan_captures_choices_and_passes_live_cancellation_to_background_work PASSED [ 12%]
+tests/ui/test_import_center.py::test_invalid_plan_choices_never_start_a_job[collection--1] PASSED [ 16%]
+tests/ui/test_import_center.py::test_invalid_plan_choices_never_start_a_job[collection-2] PASSED [ 20%]
+tests/ui/test_import_center.py::test_missing_ocr_configuration_never_starts_a_plan PASSED [ 24%]
+tests/ui/test_import_center.py::test_model_choice_updates_new_plans_only_and_cancel_preserves_previous[installed] PASSED [ 28%]
+tests/ui/test_import_center.py::test_model_choice_updates_new_plans_only_and_cancel_preserves_previous[fast] PASSED [ 32%]
+tests/ui/test_import_center.py::test_model_choice_updates_new_plans_only_and_cancel_preserves_previous[best] PASSED [ 36%]
+tests/ui/test_import_center.py::test_busy_import_cannot_launch_model_configuration PASSED [ 40%]
+tests/ui/test_import_center.py::test_progress_is_marshaled_and_completion_preserves_quarantine_status PASSED [ 44%]
+tests/ui/test_import_center.py::test_previous_job_progress_cannot_replace_a_new_batch PASSED [ 48%]
+tests/ui/test_import_center.py::test_previous_job_completion_cannot_finish_the_next_job PASSED [ 52%]
+tests/ui/test_import_center.py::test_mismatched_progress_identity_is_ignored PASSED [ 56%]
+tests/ui/test_import_center.py::test_planning_cancel_and_close_do_not_claim_unsaved_queue_is_saved PASSED [ 60%]
+tests/ui/test_import_center.py::test_failure_restores_controls_then_close_ends_the_modal PASSED [ 64%]
+tests/ui/test_import_center.py::test_closed_view_drops_progress_and_completion PASSED [ 68%]
+tests/ui/test_import_center.py::test_replaced_data_directory_cannot_receive_old_completion PASSED [ 72%]
+tests/ui/test_import_center.py::test_out_of_bounds_file_selection_cannot_mutate_a_row[-1] PASSED [ 76%]
+tests/ui/test_import_center.py::test_out_of_bounds_file_selection_cannot_mutate_a_row[1] PASSED [ 80%]
+tests/ui/test_import_center.py::test_explicit_file_selection_uses_stable_row_identity[queued-False] PASSED [ 84%]
+tests/ui/test_import_center.py::test_explicit_file_selection_uses_stable_row_identity[excluded-True] PASSED [ 88%]
+tests/ui/test_import_center.py::test_explicit_file_selection_uses_stable_row_identity[duplicate-True] PASSED [ 92%]
+tests/ui/test_import_center.py::test_lost_authorization_clears_visible_batch_data PASSED [ 96%]
+tests/ui/test_import_center.py::test_import_report_preserves_success_and_cleanup_notice PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4pq1bbwr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_import_center.py::test_progress_is_marshaled_and_completion_preserves_quarantine_status
+0.00s call     tests/ui/test_import_center.py::test_import_report_keeps_file_changed_during_report_render[new]
+0.00s setup    tests/ui/test_import_center.py::test_import_report_keeps_file_changed_during_report_render[new]
+0.00s call     tests/ui/test_import_center.py::test_model_choice_updates_new_plans_only_and_cancel_preserves_previous[installed]
+0.00s call     tests/ui/test_import_center.py::test_import_report_keeps_file_changed_during_report_render[confirmed-existing]
+============================== 25 passed in 0.24s ==============================
+PASS: tests/ui/test_import_center.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51
+RUN: required suite: tests/ui/test_streamed_import.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-gwwdvavc/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/ui/test_import_scan_pages.py::test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker PASSED [ 12%]
+tests/ui/test_import_scan_pages.py::test_continue_uses_captured_page_and_preserves_predecessor_while_opening_successor PASSED [ 25%]
+tests/ui/test_import_scan_pages.py::test_cancelled_page_and_late_callback_leave_retryable_saved_cursor PASSED [ 37%]
+tests/ui/test_import_scan_pages.py::test_invalid_first_page_budget_never_starts_source_work[zero] PASSED [ 50%]
+tests/ui/test_import_scan_pages.py::test_invalid_first_page_budget_never_starts_source_work[over-bound] PASSED [ 62%]
+tests/ui/test_import_scan_pages.py::test_invalid_first_page_budget_never_starts_source_work[boolean] PASSED [ 75%]
+tests/ui/test_import_scan_pages.py::test_reordered_refresh_preserves_selected_file_identity PASSED [ 87%]
+tests/ui/test_import_scan_pages.py::test_late_saved_page_completion_cannot_replace_another_open_library PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-gwwdvavc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_import_scan_pages.py::test_continue_uses_captured_page_and_preserves_predecessor_while_opening_successor
+0.03s setup    tests/ui/test_import_scan_pages.py::test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker
+0.03s call     tests/ui/test_import_scan_pages.py::test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker
+0.03s call     tests/ui/test_import_scan_pages.py::test_cancelled_page_and_late_callback_leave_retryable_saved_cursor
+0.01s call     tests/ui/test_import_scan_pages.py::test_reordered_refresh_preserves_selected_file_identity
+============================== 8 passed in 0.44s ===============================
+PASS: tests/ui/test_import_scan_pages.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+RUN: required suite: tests/ui/test_large_source_import.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-zfbdnsn1/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_streamed_import.py::test_native_handler_captures_profile_and_waits_for_real_worker_completion PASSED [ 14%]
+tests/ui/test_streamed_import.py::test_invalid_native_allowance_starts_no_operation[0] PASSED [ 28%]
+tests/ui/test_streamed_import.py::test_invalid_native_allowance_starts_no_operation[129] PASSED [ 42%]
+tests/ui/test_streamed_import.py::test_invalid_native_allowance_starts_no_operation[True] PASSED [ 57%]
+tests/ui/test_streamed_import.py::test_queued_operation_refuses_a_changed_library_before_reading_source PASSED [ 71%]
+tests/ui/test_streamed_import.py::test_cancelled_operation_keeps_resumable_request_and_reports_no_completion PASSED [ 85%]
+tests/ui/test_streamed_import.py::test_late_completion_after_closed_dialog_does_not_touch_controls PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zfbdnsn1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.67s call     tests/ui/test_streamed_import.py::test_native_handler_captures_profile_and_waits_for_real_worker_completion
+0.34s call     tests/ui/test_streamed_import.py::test_late_completion_after_closed_dialog_does_not_touch_controls
+0.05s setup    tests/ui/test_streamed_import.py::test_native_handler_captures_profile_and_waits_for_real_worker_completion
+0.01s setup    tests/ui/test_streamed_import.py::test_cancelled_operation_keeps_resumable_request_and_reports_no_completion
+0.01s call     tests/ui/test_streamed_import.py::test_cancelled_operation_keeps_resumable_request_and_reports_no_completion
+============================== 7 passed in 1.33s ===============================
+PASS: tests/ui/test_streamed_import.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.57
+RUN: required suite: tests/ui/test_import_center_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-ny_kg9hd/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_large_source_import.py::test_native_handler_captures_profile_and_waits_for_real_worker_completion PASSED [ 11%]
+tests/ui/test_large_source_import.py::test_invalid_native_allowance_starts_no_operation[0] PASSED [ 22%]
+tests/ui/test_large_source_import.py::test_invalid_native_allowance_starts_no_operation[4097] PASSED [ 33%]
+tests/ui/test_large_source_import.py::test_invalid_native_allowance_starts_no_operation[True] PASSED [ 44%]
+tests/ui/test_large_source_import.py::test_queued_operation_refuses_a_changed_library_before_reading_source PASSED [ 55%]
+tests/ui/test_large_source_import.py::test_cancelled_operation_keeps_resumable_request_and_reports_no_completion PASSED [ 66%]
+tests/ui/test_large_source_import.py::test_late_completion_after_closed_dialog_does_not_touch_controls PASSED [ 77%]
+tests/ui/test_large_source_import.py::test_native_profile_rejects_a_different_source_suffix_before_queueing PASSED [ 88%]
+tests/ui/test_large_source_import.py::test_native_timeout_is_captured_with_the_source_profile PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ny_kg9hd/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.61s call     tests/ui/test_large_source_import.py::test_native_handler_captures_profile_and_waits_for_real_worker_completion
+0.33s call     tests/ui/test_large_source_import.py::test_native_timeout_is_captured_with_the_source_profile
+0.33s call     tests/ui/test_large_source_import.py::test_late_completion_after_closed_dialog_does_not_touch_controls
+0.05s setup    tests/ui/test_large_source_import.py::test_native_handler_captures_profile_and_waits_for_real_worker_completion
+0.01s setup    tests/ui/test_large_source_import.py::test_invalid_native_allowance_starts_no_operation[4097]
+============================== 9 passed in 1.60s ===============================
+PASS: tests/ui/test_large_source_import.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.82
+RUN: required suite: tests/ui/test_ocr_options.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-mb3bynpv/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[eng-installed] PASSED [  9%]
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[ukr-installed] PASSED [ 18%]
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[slk-installed] PASSED [ 27%]
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[eng+ukr+slk-installed] PASSED [ 36%]
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[script/Latin+fra-installed] PASSED [ 45%]
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[eng+script/Latin-fast] PASSED [ 54%]
+tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[script/Cyrillic-best] PASSED [ 63%]
+tests/ui/test_ocr_options.py::test_cancel_prevents_import_and_closes_dialog PASSED [ 72%]
+tests/ui/test_ocr_options.py::test_text_import_needs_no_window PASSED    [ 81%]
+tests/ui/test_ocr_options.py::test_summary_distinguishes_optional_language_review_from_osd PASSED [ 90%]
+tests/ui/test_ocr_options.py::test_selected_automatic_config_returns_only_after_explicit_acceptance PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mb3bynpv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[eng-installed]
+0.00s setup    tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[eng-installed]
+0.00s setup    tests/ui/test_ocr_options.py::test_dialog_adapter_preserves_complete_model_selection[script/Cyrillic-best]
+0.00s call     tests/ui/test_ocr_options.py::test_summary_distinguishes_optional_language_review_from_osd
+0.00s call     tests/ui/test_ocr_options.py::test_selected_automatic_config_returns_only_after_explicit_acceptance
+============================== 11 passed in 0.16s ==============================
+PASS: tests/ui/test_ocr_options.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/ui/test_ocr_model_manager.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-e_qwrzhb/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ui/test_import_center_locale.py::test_complete_native_constructor_keeps_real_saved_batch_and_source_unchanged[en-Import Center-Destination for new plans-Import Center status] PASSED [ 20%]
+tests/ui/test_import_center_locale.py::test_complete_native_constructor_keeps_real_saved_batch_and_source_unchanged[uk-\u0426\u0435\u043d\u0442\u0440 \u0456\u043c\u043f\u043e\u0440\u0442\u0443-\u041a\u0443\u0434\u0438 \u0456\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0437\u0430 \u043d\u043e\u0432\u0438\u043c\u0438 \u043f\u043b\u0430\u043d\u0430\u043c\u0438-\u0421\u0442\u0430\u043d \u0446\u0435\u043d\u0442\u0440\u0443 \u0456\u043c\u043f\u043e\u0440\u0442\u0443] PASSED [ 40%]
+tests/ui/test_import_center_locale.py::test_ukrainian_batch_reports_keep_literal_filenames_ids_and_messages PASSED [ 60%]
+tests/ui/test_import_center_locale.py::test_ukrainian_deferred_plan_uses_original_collection_config_and_scoped_completion PASSED [ 80%]
+tests/ui/test_import_center_locale.py::test_ukrainian_ocr_summary_preserves_model_codes_and_config PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-e_qwrzhb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/ui/test_import_center_locale.py::test_complete_native_constructor_keeps_real_saved_batch_and_source_unchanged[en-Import Center-Destination for new plans-Import Center status]
+0.03s call     tests/ui/test_import_center_locale.py::test_complete_native_constructor_keeps_real_saved_batch_and_source_unchanged[uk-\u0426\u0435\u043d\u0442\u0440 \u0456\u043c\u043f\u043e\u0440\u0442\u0443-\u041a\u0443\u0434\u0438 \u0456\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0437\u0430 \u043d\u043e\u0432\u0438\u043c\u0438 \u043f\u043b\u0430\u043d\u0430\u043c\u0438-\u0421\u0442\u0430\u043d \u0446\u0435\u043d\u0442\u0440\u0443 \u0456\u043c\u043f\u043e\u0440\u0442\u0443]
+0.00s setup    tests/ui/test_import_center_locale.py::test_complete_native_constructor_keeps_real_saved_batch_and_source_unchanged[en-Import Center-Destination for new plans-Import Center status]
+0.00s setup    tests/ui/test_import_center_locale.py::test_ukrainian_batch_reports_keep_literal_filenames_ids_and_messages
+0.00s setup    tests/ui/test_import_center_locale.py::test_ukrainian_deferred_plan_uses_original_collection_config_and_scoped_completion
+============================== 5 passed in 0.73s ===============================
+PASS: tests/ui/test_import_center_locale.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+RUN: required suite: tests/ui/test_ocr_model_manager_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-dnbwy46d/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/ui/test_ocr_model_manager.py::test_initial_catalogue_installed_status_details_and_no_automatic_install PASSED [  3%]
+tests/ui/test_ocr_model_manager.py::test_search_preserves_hidden_selection_and_does_not_reread_installed_files PASSED [  7%]
+tests/ui/test_ocr_model_manager.py::test_profiles_keep_separate_selections_and_clear_includes_hidden_rows PASSED [ 10%]
+tests/ui/test_ocr_model_manager.py::test_invalid_native_profile_selection_cannot_change_profile_or_start_install[-1] PASSED [ 14%]
+tests/ui/test_ocr_model_manager.py::test_invalid_native_profile_selection_cannot_change_profile_or_start_install[2] PASSED [ 17%]
+tests/ui/test_ocr_model_manager.py::test_invalid_native_profile_selection_cannot_change_profile_or_start_install[1000] PASSED [ 21%]
+tests/ui/test_ocr_model_manager.py::test_install_captures_checked_ids_profile_and_folder_and_verifies_result PASSED [ 25%]
+tests/ui/test_ocr_model_manager.py::test_install_requires_explicit_local_folder[] PASSED [ 28%]
+tests/ui/test_ocr_model_manager.py::test_install_requires_explicit_local_folder[https://models.example/data] PASSED [ 32%]
+tests/ui/test_ocr_model_manager.py::test_install_requires_explicit_local_folder[bad\x00folder] PASSED [ 35%]
+tests/ui/test_ocr_model_manager.py::test_install_requires_selection PASSED [ 39%]
+tests/ui/test_ocr_model_manager.py::test_progress_coalesces_callbacks_without_stealing_focus PASSED [ 42%]
+tests/ui/test_ocr_model_manager.py::test_cancel_is_live_and_does_not_claim_installation PASSED [ 46%]
+tests/ui/test_ocr_model_manager.py::test_close_waits_for_cancelled_worker_before_destroying_controls PASSED [ 50%]
+tests/ui/test_ocr_model_manager.py::test_submit_failure_reenables_controls_and_preserves_selection PASSED [ 53%]
+tests/ui/test_ocr_model_manager.py::test_copy_failure_keeps_selection_and_previous_registered_inventory PASSED [ 57%]
+tests/ui/test_ocr_model_manager.py::test_inconsistent_worker_report_is_never_success[change0] PASSED [ 60%]
+tests/ui/test_ocr_model_manager.py::test_inconsistent_worker_report_is_never_success[change1] PASSED [ 64%]
+tests/ui/test_ocr_model_manager.py::test_inconsistent_worker_report_is_never_success[change2] PASSED [ 67%]
+tests/ui/test_ocr_model_manager.py::test_inconsistent_worker_report_is_never_success[change3] PASSED [ 71%]
+tests/ui/test_ocr_model_manager.py::test_inconsistent_worker_report_is_never_success[change4] PASSED [ 75%]
+tests/ui/test_ocr_model_manager.py::test_missing_registered_selected_model_is_not_reported_success PASSED [ 78%]
+tests/ui/test_ocr_model_manager.py::test_destroyed_dialog_ignores_late_worker_completion_and_progress PASSED [ 82%]
+tests/ui/test_ocr_model_manager.py::test_inventory_failure_marks_unknown_and_is_readable PASSED [ 85%]
+tests/ui/test_ocr_model_manager.py::test_native_factory_names_keyboard_routes_and_label_creation_order PASSED [ 89%]
+tests/ui/test_ocr_model_manager.py::test_cancelled_folder_chooser_preserves_previous_source PASSED [ 92%]
+tests/ui/test_ocr_model_manager.py::test_real_catalogue_and_empty_store_match_native_manager_contract PASSED [ 96%]
+tests/ui/test_ocr_model_manager.py::test_byte_estimates_remain_exact_for_large_model_sets PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dnbwy46d/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/ui/test_ocr_model_manager.py::test_real_catalogue_and_empty_store_match_native_manager_contract
+0.00s setup    tests/ui/test_ocr_model_manager.py::test_cancel_is_live_and_does_not_claim_installation
+0.00s setup    tests/ui/test_ocr_model_manager.py::test_install_captures_checked_ids_profile_and_folder_and_verifies_result
+0.00s setup    tests/ui/test_ocr_model_manager.py::test_initial_catalogue_installed_status_details_and_no_automatic_install
+0.00s setup    tests/ui/test_ocr_model_manager.py::test_missing_registered_selected_model_is_not_reported_success
+============================== 28 passed in 0.21s ==============================
+PASS: tests/ui/test_ocr_model_manager.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42
+RUN: required suite: tests/extract/test_document_formats_xml.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-0ni5pl4_/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_ocr_model_manager_locale.py::test_native_ocr_captions_readable_fields_and_keyboard_controls[en-Offline OCR model manager-OCR model profile-Selected models and disk-size estimate-OCR model installation status and errors] PASSED [ 14%]
+tests/ui/test_ocr_model_manager_locale.py::test_native_ocr_captions_readable_fields_and_keyboard_controls[uk-\u041c\u0435\u043d\u0435\u0434\u0436\u0435\u0440 \u043e\u0444\u043b\u0430\u0439\u043d-\u043c\u043e\u0434\u0435\u043b\u0435\u0439 OCR-\u041f\u0440\u043e\u0444\u0456\u043b\u044c \u043c\u043e\u0434\u0435\u043b\u0435\u0439 OCR-\u0412\u0438\u0431\u0440\u0430\u043d\u0456 \u043c\u043e\u0434\u0435\u043b\u0456 \u0442\u0430 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u0435 \u043c\u0456\u0441\u0446\u0435 \u043d\u0430 \u0434\u0438\u0441\u043a\u0443-\u0421\u0442\u0430\u043d \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u043c\u043e\u0434\u0435\u043b\u0435\u0439 OCR \u0442\u0430 \u043f\u043e\u043c\u0438\u043b\u043a\u0438] PASSED [ 28%]
+tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_install_keeps_captured_language_ids_paths_and_report PASSED [ 42%]
+tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_failure_or_cancellation_does_not_claim_installation[unknown] PASSED [ 57%]
+tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_failure_or_cancellation_does_not_claim_installation[selection] PASSED [ 71%]
+tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_failure_or_cancellation_does_not_claim_installation[cancel] PASSED [ 85%]
+tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_progress_has_literal_model_id_and_does_not_take_focus PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0ni5pl4_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_install_keeps_captured_language_ids_paths_and_report
+0.00s setup    tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_progress_has_literal_model_id_and_does_not_take_focus
+0.00s setup    tests/ui/test_ocr_model_manager_locale.py::test_native_ocr_captions_readable_fields_and_keyboard_controls[en-Offline OCR model manager-OCR model profile-Selected models and disk-size estimate-OCR model installation status and errors]
+0.00s call     tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_install_keeps_captured_language_ids_paths_and_report
+0.00s call     tests/ui/test_ocr_model_manager_locale.py::test_ukrainian_failure_or_cancellation_does_not_claim_installation[cancel]
+============================== 7 passed in 0.17s ===============================
+PASS: tests/ui/test_ocr_model_manager_locale.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/e2e/test_extended_document_workflows.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-1gdgswzb/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 148 items
+
+tests/extract/test_document_formats_xml.py::test_inert_office_converter_containers_preserve_all_surrounding_reading_text PASSED [  0%]
+tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[populated-form] PASSED [  1%]
+tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[foreign-form-setting] PASSED [  2%]
+tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[form-text] PASSED [  2%]
+tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[geometry-text-node] PASSED [  3%]
+tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[equation-text] PASSED [  4%]
+tests/extract/test_document_formats_xml.py::test_converter_container_support_never_silently_drops_unknown_text_or_controls[nested-handle] PASSED [  4%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.odt-<lambda>-expected0] PASSED [  5%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.odp-<lambda>-expected1] PASSED [  6%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.ods-<lambda>-expected2] PASSED [  6%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.pptx-<lambda>-expected3] PASSED [  7%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.xlsx-<lambda>-expected4] PASSED [  8%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.fb2-fb2-expected5] PASSED [  8%]
+tests/extract/test_document_formats_xml.py::test_real_supported_document_order_source_hash_and_unverified_locators[.fb3-fb3-expected6] PASSED [  9%]
+tests/extract/test_document_formats_xml.py::test_fb2_preserves_decomposed_unicode_and_includes_authored_note_body PASSED [ 10%]
+tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb2-<section>VISIBLE PREFIX<p>SAFE LITERAL</p></section>] PASSED [ 10%]
+tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb2-<section><p>SAFE LITERAL</p>VISIBLE TAIL</section>] PASSED [ 11%]
+tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb3-<section>VISIBLE PREFIX<p>SAFE LITERAL</p></section>] PASSED [ 12%]
+tests/extract/test_document_formats_xml.py::test_fictionbook_container_text_cannot_be_silently_dropped[.fb3-<section><p>SAFE LITERAL</p>VISIBLE TAIL</section>] PASSED [ 12%]
+tests/extract/test_document_formats_xml.py::test_fb3_does_not_promote_paper_page_metadata_or_image_alt_to_quote_text PASSED [ 13%]
+tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel0] PASSED [ 14%]
+tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel1] PASSED [ 14%]
+tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel2] PASSED [ 15%]
+tests/extract/test_document_formats_xml.py::test_fb3_declared_primary_body_cannot_be_missing_ambiguous_external_or_different[body_rel3] PASSED [ 16%]
+tests/extract/test_document_formats_xml.py::test_fb3_unknown_or_clipped_content_fails_closed[<section><clipped/></section>] PASSED [ 16%]
+tests/extract/test_document_formats_xml.py::test_fb3_unknown_or_clipped_content_fails_closed[<section><p>Before<unknown>lost</unknown>after</p></section>] PASSED [ 17%]
+tests/extract/test_document_formats_xml.py::test_odf_preserves_cell_repeats_and_logical_coordinates PASSED [ 18%]
+tests/extract/test_document_formats_xml.py::test_empty_spreadsheet_repeats_are_not_expanded_to_records PASSED [ 18%]
+tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[9999999999999999999999999] PASSED [ 19%]
+tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[0] PASSED [ 20%]
+tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[-2] PASSED [ 20%]
+tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[1.5] PASSED [ 21%]
+tests/extract/test_document_formats_xml.py::test_nonempty_repeat_amplification_is_rejected[10001] PASSED [ 22%]
+tests/extract/test_document_formats_xml.py::test_odf_formula_and_hidden_rows_are_explicit_omissions PASSED [ 22%]
+tests/extract/test_document_formats_xml.py::test_odf_matrix_formula_dependents_never_become_literal_source_cells PASSED [ 23%]
+tests/extract/test_document_formats_xml.py::test_hidden_odf_column_group_cannot_expose_hidden_cells PASSED [ 24%]
+tests/extract/test_document_formats_xml.py::test_odf_foreign_or_raw_body_text_cannot_be_silently_dropped[<text:p>SAFE LITERAL</text:p><alien:section xmlns:alien="urn:unknown">VISIBLE BUT DROPPED</alien:section>] PASSED [ 25%]
+tests/extract/test_document_formats_xml.py::test_odf_foreign_or_raw_body_text_cannot_be_silently_dropped[<text:section>VISIBLE PREFIX<text:p>SAFE LITERAL</text:p></text:section>] PASSED [ 25%]
+tests/extract/test_document_formats_xml.py::test_odf_foreign_or_raw_body_text_cannot_be_silently_dropped[<text:section><text:p>SAFE LITERAL</text:p>VISIBLE TAIL</text:section>] PASSED [ 26%]
+tests/extract/test_document_formats_xml.py::test_hidden_odf_group_cannot_shift_following_logical_row_numbers[1-False] PASSED [ 27%]
+tests/extract/test_document_formats_xml.py::test_hidden_odf_group_cannot_shift_following_logical_row_numbers[3-False] PASSED [ 27%]
+tests/extract/test_document_formats_xml.py::test_hidden_odf_group_cannot_shift_following_logical_row_numbers[3-True] PASSED [ 28%]
+tests/extract/test_document_formats_xml.py::test_supported_hidden_rows_still_advance_repeated_row_coordinates PASSED [ 29%]
+tests/extract/test_document_formats_xml.py::test_inherited_table_visibility_never_exposes_hidden_cell_text[named] PASSED [ 29%]
+tests/extract/test_document_formats_xml.py::test_inherited_table_visibility_never_exposes_hidden_cell_text[automatic] PASSED [ 30%]
+tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:p>Before<text:hidden-text>hidden</text:hidden-text>after</text:p>] PASSED [ 31%]
+tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:p>Before<text:conditional-text>conditional</text:conditional-text>after</text:p>] PASSED [ 31%]
+tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:tracked-changes/><text:p>Visible</text:p>] PASSED [ 32%]
+tests/extract/test_document_formats_xml.py::test_odf_unsupported_visibility_changes_and_dynamic_fields_require_review[<text:p>Before<text:page-number>999</text:page-number>after</text:p>] PASSED [ 33%]
+tests/extract/test_document_formats_xml.py::test_odf_style_hidden_text_is_not_silently_imported PASSED [ 33%]
+tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[s] PASSED [ 34%]
+tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[tab] PASSED [ 35%]
+tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[line-break] PASSED [ 35%]
+tests/extract/test_document_formats_xml.py::test_odf_encryption_and_active_scripts_are_rejected PASSED [ 36%]
+tests/extract/test_document_formats_xml.py::test_pptx_hidden_slides_are_omitted_and_stored_slide_order_retained PASSED [ 37%]
+tests/extract/test_document_formats_xml.py::test_pptx_field_and_hidden_shape_rejected PASSED [ 37%]
+tests/extract/test_document_formats_xml.py::test_pptx_text_value_nested_source_fails_closed PASSED [ 38%]
+tests/extract/test_document_formats_xml.py::test_pptx_external_primary_slide_is_not_loaded PASSED [ 39%]
+tests/extract/test_document_formats_xml.py::test_xlsx_real_openpyxl_document_and_literal_unicode PASSED [ 39%]
+tests/extract/test_document_formats_xml.py::test_xlsx_shared_strings_rich_text_and_formula_cache_omissions PASSED [ 40%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[\u041f\u0435\u0440\u0435\u0434_x000D_\u041f\u0456\u0441\u043b\u044f-\u041f\u0435\u0440\u0435\u0434\r\u041f\u0456\u0441\u043b\u044f-shared] PASSED [ 41%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[\u041f\u0435\u0440\u0435\u0434_x000D_\u041f\u0456\u0441\u043b\u044f-\u041f\u0435\u0440\u0435\u0434\r\u041f\u0456\u0441\u043b\u044f-inline] PASSED [ 41%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[\u041f\u0435\u0440\u0435\u0434_x000D_\u041f\u0456\u0441\u043b\u044f-\u041f\u0435\u0440\u0435\u0434\r\u041f\u0456\u0441\u043b\u044f-rich] PASSED [ 42%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[\u041f\u0435\u0440\u0435\u0434_x000D_\u041f\u0456\u0441\u043b\u044f-\u041f\u0435\u0440\u0435\u0434\r\u041f\u0456\u0441\u043b\u044f-str] PASSED [ 43%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Literal _x005F_x0041_ and _x005f_x000D_-Literal _x0041_ and _x000D_-shared] PASSED [ 43%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Literal _x005F_x0041_ and _x005f_x000D_-Literal _x0041_ and _x000D_-inline] PASSED [ 44%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Literal _x005F_x0041_ and _x005f_x000D_-Literal _x0041_ and _x000D_-rich] PASSED [ 45%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Literal _x005F_x0041_ and _x005f_x000D_-Literal _x0041_ and _x000D_-str] PASSED [ 45%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[_x005F_x005F_x0041_ e\u0301 \U0001f642-_x005F_x0041_ e\u0301 \U0001f642-shared] PASSED [ 46%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[_x005F_x005F_x0041_ e\u0301 \U0001f642-_x005F_x0041_ e\u0301 \U0001f642-inline] PASSED [ 47%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[_x005F_x005F_x0041_ e\u0301 \U0001f642-_x005F_x0041_ e\u0301 \U0001f642-rich] PASSED [ 47%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[_x005F_x005F_x0041_ e\u0301 \U0001f642-_x005F_x0041_ e\u0301 \U0001f642-str] PASSED [ 48%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Before _xD83D__xDE42_ after-Before \U0001f642 after-shared] PASSED [ 49%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Before _xD83D__xDE42_ after-Before \U0001f642 after-inline] PASSED [ 50%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Before _xD83D__xDE42_ after-Before \U0001f642 after-rich] PASSED [ 50%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_decoding_preserves_authored_text_once[Before _xD83D__xDE42_ after-Before \U0001f642 after-str] PASSED [ 51%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_sequences_are_not_created_across_rich_text_runs PASSED [ 52%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_x0000_] PASSED [ 52%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_x0008_] PASSED [ 53%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_x001B_] PASSED [ 54%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_xFFFF_] PASSED [ 54%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_xD83D_] PASSED [ 55%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_xDE42_] PASSED [ 56%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_unrepresentable_text_requires_review[_xD83D_text_xDE42_] PASSED [ 56%]
+tests/extract/test_document_formats_xml.py::test_xlsx_xstring_interpretation_has_a_distinct_extraction_revision PASSED [ 57%]
+tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[t="array" ref="A1:B1"] PASSED [ 58%]
+tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[t="shared" ref="A1:B1"] PASSED [ 58%]
+tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[t="dataTable" ref="A1:B1"] PASSED [ 59%]
+tests/extract/test_document_formats_xml.py::test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values[ref="A1:B1"] PASSED [ 60%]
+tests/extract/test_document_formats_xml.py::test_xlsx_text_and_value_elements_cannot_silently_drop_nested_source[<c r="A1" t="inlineStr"><is><t>Visible<unexpected>Lost</unexpected>tail</t></is></c>] PASSED [ 60%]
+tests/extract/test_document_formats_xml.py::test_xlsx_text_and_value_elements_cannot_silently_drop_nested_source[<c r="A1" t="str"><v>Visible<unexpected>Lost</unexpected>tail</v></c>] PASSED [ 61%]
+tests/extract/test_document_formats_xml.py::test_xlsx_text_and_value_elements_cannot_silently_drop_nested_source[<c r="A1" t="inlineStr"><is><r><t>Visible<unexpected>Lost</unexpected>tail</t></r></is></c>] PASSED [ 62%]
+tests/extract/test_document_formats_xml.py::test_xlsx_hidden_rows_columns_omitted_without_large_range_expansion PASSED [ 62%]
+tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="XFE1"><v>outside</v></c>] PASSED [ 63%]
+tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="A0"><v>outside</v></c>] PASSED [ 64%]
+tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="A1" t="s"><v>9999999999999999999999999</v></c>] PASSED [ 64%]
+tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="B1"><v>one</v></c><c r="A1"><v>two</v></c>] PASSED [ 65%]
+tests/extract/test_document_formats_xml.py::test_xlsx_bad_coordinates_order_and_shared_strings_are_rejected[<c r="A1"><v>one</v></c><c r="A1"><v>two</v></c>] PASSED [ 66%]
+tests/extract/test_document_formats_xml.py::test_xlsx_custom_hidden_format_does_not_leak_values PASSED [ 66%]
+tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.odt-<lambda>] PASSED [ 67%]
+tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.pptx-<lambda>] PASSED [ 68%]
+tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.xlsx-<lambda>] PASSED [ 68%]
+tests/extract/test_document_formats_xml.py::test_unsafe_zip_member_is_rejected_for_every_container[.fb3-fb3] PASSED [ 69%]
+tests/extract/test_document_formats_xml.py::test_dtd_entity_is_rejected_without_private_payload_in_error[utf-8] PASSED [ 70%]
+tests/extract/test_document_formats_xml.py::test_dtd_entity_is_rejected_without_private_payload_in_error[utf-16] PASSED [ 70%]
+tests/extract/test_document_formats_xml.py::test_xml_depth_is_bounded_during_parse PASSED [ 71%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget0] PASSED [ 72%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget1] PASSED [ 72%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget2] PASSED [ 73%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget3] PASSED [ 74%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_exhausted_budgets_are_rejected[budget4] PASSED [ 75%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[None] PASSED [ 75%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[suffix1] PASSED [ 76%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[suffix2] PASSED [ 77%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[12] PASSED [ 77%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[.zip] PASSED [ 78%]
+tests/extract/test_document_formats_xml.py::test_invalid_or_unsupported_format_is_a_controlled_failure[.docm] PASSED [ 79%]
+tests/extract/test_document_formats_xml.py::test_cancellation_inside_real_xml_parse_and_retry PASSED [ 79%]
+tests/extract/test_document_formats_xml.py::test_deadline_inside_real_parse_uses_shared_absolute_budget PASSED [ 80%]
+tests/extract/test_document_formats_xml.py::test_record_limit_and_empty_visible_content_rejected PASSED [ 81%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header] PASSED [ 81%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header-left] PASSED [ 82%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header-first] PASSED [ 83%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-footer] PASSED [ 83%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-footer-left] PASSED [ 84%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-footer-first] PASSED [ 85%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-header] PASSED [ 85%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-header-left] PASSED [ 86%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-header-first] PASSED [ 87%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-footer] PASSED [ 87%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-footer-left] PASSED [ 88%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odt-footer-first] PASSED [ 89%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header] PASSED [ 89%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header-left] PASSED [ 90%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header-first] PASSED [ 91%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-footer] PASSED [ 91%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-footer-left] PASSED [ 92%]
+tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-footer-first] PASSED [ 93%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:text-properties style:display="false"/>] PASSED [ 93%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:header-left text:display="none" style:display="false"/>] PASSED [ 94%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer fo:visibility="hidden" style:display="false"/>] PASSED [ 95%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:header style:display="false"><text:span text:display="none">hidden</text:span></style:header>] PASSED [ 95%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:header style:display="false"><text:hidden-text>hidden</text:hidden-text></style:header>] PASSED [ 96%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer style:display="false"><text:script/></style:footer>] PASSED [ 97%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer style:display="false"><office:scripts><text:p>active</text:p></office:scripts></style:footer>] PASSED [ 97%]
+tests/extract/test_document_formats_xml.py::test_res10_page_layout_exception_does_not_weaken_content_guards[<style:footer style:display="false"><style:header style:display="false"/></style:footer>] PASSED [ 98%]
+tests/extract/test_document_formats_xml.py::test_res10_display_flag_is_not_accepted_outside_master_page_scope[office:document-content-style:master-page] PASSED [ 99%]
+tests/extract/test_document_formats_xml.py::test_res10_display_flag_is_not_accepted_outside_master_page_scope[office:document-styles-style:style] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1gdgswzb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.15s call     tests/extract/test_document_formats_xml.py::test_xlsx_real_openpyxl_document_and_literal_unicode
+0.00s call     tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header-left]
+0.00s call     tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.odp-header-first]
+0.00s call     tests/extract/test_document_formats_xml.py::test_res10_disabled_master_page_variants_never_become_reading_text[.ods-header-left]
+0.00s call     tests/extract/test_document_formats_xml.py::test_odf_separator_cannot_silently_discard_embedded_source[tab]
+============================= 148 passed in 0.65s ==============================
+PASS: tests/extract/test_document_formats_xml.py: junit_passed=148, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-hulo3_2v/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d10-composed-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 37 items
+
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments0] PASSED [  2%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments1] PASSED [  5%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments2] PASSED [  8%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_rejects_another_operation_before_opening_any_runtime[arguments3] PASSED [ 10%]
+tests/e2e/test_extended_document_workflows.py::test_format_listing_does_not_open_a_library_or_native_runtime PASSED [ 13%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.html] PASSED [ 16%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.md] PASSED [ 18%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.eml] PASSED [ 21%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.fb2] PASSED [ 24%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.fb3] PASSED [ 27%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.odt] PASSED [ 29%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.ods] PASSED [ 32%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.odp] PASSED [ 35%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.pptx] PASSED [ 37%]
+tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.xlsx] PASSED [ 40%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[utf-16] PASSED [ 43%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[utf-32] PASSED [ 45%]
+tests/e2e/test_extended_document_workflows.py::test_html_declared_encoding_is_preserved_through_intake_and_worker[cp1251] PASSED [ 48%]
+tests/e2e/test_extended_document_workflows.py::test_xlsx_xstring_import_reopen_restore_and_prior_revision PASSED [ 51%]
+tests/e2e/test_extended_document_workflows.py::test_long_xml_paragraph_import_is_readable_without_character_loss PASSED [ 54%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.htm] PASSED [ 56%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.xhtml] PASSED [ 59%]
+tests/e2e/test_extended_document_workflows.py::test_source_extension_alias_retains_canonical_format_after_original_is_removed[.markdown] PASSED [ 62%]
+tests/e2e/test_extended_document_workflows.py::test_mixed_document_batch_pause_reopen_and_backup_preserve_exact_sources PASSED [ 64%]
+tests/e2e/test_extended_document_workflows.py::test_exact_reimport_adds_membership_and_conflicting_metadata_does_not_publish PASSED [ 67%]
+tests/e2e/test_extended_document_workflows.py::test_changed_planned_document_is_rejected_before_retention PASSED [ 70%]
+tests/e2e/test_extended_document_workflows.py::test_damaged_retained_original_invalidates_existing_preview_and_reader PASSED [ 72%]
+tests/e2e/test_extended_document_workflows.py::test_unsafe_archive_does_not_publish_searchable_text PASSED [ 75%]
+tests/e2e/test_extended_document_workflows.py::test_cancelled_extended_import_can_resume_same_identity PASSED [ 78%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.html] PASSED [ 81%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.eml] PASSED [ 83%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.pptx] PASSED [ 86%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.xlsx] PASSED [ 89%]
+tests/e2e/test_extended_document_workflows.py::test_untrusted_active_source_formats_never_launch_default_viewer[.odt] PASSED [ 91%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.fb3] PASSED [ 94%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.pptx] PASSED [ 97%]
+tests/e2e/test_extended_document_workflows.py::test_malformed_primary_relationship_or_text_leaf_does_not_publish[.xlsx] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-hulo3_2v/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.72s call     tests/e2e/test_extended_document_workflows.py::test_mixed_document_batch_pause_reopen_and_backup_preserve_exact_sources
+1.33s call     tests/e2e/test_extended_document_workflows.py::test_exact_reimport_adds_membership_and_conflicting_metadata_does_not_publish
+0.77s call     tests/e2e/test_extended_document_workflows.py::test_xlsx_xstring_import_reopen_restore_and_prior_revision
+0.64s call     tests/e2e/test_extended_document_workflows.py::test_long_xml_paragraph_import_is_readable_without_character_loss
+0.54s call     tests/e2e/test_extended_document_workflows.py::test_extended_source_import_reader_search_and_quote_boundary[.pptx]
+============================= 37 passed in 15.99s ==============================
+PASS: tests/e2e/test_extended_document_workflows.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=16.52
+Required suites complete: 10; passed=10; failed=0

@@ -1,13 +1,19 @@
 """The assistant's narrow adapter to the application's one audio renderer."""
+from contextlib import contextmanager
 from dataclasses import replace
+import errno
+from hashlib import sha256
+import os
 from pathlib import Path
 import re
 
 from ..audio.engines import _cancelled, _invoke
-from ..audio.jobs import check_cancelled, file_identity, regular_file, sha256_file
+from ..audio.jobs import (_close_stage_resource, _open_payload_file, check_cancelled,
+                          file_identity, regular_file, sha256_file)
 from ..audio.models import Line, ProductionPlan, speech_language
 from ..audio.production import parse_script, plan_narration, render_project
 from ..audio.runtime import resolve_ffmpeg
+from ..native_file_metadata import path_change_time, stream_change_time
 from .models import local_path
 
 
@@ -158,6 +164,32 @@ def _refresh_render_voices(plan, registry, cancelled):
     _review_synthesis_controls(plan, selected, cancelled)
 
 
+@contextmanager
+def _renderer_artifact_authority(path):
+    """Keep the Windows writer-excluding handle through budget admission."""
+    from ..audio.paths import filename_component
+
+    filename_component(path.name)
+    native_before = path_change_time(path)
+    try:
+        with _close_stage_resource(_open_payload_file(path), label='Renderer artifact reader') as authority:
+            if stream_change_time(authority) != native_before:
+                raise RuntimeError('A renderer artifact changed before admission.')
+            info = regular_file(path)
+            identity = file_identity(info)
+            if file_identity(os.fstat(authority.fileno())) != identity:
+                raise RuntimeError('A renderer artifact changed while its budget was checked.')
+            yield info, identity, native_before
+    except PermissionError as error:
+        # Windows can refuse an attempted in-place write or rename even when
+        # ChangeTime coincides. Report a verification failure, never accept.
+        winerror = getattr(error, 'winerror', None)
+        if os.name == 'nt' and (winerror in (5, 32, 33) or
+                (winerror is None and error.errno == errno.EACCES)):
+            raise RuntimeError('A renderer artifact changed or conflicts with verification.') from error
+        raise
+
+
 def _completed_renderer_marker(result, project, output, plan, cancelled):
     """Bind the default renderer's published completion marker to its return value.
 
@@ -165,7 +197,7 @@ def _completed_renderer_marker(result, project, output, plan, cancelled):
     user export. A final progress callback can still change it before this
     adapter receives the result. Reuse the renderer's public-result projection.
     """
-    from ..audio.jobs import read_json, verified_reader
+    from ..audio.jobs import decode_json_bytes, read_json_bytes, verified_reader
     from ..audio.models import digest
     from ..audio.production import _public_result
     from .models import canonical
@@ -178,28 +210,29 @@ def _completed_renderer_marker(result, project, output, plan, cancelled):
     marker = output.parent / 'complete.json'
     if result.get('manifest') != str(marker):
         raise ValueError('The completed audio result has an inconsistent completion marker.')
-    identity = file_identity(regular_file(marker))
-    check_cancelled(cancelled)
-    with verified_reader(marker, expected_identity=identity):
-        published = read_json(marker, limit=16 * 1024 ** 2)
-        if (type(published) is not dict
-                or type(published.get('schema_version')) is not int
-                or published['schema_version'] != 1
-                or published.get('status') != 'complete'
-                or published.get('run_key') != run_key
-                # The shared renderer always binds the exact plan hash, even
-                # when it reopens a legacy receipt. Source/mode may be absent
-                # in those older receipts, but must agree if present.
-                or published.get('plan_sha256') != digest(plan.to_dict())
-                or ('source_sha256' in published and published['source_sha256'] != plan.source_sha256)
-                or ('input_kind' in published and published['input_kind'] != plan.input_kind)
-                or published.get('output_name') != output.name
-                or not isinstance(published.get('stem_names'), list)
-                or any(not isinstance(name, str) for name in published['stem_names'])
-                or canonical(_public_result(published, output.parent)) != canonical(result)):
-            raise ValueError('The published audio completion marker does not match the renderer result.')
+    with _renderer_artifact_authority(marker) as (_, identity, native_before):
         check_cancelled(cancelled)
-    return marker, identity
+        with verified_reader(marker, expected_identity=identity, expected_change_time=native_before):
+            raw = read_json_bytes(marker, limit=16 * 1024 ** 2)
+            published = decode_json_bytes(raw)
+            if (type(published) is not dict
+                    or type(published.get('schema_version')) is not int
+                    or published['schema_version'] != 1
+                    or published.get('status') != 'complete'
+                    or published.get('run_key') != run_key
+                    # The shared renderer always binds the exact plan hash, even
+                    # when it reopens a legacy receipt. Source/mode may be absent
+                    # in those older receipts, but must agree if present.
+                    or published.get('plan_sha256') != digest(plan.to_dict())
+                    or ('source_sha256' in published and published['source_sha256'] != plan.source_sha256)
+                    or ('input_kind' in published and published['input_kind'] != plan.input_kind)
+                    or published.get('output_name') != output.name
+                    or not isinstance(published.get('stem_names'), list)
+                    or any(not isinstance(name, str) for name in published['stem_names'])
+                    or canonical(_public_result(published, output.parent)) != canonical(result)):
+                raise ValueError('The published audio completion marker does not match the renderer result.')
+            check_cancelled(cancelled)
+    return marker, (identity, native_before, sha256(raw).hexdigest())
 
 
 class LocalProduction:
@@ -462,18 +495,17 @@ class LocalProduction:
             if path in seen:
                 raise ValueError('The audio renderer repeated an artifact path.')
             seen.add(path)
-            info = regular_file(path)
-            check_cancelled(cancelled)
-            verified_identity = file_identity(info)
-            size = info.st_size
-            total += size
-            if total > budget:
-                raise ValueError('Rendered artifacts exceed the approved byte budget.')
-            if (type(record.get('size')) is not int or size != record['size']
-                    or sha256_file(path, cancelled=cancelled,
-                                   expected_identity=verified_identity) != record.get('sha256')):
-                raise ValueError('A completed audio artifact failed its renderer checksum.')
-            identities[path] = verified_identity
+            with _renderer_artifact_authority(path) as (info, verified_identity, native_before):
+                check_cancelled(cancelled)
+                size = info.st_size
+                total += size
+                if total > budget:
+                    raise ValueError('Rendered artifacts exceed the approved byte budget.')
+                if (type(record.get('size')) is not int or size != record['size']
+                        or sha256_file(path, cancelled=cancelled, expected_identity=verified_identity,
+                                       expected_change_time=native_before) != record.get('sha256')):
+                    raise ValueError('A completed audio artifact failed its renderer checksum.')
+            identities[path] = (verified_identity, native_before, record['sha256'])
             artifacts.append(str(path))
             renderer_receipts.append({'path': str(path), 'size': size, 'sha256': record['sha256']})
         check_cancelled(cancelled)
@@ -487,16 +519,24 @@ class LocalProduction:
                 raise ValueError('The completion marker cannot be a renderer payload.')
             identities[marker] = marker_identity
         # Boundary recheck, not an atomic multi-file snapshot.
-        for path, verified_identity in identities.items():
+        for path, (verified_identity, native_before, _) in identities.items():
             check_cancelled(cancelled)
-            if file_identity(regular_file(path)) != verified_identity:
+            if (file_identity(regular_file(path)) != verified_identity
+                    or path_change_time(path) != native_before):
                 raise RuntimeError('A verified renderer artifact changed before acceptance.')
         check_cancelled(cancelled)
-        # A non-stopping cancellation probe can still invalidate a previously
-        # checked artifact. Do not call external code after this final sweep.
-        for path, verified_identity in identities.items():
-            if file_identity(regular_file(path)) != verified_identity:
+        # Earlier observers can change previously read bytes with identical
+        # timestamps. Rehash every admitted payload and the exact marker bytes
+        # after the final arbitrary callback; use only the pure Stop query.
+        for path, (verified_identity, native_before, checksum) in identities.items():
+            check_cancelled(content_cancelled)
+            if (file_identity(regular_file(path)) != verified_identity
+                    or path_change_time(path) != native_before
+                    or sha256_file(path, cancelled=content_cancelled,
+                                   expected_identity=verified_identity,
+                                   expected_change_time=native_before) != checksum):
                 raise RuntimeError('A verified renderer artifact changed before acceptance.')
+        check_cancelled(content_cancelled)
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
                 '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,

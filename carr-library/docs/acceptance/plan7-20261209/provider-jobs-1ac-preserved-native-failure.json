@@ -1,0 +1,232 @@
+{
+  "status": "FAIL_PRESERVED",
+  "reviewer": "audio_acceptance",
+  "source_commit": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+  "repository_tree": "fb020373309a5d2edb2d738974a4187d64612678",
+  "product_src_subtree": "ba58d810ee2df000376692edc4e3031df8148071",
+  "run_id": 48354223180,
+  "languages": {
+    "en": {
+      "job_id": 148482836573,
+      "artifact_id": 16309114545,
+      "archive": "/tmp/plan7-jobs1ac-review/jobs1ac-en.zip",
+      "archive_sha256": "10872f02e0aff75d2762656c0c26877a08e5d66d8804b93beee74b292289946a",
+      "archive_bytes": 7732655,
+      "archive_crc": "PASS",
+      "archive_entries": 38,
+      "primary_log": "/tmp/plan7-jobs1ac-review/primary-148482836573.log",
+      "primary_log_sha256": "276b9ad8305d48c87ec70e5702650ae7eabacbdaabe2bff39d60650c4b15d73e",
+      "first_failure_utc": "2026-12-09 16:55:16.560",
+      "outer_timeout_utc": "2026-12-09 17:12:59.124",
+      "checkpoint_sha256": "8a4280cd91ca99195fc5ef0f5334a81d44d887b579190cd98bb9e0dd2e8cb6f0",
+      "passed_checks": 101,
+      "last_passed_checks": [
+        "one enabled native button: Review and run",
+        "Native focus: Review and run",
+        "Actual native confirmation: Approve the complete provider plan",
+        "native confirmation belongs to the application"
+      ],
+      "keyboard_events": 29,
+      "consent_decisions": [],
+      "recorded_network_connections": [],
+      "controlled_transport_present": false,
+      "protocol_request_counter": "NOT_FINALIZED_IN_EARLY_CHECKPOINT",
+      "confirmation_snapshot": {
+        "title": "Approve the complete provider plan",
+        "hwnd": 394026,
+        "buttons": [
+          {
+            "hwnd": 524906,
+            "caption": "&Yes",
+            "class": "Button",
+            "id": 0,
+            "owned": true,
+            "visible": false,
+            "enabled": true
+          },
+          {
+            "hwnd": 263074,
+            "caption": "&No",
+            "class": "Button",
+            "id": 0,
+            "owned": true,
+            "visible": false,
+            "enabled": true
+          }
+        ]
+      },
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 875, in step\n    predicate, label, seconds = next(scenario)\n                                ^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 844, in sequence\n    yield from scenario_factory(scenario_context)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 225, in scenario\n    yield from approve(dialog, yes=False)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 209, in approve\n    yield from c.confirmation(tr('Approve the complete provider plan'), yes)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 477, in confirmation\n    yes = native_confirmation_button(controls, affirmative=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 68, in native_confirmation_button\n    raise AssertionError(\"Native confirmation button is ambiguous, disabled, unowned or contradictory.\")\nAssertionError: Native confirmation button is ambiguous, disabled, unowned or contradictory.\n"
+      ],
+      "product_pid": 2592,
+      "nvda_pid": 5436,
+      "scenario_sha256": "e4b874491e5b10c28a13c0f93d5b47761604f8402493ca7a675b172aad96bdd1",
+      "host_sha256": "b7c1a87ac4c15bfb564b816c8a76b8d0ffd40f07cb644a5a2226e75267aadfb4",
+      "all_recorded_source_helpers_match_exact_published_bytes": true,
+      "transcript_sha256": "655d8a28ebc8de5a15fb972fa326a15fb46d511c50cc2078111e0d64e3e917fd",
+      "transcript_records": 124,
+      "last_transcript_kind": "synth_done",
+      "subsequent_owned_no_synth": {
+        "sequence": 123,
+        "text": "No   button   Alt plus   N",
+        "focus": {
+          "name": "No",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 2592,
+          "window_handle": 263074,
+          "app_name": "python"
+        }
+      },
+      "nvda_log_sha256": "986032d79143564ae6b4a7ff656ad158b2b4f99d930ca55b4cedc671b2b42e41",
+      "retained_wav_sha256": "fba1557f4de48aced9b6e8c30b04329a1ef67da264f882cfe78e47e19c9fdd2f",
+      "retained_wav_bytes": 67107920,
+      "completed_render_binding_or_audio_acceptance": "NOT_PROVED_NO_FINAL_RESULT",
+      "graceful_nvda_shutdown_and_credential_cleanup": "NOT_PROVED_NO_FINAL_RESULT",
+      "owned_audio_endpoint_cleanup": "SUCCESS_IN_ORIGINAL_WORKFLOW_OUTCOMES",
+      "restored_native": "NOT_RUN",
+      "whole_result_reader": "NOT_REACHED",
+      "outcomes": {
+        "source_commit": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+        "source_identity": "success",
+        "dependency_runtime": "success",
+        "source_contracts": "success",
+        "native_devcon_contracts": "success",
+        "native_plans_history_and_restored_nvda": "failure",
+        "provider_and_native_vault_contracts": "success",
+        "signed_prerequisites": "success",
+        "owned_audio_cleanup": "success",
+        "application_build": "NOT_RUN",
+        "application_install": "NOT_RUN",
+        "installed_application_nvda": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_hearing": "NOT_RUN",
+        "language_quality": "NOT_RUN"
+      }
+    },
+    "uk": {
+      "job_id": 148482835728,
+      "artifact_id": 16312261674,
+      "archive": "/tmp/plan7-jobs1ac-review/jobs1ac-uk.zip",
+      "archive_sha256": "884ebd528b232bdeec0450caebb035a5cb9302847da9a44c064bd932ebeeb5b0",
+      "archive_bytes": 8648012,
+      "archive_crc": "PASS",
+      "archive_entries": 38,
+      "primary_log": "/tmp/plan7-jobs1ac-review/primary-148482835728.log",
+      "primary_log_sha256": "c5ed569a5dd84ca5a07bd03230cb02d163b3332a060489d0750f6aab23bfd127",
+      "first_failure_utc": "2026-12-09 16:55:30.625",
+      "outer_timeout_utc": "2026-12-09 17:13:13.372",
+      "checkpoint_sha256": "79aef73bcd6a1cb37e5468fab4ca6883e18b1e50f320cc20fdb50398baec714f",
+      "passed_checks": 101,
+      "last_passed_checks": [
+        "one enabled native button: Переглянути й виконати",
+        "Native focus: Переглянути й виконати",
+        "Actual native confirmation: Погодити весь план запитів",
+        "native confirmation belongs to the application"
+      ],
+      "keyboard_events": 29,
+      "consent_decisions": [],
+      "recorded_network_connections": [],
+      "controlled_transport_present": false,
+      "protocol_request_counter": "NOT_FINALIZED_IN_EARLY_CHECKPOINT",
+      "confirmation_snapshot": {
+        "title": "Погодити весь план запитів",
+        "hwnd": 263110,
+        "buttons": [
+          {
+            "hwnd": 263060,
+            "caption": "&Yes",
+            "class": "Button",
+            "id": 0,
+            "owned": true,
+            "visible": false,
+            "enabled": true
+          },
+          {
+            "hwnd": 263062,
+            "caption": "&No",
+            "class": "Button",
+            "id": 0,
+            "owned": true,
+            "visible": false,
+            "enabled": true
+          }
+        ]
+      },
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 875, in step\n    predicate, label, seconds = next(scenario)\n                                ^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 844, in sequence\n    yield from scenario_factory(scenario_context)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 225, in scenario\n    yield from approve(dialog, yes=False)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_provider_jobs_smoke.py\", line 209, in approve\n    yield from c.confirmation(tr('Approve the complete provider plan'), yes)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 477, in confirmation\n    yes = native_confirmation_button(controls, affirmative=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_api_connections_smoke.py\", line 68, in native_confirmation_button\n    raise AssertionError(\"Native confirmation button is ambiguous, disabled, unowned or contradictory.\")\nAssertionError: Native confirmation button is ambiguous, disabled, unowned or contradictory.\n"
+      ],
+      "product_pid": 2652,
+      "nvda_pid": 7656,
+      "scenario_sha256": "e4b874491e5b10c28a13c0f93d5b47761604f8402493ca7a675b172aad96bdd1",
+      "host_sha256": "b7c1a87ac4c15bfb564b816c8a76b8d0ffd40f07cb644a5a2226e75267aadfb4",
+      "all_recorded_source_helpers_match_exact_published_bytes": true,
+      "transcript_sha256": "c6f02b18c15df6b00bc8e29ff25539e5bc76d2bda73dbe0af33f0348a4f586e4",
+      "transcript_records": 125,
+      "last_transcript_kind": "synth_done",
+      "subsequent_owned_no_synth": {
+        "sequence": 124,
+        "text": "No   button   Alt плюс   N",
+        "focus": {
+          "name": "No",
+          "role": "BUTTON",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED"
+          ],
+          "process_id": 2652,
+          "window_handle": 263062,
+          "app_name": "python"
+        }
+      },
+      "nvda_log_sha256": "d120ca40f5a2abb4238611cb975e408a87e87d3c71f0a2108915a809eeab3f17",
+      "retained_wav_sha256": "b2699c11a92b2dcf00482cf52307fda73b67788ffbb385e8c9c97fe785ea7752",
+      "retained_wav_bytes": 67107920,
+      "completed_render_binding_or_audio_acceptance": "NOT_PROVED_NO_FINAL_RESULT",
+      "graceful_nvda_shutdown_and_credential_cleanup": "NOT_PROVED_NO_FINAL_RESULT",
+      "owned_audio_endpoint_cleanup": "SUCCESS_IN_ORIGINAL_WORKFLOW_OUTCOMES",
+      "restored_native": "NOT_RUN",
+      "whole_result_reader": "NOT_REACHED",
+      "outcomes": {
+        "source_commit": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+        "source_identity": "success",
+        "dependency_runtime": "success",
+        "source_contracts": "success",
+        "native_devcon_contracts": "success",
+        "native_plans_history_and_restored_nvda": "failure",
+        "provider_and_native_vault_contracts": "success",
+        "signed_prerequisites": "success",
+        "owned_audio_cleanup": "success",
+        "application_build": "NOT_RUN",
+        "application_install": "NOT_RUN",
+        "installed_application_nvda": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "physical_hearing": "NOT_RUN",
+        "language_quality": "NOT_RUN"
+      }
+    }
+  },
+  "first_failure": "Immediate strict classification of the first whole-plan confirmation while both exact owned native buttons still report visible=false.",
+  "blocked_cleanup": "Failure remains in the native Yes/No modal until the existing 18-minute step timeout. The source attempts Escape, stops wx timers, schedules the outer loop exit and unwinds wx dialogs; the native TaskDialog is not a wx.Dialog.",
+  "not_reached": [
+    "provider dispatch",
+    "HYBRID completion reader",
+    "history/reconciliation",
+    "canonical backup",
+    "restored process"
+  ],
+  "executor_shutdown_reached": "NO_EVIDENCE",
+  "required_successor_scope": [
+    "Use the same existing native host and keep the elected 1ac whole-result reader/test pair.",
+    "Admit native button readiness within the original 12-second confirmation boundary, without relaxing semantic caption, class, ID, visibility, enabled, uniqueness or ownership checks.",
+    "Retain exact current PID/HWND/title and actual default-No focus before any confirmation input; retain fresh speech and zero-request assertions.",
+    "Adapt the existing qualified exact-owned semantic-No failure unwind and bounded independent failed-retirement pattern; no affirmative cleanup or unrelated worker-join change.",
+    "Preserve original 2e and 1ac failures. Source qualification alone does not grant native acceptance."
+  ],
+  "ownership": "Existing #3707 claims 7559587139/7559589145 must converge through sole original 4785 publisher. This reviewer made no readiness/cleanup implementation or new native dispatch."
+}

@@ -132,13 +132,17 @@ def test_musicgen_worker_receives_staged_context(tmp_path, monkeypatch, kind):
                     assert audio.getnframes() == 96000 * 5
                     assert audio.readframes(audio.getnframes()) == data[-96000 * 5 * 2:]
             output = Path(request['output'])
-            _pcm(output, 8000, 8000, 'pcm')
+            from tests.audio.musicgen_float_fixture import float_wave
+            float_wave(output, [.125] * 8000, 1)
             return json.dumps({'engine': 'musicgen', 'frames': 8000, 'sample_rate': 8000, 'channels': 1}).encode()
         assert Path(arguments[-1]) == target
         _pcm(target, 8000, 8000, 'pcm')
         return b''
 
     monkeypatch.setattr(music, '_run', fake_run)
+    # This test isolates context staging; native metering is covered by the
+    # float parent tests and is not simulated as a successful real execution.
+    monkeypatch.setattr(music, '_measure_music_true_peak', lambda *args, **kwargs: -20.0)
     music._render_musicgen_chunk(target, frame_count=8000, sample_rate=8000, mood='calm', tempo=90,
         seed=3, gain=.18, ffmpeg='/local/ffmpeg', manifest=manifest, previous=previous, cancelled=lambda: False)
     assert target.exists()

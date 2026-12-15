@@ -170,7 +170,10 @@ def test_office_choice_and_shared_application_broker_reach_existing_worker(tmp_p
     monkeypatch.setattr(ui, 'choose_office', lambda frame: selected)
     broker, captured = object(), {}
     def for_app(root, *, cancelled):
-        assert root == library and cancelled.__self__ is frame.cancel_event
+        assert root == library and not cancelled()
+        frame.cancel_event.set()
+        assert cancelled()
+        frame.cancel_event.clear()
         return broker
     monkeypatch.setattr(ResourceBroker, 'for_app', for_app)
     class Service:
@@ -407,3 +410,208 @@ def test_conversion_progress_preserves_canonical_title_and_localizes_display():
     title = 'Converting reading documents'
     assert caption('en', title) == title
     assert caption('uk', title) == 'Перетворення документів для читання'
+
+
+@pytest.fixture
+def modal_conversion(tmp_path, monkeypatch):
+    """Real module and files; controlled native events and conversion worker."""
+    from carr_library.extract.page_ocr import Config
+    from carr_library.operations import ResourceBroker
+    from carr_library.ui import ocr_options
+
+    source = tmp_path / 'Оригінал.txt'
+    source.write_text('The immutable source. Незмінний оригінал.', encoding='utf-8')
+    destination, private_root = tmp_path / 'output', tmp_path / 'library'
+    destination.mkdir()
+    private_root.mkdir()
+    library = SimpleNamespace(root=private_root)
+    frame = SimpleNamespace(library=library, active=('workspace-a', None),
+                            _closing=False, working=False, busy=False,
+                            cancel_event=Event(), ui_language='en')
+    events, jobs, services, work, reports = [], [], [], [], []
+    state = SimpleNamespace(mutate=lambda stage: None, sources=(source,), stop=None)
+
+    def boundary(stage):
+        events.append(stage)
+        state.mutate(stage)
+
+    class Dialog:
+        def __init__(self, parent, title, **options):
+            if options.get('style', 0) & 4:
+                self.kind = 'source'
+            else:
+                self.kind = next((name for name, part in (
+                    ('pandoc', 'Pandoc'), ('office', 'LibreOffice'), ('calibre', 'Calibre'),
+                ) if part in title), 'output')
+            boundary(self.kind + '-create')
+
+        def ShowModal(self):
+            boundary(self.kind + '-show')
+            return 0 if state.stop == self.kind else 1
+
+        def GetPaths(self):
+            boundary(self.kind + '-read')
+            return [str(path) for path in state.sources]
+
+        def GetPath(self):
+            boundary(self.kind + '-read')
+            return str(destination if self.kind == 'output' else tmp_path / self.kind)
+
+        def Destroy(self):
+            boundary(self.kind + '-destroy')
+
+    wx = SimpleNamespace(ID_OK=1, FD_OPEN=1, FD_FILE_MUST_EXIST=2, FD_MULTIPLE=4,
+                         FileDialog=Dialog, DirDialog=Dialog)
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    monkeypatch.setitem(sys.modules, 'carr_library.ui.desktop_app',
+                        SimpleNamespace(show_text=lambda *args: reports.append(args)))
+
+    def config(*args, **kwargs):
+        boundary('config')
+        return Config()
+
+    monkeypatch.setattr(ocr_options, 'choose_ocr_config', config)
+    monkeypatch.setattr(ocr_options, 'choose_model_config', config)
+
+    class Service:
+        def __init__(self, root, **options):
+            services.append((root, options))
+
+        def extract_many(self, sources, *, cancelled, progress, **options):
+            from carr_library.conversion.service import _check
+            work.append(('extract', tuple(sources)))
+            _check(cancelled)
+            return ()
+
+    monkeypatch.setattr(ui, 'ConversionService', Service)
+    monkeypatch.setattr(ResourceBroker, 'for_app',
+                        lambda root, **options: work.append(('broker', root)) or object())
+    frame.run_job = lambda title, operation, **callbacks: jobs.append((operation, callbacks))
+    frame.report = reports.append
+    return SimpleNamespace(frame=frame, library=library, state=state, source=source,
+                           destination=destination, events=events, jobs=jobs, services=services,
+                           work=work, reports=reports)
+
+
+_CONVERSION_BOUNDARIES = [kind + '-' + action
+    for kind in ('source', 'output', 'pandoc', 'office', 'calibre')
+    for action in ('create', 'show', 'read', 'destroy')] + ['config']
+
+
+@pytest.mark.parametrize('stage', _CONVERSION_BOUNDARIES)
+def test_conversion_scope_change_stops_at_each_native_boundary(modal_conversion, stage):
+    route = modal_conversion
+    route.state.sources = tuple(route.source.with_suffix(suffix) for suffix in ('.rtf', '.doc', '.mobi'))
+    original = route.source.read_bytes()
+    def mutate(current):
+        if current == stage:
+            # The chosen output is now the newly opened library's private root.
+            route.frame.library = SimpleNamespace(root=route.destination)
+    route.state.mutate = mutate
+    ui.convert_documents(route.frame)
+    assert stage in route.events
+    remaining = route.events[route.events.index(stage) + 1:]
+    expected = [stage.split('-')[0] + '-destroy'] if stage.endswith(('-create', '-show', '-read')) else []
+    assert remaining == expected
+    assert not route.jobs and not route.services and not route.work
+    assert not list(route.destination.iterdir())
+    assert route.source.read_bytes() == original
+
+
+@pytest.mark.parametrize('change', ['root', 'workspace', 'closing', 'busy', 'cancel-owner'])
+def test_conversion_configuration_cannot_rebind_the_original_scope(modal_conversion, change):
+    route = modal_conversion
+    def mutate(stage):
+        if stage != 'config':
+            return
+        if change == 'root':
+            route.library.root = route.destination
+        elif change == 'workspace':
+            route.frame.active = ('workspace-b', None)
+        elif change == 'closing':
+            route.frame._closing = True
+        elif change == 'busy':
+            route.frame.busy = True
+        else:
+            route.frame.cancel_event = Event()
+    route.state.mutate = mutate
+    ui.convert_documents(route.frame)
+    assert not route.jobs and not route.services and not route.work
+    assert route.frame._document_conversion_modal_active is False
+
+
+@pytest.mark.parametrize('stage', ['source-show', 'config', 'calibre-show'])
+def test_conversion_reentrant_menu_event_does_not_duplicate_the_request(modal_conversion, stage):
+    route = modal_conversion
+    route.state.sources = (route.source.with_suffix('.mobi'),)
+    entered = False
+    def mutate(current):
+        nonlocal entered
+        if current == stage and not entered:
+            entered = True
+            ui.convert_documents(route.frame)
+    route.state.mutate = mutate
+    ui.convert_documents(route.frame)
+    assert entered and len(route.jobs) == 1 and len(route.services) == 1
+    assert route.events.count('source-create') == 1
+    assert route.frame._document_conversion_modal_active is False
+
+
+@pytest.mark.parametrize('stage', ['source-show', 'output-show', 'pandoc-show'])
+def test_conversion_native_error_releases_its_owner_for_retry(modal_conversion, stage):
+    route = modal_conversion
+    route.state.sources = (route.source.with_suffix('.rtf'),)
+    def mutate(current):
+        if current == stage:
+            raise RuntimeError('Controlled native dialog failure')
+    route.state.mutate = mutate
+    ui.convert_documents(route.frame)
+    assert not route.jobs and not route.services
+    assert any('Controlled native dialog failure' in message for message in route.reports)
+    assert route.frame._document_conversion_modal_active is False
+    route.state.mutate = lambda current: None
+    ui.convert_documents(route.frame)
+    assert len(route.jobs) == 1
+
+
+@pytest.mark.parametrize('change', ['library', 'root', 'workspace', 'closing', 'cancel-owner'])
+def test_conversion_worker_cannot_use_an_expired_ui_scope(modal_conversion, change):
+    route = modal_conversion
+    ui.convert_documents(route.frame)
+    assert len(route.jobs) == 1
+    if change == 'library':
+        route.frame.library = SimpleNamespace(root=route.destination)
+    elif change == 'root':
+        route.library.root = route.destination
+    elif change == 'workspace':
+        route.frame.active = ('workspace-b', None)
+    elif change == 'closing':
+        route.frame._closing = True
+    else:
+        route.frame.cancel_event = Event()
+    with pytest.raises(InterruptedError):
+        route.jobs[0][0]()
+    assert not route.work
+    assert not list(route.destination.iterdir())
+
+
+@pytest.mark.parametrize('change', ['library', 'workspace', 'busy'])
+@pytest.mark.parametrize('native_error', [False, True])
+def test_conversion_revoked_dialog_cannot_replace_successor_status(modal_conversion, change, native_error):
+    route = modal_conversion
+    def mutate(stage):
+        if stage != 'config':
+            return
+        if change == 'library':
+            route.frame.library = SimpleNamespace(root=route.destination)
+        elif change == 'workspace':
+            route.frame.active = ('workspace-b', None)
+        else:
+            route.frame.busy = True
+        route.frame.report('New owner status')
+        if native_error:
+            raise RuntimeError('Old dialog failure')
+    route.state.mutate = mutate
+    ui.convert_documents(route.frame)
+    assert route.reports == ['New owner status']
+    assert not route.jobs and not route.services

@@ -15,6 +15,7 @@ from carr_library.application import LibraryApp
 from carr_library.citations.anchors import make_anchor
 from carr_library.library_backup import restore_backup
 from carr_library.research import notebook_search as notebook_module
+from carr_library.research.span_snapshot import EvidenceReference
 
 
 def identities(result):
@@ -108,6 +109,75 @@ def test_notebook_search_fresh_navigation_and_backup_restore(notebook, tmp_path)
     assert {p.name: p.read_bytes() for p in restored.assets_dir.iterdir() if p.is_file()} == originals
     assert identities(restored.search_notebook(n.other, 'Shared review marker', field='note')) == {
         (n.foreign_topic, n.foreign_id)}
+
+
+def test_secondary_original_search_and_independent_citations_survive_reopen_and_backup(notebook, tmp_path):
+    n = notebook
+    ukrainian, = n.app.evidence(n.workspace, n.child)
+    with n.app.evidence_transaction(n.workspace) as store:
+        store.save(n.parent, 'secondary-original', ukrainian.anchors, 'Private secondary note')
+        originals = (store.get_saved(n.parent, n.en_id),
+                     store.get_saved(n.parent, 'secondary-original'))
+        references = tuple(EvidenceReference(n.parent, row.evidence_id, row.checksum, row.anchors)
+                           for row in originals)
+        store.save(n.parent, 'two-source-note', originals[0].anchors,
+                   'Separate research commentary.', references=references)
+        saved = store.get_saved(n.parent, 'two-source-note')
+    n.app.set_evidence_tags(n.workspace, n.parent, 'two-source-note', ('Only this note',))
+    before = n.app.search_notebook(n.workspace, 'Залізничні архіви', field='quote', tag='Only this note')
+    assert identities(before) == {(n.parent, 'two-source-note')}
+    assert before.hits[0].evidence == saved
+    assert saved.anchors == originals[0].anchors
+    assert saved.references == references
+    assert saved.source_anchors == originals[0].anchors + ukrainian.anchors
+    assert saved.source_anchors[1].metadata.title == 'Історичний український архів'
+    assert saved.source_anchors[1].identity == ukrainian.anchor.identity
+    assert not n.app.search_notebook(n.workspace, 'Private secondary note', tag='Only this note').hits
+    reopened = LibraryApp(n.app.root)
+    assert reopened.search_notebook(n.workspace, 'Залізничні архіви', field='quote', tag='Only this note') == before
+    backup = tmp_path / 'referenced-backup'
+    checksum = reopened.backup(backup)
+    for path in n.originals.values():
+        path.unlink()
+    restored = LibraryApp(restore_backup(backup, tmp_path / 'referenced-restored', checksum))
+    assert restored.search_notebook(n.workspace, 'Залізничні архіви', field='quote', tag='Only this note') == before
+    assert restored.get_notebook_hit(n.workspace, n.parent, 'two-source-note').evidence == saved
+
+
+def test_archived_topic_restore_reopens_original_quotes_notes_tags_and_searches(notebook):
+    n = notebook
+    rows = {topic: n.app.evidence(n.workspace, topic) for topic in (n.parent, n.child)}
+    exports = {topic: n.app.export_topic(n.workspace, topic, format='text') for topic in rows}
+    query = n.app.save_query(n.workspace, n.child, 'Saved review', 'Shared review marker', field='note')
+    saved_results = n.app.run_query(n.workspace, n.child, query)
+    foreign = n.app.evidence(n.other, n.foreign_topic)
+    assets = {path.name: path.read_bytes() for path in n.app.assets_dir.iterdir() if path.is_file()}
+    with n.app.topic_transaction(n.workspace) as tree:
+        tree.archive(n.child)
+        tree.archive(n.parent)
+    assert n.app.search_notebook(n.workspace, 'Shared review marker', field='note').hits == ()
+    archived = n.app.get_notebook_hit(n.workspace, n.child, n.uk_id, include_archived=True)
+    assert archived.archived and archived.evidence == rows[n.child][0]
+    with n.app.topic_transaction(n.workspace) as tree:
+        with pytest.raises(ValueError, match='parent'):
+            tree.restore(n.child)
+        tree.restore(n.parent)
+    # Restoring a parent must not also restore a separately archived child.
+    assert identities(n.app.search_notebook(n.workspace, 'Shared review marker', field='note')) == {
+        (n.parent, n.en_id)}
+    with n.app.topic_transaction(n.workspace) as tree:
+        selected = next(row for row in tree.list_topics(include_archived=True) if row.id == n.child)
+        tree.restore(n.child, expected=selected)
+    reopened = LibraryApp(n.app.root)
+    for topic in rows:
+        assert reopened.evidence(n.workspace, topic) == rows[topic]
+        assert reopened.export_topic(n.workspace, topic, format='text') == exports[topic]
+    result = reopened.search_notebook(n.workspace, 'Shared review marker', field='note')
+    assert identities(result) == n.expected and all(not hit.archived for hit in result.hits)
+    assert reopened.run_query(n.workspace, n.child, query) == saved_results
+    assert reopened.evidence_tags(n.workspace, n.child, n.uk_id) == archived.tags
+    assert reopened.evidence(n.other, n.foreign_topic) == foreign
+    assert {path.name: path.read_bytes() for path in reopened.assets_dir.iterdir() if path.is_file()} == assets
 
 
 def test_phrase_fields_and_exact_tag_only_search_stay_in_one_library(notebook):

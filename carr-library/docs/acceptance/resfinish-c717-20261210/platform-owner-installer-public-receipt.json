@@ -1,0 +1,152 @@
+{
+  "schema": "resonance-public-owner-installer-acceptance/1",
+  "status": "PASS_FROZEN_C717_OWNER_INSTALLER_HANDOFF",
+  "scope": "Exact frozen application and first-party owner setup; not whole-product or signed-release acceptance.",
+  "source_commit": "c717914e06e33da89b36dd879229e3f2b003398b",
+  "source_tree": "6b9fd5f6557dfce08c87684ad49bec1b2f5f401d",
+  "run_id": 48500095895,
+  "run_attempt": 1,
+  "run_conclusion": "success",
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500095895",
+  "producer_job": 148991979336,
+  "owner_job": 149001882826,
+  "artifact_id": 16381593849,
+  "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500095895/artifacts/16381593849",
+  "bytes": 3608044,
+  "sha256": "a276a5a1558a92b3b5e318d3d394212849cfa2a55d7debbebeaa5dec152b6d8d",
+  "artifact_expires_at": "2027-01-09T08:26:52Z",
+  "recipe_sha256": "249dd2de6028b9aa1155af19bdb0b8fdfe455b052e8f7044bec3e14035e206ff",
+  "flat_files": 12,
+  "recipe_and_launcher_exact": true,
+  "all_handoff_hashes_match_receipt": true,
+  "unchanged_after_actual_install": true,
+  "application_proofs_byte_equal": true,
+  "source_helpers_git_blobs_exact": true,
+  "application_source": {
+    "payload_files": 606,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 534,
+    "source_commit": "c717914e06e33da89b36dd879229e3f2b003398b",
+    "source_tree": "6b9fd5f6557dfce08c87684ad49bec1b2f5f401d",
+    "wheel_sha256": "77a1dddcaabf70d760c854f7b935d9b9231f22442866a53cc348b080712bc528"
+  },
+  "handoff_files": {
+    "core-bundle-manifest.json": {
+      "bytes": 548000,
+      "sha256": "3c9e0f7eb854665f64e73b46b2d3a9075243a910443445bcbea47f5b146b73a7"
+    },
+    "core-installation-binding.json": {
+      "bytes": 890,
+      "sha256": "daa54b3e754f03065b6f171add39fc8d22632ff4a5a40df14b3dfdb37a62b734"
+    },
+    "local-bundle-manifest.json": {
+      "bytes": 549037,
+      "sha256": "8189a3e7310c2af2f03cd73c2b6e55aee4101247b1d61ae1c366220b2cc73a67"
+    },
+    "native-runtime-manifest.json": {
+      "bytes": 987,
+      "sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948"
+    },
+    "owner-bootstrap-tools.json": {
+      "bytes": 1507,
+      "sha256": "a400b7153892f894204a2c357b11bb6c5657ea1000b2202272250be59ff7af41"
+    },
+    "owner-bootstrap.json": {
+      "bytes": 2679,
+      "sha256": "249dd2de6028b9aa1155af19bdb0b8fdfe455b052e8f7044bec3e14035e206ff"
+    },
+    "OWNER_SETUP.txt": {
+      "bytes": 8058,
+      "sha256": "a9b6cc95e84d72b6c162698185ffca6e5294c5e5ea44ce01b774a2c4916ca7f3"
+    },
+    "SetupResonance.cmd": {
+      "bytes": 7873,
+      "sha256": "a2ccbbc875f42f10a26acff1739afba882f2e1109fd86d294bb2d0523ef49ebc"
+    },
+    "SetupResonance.cmd.in": {
+      "bytes": 7826,
+      "sha256": "477388e0e86ca475e9c47e799316a2d69908039ab6042640839b16ffdd9b02f3"
+    },
+    "setup_owner.py": {
+      "bytes": 62809,
+      "sha256": "633a363e6a64f5f635e3f7cb1d6802b4c4fce10a4a74798a12d9249427930b6c"
+    },
+    "universal_research_library-0.2.0.dev3-py3-none-any.whl": {
+      "bytes": 3240429,
+      "sha256": "77a1dddcaabf70d760c854f7b935d9b9231f22442866a53cc348b080712bc528"
+    },
+    "windows-qualification.json": {
+      "bytes": 685,
+      "sha256": "2115cc5d753d4195b7c085149a3ae4d8e6101945a21c4d357ae4d807e99ca22d"
+    }
+  },
+  "primary_test_counts": {
+    "producer": {
+      "modules": 48,
+      "parent_case_executions": 2402,
+      "failures": 0,
+      "skips": 0
+    },
+    "owner": {
+      "modules": 4,
+      "parent_case_executions": 224,
+      "source_cases": 214,
+      "installed_semantic_cases": 10,
+      "failures": 0,
+      "skips": 0
+    },
+    "cross_job_duplicate_module": "tests/packaging/test_res10_core_delivery.py",
+    "cross_job_duplicate_case_executions": 45,
+    "subtests_added": false
+  },
+  "verified_scopes": [
+    "Actual shipped CMD with no host Python/Git PATH",
+    "Actual declined-consent no-download check",
+    "Unicode temporary/install/shortcut paths",
+    "Exact installed desktop and launchers",
+    "Persistent FFmpeg",
+    "Three Ukrainian Piper speakers and preserved prior voice profile",
+    "Actual MiniLM via outer CMD and complete installed 10-case suite",
+    "Actual prerequisite OCR/recovery and installed Piper Studio",
+    "Actual prerequisite NVDA OneCore queued speech/native keyboard en+uk"
+  ],
+  "limitations": {
+    "physical_listening": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "signed_release": "NOT_CLAIMED",
+    "whole_product": "NOT_CLAIMED",
+    "later_stop_fix_5c": "NOT_INCLUDED_IN_C717",
+    "piper_kernel_offline_flag": false,
+    "offline_control": "Workflow-enforced Windows outbound firewall rules on the involved executables"
+  },
+  "third_party_payloads": "OWNER_LOCAL_DOWNLOAD_ONLY",
+  "private_user_payload": "NONE_IN_HANDOFF_INVENTORY",
+  "artifact_name": "resonance-owner-setup-c717914e06e33da89b36dd879229e3f2b003398b-app-c717914e06e33da89b36dd879229e3f2b003398b",
+  "supporting_artifacts": [
+    {
+      "role": "application_producer_evidence",
+      "artifact_id": 16380917169,
+      "bytes": 4046111,
+      "sha256": "a437cf13fdaa3e0bbf1d612f33f7d72bb9f5388fb660057066e0cdbb8a19117e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500095895/artifacts/16380917169"
+    },
+    {
+      "role": "owner_install_evidence",
+      "artifact_id": 16382881181,
+      "bytes": 82915,
+      "sha256": "28468a3140772c92746b6875ce5fa6d3df9d6bdc1e9bbd523897437a1c42ec19",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500095895/artifacts/16382881181"
+    }
+  ],
+  "later_stop_repair": {
+    "commit": "5c2d279301717c764f6350e61ce410b415079227",
+    "included_in_this_installer": false,
+    "adoption": "Requires separate exact-source receipt and later package; this receipt does not update the frozen handoff."
+  },
+  "privacy": {
+    "personal_storage_identifiers": "EXCLUDED",
+    "local_workspace_paths": "EXCLUDED",
+    "private_payloads": "EXCLUDED"
+  }
+}

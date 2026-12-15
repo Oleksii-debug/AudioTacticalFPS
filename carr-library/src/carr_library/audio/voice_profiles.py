@@ -21,6 +21,7 @@ from uuid import uuid4
 from filelock import FileLock, Timeout
 
 from ..backup_files import optional_present
+from ..progress import without_progress_observers
 from .cleanup import AudioCleanupPending
 from .ffmpeg import measure_peak
 from .jobs import (_json_bytes, atomic_json, checked_directory, file_identity,
@@ -359,19 +360,37 @@ class VoiceProfileStore:
         if not 0 < info.st_size <= MAX_REFERENCE_BYTES:
             raise ValueError('Reference PCM exceeds its byte allowance.')
         identity = file_identity(info)
-        audio = _audio(measure_peak(path, cancelled=cancelled))
-        digest = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+        with verified_reader(path, expected_identity=identity):
+            audio = _audio(measure_peak(path, cancelled=cancelled, expected_identity=identity))
+            digest = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+            if file_identity(_regular(path)) != identity:
+                raise RuntimeError('The reference changed during voice review.')
+        _cancel(cancelled)
         return ReferenceReview(path, identity, digest, info.st_size, audio,
             dict(kind='file', name=_text(path.name, 255)))
 
     def inspect_recording(self, identity, *, cancelled=lambda: False):
         from .recording import RecordingService
+        _cancel(cancelled)
+        if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
+            raise ValueError('Invalid recording identity.')
         service = RecordingService(self.library_root)
-        record = service.get(identity, cancelled=cancelled)
-        review = self.inspect_reference(record['path'], cancelled=cancelled)
         receipt = service.root / (identity + '.json')
+        with verified_reader(receipt):
+            saved, receipt_sha = _read_json_snapshot(receipt, max_bytes=65536)
+            record = service.get(identity, cancelled=cancelled)
+            if saved != {key: value for key, value in record.items() if key != 'path'}:
+                raise ValueError('The recording receipt changed during voice reference review.')
+            review = self.inspect_reference(record['path'], cancelled=cancelled)
+            if (review.sha256 != record['audio']['sha256']
+                    or review.size_bytes != record['audio']['size_bytes']):
+                raise ValueError('The recording audio changed during voice reference review.')
+            _cancel(cancelled)
+            _, current_sha = _read_json_snapshot(receipt, max_bytes=65536)
+            if current_sha != receipt_sha:
+                raise ValueError('The recording receipt changed during voice reference review.')
         return replace(review, source=dict(kind='recording', name=_text(record['title'], 255),
-            recording_id=identity, receipt_sha256=sha256_file(receipt, cancelled=cancelled)))
+            recording_id=identity, receipt_sha256=receipt_sha))
 
     def _fresh(self, review, cancelled):
         if not isinstance(review, ReferenceReview):
@@ -513,7 +532,7 @@ class VoiceProfileStore:
             _hash(row['record_sha256']); _hash(row['engine_sha256']); _time(row['reviewed_utc'])
         return deepcopy(value['bindings'])
 
-    def _save_bindings(self, bindings, *, cancelled=lambda: False):
+    def _save_bindings(self, bindings, *, cancelled=lambda: False, before_publish=lambda: None):
         _cancel(cancelled)
         self._root()
         value = dict(schema=1, library_root=str(self.library_root),
@@ -526,6 +545,7 @@ class VoiceProfileStore:
             _regular(self.activation_path)
         self._root()
         _cancel(cancelled)
+        before_publish()
         atomic_json(self.activation_path, value)
 
     @staticmethod
@@ -568,17 +588,53 @@ class VoiceProfileStore:
             targets = row['languages'] if output_languages is None else list(_languages(output_languages, output=True))
             if not listened_languages or list(_languages(listened_languages, output=True)) != targets:
                 raise ValueError('Explicitly review the installed voice in each selected output language.')
-            self._verified_version(row, cancelled)
-            self._voice(registry, voice_id, targets, cancelled)
-            engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
-            bindings = self._bindings()
-            bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
-                voice_id=voice_id, engine_sha256=_identity(engine_identity),
-                languages=targets, reviewed_utc=_utc())
-            if self.snapshot().sha256 != before.sha256:
+            review = self._verified_version(row, cancelled)
+            # Installed-engine enumeration and identity review can be slow.
+            # Keep the reviewed reference bound to this entire operation.
+            from ..native_file_metadata import stream_change_time
+            with verified_reader(review.path, expected_identity=review.identity) as reference:
+                reference_change_time = stream_change_time(reference)
+                self._voice(registry, voice_id, targets, cancelled)
+                engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
+                bindings = self._bindings()
+                bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
+                    voice_id=voice_id, engine_sha256=_identity(engine_identity),
+                    languages=targets, reviewed_utc=_utc())
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                _cancel(cancelled)
+            # Check the reviewed digest even if a same-size rewrite happened
+            # after measurement and before the outer reader was opened.
+            if sha256_file(review.path, expected_identity=review.identity,
+                           expected_change_time=reference_change_time) != review.sha256:
                 raise ValueError('The voice reference changed during installed-voice review.')
-            _cancel(cancelled)
-            self._save_bindings(bindings, cancelled=cancelled)
+
+            def publication_cancelled():
+                _cancel(cancelled)
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                # _save_bindings calls this again immediately before atomic_json.
+                # Preserve native change-time admission after each Stop observer,
+                # without hashing the entire PCM repeatedly.
+                with verified_reader(review.path, expected_identity=review.identity,
+                                     expected_change_time=reference_change_time):
+                    pass
+                return False
+
+            def final_authority():
+                # The last Stop observer has already run. Revalidate the
+                # carrier without another caller observer, then the reference
+                # and profile authority after the potentially slow review.
+                self._voice(registry, voice_id, targets, lambda: False)
+                if _identity(registry.cache_identity(voice_id, cancelled=lambda: False)) != bindings[identity]['engine_sha256']:
+                    raise ValueError('The installed voice changed during review; review and bind again.')
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
+                with verified_reader(review.path, expected_identity=review.identity,
+                                     expected_change_time=reference_change_time):
+                    pass
+
+            self._save_bindings(bindings, cancelled=publication_cancelled, before_publish=final_authority)
             return dict(profile=profile, revision=before.revision, state='bound',
                         voice_id=f'{ENGINE_ID}:{identity}:{row["version"]}', cloning='NOT_CONFIGURED')
 
@@ -646,6 +702,8 @@ class ManagedVoiceEngine:
     @contextmanager
     def _admitted(self, voice_id, cancelled, *, publish=None):
         from .engines import EngineUnavailable
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         pieces = voice_id.split(':') if type(voice_id) is str else ()
         if (len(pieces) != 3 or pieces[0] != self.id or not _ID.fullmatch(pieces[1])
                 or not 1 <= len(pieces[2]) <= 7
@@ -666,19 +724,43 @@ class ManagedVoiceEngine:
             identity = self.registry.cache_identity(binding['voice_id'], cancelled=cancelled)
             if _identity(identity) != binding['engine_sha256']:
                 raise EngineUnavailable('The installed voice changed; review its current identity and bind again.')
+            def final_authority():
+                # No caller-supplied observer may run between these checks
+                # and the publication fence. Revalidate actual reference bytes
+                # as well as the current installed carrier and consent records.
+                with without_progress_observers():
+                    _cancel(content_cancelled)
+                    # Cache identity alone need not include the current advertised
+                    # language set or availability (e.g. installed SAPI/eSpeak).
+                    try:
+                        self.store._voice(self.registry, binding['voice_id'],
+                                          binding['languages'], content_cancelled)
+                    except ValueError as exc:
+                        # A previously admitted carrier that is no longer valid
+                        # is unavailable at runtime, not an invalid user request.
+                        raise EngineUnavailable('The installed voice catalogue changed during use.') from exc
+                    if _identity(self.registry.cache_identity(
+                            binding['voice_id'], cancelled=content_cancelled)) != binding['engine_sha256']:
+                        raise EngineUnavailable('The installed voice changed during use.')
+                    if sha256_file(review.path, expected_identity=review.identity,
+                                   cancelled=content_cancelled) != review.sha256:
+                        raise EngineUnavailable('The managed voice reference changed during use.')
+                    if (self.store.snapshot().sha256 != snapshot.sha256
+                            or self.store._bindings().get(profile['id']) != binding):
+                        raise EngineUnavailable('The managed voice authority changed during use.')
+                    _cancel(content_cancelled)
+
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
                 yield profile, row, binding, installed, identity
-                if publish is not None and _identity(self.registry.cache_identity(
-                        binding['voice_id'], cancelled=cancelled)) != binding['engine_sha256']:
-                    raise EngineUnavailable('The installed voice changed during synthesis.')
-            _cancel(cancelled)
-            if (self.store.snapshot().sha256 != snapshot.sha256
-                    or self.store._bindings().get(profile['id']) != binding):
-                raise EngineUnavailable('The managed voice authority changed during use.')
-            _cancel(cancelled)
+                _cancel(cancelled)
+                if publish is None:
+                    final_authority()
             if publish is not None:
-                publish()
+                # The shared publisher invokes the same fence before its
+                # writable flush and immediately before the atomic rename.
+                # Keep the writer lock held through both observations.
+                publish(final_authority)
 
     def voices(self, *, cancelled=lambda: False):
         result = []
@@ -726,7 +808,11 @@ class ManagedVoiceEngine:
         if type(language) is not str or len(language) > 64 or not language.isascii():
             raise ValueError('Use an explicit language code such as uk or en-US.')
         normalized = _languages([language], output=True)[0]
-        from .engines import _output, _publish, _wave_info, synthesize_with_resources
+        from .engines import _output, _wave_info, synthesize_with_resources
+        from .jobs import _replacement_identity, publish_noreplace
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+        from ..native_file_metadata import stream_change_time
         from tempfile import TemporaryDirectory
 
         _cancel(cancelled)
@@ -734,13 +820,37 @@ class ManagedVoiceEngine:
         parent = checked_directory(output.parent).stat()
         stage = TemporaryDirectory(prefix='.managed-voice-', dir=output.parent)
         retained = False
+        primary = None
         try:
             ready = Path(stage.name) / 'speech.wav'
+            output_identity = None
+            output_digest = None
+            output_change_time = None
 
-            def publish():
+            def publish(final_authority):
+                def publication_cancelled():
+                    # Stop observers can alter consent, reference or carrier
+                    # after the admission context yielded the private PCM.
+                    _cancel(cancelled)
+                    final_authority()
+                    # Check output last: carrier review may itself do work.
+                    with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                        if (stream_change_time(stream) != output_change_time
+                                or sha256_file(ready, expected_identity=output_identity[:5],
+                                               cancelled=content_cancelled) != output_digest):
+                            raise ValueError('Managed voice output changed after validation.')
+                    _cancel(content_cancelled)
+                    return False
+
+                # Publish only the exact stage admitted by the PCM check,
+                # not a replacement supplied during final voice review or Stop.
+                if output_identity is None or output_digest is None:
+                    raise RuntimeError('The managed voice output was not validated.')
                 if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                     raise RuntimeError('The selected voice output directory changed during synthesis.')
-                _publish(ready, output, cancelled=cancelled)
+                publish_noreplace(ready, output, cancelled=publication_cancelled,
+                    expected_stage_identity=output_identity,
+                    expected_parent_identity=(parent.st_dev, parent.st_ino))
 
             with self._admitted(voice, cancelled, publish=publish) as (_, _, binding, _, _):
                 _cancel(cancelled)
@@ -748,12 +858,28 @@ class ManagedVoiceEngine:
                     raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
                 synthesize_with_resources(self.registry, text, ready, resource_lease=resource_lease,
                     voice=binding['voice_id'], language=language, cancelled=cancelled, **settings)
-                _wave_info(ready, cancelled=cancelled)
+                info = regular_file(ready)
+                with verified_reader(ready, expected_identity=file_identity(info)) as stream:
+                    output_change_time = stream_change_time(stream)
+                    _wave_info(ready, cancelled=cancelled)
+                    output_identity = _replacement_identity(info)
+                    output_digest = sha256_file(ready, cancelled=cancelled,
+                                                expected_identity=output_identity[:5])
             return output
         except AudioCleanupPending as exc:
             retained = True
             exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
             raise
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
             if not retained:
-                stage.cleanup()
+                try:
+                    stage.cleanup()
+                except Exception:
+                    if primary is None:
+                        raise
+                    # Keep the original refusal or Stop even if private scratch
+                    # could not be removed. Do not expose its path.
+                    primary.add_note('Managed voice private scratch cleanup failed; local cleanup is still required.')

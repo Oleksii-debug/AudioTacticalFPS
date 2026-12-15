@@ -81,10 +81,15 @@ def _settings_arguments(parser):
     parser.add_argument('--parallel-files', type=int)
     parser.add_argument('--output-mode', choices=('separate', 'one_per_folder', 'one_whole_job'))
     parser.add_argument('--format', dest='formats', action='append', choices=_FORMATS)
-    parser.add_argument('--multilingual', action='store_true', default=None)
-    parser.add_argument('--no-vad', action='store_true', default=None)
-    parser.add_argument('--include-headers', action='store_true', default=None)
-    parser.add_argument('--no-previous-text', action='store_true', default=None)
+    # None preserves a retained setting; either explicit flag overrides it.
+    for dest, true_flag, false_flag in (
+            ('multilingual', '--multilingual', '--no-multilingual'),
+            ('no_vad', '--no-vad', '--vad'),
+            ('include_headers', '--include-headers', '--no-include-headers'),
+            ('no_previous_text', '--no-previous-text', '--previous-text')):
+        pair = parser.add_mutually_exclusive_group()
+        pair.add_argument(true_flag, dest=dest, action='store_true', default=None)
+        pair.add_argument(false_flag, dest=dest, action='store_false', default=None)
 
 
 def _settings(args, *, base=None, model=None):
@@ -101,10 +106,10 @@ def _settings(args, *, base=None, model=None):
             raise ValueError('Choose each output format once.')
         for format in _FORMATS:
             value['output_' + format] = format in args.formats
-    if getattr(args, 'no_vad', None):
-        value['vad_filter'] = False
-    if getattr(args, 'no_previous_text', None):
-        value['condition_on_previous_text'] = False
+    if getattr(args, 'no_vad', None) is not None:
+        value['vad_filter'] = not args.no_vad
+    if getattr(args, 'no_previous_text', None) is not None:
+        value['condition_on_previous_text'] = not args.no_previous_text
     return validate_settings(value)
 
 
@@ -156,15 +161,17 @@ def _selected_output(service, identity, relative, cancelled):
 
 
 def _edit_text(path, cancelled):
-    path = local_path(path)
-    if regular(path).st_size > 8 * 1024**2:
-        raise ValueError('Choose a UTF-8 reading edit of at most 8 MiB.')
     check_cancelled(cancelled)
+    path = local_path(path)
+    size = regular(path).st_size
+    check_cancelled(cancelled)
+    if size > 8 * 1024**2:
+        raise ValueError('Choose a UTF-8 reading edit of at most 8 MiB.')
     with verified_reader(path) as stream:
         raw = stream.read(8 * 1024**2 + 1)
+    check_cancelled(cancelled)
     if len(raw) > 8 * 1024**2:
         raise ValueError('The reading edit grew beyond its byte budget.')
-    check_cancelled(cancelled)
     return raw.decode('utf-8-sig')
 
 
@@ -339,14 +346,14 @@ def main(argv=None):
                         sources = args.inputs
                     else:
                         previous = service.definition(job_id, cancelled=cancelled)
-                        job = service._job(job_id)
-                        sources = [job / row['path'] for row in previous['inputs']]
+                        sources = None
                     settings = _settings(args, base=None if previous is None else previous['settings'],
                                          model=manifest.settings.get('model'))
                     job_id = service.prepare(sources, manifest.path, settings,
                         title=(args.title if args.title is not None else
                                ('Local transcription' if previous is None else previous['title'])),
-                        expected_manifest_sha256=manifest.manifest_sha256, cancelled=cancelled)
+                        expected_manifest_sha256=manifest.manifest_sha256, cancelled=cancelled,
+                        **({'retained_job_id': job_id} if previous is not None else {}))
                     # Acknowledgement is emitted immediately after durable prepare, before any later read/run.
                     result = dict(status='prepared', id=job_id, executed=False)
                     _write(dict(prepared_job=job_id), stream=sys.stderr)

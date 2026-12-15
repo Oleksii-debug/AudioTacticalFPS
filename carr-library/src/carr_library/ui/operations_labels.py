@@ -2,6 +2,8 @@
 import re
 
 _UK = {
+    'The task view could not close. Retry to close the same window.': 'Не вдалося закрити вікно завдань. Повторіть команду, щоб закрити те саме вікно.',
+    'Task-view cleanup also failed.': 'Також не вдалося завершити закриття вікна завдань.',
     'Tasks and resources': 'Завдання й ресурси',
     'Saved &jobs': 'Збережені завдання (&J)',
     'Selected operation details': 'Відомості про вибрану операцію',
@@ -11,6 +13,12 @@ _UK = {
     'Keep &free disk space in MiB': 'Залишати вільне місце на диску в МіБ (&F)',
     '&GPU devices and MiB allowances; one per line, for example cuda:0=4096': 'Пристрої GPU та ліміти в МіБ; по одному на рядок, наприклад cuda:0=4096 (&G)',
     'Maximum live reservations': 'Максимум активних резервувань',
+    'Whole audio production time limit in seconds (0 disables)': 'Часовий ліміт усієї аудіопостановки в секундах (0 вимикає)',
+    'Thermal sensor NVIDIA GPU UUID (nvidia-smi -L); blank with 0 disables': 'UUID датчика NVIDIA GPU (nvidia-smi -L); порожнє поле та 0 вимикають контроль',
+    'Selected GPU thermal limit in Celsius (0 disables with blank UUID)': 'Температурний ліміт вибраного GPU у градусах Цельсія (0 та порожній UUID вимикають контроль)',
+    'Optional NVIDIA GPU telemetry stops cooperating work at the selected limit or when telemetry is missing. This is not a CPU temperature or hardware safety control.': 'Необов’язковий контроль NVIDIA GPU зупиняє узгоджені операції після досягнення ліміту або втрати показань. Це не температура CPU та не апаратний захист.',
+    'Enter an exact NVIDIA GPU UUID and a temperature limit from 1 to 120 C.': 'Введіть точний UUID NVIDIA GPU і температурний ліміт від 1 до 120 градусів Цельсія.',
+    'Thermal policy cannot change while reservations are active.': 'Температурну політику не можна змінювати за наявності активних резервувань.',
     'Current resource reservations': 'Поточні резервування ресурсів',
     'Allowances apply to cooperating local operations; they do not measure hardware. Empty GPU settings disable GPU admission. Existing results remain available.': 'Ліміти діють для узгоджених локальних операцій; вони не вимірюють обладнання. Порожні налаштування GPU забороняють його використання. Наявні результати залишаються доступними.',
     'Saved operations': 'Збережені операції',
@@ -99,3 +107,108 @@ def operation_row(language, row):
         progress = f'виконано: {row.completed} з {row.total} ({unit})'
     live = 'активне резервування' if row.live is True else 'поточний стан невідомий'
     return f'{kind}: {row.id}; {state}; {progress}; {live}'
+
+_PHASE_UK = {
+    'Stored assistant checkpoint; completed steps.': 'Збережена контрольна точка помічника; виконані кроки.',
+    'Archived assistant approval needs review in Local assistant.': 'Архівний дозвіл потребує перегляду в локальному помічнику.',
+    'Stored translation checkpoint; accepted chunks.': 'Збережена контрольна точка перекладу; прийняті частини.',
+    'Archived translation binding; reopen Translation to review access.': 'Архівна прив’язка перекладу; відкрийте переклад для перевірки доступу.',
+    'Stored capture receipt; opening the saved recording verifies its PCM bytes.': 'Збережена квитанція запису; відкриття запису перевіряє його байти PCM.',
+    'Stored conversion checkpoint; verify outputs in Audio and video conversion.': 'Збережена контрольна точка конвертації; перевірте результати в конвертері аудіо й відео.',
+    'Stored batch checkpoint; completed, duplicate or excluded files.': 'Збережена контрольна точка пакета; завершені, дубльовані або виключені файли.',
+    'Stored import request; verify its publication in Import centre.': 'Збережений запит імпорту; перевірте публікацію в центрі імпорту.',
+    'Stored render checkpoints; no comparable total. Verify the master in Audio Studio.': 'Збережені контрольні точки рендерингу; порівнянна загальна кількість відсутня. Перевірте мастер в аудіостудії.',
+    'Stored transcription checkpoint; verify outputs in Local speech transcription.': 'Збережена контрольна точка транскрипції; перевірте результати в локальній транскрипції.',
+    'Checkpoint needs review in its original workflow.': 'Контрольна точка потребує перевірки в початковому процесі.',
+}
+
+
+def operation_details(language, row):
+    """Readable, localized observation; identifiers and evidence remain exact."""
+    if row is None:
+        return ''
+    uk = language == 'uk'
+    unknown = 'невідомо' if uk else 'unknown'
+    unspecified = 'не вказано' if uk else 'not specified'
+    kind = _KIND_UK.get(row.kind, row.kind) if uk else row.kind
+    state = _STATE_UK.get(row.status, row.status) if uk else row.status
+    unit = _UNIT_UK.get(row.unit, row.unit) if uk else row.unit
+    phase = (_PHASE_UK.get(row.phase, row.phase) if uk else row.phase) or unspecified
+    controls = {'pause': 'призупинити', 'cancel': 'скасувати'} if uk else {}
+    actions = ', '.join(controls.get(action, action) for action in row.controls)
+    verification = row.verification
+    if verification == 'not_performed':
+        verification = 'не виконано' if uk else 'not performed'
+    live = ('активне резервування' if uk else 'live reservation') if row.live is True else unknown
+    fields = (
+        ('Kind', 'Тип', kind),
+        ('Operation ID', 'Ідентифікатор операції', row.id),
+        ('Workspace', 'Робочий простір', row.workspace if row.workspace is not None else unspecified),
+        ('Recorded status', 'Стан за журналом', state),
+        ('Completed', 'Виконано', row.completed if row.completed is not None else unknown),
+        ('Total', 'Загальна кількість', row.total if row.total is not None else unknown),
+        ('Unit', 'Одиниця', unit),
+        ('Phase', 'Етап', phase),
+        ('Updated', 'Оновлено', row.updated or unspecified),
+        ('Available controls', 'Доступні дії', actions or ('немає' if uk else 'none')),
+        ('Checkpoint', 'Контрольна точка', row.checkpoint),
+        ('Live state', 'Поточний стан', live),
+        ('Output verification', 'Перевірка результатів', verification),
+    )
+    return '\n'.join(f'{label_uk if uk else label_en}: {value}' for label_en, label_uk, value in fields)
+
+_RESOURCE_LABELS = {
+    'schema': ('Schema', 'Схема'),
+    'limits': ('Declared allowances', 'Заявлені ліміти'),
+    'usage': ('Reserved totals', 'Сумарні резервування'),
+    'leases': ('Active reservations', 'Активні резервування'),
+    'gpu_devices_reserved': ('Reserved GPU devices', 'Зарезервовані GPU'),
+    'exclusive_devices': ('Exclusive devices', 'Ексклюзивні пристрої'),
+    'measurement': ('Measurement', 'Характер даних'),
+    'cpu_slots': ('CPU slots', 'Слоти CPU'),
+    'memory_bytes': ('Memory (bytes)', 'Пам’ять (байти)'),
+    'disk_bytes': ('Temporary disk (bytes)', 'Тимчасовий дисковий простір (байти)'),
+    'min_free_disk_bytes': ('Free disk reserve (bytes)', 'Резерв вільного місця (байти)'),
+    'gpu_devices': ('GPU allowances (device, bytes)', 'Ліміти GPU (пристрій, байти)'),
+    'max_leases': ('Maximum reservations', 'Максимум резервувань'),
+    'production_seconds': ('Production time limit (seconds)', 'Ліміт часу виробництва (секунди)'),
+    'thermal': ('Thermal policy', 'Температурна політика'),
+    'gpu_uuid': ('GPU UUID', 'UUID GPU'),
+    'maximum_celsius': ('Temperature limit (Celsius)', 'Ліміт температури (Цельсій)'),
+    'id': ('Reservation ID', 'Ідентифікатор резервування'),
+    'operation_id': ('Operation ID', 'Ідентифікатор операції'),
+    'gpu_device': ('GPU device', 'Пристрій GPU'),
+    'gpu_memory_bytes': ('GPU memory (bytes)', 'Пам’ять GPU (байти)'),
+    'devices': ('Devices', 'Пристрої'),
+}
+
+
+def resource_details(language, snapshot):
+    """Present the existing redacted resource view without rounding byte counts."""
+    if snapshot is None:
+        return ''
+    uk = language == 'uk'
+    empty = 'немає' if uk else 'none'
+    unspecified = 'не вказано' if uk else 'not specified'
+    lines = []
+
+    def emit(label, value, depth=0, key=None):
+        prefix = '  ' * depth + label + ': '
+        if isinstance(value, dict):
+            lines.append(prefix.rstrip() if value else prefix + empty)
+            for field, item in value.items():
+                names = _RESOURCE_LABELS.get(field, (field, field))
+                emit(names[uk], item, depth + 1, field)
+        elif isinstance(value, (list, tuple)):
+            lines.append(prefix.rstrip() if value else prefix + empty)
+            for index, item in enumerate(value, 1):
+                emit(str(index), item, depth + 1)
+        else:
+            if key == 'measurement' and uk and value == 'declared cooperative reservations, not measured CPU/RAM/VRAM usage':
+                value = 'заявлені узгоджені резервування, а не виміряне використання CPU/RAM/VRAM'
+            lines.append(prefix + (unspecified if value is None else str(value)))
+
+    for field, value in snapshot.items():
+        names = _RESOURCE_LABELS.get(field, (field, field))
+        emit(names[uk], value, key=field)
+    return '\n'.join(lines)

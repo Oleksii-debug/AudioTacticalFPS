@@ -109,14 +109,47 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         next_start = start
     return runs, following
 
-def inline_parts(value, *, cancelled=lambda: False, markdown=True):
+def _wrapped_terminal_range(value, start, end, check, *, period, marks, suffix):
+    """Keep a narrowly balanced identifier and its internal terminal marks."""
+    pairs = {'"': '"', "'": "'", '«': '»', '“': '”', '‘': '’',
+             '(': ')', '[': ']', '{': '}'}
+    if not start or (start > 1 and not value[start - 2].isspace()):
+        return start, end
+    closer = pairs.get(value[start - 1])
+    if closer is None:
+        return start, end
+    terminal = end
+    if period and value[end:end + 1] == '.':
+        terminal += 1
+    elif marks and value[end:end + 1] in ('!', '?'):
+        while terminal < len(value) and value[terminal] in '!?':
+            terminal += 1
+            if (terminal - end) % 1024 == 0:
+                check()
+    if terminal > end and value[terminal:terminal + 1] == closer:
+        boundary = terminal + 1
+        # An exterior punctuation mark can belong to the enclosing sentence.
+        # Keep it only at a complete whitespace/end boundary; not in paths,
+        # link syntax, or compound tokens. Historical capture opts out.
+        if suffix and value[boundary:boundary + 1] in (',', ';', ':', '.', '!', '?'):
+            boundary += 1
+        if boundary == len(value) or value[boundary].isspace():
+            return start - 1, boundary
+    return start, end
+
+
+def inline_parts(value, *, cancelled=lambda: False, markdown=True,
+                 identifier_sentence_period=True, identifier_sentence_marks=True,
+                 identifier_wrapped_marks=True, identifier_wrapped_suffix=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
     inside a span closing runs use their raw width. Retain the entire escape
     prefix with a matched span. Unmatched runs remain ordinary text. No
     placeholder is transmitted to the translation engine. With markdown=False
-    only the existing narrow identifier grammar is active.
+    only the existing narrow identifier grammar is active. The old period
+    boundary, period-only, unwrapped and no-suffix policies remain available
+    for historical HTML replay.
     """
     def check():
         if cancelled():
@@ -159,6 +192,32 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True):
             continue
         if len(extra) >= MAX_IDENTIFIER_SPANS:
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
+        # A quote or bracket immediately surrounding an identifier and its
+        # terminal punctuation is an exact literal. Keep this narrow rule
+        # independent of the historical bare-identifier boundary policies.
+        if identifier_wrapped_marks:
+            start, end = _wrapped_terminal_range(
+                value, start, end, check, period=identifier_sentence_period,
+                marks=identifier_sentence_marks, suffix=identifier_wrapped_suffix)
+        # A standalone identifier ending a sentence must retain its period
+        # and following spacing. Actual EN/UK Hy-MT3 document responses
+        # dropped the leading period of the next prose fragment, joining
+        # QX-17 directly to the next sentence. Do not extend compound tokens:
+        # the narrow identifier grammar has already admitted this boundary.
+        if (identifier_sentence_period and value[end:end + 1] == '.'
+                and (end + 1 == len(value) or value[end + 1].isspace())):
+            end += 1
+        # The same seam can expose a question or exclamation mark to the
+        # following request. Protect only a complete terminal run followed
+        # by whitespace or end of input; do not extend query/path suffixes.
+        if identifier_sentence_marks and value[end:end + 1] in ('!', '?'):
+            terminal = end
+            while terminal < len(value) and value[terminal] in '!?':
+                terminal += 1
+                if (terminal - end) % 1024 == 0:
+                    check()
+            if terminal == len(value) or value[terminal].isspace():
+                end = terminal
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
     # Narrow Markdown autolinks: explicit angle-delimited HTTP(S)/mailto

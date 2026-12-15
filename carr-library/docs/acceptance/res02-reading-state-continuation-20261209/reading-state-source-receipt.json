@@ -1,0 +1,60 @@
+{
+  "commit": "18bc2dc104a76297af916fd1176cbd05267ef95a",
+  "parent": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "branch": "res02/reading-state-continuation-4eda-20261209",
+  "source_sha256": {
+    "carr-library/src/carr_library/ui/reading_desk.py": "78629271463f39d15f3917a2cb0dc61d898aa82aaf412e424f127a368a7c7a9a",
+    "carr-library/tests/ui/test_reading_desk_actions.py": "099864dabdb08c7126aa9538444e5a34cb468a52a425fd9bc7755c40adbd4133",
+    ".github/workflows/res02-reader-completion.yml": "3f8ebebf7fef19279563cbac3bcd8228f45471ac84be78fbc29b1a07fdda0435"
+  },
+  "python": "3.12.16",
+  "pytest": "9.0.2",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "validation": "Linux source tests with explicit UI doubles",
+  "suites": [
+    "tests/ui/test_reading_desk_actions.py",
+    "tests/reader/test_reading_state.py",
+    "tests/ui/test_reading_desk_accessibility.py",
+    "tests/ui/test_reader_localization.py"
+  ],
+  "receipts": {
+    "reading-state-regression-before.xml": {
+      "sha256": "3615cb78adbba92fede13fc24f9fb36ddae302aed2e6728cc1838607bdaff303",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "11",
+          "skipped": "0",
+          "tests": "16",
+          "time": "1.142",
+          "timestamp": "2026-12-09T22:07:13.620384+00:00",
+          "hostname": "0c39c4e8e89d"
+        }
+      ]
+    },
+    "reading-state-after.xml": {
+      "sha256": "5e00461ba6a448baae9d7993ba4d625e9affc35f1cb2840554f98030311fe0d5",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "94",
+          "time": "3.266",
+          "timestamp": "2026-12-09T22:10:08.643803+00:00",
+          "hostname": "0c39c4e8e89d"
+        }
+      ]
+    }
+  },
+  "actual_windows": "NOT_RUN",
+  "native_wx": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "actual_voice_inference": "NOT_RUN",
+  "independent_listening": "NOT_RUN",
+  "final_install": "NOT_RUN",
+  "plan_status_changed": false
+}

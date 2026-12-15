@@ -3,8 +3,12 @@ name: Resonance import publication settlement
 # Complete source suites for the exact pull-request head, on both platforms.
 # This gate does not build, install or qualify a native Windows release.
 on:
+  push:
+    branches: ['resonance/ingest-settlement-probe-receiver-4fd5835-20261210']
+    paths:
+      - '.github/workflows/resonance-ingest-settlement.yml'
   pull_request:
-    branches: ['resonance/cloud-handoff']
+    branches: ['resonance/cloud-handoff', 'res14/receive-product-privacy-https-20261208']
     paths:
       - 'carr-library/src/carr_library/application.py'
       - 'carr-library/src/carr_library/ingest/file_pdf_ingest.py'
@@ -51,11 +55,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: resonance-ingest-settlement-${{ github.event.pull_request.head.sha }}
+  group: resonance-ingest-settlement-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
   source-settlement:
+    # This exact source probe runs on push; avoid a duplicate on PR open.
+    if: github.event_name != 'pull_request' || github.head_ref != 'resonance/ingest-settlement-probe-receiver-4fd5835-20261210'
     name: ${{ matrix.os }} / import publication settlement
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -81,7 +87,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       ORT_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
-      QUALIFICATION_SHA: ${{ github.event.pull_request.head.sha }}
+      QUALIFICATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Preserve exact source line endings
         working-directory: ${{ github.workspace }}

@@ -1,0 +1,115 @@
+name: RES-02 receiver book and batch inventory qualification
+
+on:
+  push:
+    branches:
+      - 'resonance/res02-receiver-batch-inventory-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-receiver-batch-inventory-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact source identity
+        run: |
+          New-Item -ItemType Directory -Force res02-book-batch-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+          from carr_library.audio import book_audio, book_batch, book_store
+          root = pathlib.Path.cwd().resolve()
+          source = root / 'src/carr_library'
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          try:
+              md.distribution('universal-research-library')
+          except md.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification cannot use an installed application.')
+          modules = {}
+          for module, name in ((book_audio, 'audio/book_audio.py'), (book_batch, 'audio/book_batch.py'), (book_store, 'audio/book_store.py')):
+              p = pathlib.Path(module.__file__).resolve()
+              assert p == (source / name).resolve(strict=True)
+              modules[name] = hashlib.sha256(p.read_bytes()).hexdigest()
+          receipt = dict(commit=commit, modules=modules, actual_voice_inference='NOT_RUN', listening='NOT_RUN',
+                         physical_keyboard='NOT_RUN', nvda='NOT_RUN', final_install='NOT_RUN')
+          pathlib.Path('res02-book-batch-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+          print(json.dumps(receipt))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the existing hash-pinned FFmpeg runtime
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-book-batch-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pinJson = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin = $pinJson | ConvertFrom-Json
+          $pinJson | Out-File -Encoding utf8 res02-book-batch-results/ffmpeg-pin.json
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object res02-book-batch-results/ffmpeg-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Strict saved inventory, actual batch PCM and backup routes
+        run: |
+          $suites = @(
+            'tests/audio/test_res03_batch_run.py',
+            'tests/audio/test_book_batch.py',
+            'tests/storage/test_book_audio_backup.py',
+            'tests/ui/test_book_batch_dialog.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-book-batch-results/contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receipt = Get-Content -Raw res02-book-batch-results/contracts.txt
+          if ($receipt -notmatch 'PASS: tests/audio/test_res03_batch_run.py: junit_passed=59, failed=0, skipped=0, pytest_exit=0') { throw 'Exact previously accepted 59-case batch-run receipt is required.' }
+      - name: Preserve source-only receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-book-batch-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res02-book-batch-results/
+          if-no-files-found: warn
+          retention-days: 7

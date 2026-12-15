@@ -207,3 +207,23 @@ def test_one_shot_deadline_during_marker_callback_propagates(tmp_path, monkeypat
     assert before == {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
     monkeypatch.setattr(production, 'retained_markers_match', real_verify)
     assert _verified_output(tmp_path, 'key', lambda: False, plan=plan) == receipt
+
+
+@pytest.mark.parametrize('fault', ['valid', 'long-chapter', 'short-chapter', 'bad-rate', 'mono'])
+def test_legacy_receipt_cannot_bypass_chapter_pcm_validation(tmp_path, fault):
+    plan, receipt = _fixture(tmp_path, marked=False)
+    receipt.pop('chapters')
+    path = tmp_path / 'chapter-000002.wav'
+    if fault != 'valid':
+        frames = {'long-chapter': 801, 'short-chapter': 799}.get(fault, 800)
+        rate = 16000 if fault == 'bad-rate' else 8000
+        channels = 1 if fault == 'mono' else 2
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((channels, 2, rate, frames, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x00\x00' * channels * frames)
+        record = next(row for row in receipt['files'] if row['name'] == path.name)
+        record.update(size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    _write(tmp_path, receipt)
+    before = {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}
+    assert _verified_output(tmp_path, 'key', lambda: False, plan=plan) == (receipt if fault == 'valid' else None)
+    assert before == {p.name: hashlib.sha256(p.read_bytes()).digest() for p in tmp_path.iterdir()}

@@ -58,8 +58,12 @@ stderr; final results use JSON on stdout.
 Settings are the current 17-field contract. Available flags include local
 `--model`, `--language`, `--task transcribe|translate`, `--device`,
 `--compute-type`, `--beam-size`, `--parallel-files`, `--output-mode`,
-repeated `--format`, `--multilingual`, `--no-vad`, `--include-headers`
-and `--no-previous-text`. Whisper translation here means English output,
+repeated `--format`, `--multilingual` / `--no-multilingual`,
+`--vad` / `--no-vad`, `--include-headers` / `--no-include-headers`, and
+`--previous-text` / `--no-previous-text`. Each pair is mutually exclusive.
+On `reprepare`, omitting both flags preserves the retained value; explicitly
+selecting either flag changes only the new job. On `submit`, omission uses
+existing defaults. Whisper translation here means English output,
 without a remote translation provider. The current run admission requires an
 explicit CPU or CUDA selection and declared hardware allowances; an automatic
 device value in a saved setting does not bypass that check.
@@ -135,6 +139,16 @@ does not revoke the completed export.
 The old definition, completion and history are unchanged. No old executable
 path, live-setting file or approval is restored as authority. Start the new job
 only after reviewing its ID/settings, or include explicit `--run`.
+
+In the desktop **Local speech transcription** workspace, review the saved job,
+then choose **New job from these inputs (Alt+Y)**. The retained input list and
+settings become the starting point for a new job. Change the title, language,
+output formats or processing settings, choose the desired local runtime, then
+press **Prepare retained inputs**. This verifies and copies the retained bytes,
+so the original audio/video files need not remain at their previous locations.
+The earlier job and its results stay unchanged; **Start prepared job** remains
+a separate action. **New job** discards this draft and returns to a new source
+selection.
 
 Canonical historical `state/transcription` recovery remains the separately
 reviewed inert-history bridge and desktop action. This CLI does not import

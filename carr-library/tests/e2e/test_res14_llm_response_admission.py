@@ -58,6 +58,12 @@ def setup_gateway(tmp_path, raw, *, local=False):
     response({'content': 'text', 'role': 'tool'}),
     response(finish_reason='function_call'),
     response(finish_reason='tool_calls'),
+    response(finish_reason='length'),
+    response(finish_reason='content_filter'),
+    response(finish_reason=None),
+    response(finish_reason=''),
+    response(finish_reason=0),
+    response(finish_reason='future-unknown-reason'),
     b'{"choices":[{"message":{"content":"text"}},{"message":{"content":"second","tool_calls":[{}]}}]}',
     response({'content': SECRET}),
     response({'content': '\u0073' + SECRET[1:]}).replace(b'synthetic-response', b'\\u0073ynthetic-response'),
@@ -66,7 +72,9 @@ def setup_gateway(tmp_path, raw, *, local=False):
     json.dumps({'choices': [{'message': {'content': 'safe'}}], 'metadata': {'echo': SECRET}}).encode(),
 ], ids=['duplicate-content', 'duplicate-tools', 'duplicate-choices', 'nan', 'overflow',
         'utf16', 'surrogate', 'nul', 'legacy-call', 'tool-map', 'tool-bool', 'role',
-        'legacy-finish', 'tool-finish', 'second-choice', 'secret', 'json-secret',
+        'legacy-finish', 'tool-finish', 'length-finish', 'filtered-finish',
+        'null-finish', 'empty-finish', 'numeric-finish', 'unknown-finish',
+        'second-choice', 'secret', 'json-secret',
         'html-secret', 'secret-key', 'secret-metadata'])
 def test_rejected_response_retains_uncertain_reservation(tmp_path, raw):
     ledger, calls, perform = setup_gateway(tmp_path, raw)

@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "reviewer": "finish_media_research",
+  "refs": {
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "candidate": "8b8260a56026234267a6c1d8b25cbb8944c70742"
+  },
+  "runtime_resolutions": [
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "canonical_blob": "9d977fd03bdacdd2e3f9decaec838d76824a45dd",
+      "receiver_blob": "5363a6fc6cba2177896d7dc7645ffefab0d19cee",
+      "candidate_blob": "9d977fd03bdacdd2e3f9decaec838d76824a45dd",
+      "dictionary": "_UK",
+      "canonical_keys": 117,
+      "receiver_keys": 117,
+      "candidate_effective_keys": 117,
+      "candidate_assignments": 1,
+      "lost_receiver_keys": 0,
+      "canonical_contract_preserved": true,
+      "normalized_ast_equals_receiver": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "canonical_blob": "5bb57b77d1ae464fbe552be6a22dff2f7a7b86a1",
+      "receiver_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "candidate_blob": "834553ef5a629ec695d7382e68ae3d79d7f7e476",
+      "dictionary": "_SYNC_DIALOG_UK",
+      "canonical_keys": 17,
+      "receiver_keys": 112,
+      "candidate_effective_keys": 17,
+      "candidate_assignments": 2,
+      "lost_receiver_keys": 95,
+      "canonical_contract_preserved": true,
+      "normalized_ast_equals_receiver": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "canonical_blob": "3c9e3529a9d95cad11c7601c5c2fe222d668539a",
+      "receiver_blob": "711a12de235fdd83466ddb8780b99318b024737c",
+      "candidate_blob": "f7dd08c7ebd763f7a1a0f38a5fc37b6e7e9dc707",
+      "dictionary": "_UK",
+      "canonical_keys": 147,
+      "receiver_keys": 166,
+      "candidate_effective_keys": 166,
+      "candidate_assignments": 1,
+      "lost_receiver_keys": 0,
+      "canonical_contract_preserved": true,
+      "normalized_ast_equals_receiver": true
+    }
+  ],
+  "existing_regression": {
+    "test": "tests/ui/test_res13_portable_window_locale.py::test_exact_history_and_inspection_literals[uk]",
+    "candidate_result": "FAIL: encrypted/current head/unverified history remain English after second dictionary assignment",
+    "junit": "/workspace/scratch/6f8cfb1a8034/runtime-auto-merge-negative.xml",
+    "new_test_needed": false
+  },
+  "validation": {
+    "distinct_tests_passed": 132,
+    "unmodified_other_modules_passed": 113,
+    "portable_module_final_passed": 19,
+    "initial_combined_run": {
+      "passed": 130,
+      "failed": 2,
+      "reason": "Native Control double lacked HasFocus; full dictionary regression already passed after receiver selection.",
+      "junit": "/workspace/scratch/6f8cfb1a8034/runtime-auto-merge-locale.xml"
+    },
+    "final_affected_module_run": {
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.15,
+      "junit": "/workspace/scratch/6f8cfb1a8034/runtime-auto-merge-portable-locale-final.xml"
+    },
+    "modules": [
+      "tests/ui/test_res13_engine_locale.py",
+      "tests/ui/test_res13_portable_window_locale.py",
+      "tests/ui/test_res13_sync_dialog_locale.py",
+      "tests/ui/test_transcription_dialog_language.py"
+    ],
+    "scope": "Existing source-level localization/native-widget doubles only; no actual Windows/NVDA qualification."
+  }
+}

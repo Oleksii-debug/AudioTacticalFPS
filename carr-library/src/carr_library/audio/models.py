@@ -67,8 +67,8 @@ EFFECT_CONTROLS = {
     'equalizer': {'frequency': (1000, 20, 20000, 'Hz'), 'gain_db': (0, -24, 24, 'dB'),
                   'q': (1, 0.1, 20, 'Q')},
     'gate': {'threshold_db': (-45, -90, 0, 'dBFS'), 'attack_ms': (10, 0.1, 2000, 'ms'),
-             'release_ms': (200, 1, 9000, 'ms'), 'ratio': (2, 1, 100, 'ratio'),
-             'reduction_db': (-24, -120, 0, 'dB')},
+             'hold_ms': (0, 0, 2000, 'ms'), 'release_ms': (200, 1, 9000, 'ms'),
+             'ratio': (2, 1, 100, 'ratio'), 'reduction_db': (-24, -120, 0, 'dB')},
     'compressor': {'threshold_db': (-20, -60, 0, 'dBFS'), 'ratio': (3, 1, 20, 'ratio'),
                    'attack_ms': (20, 0.1, 2000, 'ms'), 'release_ms': (250, 1, 9000, 'ms'),
                    'knee': (2.828427, 1, 8, 'ratio'), 'makeup_db': (0, 0, 24, 'dB'),
@@ -89,7 +89,8 @@ EFFECT_CONTROLS = {
     'deesser': {'intensity': (0.3, 0, 1, 'fraction'), 'max_reduction': (0.5, 0, 1, 'fraction'),
                 'frequency': (0.5, 0, 1, 'normalized frequency')},
     'reverb': {'room_ms': (40, 5, 200, 'ms'), 'decay': (0.4, 0.01, 0.85, 'fraction'),
-               'mix': (0.2, 0, 1, 'fraction')},
+               'mix': (0.2, 0, 1, 'fraction'), 'pre_delay_ms': (0, 0, 200, 'ms'),
+               'damping': (0, 0, 1, 'fraction')},
     'chorus': {'delay_ms': (40, 1, 100, 'ms'), 'depth_ms': (2, 0.1, 10, 'ms'),
                'speed_hz': (0.4, 0.1, 5, 'Hz'), 'mix': (0.25, 0, 1, 'fraction')},
     'tempo': {'factor': (1, 0.25, 4, 'ratio')},
@@ -166,6 +167,7 @@ class Role:
     pitch: int = 0
     volume: float = 1.0
     effects: tuple[Effect, ...] = ()
+    stem_layout: str = 'stereo'
 
     def __post_init__(self):
         text(self.name, 'Role name', 80)
@@ -174,6 +176,8 @@ class Role:
         text(self.voice, 'Voice', 2048)
         text(self.language, 'Language', 80)
         number(self.pan, -1, 1, 'Pan')
+        if type(self.stem_layout) is not str or self.stem_layout not in ('mono', 'stereo'):
+            raise ValueError('Role stem layout must be mono or stereo.')
         if type(self.rate) is not int or type(self.pitch) is not int:
             raise ValueError('Speech rate and pitch must be integers.')
         number(self.rate, -10, 10, 'Speech rate')
@@ -184,7 +188,7 @@ class Role:
 
     @classmethod
     def from_dict(cls, value):
-        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects'), 'role')
+        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects', 'stem_layout'), 'role')
         return cls(**{**value, 'effects': tuple(Effect.from_dict(e) for e in value.get('effects', ()))})
 
 
@@ -391,6 +395,7 @@ class MusicCue:
     engine: str = 'procedural'
     model_manifest: str | None = None
     direction: MusicDirection | None = None
+    description: str = ''
 
     def __post_init__(self):
         if self.direction is not None and not isinstance(self.direction, MusicDirection):
@@ -405,6 +410,11 @@ class MusicCue:
         number(self.gain, 0, 0.8, 'Music gain')
         if self.engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):
             raise ValueError('Choose procedural, or an explicitly reviewed MusicGen, ACE-Step or FluidSynth installation.')
+        text(self.description, 'Music description', 8000, empty=True)
+        if self.description and self.description.splitlines() != [self.description]:
+            raise ValueError('A music description must fit on one script line.')
+        if self.description and self.engine not in ('musicgen', 'ace-step'):
+            raise ValueError('Choose a local neural music engine to use a text description.')
         if self.model_manifest is not None:
             text(self.model_manifest, 'Model manifest', 1024)
             path = PurePosixPath(self.model_manifest)
@@ -419,6 +429,8 @@ class MusicCue:
         value = asdict(self)
         if self.direction is None:
             value.pop('direction')
+        if not self.description:
+            value.pop('description')
         return value
 
 
@@ -528,6 +540,8 @@ class ProductionPlan:
             raise ValueError('Scene identities must be unique.')
         if self.schema_version != 4 and any(scene.music and scene.music.direction for scene in self.scenes):
             raise ValueError('Music directions require production project version four.')
+        if self.schema_version != 4 and any(scene.music and scene.music.description for scene in self.scenes):
+            raise ValueError('Music descriptions require production project version four.')
         if self.render_schema_version == 1 and any(scene.clips or scene.minimum_duration for scene in self.scenes):
             raise ValueError('Clip editing requires production project version two.')
         if self.render_schema_version < 3 and any(isinstance(event, Line)
@@ -601,6 +615,10 @@ class ProductionPlan:
 
     def to_dict(self):
         data = asdict(self)
+        # Preserve historical stereo saved-plan identities.
+        for role in data['roles']:
+            if role['stem_layout'] == 'stereo':
+                role.pop('stem_layout')
         if self.schema_version < 4:
             data.pop('markers')
             data.pop('audio_schema_version')
@@ -680,7 +698,7 @@ class ProductionPlan:
             music = item.get('music')
             if music is not None:
                 names = ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest')
-                _strict(music, (*names, 'direction') if version == 4 else names, 'music cue')
+                _strict(music, (*names, 'direction', 'description') if version == 4 else names, 'music cue')
                 options = dict(music)
                 if 'direction' in options:
                     options['direction'] = MusicDirection.from_dict(options['direction'])

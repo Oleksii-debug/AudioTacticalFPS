@@ -587,6 +587,96 @@ def test_staged_migration_refuses_incomplete_enumeration(paired, monkeypatch, po
     assert not (d.work / subject.HEALTH_FILE).exists()
 
 
+class _UnprintableHealthError(Exception):
+    def __str__(self):
+        raise AssertionError('The child must not format private exception text')
+
+
+@pytest.mark.parametrize('error_type,category', [
+    (TrustError, 'trust validation'),
+    (TimeoutError, 'deadline exceeded'),
+    (PermissionError, 'filesystem or operating system'),
+    (FileExistsError, 'filesystem or operating system'),
+    (RuntimeError, 'internal error'),
+    (_UnprintableHealthError, 'internal error'),
+])
+def test_cli_failure_does_not_disclose_private_error_or_notes(monkeypatch, capsys,
+                                                         error_type, category):
+    error = error_type('SYNTHETIC_PRIVATE_SENTINEL C:/private/голос.wav\nFORGED LOG')
+    error.add_note('SYNTHETIC_PRIVATE_NOTE /private/notes.txt')
+
+    def fail(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(subject, 'run_staged_health', fail)
+    code = subject.main(['--program-root', 'synthetic-program',
+                         '--pairing', 'synthetic-pairing',
+                         '--pairing-sha256', 'a' * 64,
+                         '--lease-pid', '1', '--lease-handle', '2'])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ''
+    assert captured.err == 'Staged schema health failed: ' + category + '\n'
+
+
+def test_cli_success_preserves_machine_readable_receipt(monkeypatch, capsys):
+    result = dict(status='STAGED_V6_VALIDATED', receipt='synthetic-receipt',
+                  sha256='a' * 64)
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *args, **kwargs: result)
+    code = subject.main(['--program-root', 'synthetic-program',
+                         '--pairing', 'synthetic-pairing',
+                         '--pairing-sha256', 'a' * 64,
+                         '--lease-pid', '1', '--lease-handle', '2'])
+    captured = capsys.readouterr()
+    assert code == 0
+    assert captured.out == json_bytes(result).decode('utf-8')
+    assert captured.err == ''
+
+
+_HEALTH_CLI_ARGS = ['--program-root', 'synthetic-program',
+                    '--pairing', 'synthetic-pairing',
+                    '--pairing-sha256', 'a' * 64,
+                    '--lease-pid', '1', '--lease-handle', '2']
+_HEALTH_PRIVATE_ARG = 'SYNTHETIC_PRIVATE_ARGUMENT'
+_HEALTH_PRIVATE_PROG = 'SYNTHETIC_PRIVATE_PROGRAM'
+
+
+@pytest.mark.parametrize('arguments', [
+    _HEALTH_CLI_ARGS + ['--unknown', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + [_HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--lease-pid', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--lease-handle', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--timeout', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--timeout=' + _HEALTH_PRIVATE_ARG],
+    ['--' + _HEALTH_PRIVATE_ARG],
+])
+def test_cli_parse_error_never_echoes_private_arguments(monkeypatch, capsys, arguments):
+    monkeypatch.setattr(subject.sys, 'argv', [_HEALTH_PRIVATE_PROG + '.py'])
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *a, **k: pytest.fail(
+        'Malformed command must not invoke staged health'))
+    with pytest.raises(SystemExit) as error:
+        subject.main(arguments)
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert captured.out == ''
+    assert _HEALTH_PRIVATE_ARG not in captured.err
+    assert _HEALTH_PRIVATE_PROG not in captured.err
+    assert 'invalid arguments; use --help' in captured.err
+
+
+def test_cli_help_never_echoes_ambient_program_name(monkeypatch, capsys):
+    monkeypatch.setattr(subject.sys, 'argv', [_HEALTH_PRIVATE_PROG + '.py'])
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *a, **k: pytest.fail(
+        'Help must not invoke staged health'))
+    with pytest.raises(SystemExit) as error:
+        subject.main(['--help'])
+    captured = capsys.readouterr()
+    assert error.value.code == 0
+    assert _HEALTH_PRIVATE_PROG not in captured.out
+    assert '--lease-handle' in captured.out
+    assert captured.err == ''
+
+
 def test_staged_health_deadline_stops_actual_canonical_media_read(paired, tmp_path, monkeypatch):
     """Content-phase unit: native/installed admission is not qualified here."""
     from carr_library.library_backup import create_backup, verify_backup
@@ -646,49 +736,3 @@ def test_staged_health_deadline_stops_actual_canonical_media_read(paired, tmp_pa
     assert len(visits) == 1 and reads == [1024**2]
     assert (files(d.live), files(d.work)) == before
     assert not (d.work / subject.HEALTH_FILE).exists()
-
-
-class _UnprintableHealthError(Exception):
-    def __str__(self):
-        raise AssertionError('The child must not format private exception text')
-
-
-@pytest.mark.parametrize('error_type,category', [
-    (TrustError, 'trust validation'),
-    (TimeoutError, 'deadline exceeded'),
-    (PermissionError, 'filesystem or operating system'),
-    (FileExistsError, 'filesystem or operating system'),
-    (RuntimeError, 'internal error'),
-    (_UnprintableHealthError, 'internal error'),
-])
-def test_cli_failure_does_not_disclose_private_error_or_notes(monkeypatch, capsys,
-                                                         error_type, category):
-    error = error_type('SYNTHETIC_PRIVATE_SENTINEL C:/private/голос.wav\nFORGED LOG')
-    error.add_note('SYNTHETIC_PRIVATE_NOTE /private/notes.txt')
-
-    def fail(*args, **kwargs):
-        raise error
-
-    monkeypatch.setattr(subject, 'run_staged_health', fail)
-    code = subject.main(['--program-root', 'synthetic-program',
-                         '--pairing', 'synthetic-pairing',
-                         '--pairing-sha256', 'a' * 64,
-                         '--lease-pid', '1', '--lease-handle', '2'])
-    captured = capsys.readouterr()
-    assert code == 1
-    assert captured.out == ''
-    assert captured.err == 'Staged schema health failed: ' + category + '\n'
-
-
-def test_cli_success_preserves_machine_readable_receipt(monkeypatch, capsys):
-    result = dict(status='STAGED_V6_VALIDATED', receipt='synthetic-receipt',
-                  sha256='a' * 64)
-    monkeypatch.setattr(subject, 'run_staged_health', lambda *args, **kwargs: result)
-    code = subject.main(['--program-root', 'synthetic-program',
-                         '--pairing', 'synthetic-pairing',
-                         '--pairing-sha256', 'a' * 64,
-                         '--lease-pid', '1', '--lease-handle', '2'])
-    captured = capsys.readouterr()
-    assert code == 0
-    assert captured.out == json_bytes(result).decode('utf-8')
-    assert captured.err == ''

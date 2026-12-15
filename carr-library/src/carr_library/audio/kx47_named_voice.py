@@ -4,15 +4,15 @@ from hashlib import sha256
 from pathlib import Path
 import os
 import re
-from tempfile import TemporaryDirectory
 
-from ..native_file_metadata import stream_change_time
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
+from ..native_file_metadata import stream_change_time
+from ..progress import without_progress_observers
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
                    file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import (
-    MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
+    MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _retained_stage, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
 )
 from .model_manifest import LocalModelManifest, digest_file, local_path
@@ -25,6 +25,11 @@ _PROFILE = 'profile.npz'
 _SHA = re.compile('[0-9a-f]{64}')
 _LANGUAGE = re.compile('[a-z]{2,3}(?:-[a-z0-9]{2,8})*')
 _MAX_LANGUAGES = 1024
+
+
+def _never_cancelled():
+    """The known-pure default needs no preliminary runtime rehash."""
+    return False
 
 
 def _locale(value):
@@ -125,6 +130,8 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
                         carrier=None, language=None, carriers=None, recordings=None,
                         cancelled=lambda: False, progress=None, return_manifest_sha=False):
     """Publish a private profile suitable for the existing local engine manager."""
+    from .media_conversion import _cancellation_queries
+    _, content_cancelled = _cancellation_queries(cancelled, None)
     if type(return_manifest_sha) is not bool:
         raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
@@ -160,7 +167,7 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
         _, checksum = _carrier(registry, carrier_id, locale, cancelled)
         reviewed[locale] = {'voice': carrier_id, 'sha256': checksum}
     runtime = openvoice_transfer_identity(toolkit, cancelled=cancelled)
-    with TemporaryDirectory(prefix='.kx47-named-voice-', dir=destination.parent) as folder:
+    with _retained_stage(prefix='.kx47-named-voice-', directory=destination.parent) as folder:
         pending = Path(folder) / 'profile'
         pending.mkdir()
         if embedding is None:
@@ -213,8 +220,20 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             # Re-admit the bounded private manifest and embedding after each
             # such callback, without invoking it again inside verification.
             _stopped(cancelled)
-            prepared.verify(require_complete=True, require_unlinked=True,
-                            max_asset_bytes=MAX_PROFILE_BYTES)
+            with without_progress_observers():
+                # The callback may also replace a model or runtime component.
+                # Hash before the final carrier and private-stage checks.
+                if openvoice_transfer_identity(toolkit, cancelled=content_cancelled) != runtime:
+                    raise EngineUnavailable('The OpenVoice runtime changed during profile preparation.')
+                # A carrier can be removed or revised by that same callback.
+                # Do not reenter it inside this final authority review.
+                for locale, row in reviewed.items():
+                    _, actual = _carrier(registry, row['voice'], locale, content_cancelled)
+                    if actual != row['sha256']:
+                        raise EngineUnavailable('The carrier voice changed during profile preparation.')
+                prepared.verify(require_complete=True, require_unlinked=True,
+                                max_asset_bytes=MAX_PROFILE_BYTES, cancelled=content_cancelled)
+                _stopped(content_cancelled)
             return False
 
         publish_noreplace(pending, destination, cancelled=publication_cancelled,
@@ -245,24 +264,84 @@ class NamedOpenVoiceEngine:
             raise EngineUnavailable('The carrier voice changed. Prepare and review a new voice profile revision.')
         return voice
 
-    def voices(self, *, cancelled=lambda: False):
-        manifest, _, carriers, _ = self._selected(self.voice_id, cancelled)
+    def _verify_runtime(self, manifest, toolkit, cancelled):
+        actual = openvoice_transfer_identity(toolkit, cancelled=cancelled)
+        _stopped(cancelled)
+        if actual != manifest.settings['runtime']:
+            raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+
+    def _current_registration(self, manifest):
+        """Check the current local authority without reopening large model weights."""
+        try:
+            profile = self.store.snapshot().profile(self.profile_id)
+        except ValueError as exc:
+            raise EngineUnavailable('The local voice registration changed during use.') from exc
+        if (not profile.enabled or profile.engine != ENGINE
+                or profile.manifest_sha256 != manifest.manifest_sha256):
+            raise EngineUnavailable('The local voice registration changed during use.')
+        return profile
+
+    def _final_profile_authority(self, manifest, voice, *, cancelled=lambda: False):
+        """Re-admit the bounded manifest/embedding after external observers settle."""
+        self._current_registration(manifest)
+        current, _, _, _ = self._selected(voice, cancelled)
+        if current.manifest_sha256 != manifest.manifest_sha256:
+            raise EngineUnavailable('The local voice registration changed during use.')
+        profile = self._current_registration(manifest)
+        _stopped(cancelled)
+        return profile
+
+    def voices(self, *, cancelled=_never_cancelled):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+        if cancelled is _never_cancelled:
+            content_cancelled = cancelled
+        manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
-        profile = self.store.snapshot().profile(self.profile_id)
+        # The first review reports progress and remains cancellable. Do not
+        # reenter synchronous progress observers between the runtime review
+        # and final carrier/profile admission: they can invalidate a reviewed
+        # model or carrier before we advertise its metadata. Keep Stop probes.
+        # Legacy callbacks may mutate a reviewed asset even while polling Stop.
+        # Preserve their initial cancellable review, then re-admit with only a
+        # pure query. A direct Event.is_set needs just the single final pass.
+        if content_cancelled is not cancelled:
+            self._verify_runtime(manifest, toolkit, cancelled)
+        with without_progress_observers():
+            self._verify_runtime(manifest, toolkit, content_cancelled)
+            controls = set.intersection(*(set(self._verified_carrier(row, locale, content_cancelled).controls)
+                                          for locale, row in carriers.items()))
+            profile = self._final_profile_authority(manifest, self.voice_id, cancelled=content_cancelled)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
 
-    def cache_identity(self, voice, *, cancelled=lambda: False):
+    def cache_identity(self, voice, *, cancelled=_never_cancelled):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+        if cancelled is _never_cancelled:
+            content_cancelled = cancelled
         manifest, toolkit, carriers, _ = self._selected(voice, cancelled)
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
-        if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
-            raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+        # Cache admission has the same final authority boundary as voices().
+        # An observer must not revise the model after its digest was reviewed.
+        # Legacy callbacks may mutate a reviewed asset even while polling Stop.
+        # Preserve their initial cancellable review, then re-admit with only a
+        # pure query. A direct Event.is_set needs just the single final pass.
+        if content_cancelled is not cancelled:
+            self._verify_runtime(manifest, toolkit, cancelled)
+        with without_progress_observers():
+            self._verify_runtime(manifest, toolkit, content_cancelled)
+            for locale, row in carriers.items():
+                self._verified_carrier(row, locale, content_cancelled)
+            self._final_profile_authority(manifest, voice, cancelled=content_cancelled)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-7'}
+                'adapter': 'kx47-registered-voice-8'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+        from .media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
         _cancelled(cancelled)
         manifest, toolkit, carriers, embedding = self._selected(voice, cancelled)
         requested = _locale(language)
@@ -278,14 +357,15 @@ class NamedOpenVoiceEngine:
             selected_language = same_family[0]
         carrier = self._verified_carrier(carriers[selected_language], selected_language, cancelled)
         volume = _number(settings.pop('volume', 1), 0, 1, 'Speech volume')
+        self._verify_runtime(manifest, toolkit, cancelled)
         _cancelled(cancelled)
         output = _output(output)
         parent = checked_directory(output.parent).stat()
-        with TemporaryDirectory(prefix='.kx47-voice-', dir=output.parent) as folder:
+        with _retained_stage(prefix='.kx47-voice-', directory=output.parent) as folder:
             carrier_audio, ready = (Path(folder) / name for name in ('carrier.wav', 'voice.wav'))
             self.carriers.synthesize(text, carrier_audio, voice=carrier.id, language=selected_language,
                                      cancelled=cancelled, volume=1, **settings)
-            transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
+            transfer_receipt = transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
             # Keep the admitted transfer and gain output under the same reader
             # fence used by OmniVoice until registration/runtime checks settle.
@@ -297,6 +377,12 @@ class NamedOpenVoiceEngine:
                 if info['channels'] != 1:
                     raise ValueError('Unexpected OpenVoice output geometry.')
                 output_identity = _replacement_identity(raw_stat)
+                # Bind the named adapter's first admission to the exact PCM
+                # already reviewed and published by the direct transfer.
+                raw_digest = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
+                                         expected_identity=output_identity[:5])
+                if not isinstance(transfer_receipt, dict) or raw_digest != transfer_receipt.get('sha256'):
+                    raise ValueError('OpenVoice transfer output differs from its reviewed digest.')
                 if volume < 1:
                     adjusted = ready.with_name('gain.wav')
                     _apply_pcm16_gain(ready, adjusted, volume, cancelled)
@@ -315,26 +401,35 @@ class NamedOpenVoiceEngine:
                 self._verified_carrier(carriers[selected_language], selected_language, cancelled)
                 if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
                     raise EngineUnavailable('The OpenVoice model changed during synthesis.')
-            # Windows publication needs the readers closed for its writable
-            # flush and rename. Neither ordinary stat nor native ChangeTime
-            # proves unchanged bytes across that interval. Keep the content
-            # digest too, including when a same-size write restores its mtime.
-            def publication_cancelled():
-                _cancelled(cancelled)
-                if _replacement_identity(regular_file(ready)) != output_identity:
-                    raise ValueError('Publication stage changed before admission.')
-                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
-                    if stream_change_time(stream) != output_change_time:
-                        raise ValueError('OpenVoice output changed after validation.')
-                    # Do not reenter caller code while the admitted digest is
-                    # rechecked. Stop above remains the primary outcome.
-                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_digest:
-                        raise ValueError('OpenVoice output digest changed after validation.')
-                return False
-
-            publication_cancelled()
+            # Windows publication requires the readers closed for writable flush.
+            # Bind bytes as well as native ChangeTime across that interval.
+            _cancelled(cancelled)
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ValueError('The selected voice output directory changed during synthesis.')
+            def publication_cancelled():
+                # Stop callbacks can also disable or replace the registered
+                # voice after the last full runtime review. Recheck the
+                # registration after each callback, including at commit.
+                _cancelled(cancelled)
+                with without_progress_observers():
+                    # Check the model identity after the external callback and
+                    # before the final carrier and registration checks.
+                    self._verify_runtime(manifest, toolkit, content_cancelled)
+                    # Re-admit the selected carrier after the external callback,
+                    # then check the named registration after carrier review.
+                    self._verified_carrier(carriers[selected_language], selected_language, content_cancelled)
+                    if _replacement_identity(regular_file(ready)) != output_identity:
+                        raise ValueError('Publication stage changed before admission.')
+                    with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                        if stream_change_time(stream) != output_change_time:
+                            raise ValueError('OpenVoice output changed after validation.')
+                        if sha256_file(ready, expected_identity=output_identity[:5],
+                                       cancelled=content_cancelled) != output_digest:
+                            raise ValueError('OpenVoice output digest changed after validation.')
+                    self._final_profile_authority(manifest, voice, cancelled=content_cancelled)
+                    _stopped(content_cancelled)
+                return False
+
             publish_noreplace(ready, output, cancelled=publication_cancelled,
                               expected_stage_identity=output_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))

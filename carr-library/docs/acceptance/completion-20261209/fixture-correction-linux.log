@@ -1,0 +1,42 @@
+RUN: required suite: tests/packaging/test_deferred_owner_delivery.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f0c6145631e/resonance/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/packaging/test_deferred_owner_delivery.py::test_actual_profile_uses_exact_existing_lock_and_publisher_hashes PASSED [  4%]
+tests/packaging/test_deferred_owner_delivery.py::test_archive_omits_local_only_wheels_and_rehydrates_exact_original PASSED [  8%]
+tests/packaging/test_deferred_owner_delivery.py::test_read_only_plan_and_declined_consent_create_no_destination PASSED [ 13%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[extra] PASSED [ 17%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[changed] PASSED [ 21%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[missing] PASSED [ 26%]
+tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[included-deferred] PASSED [ 30%]
+tests/packaging/test_deferred_owner_delivery.py::test_corrupt_local_download_fails_original_complete_verifier PASSED [ 34%]
+tests/packaging/test_deferred_owner_delivery.py::test_changed_application_during_consent_cannot_reach_process_factory PASSED [ 39%]
+tests/packaging/test_deferred_owner_delivery.py::test_extra_native_payload_is_not_admitted_as_deferred PASSED [ 43%]
+tests/packaging/test_deferred_owner_delivery.py::test_existing_installation_and_input_tree_are_preserved PASSED [ 47%]
+tests/packaging/test_deferred_owner_delivery.py::test_replaced_output_is_detected_before_next_write PASSED [ 52%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[http://files.pythonhosted.org/packages/file.whl] PASSED [ 56%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://example.invalid/packages/file.whl] PASSED [ 60%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://user:secret@files.pythonhosted.org/packages/file.whl] PASSED [ 65%]
+tests/packaging/test_deferred_owner_delivery.py::test_dependency_redirect_keeps_publisher_boundary[https://files.pythonhosted.org/packages/file.whl?redirect=1] PASSED [ 69%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[exact] PASSED [ 73%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[short] PASSED [ 78%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[corrupt] PASSED [ 82%]
+tests/packaging/test_deferred_owner_delivery.py::test_download_publishes_only_exact_complete_publisher_bytes[oversized] PASSED [ 86%]
+tests/packaging/test_deferred_owner_delivery.py::test_late_delivery_changes_are_rejected_before_publication[archive] PASSED [ 91%]
+tests/packaging/test_deferred_owner_delivery.py::test_late_delivery_changes_are_rejected_before_publication[extra-file] PASSED [ 95%]
+tests/packaging/test_deferred_owner_delivery.py::test_deferred_cli_does_not_change_default_or_local_only_guards PASSED [100%]
+
+----------- generated xml file: /dev/shm/carr-ci-b42s7_0c/junit.xml ------------
+============================= slowest 5 durations ==============================
+0.20s call     tests/packaging/test_deferred_owner_delivery.py::test_archive_omits_local_only_wheels_and_rehydrates_exact_original
+0.19s call     tests/packaging/test_deferred_owner_delivery.py::test_corrupt_local_download_fails_original_complete_verifier
+0.18s call     tests/packaging/test_deferred_owner_delivery.py::test_read_only_plan_and_declined_consent_create_no_destination
+0.15s call     tests/packaging/test_deferred_owner_delivery.py::test_changed_application_during_consent_cannot_reach_process_factory
+0.14s call     tests/packaging/test_deferred_owner_delivery.py::test_partial_or_changed_transfer_refused_before_loading_helpers[extra]
+============================== 23 passed in 2.63s ==============================
+PASS: tests/packaging/test_deferred_owner_delivery.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.96
+Required suites complete: 1; passed=1; failed=0

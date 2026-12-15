@@ -165,3 +165,50 @@ def test_cpu_pin_is_not_replaced_if_directory_disappears(cpu_inventory):
     with pytest.raises((OSError, ValueError, RuntimeError)):
         with omni._runtime(root, lambda: False, device='CPU', runtime_sha=omni.digest(assets)):
             pytest.fail('Missing CPU directory must not enable legacy fallback')
+
+
+@pytest.mark.parametrize('phase', ['hash', 'catalog', 'body'])
+def test_windows_inventory_rejects_late_extra_dll(runtime_inventory, monkeypatch, phase):
+    root, interpreter_sha = runtime_inventory
+    monkeypatch.setattr(omni, 'os', SimpleNamespace(name='nt'))
+    extra = root / omni._NATIVE / 'unexpected.DLL'
+    original_digest, original_catalog = omni.digest_file, omni._catalog
+
+    def digest_file(path, **kwargs):
+        result = original_digest(path, **kwargs)
+        if phase == 'hash' and path.name == 'libomnivoice.dll':
+            extra.write_bytes(b'unreviewed')
+        return result
+
+    def catalog(stream):
+        result = original_catalog(stream)
+        if phase == 'catalog':
+            extra.write_bytes(b'unreviewed')
+        return result
+
+    monkeypatch.setattr(omni, 'digest_file', digest_file)
+    monkeypatch.setattr(omni, '_catalog', catalog)
+    entered = False
+    with pytest.raises(ModelManifestError, match='DLL set differs'):
+        with omni._runtime(root, lambda: False, interpreter_sha=interpreter_sha):
+            entered = True
+            if phase == 'body':
+                extra.write_bytes(b'unreviewed')
+    assert entered is (phase == 'body')
+
+
+def test_cancel_after_catalog_does_not_admit_runtime(runtime_inventory, monkeypatch):
+    root, interpreter_sha = runtime_inventory
+    original_catalog = omni._catalog
+    stopped = False
+
+    def catalog(stream):
+        nonlocal stopped
+        codes = original_catalog(stream)
+        stopped = True
+        return codes
+
+    monkeypatch.setattr(omni, '_catalog', catalog)
+    with pytest.raises(InterruptedError):
+        with omni._runtime(root, lambda: stopped, interpreter_sha=interpreter_sha):
+            pytest.fail('A late-cancelled runtime must not yield')

@@ -1,0 +1,236 @@
+name: RES-02 native conversion locale and reading handoff
+
+on:
+  push:
+    branches:
+      - 'res02/conversion-receiver-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-conversion-locale-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact source identity
+        id: setup
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res02-conversion-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content -Encoding utf8 res02-conversion-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA'] and md.version('wxPython') == '4.2.4'
+          assert not list(md.distributions(name='universal-research-library'))
+          modules = {}
+          for name in ('ui.document_conversion', 'extract.document_formats', 'conversion.service',
+                       'ui.narration_editor', 'reader.narration'):
+              module = importlib.import_module('carr_library.' + name)
+              path = pathlib.Path(module.__file__).resolve(strict=True)
+              assert path == (root / 'src/carr_library' / (name.replace('.', '/') + '.py')).resolve(strict=True)
+              modules[module.__name__] = hashlib.sha256(path.read_bytes()).hexdigest()
+          data = dict(commit=commit, tree=tree, modules=modules, python=sys.version, wx=md.version('wxPython'),
+              source_lock_sha256=hashlib.sha256(pathlib.Path('packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+              application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN')
+          pathlib.Path('res02-conversion-results/source.json').write_text(json.dumps(data, indent=2), encoding='utf-8')
+          print(json.dumps(data))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Four complete source suites and exact 78-case receipt
+        id: source
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        run: |
+          $suites = @(
+            'tests/conversion/test_conversion_ui.py',
+            'tests/conversion/test_res13_formats_locale.py',
+            'tests/conversion/test_reading_handoff.py',
+            'tests/ui/test_res13_braille_dialog.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-conversion-results/source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          expected = {'tests/conversion/test_conversion_ui.py': 32,
+              'tests/conversion/test_res13_formats_locale.py': 4,
+              'tests/conversion/test_reading_handoff.py': 8,
+              'tests/ui/test_res13_braille_dialog.py': 34}
+          log = pathlib.Path('res02-conversion-results/source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert len(rows) == len(expected) and {path: int(count) for path, count in rows} == expected
+          assert sum(expected.values()) == 78
+          pathlib.Path('res02-conversion-results/source-tests.json').write_text(
+              json.dumps(dict(status='PASS', suites=expected, passed=78, failed=0, skipped=0), indent=2), encoding='utf-8')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Six actual English native conversion help and picker cases
+        id: native_en
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 scripts/windows_document_conversion_locale_smoke.py --stage dialogs --language en --source-commit $env:GITHUB_SHA --report res02-conversion-results/native-en.json --timeout 120 2>&1 | Tee-Object res02-conversion-results/native-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Six actual Ukrainian native conversion help and picker cases
+        id: native_uk
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 scripts/windows_document_conversion_locale_smoke.py --stage dialogs --language uk --source-commit $env:GITHUB_SHA --report res02-conversion-results/native-uk.json --timeout 120 2>&1 | Tee-Object res02-conversion-results/native-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Existing real conversion worker completion reading save and reopen
+        id: handoff
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 4
+        run: |
+          python -I -B -X utf8 scripts/windows_document_conversion_locale_smoke.py --stage handoff --source-commit $env:GITHUB_SHA --report res02-conversion-results/handoff.json 2>&1 | Tee-Object res02-conversion-results/handoff.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independently validate every exact source and native receipt
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        env:
+          SOURCE_OUTCOME: '${{ steps.source.outcome }}'
+          EN_OUTCOME: '${{ steps.native_en.outcome }}'
+          UK_OUTCOME: '${{ steps.native_uk.outcome }}'
+          HANDOFF_OUTCOME: '${{ steps.handoff.outcome }}'
+        run: |
+          @'
+          import hashlib, json, os, pathlib, sys
+          root = pathlib.Path.cwd().resolve()
+          output = root / 'res02-conversion-results'
+          source = json.loads((output / 'source.json').read_text(encoding='utf-8'))
+          accepted, errors = [], []
+          def verify(name, action):
+              try:
+                  action()
+              except Exception as exc:
+                  errors.append(dict(scope=name, error=type(exc).__name__ + ': ' + str(exc)))
+              else:
+                  accepted.append(name)
+          def sources():
+              assert os.environ['SOURCE_OUTCOME'] == 'success'
+              data = json.loads((output / 'source-tests.json').read_text(encoding='utf-8'))
+              assert data['status'] == 'PASS' and data['passed'] == 78
+              assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == 78
+          def identity(data):
+              assert data['status'] == 'PASS' and data['source_commit'] == os.environ['GITHUB_SHA']
+              assert data['source_tree'] == source['tree'] and data['application_installed'] is False
+              for key in ('nvda', 'physical_keyboard', 'accessibility_providers', 'human_language_acceptance',
+                          'application_build', 'application_install'):
+                  assert data[key] == 'NOT_RUN'
+              assert set(data['probe_sha256']) == {'windows_incremental_backup_smoke.py',
+                  'windows_document_conversion_smoke.py', 'windows_document_conversion_locale_smoke.py'}
+              for name, digest in data['probe_sha256'].items():
+                  assert hashlib.sha256((root / 'scripts' / name).read_bytes()).hexdigest() == digest
+              modules = data['source_modules']
+              assert {'carr_library.ui.document_conversion', 'carr_library.extract.document_formats',
+                      'carr_library.ui.desktop_app', 'carr_library.reader.narration'} <= set(modules)
+              for record in modules.values():
+                  path = (root / record['path']).resolve(strict=True)
+                  assert path.is_relative_to(root / 'src/carr_library')
+                  if record['kind'] == 'namespace-package':
+                      assert path.is_dir()
+                  else:
+                      assert record['kind'] == 'python-source' and path.suffix == '.py'
+                      raw = path.read_bytes()
+                      assert hashlib.sha256(raw).hexdigest() == record['sha256']
+                      assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == record['git_blob']
+          cases = ['conversion.formats', 'conversion.documents:source_cancel',
+              'conversion.documents:destination_cancel', 'conversion.documents:pandoc_cancel',
+              'conversion.documents:libreoffice_cancel', 'conversion.documents:calibre_cancel']
+          def dialogs(language):
+              assert os.environ[language.upper() + '_OUTCOME'] == 'success'
+              data = json.loads((output / ('native-' + language + '.json')).read_text(encoding='utf-8'))
+              identity(data)
+              assert data['stage'] == 'dialogs' and data['language'] == language
+              assert data['native_keyboard'] == 'EXECUTED' and data['keyboard_events']
+              assert [row['case'] for row in data['cases']] == cases
+              assert all(row['status'] == 'PASS' and row['source_sha256'] == data['original_sha256']
+                         for row in data['cases'])
+              assert sum('text' in event for event in data['keyboard_events']) == 1
+              assert data['checks'].count('all six actual native locale cases completed') == 1
+          def handoff():
+              assert os.environ['HANDOFF_OUTCOME'] == 'success'
+              data = json.loads((output / 'handoff.json').read_text(encoding='utf-8'))
+              identity(data)
+              assert data['stage'] == 'handoff'
+              result = data['handoff']
+              assert result['status'] == result['native_controls'] == 'PASS'
+              assert result['installed'] is False and result['interface_languages'] == ['en', 'uk']
+              assert result['actual_conversions'] == 4 and result['saved_and_reopened_projects'] == 2
+              assert result['conversion_done_callbacks'] == 2 and result['nested_reader_jobs'] == 1
+              assert result['manual_nvda'] == result['speech_playback'] == 'NOT_RUN'
+              assert result['initial_path_selection'] == 'fixed synthetic fixtures; native OS file picker NOT_RUN'
+              assert len(result['original_sha256']) == 2
+              for name in ('all selected original bytes are unchanged',
+                           'changed completed text refused before a new reading project',
+                           'keep-files action opens and saves no reading project',
+                           'complete native document-to-reader workflow',
+                           'actual conversion completion and nested worker lifecycle completed'):
+                  assert result['checks'].count(name) == 1
+              for name, record in result['module_origins'].items():
+                  path = (root / 'src' / (name.replace('.', '/') + '.py')).resolve(strict=True)
+                  assert path == pathlib.Path(record['path']).resolve(strict=True)
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == record['sha256']
+          verify('four complete source suites: 78', sources)
+          for language in ('en', 'uk'):
+              verify('six native locale cases: ' + language, lambda language=language: dialogs(language))
+          verify('existing native conversion and reading handoff', handoff)
+          data = dict(status='FAIL' if errors else 'PASS', source_commit=os.environ['GITHUB_SHA'],
+              accepted=accepted, errors=errors, nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+              human_language_acceptance='NOT_RUN', application_install='NOT_RUN', whole_plan_acceptance='NOT_CLAIMED')
+          (output / 'verdict.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+          print(json.dumps(data, ensure_ascii=True))
+          sys.exit(bool(errors))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve the unchanged exact source boundary
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        run: |
+          git -C .. diff --exit-code HEAD -- carr-library/src carr-library/bootstrap carr-library/scripts carr-library/tests carr-library/packaging carr-library/pyproject.toml .github/workflows/res02-conversion-locale.yml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain every original source native and failure receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-conversion-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res02-conversion-results/
+          if-no-files-found: error
+          retention-days: 7

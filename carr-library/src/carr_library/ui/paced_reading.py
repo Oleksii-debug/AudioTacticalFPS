@@ -59,6 +59,24 @@ _PACED_LABELS = {
 }
 
 
+def _cleanup_paced_actions(actions, *, primary=None):
+    """Attempt each independent cleanup once without masking the first error."""
+    error = primary
+    for label, action in actions:
+        try:
+            action()
+        except BaseException as exc:
+            if error is None:
+                error = exc
+            else:
+                notes = tuple(getattr(exc, '__notes__', ())) if exc is not error else ()
+                error.add_note(f'Paced reading {label} also failed ({type(exc).__name__}).')
+                for note in notes:
+                    error.add_note(note)
+    if primary is None and error is not None:
+        raise error
+
+
 def create_paced_reader(parent, root, text, selection, *, current_text, highlight,
                         restore_selection, guard=lambda: None, wx_module=None):
     if wx_module is None:
@@ -86,11 +104,12 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self._native_id = self.GetId()
             self.alive, self.invalid, self._destroy_requested = True, False, False
             self.model = self.timer = self.appearance = None
+            self._timed_display_depth = 0
+            self._closing = False
             try:
                 self._build()
-            except BaseException:
-                self.dispose()
-                super().Destroy()
+            except BaseException as error:
+                _cleanup_paced_actions((('destruction', self.Destroy),), primary=error)
                 raise
 
         def _check(self):
@@ -223,8 +242,10 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             return self.model
 
         def _show(self, frame):
-            self._check()
             model = self.model
+            self._check()
+            if model is None or self.model is not model or model.current != frame:
+                return False
             highlight(frame.start, frame.end)
             # Highlight may synchronously dispatch reader callbacks. Recheck
             # source ownership and the exact frame before publishing text.
@@ -250,6 +271,19 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self.report(error)
             self._controls()
 
+        def _show_timed(self, model, frame):
+            self._timed_display_depth += 1
+            try:
+                if (self._show(frame) and self.alive and self and self.model is model
+                        and model.state == 'playing' and model.current == frame):
+                    # Time spent checking/highlighting/publishing is not time the
+                    # user has had to read the newly displayed group.
+                    model.play(monotonic())
+                    return True
+                return False
+            finally:
+                self._timed_display_depth -= 1
+
         def on_start(self, event=None):
             if not self.alive or not self:
                 return
@@ -257,8 +291,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 model = self._model()
                 if model.state == 'playing':
                     return  # A queued duplicate Start must not reset the deadline.
-                shown = self._show(model.play(monotonic()))
-                if not shown or self.model is not model or model.state != 'playing':
+                if not self._show_timed(model, model.play(monotonic())):
                     return
                 if not self.timer.Start(25):
                     raise RuntimeError('The pacing timer could not start. Press Start to retry.')
@@ -288,17 +321,20 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self._error(exc)
 
         def on_tick(self, event=None):
-            if not self.alive or not self or self.model is None or self.model.state != 'playing':
+            if (not self.alive or not self or self._timed_display_depth
+                    or self.model is None or self.model.state != 'playing'):
                 return
-            now = monotonic()
-            if now < self.model.deadline:
+            model = self.model
+            if monotonic() < model.deadline:
                 return
             try:
                 self._check()
-                frame = self.model.tick(now)
+                if not self.alive or not self or self.model is not model or model.state != 'playing':
+                    return
+                frame = model.tick(monotonic())
                 if frame is not None:
-                    self._show(frame)
-                elif self.model.state == 'complete':
+                    self._show_timed(model, frame)
+                elif model.state == 'complete':
                     self.timer.Stop()
                     self.report('The chosen range is complete. No source words were skipped.')
                     self._controls()
@@ -335,43 +371,68 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
         def dispose(self):
             if not self.alive:
                 return
-            if self.timer is not None:
-                self.timer.Stop()
-            if self.model is not None:
-                self.model.stop()
+            # Reentrant native callbacks cannot act on a retiring reader.
             self.alive = False
+            actions = []
+            if self.timer is not None:
+                actions.append(('timer stop', self.timer.Stop))
+            if self.model is not None:
+                actions.append(('model stop', self.model.stop))
             if self.appearance is not None:
-                self.appearance.close()
+                actions.append(('appearance close', self.appearance.close))
+            _cleanup_paced_actions(actions)
 
         def on_destroy(self, event):
-            if event.GetId() == self._native_id:
-                self.dispose()
-            event.Skip()
+            try:
+                if event.GetId() == self._native_id:
+                    self.dispose()
+            finally:
+                event.Skip()
 
         def on_close(self, event=None):
-            if self.alive:
-                self.on_stop()
-            self.dispose()
-            if self and self.IsModal():
-                self.EndModal(wx.ID_CANCEL)
+            if self._closing:
+                return
+            self._closing = True
+            try:
+                def end_modal():
+                    if self and self.IsModal():
+                        self.EndModal(wx.ID_CANCEL)
+
+                actions = []
+                if self.alive:
+                    actions.append(('stop', self.on_stop))
+                actions.extend((('disposal', self.dispose), ('modal exit', end_modal)))
+                _cleanup_paced_actions(actions)
+            finally:
+                self._closing = False
 
         def Destroy(self):
-            self.dispose()
             if self._destroy_requested or not self:
+                self.dispose()
                 return False
             self._destroy_requested = True
-            return super().Destroy()
+            try:
+                self.dispose()
+            except BaseException as error:
+                if self:
+                    _cleanup_paced_actions((('native destruction', super().Destroy),),
+                                           primary=error)
+                raise
+            return super().Destroy() if self else False
 
     return PacedDialog()
 
 
 def show_paced_reader(parent, root, text, selection, *, on_ready=None, **kwargs):
     dialog = create_paced_reader(parent, root, text, selection, **kwargs)
+    cleanup = (('disposal', dialog.dispose),
+               ('destruction', lambda: dialog.Destroy() if dialog else None))
     try:
         if on_ready is not None:
             dialog.wx.CallAfter(on_ready, dialog)
         dialog.ShowModal()
-    finally:
-        dialog.dispose()
-        if dialog:
-            dialog.Destroy()
+    except BaseException as error:
+        _cleanup_paced_actions(cleanup, primary=error)
+        raise
+    else:
+        _cleanup_paced_actions(cleanup)

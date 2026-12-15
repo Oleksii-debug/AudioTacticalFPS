@@ -1,0 +1,113 @@
+name: RES-14 exact signed setup admission
+on:
+  push:
+    branches: ['res14/signed-setup-admission-20261210-7441']
+    paths:
+      - carr-library/**
+      - .github/workflows/res14-signed-setup-admission.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: res14-signed-setup-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact source and declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p signed-setup-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > signed-setup-results/commit.txt
+          git rev-parse 'HEAD^{tree}' > signed-setup-results/tree.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip check
+          python -m pip list --format=json > signed-setup-results/dependencies.json
+      - name: Complete signed-content admission and existing installer contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py tests/packaging/test_signed_setup_admission.py tests/packaging/test_standard_installer.py 2>&1 | tee signed-setup-results/strict-source.txt
+          git diff --exit-code HEAD --
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-signed-source-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/signed-setup-results/*
+          if-no-files-found: error
+          retention-days: 7
+  native-verifier:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Obtain exact existing upstream fixture without executing it
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Incorrect checkout.' }
+          New-Item -ItemType Directory -Force signed-native-results | Out-Null
+          git rev-parse HEAD | Set-Content signed-native-results/commit.txt -Encoding utf8
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin = Get-Content -LiteralPath packaging/windows_installer/toolchain.lock.json -Raw -Encoding utf8 | ConvertFrom-Json
+          $fixture = Join-Path $env:RUNNER_TEMP 'signed-upstream-fixture.exe'
+          & (Join-Path $env:SystemRoot 'System32/curl.exe') -q --fail --location --silent --show-error --noproxy '*' --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 180 --max-filesize $pin.bytes --output $fixture $pin.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Item -LiteralPath $fixture).Length -ne $pin.bytes -or (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Upstream fixture identity mismatch.' }
+          "RESONANCE_SIGNATURE_PROBE=$fixture" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RESONANCE_SIGNATURE_REPORT=$(Join-Path $pwd 'signed-native-results/native-verifier.json')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Actual Windows trust, selected signer refusals and exact overlay binding
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B scripts/ci_check.py scripts/qualification/test_signed_setup_windows.py 2>&1 | Tee-Object signed-native-results/strict-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proof = Get-Content -LiteralPath signed-native-results/native-verifier.json -Raw -Encoding utf8 | ConvertFrom-Json
+          if ($proof.scope -cne 'PINNED_UPSTREAM_NATIVE_SIGNATURE_PRIMITIVE_ONLY' -or $proof.production_signing -cne 'NOT_RUN' -or $proof.product_build -cne 'NOT_RUN' -or $proof.installation -cne 'NOT_RUN' -or $proof.trust_store_changes -cne 'NONE' -or $proof.executable_payload_executed) { throw 'Native probe overstates its scope.' }
+          git diff --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-signed-native-${{ github.sha }}
+          path: carr-library/signed-native-results/*
+          if-no-files-found: error
+          retention-days: 7
+

@@ -24,6 +24,8 @@ from tests.loopback.test_translation_local_adapter import (
 QWEN_SOURCE = '.' * 1525 + 'QX-17' + '.' * 100
 QWEN_OLD_PARTS = (QWEN_SOURCE[:1527], QWEN_SOURCE[1527:])
 QWEN_NEW_PARTS = (QWEN_SOURCE[:1525], QWEN_SOURCE[1525:])
+QWEN_URL_SOURCE = '!' * 1522 + 'https://example.test/path?item=QX-17#frag end'
+QWEN_URL_OLD_PARTS = (QWEN_URL_SOURCE[:1527], QWEN_URL_SOURCE[1527:])
 
 
 def historical_job(local, original, schema, parts, *, source='en', target='uk'):
@@ -78,7 +80,26 @@ def restore_without_authority(local, complete, queued, target):
     assert restored.jobs.load(queued) == json.loads(before[queued])
     output = target / 'restored-export'
     assert restored.export(complete, output)['status'] == 'complete'
-    assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
+    restored_exports = {path.name: path.read_bytes() for path in output.iterdir()}
+    assert restored_exports.keys() == exports.keys()
+    marker = 'translation-provenance.json'
+    for name in exports.keys() - {marker}:
+        assert restored_exports[name] == exports[name]
+    # Receiver exports distinguish live ledger evidence from restored receipts.
+    # Preserve every derivative byte and allow only this exact evidence change;
+    # a restored library must never claim that the original ledger was copied.
+    original_report = json.loads(exports[marker])
+    receipts = json.loads(before[complete])['receipts']
+    assert original_report['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound'
+        for row in receipts]
+    expected_report = deepcopy(original_report)
+    expected_report['decoded_receipt_evidence'] = [
+        'literal' if row['operation_id'] is None else
+        'checkpoint-only' if 'decoded_sha256' in row else 'legacy-checkpoint-only'
+        for row in receipts]
+    assert restored_exports[marker] == (json.dumps(expected_report, ensure_ascii=False,
+        sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls
@@ -87,16 +108,19 @@ def restore_without_authority(local, complete, queued, target):
     verify_backup(rebackup, create_backup(LibraryApp(restored_root), rebackup))
 
 
-@pytest.mark.parametrize('schema,parts', [
-    ('carr-translation-job/5', QWEN_OLD_PARTS),
-    ('carr-translation-job/6', QWEN_NEW_PARTS),
-    ('carr-translation-job/7', QWEN_NEW_PARTS),
-], ids=['qwen-original-v5', 'qwen-shared-v6', 'qwen-shared-v7'])
+@pytest.mark.parametrize('schema,original,parts', [
+    ('carr-translation-job/5', QWEN_SOURCE, QWEN_OLD_PARTS),
+    ('carr-translation-job/6', QWEN_SOURCE, QWEN_NEW_PARTS),
+    ('carr-translation-job/7', QWEN_SOURCE, QWEN_NEW_PARTS),
+    ('carr-translation-job/6', QWEN_URL_SOURCE, QWEN_URL_OLD_PARTS),
+    ('carr-translation-job/7', QWEN_URL_SOURCE, QWEN_URL_OLD_PARTS),
+], ids=['qwen-original-v5', 'qwen-shared-v6', 'qwen-shared-v7',
+        'qwen-url-boundary-v6', 'qwen-url-boundary-v7'])
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
 def test_historical_qwen_partition_survives_resume_export_and_backup(
-        qwen_local, tmp_path, schema, parts, source, target):
+        qwen_local, tmp_path, schema, original, parts, source, target):
     local = qwen_local
-    identity = historical_job(local, QWEN_SOURCE, schema, parts, source=source, target=target)
+    identity = historical_job(local, original, schema, parts, source=source, target=target)
     before = local.service.jobs.path(identity).read_bytes()
     initial = local.service.jobs.load(identity)
     assert local.service.jobs.path(identity).read_bytes() == before
@@ -127,9 +151,9 @@ def test_historical_qwen_partition_survives_resume_export_and_backup(
     assert qwen_posts(local) == list(parts)
     output = tmp_path / 'historical-export'
     reopened.export(identity, output)
-    assert (output / 'original.txt').read_bytes() == QWEN_SOURCE.encode()
-    assert (output / 'translated.txt').read_bytes() == QWEN_SOURCE.encode()
-    queued = historical_job(local, QWEN_SOURCE, schema, parts, source=source, target=target)
+    assert (output / 'original.txt').read_bytes() == original.encode()
+    assert (output / 'translated.txt').read_bytes() == original.encode()
+    queued = historical_job(local, original, schema, parts, source=source, target=target)
     restore_without_authority(local, identity, queued, tmp_path)
     assert qwen_posts(local) == list(parts)
 
@@ -249,3 +273,43 @@ def test_hymt_specific_splitter_refuses_other_checkpoint_policies(schema):
     from carr_library.assistant.translation_state import HYMT_MODEL, profile_splitter
     with pytest.raises(ValueError, match='checkpoint version'):
         profile_splitter('libretranslate-local', HYMT_MODEL, schema=schema)
+
+
+def test_checkpoint_validation_partitions_each_section_once(qwen_local, monkeypatch):
+    """Do not redo the exact expensive Qwen partition merely to find seams."""
+    from carr_library.assistant import translation_structure as structure_module
+    from carr_library.assistant.translation_state import job_section_boundaries, job_splitter
+
+    first = capture_text('# Title\r\n\r\n' + ('A sentence about QX-17 and A_B-09. ' * 60)
+                         + '\n\n```text\n<|im_start|> literal\n```\n', markdown=True)
+    second = capture_text('## Другий\nТочний текст.\n\nTail.', markdown=True)
+    document = {'schema': first['schema'], 'documents': first['documents'] + second['documents']}
+    original = source_text(document)
+    permit = translation_approval(qwen_local.profile, original, 'en', 'uk', 0,
+                                  structure=document)
+    identity = qwen_local.service.submit(qwen_local.profile, original, 'en', 'uk',
+                                        approval=permit, structure=document)
+    job = qwen_local.service.jobs.load(identity)
+    expected_parts, expected_mask = job_parts(job)
+    expected_boundaries = job_section_boundaries(job)
+    sections = [section['text'] for item in document['documents']
+                for section in item['sections']]
+    assert ''.join(expected_parts) == original and sum(expected_mask) > 2
+    assert len(expected_boundaries) == len(sections) + 1
+    split = structure_module.section_parts
+    seen = []
+
+    def observe(section, *, splitter=None):
+        seen.append(section['text'])
+        return split(section, splitter=splitter)
+
+    monkeypatch.setattr(structure_module, 'section_parts', observe)
+    assert validate_translation_job(job) is job
+    assert seen == sections, 'each section must be partitioned exactly once per checkpoint validation'
+    monkeypatch.setattr(structure_module, 'section_parts', split)
+    assert structure_module.parts_mask_and_boundaries(
+        original, document, splitter=job_splitter(job)
+    ) == (expected_parts, expected_mask, expected_boundaries)
+    parts, mask, boundaries = structure_module.parts_mask_and_boundaries(
+        'One exact QX-17.', splitter=job_splitter(job))
+    assert ''.join(parts) == 'One exact QX-17.' and all(mask) and not boundaries

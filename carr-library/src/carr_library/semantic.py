@@ -259,8 +259,11 @@ class OfflineSemanticRanker:
 
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
-                    timeout=60.0, cancelled=lambda: False, on_status=None, cache=None):
+                    timeout=60.0, cancelled=lambda: False, on_status=None, cache=None,
+                    ranking='diverse'):
     """Read active pages and rank windows inside the caller's authorized snapshot."""
+    from .search.ranking import validate_ranking
+    validate_ranking(ranking)
     if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
             or not _source_id(workspace) or len(workspace) > 256
             or not isinstance(allowed, dict) or len(allowed) > 500
@@ -303,7 +306,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             on_status('The local model\'s text limit was reached. Keyword search used. '
                       'Shorten the query or narrow the source filters to use the local model.')
         hits = search_active(db, workspace, allowed, query, limit=limit,
-                             timeout=remaining(), cancelled=stopped)
+                             timeout=remaining(), cancelled=stopped, ranking=ranking)
         for hit in hits:
             hit['reason'] = 'Semantic window limit reached; using lexical thematic search. ' + reason
         check()
@@ -341,7 +344,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                     or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
                     or not isinstance(raw, str) or '\x00' in raw):
                 raise ValueError('Invalid active semantic source identity or digest.')
-            Locator('logical_segment' if physical is None else 'physical_page',
+            locator = Locator.from_persisted('logical_segment' if physical is None else 'physical_page',
                     ordinal if physical is None else physical, printed, bool(verified))
             if page_id in seen_page_ids:
                 raise ValueError('Duplicate active semantic page identity.')
@@ -357,7 +360,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                 too_many = True
                 continue
             key = str(page_id)
-            metadata[key] = page_id, asset, printed if verified else None, bool(verified)
+            metadata[key] = (page_id, asset, printed if locator.has_verified_printed_label else None,
+                             locator.has_verified_printed_label)
             passages.append(Passage(ws, allowed[edition], edition, revision, key, physical,
                                     0, len(raw), raw, raw_hash, ordinal if physical is None else None))
     except BaseException as exc:
@@ -377,7 +381,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     try:
         hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                                semantic_ranker=rank, limit=limit, timeout=remaining(),
-                               cancelled=stopped)
+                               cancelled=stopped, ranking=ranking)
     except SemanticCapacityExceeded as exc:
         return fallback(str(exc))
     except sqlite3.OperationalError as exc:
@@ -386,6 +390,13 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('Semantic search cancelled or timed out.') from exc
         raise
+    # Diagnostic only, after fusion, source deduplication and diversification.
+    # The prefix membership and exact source records remain unchanged. Do not
+    # apply this to a lexical-only result or a model capacity fallback.
+    numeric_cutoff = getattr(ranker, 'diagnostic_numeric_cutoff', None)
+    if numeric_cutoff is not None and hits and hits[0]['reason'].startswith('hybrid'):
+        from .search.semantic_numeric import prefer_numeric_evidence
+        hits = prefer_numeric_evidence(query, hits, cutoff=numeric_cutoff, check=check)
     for hit in hits:
         page_id, asset, printed, verified = metadata[hit['parent_passage_id']]
         hit.update(workspace_id=workspace, page_id=page_id, asset_sha256=asset,

@@ -182,3 +182,89 @@ def test_new_companions_publish_without_overwrite(tmp_path):
     expected = [s.read_bytes() for s,d in pairs] + [source.read_bytes()]
     music._publish_wave_and_receipts(source, target, pairs, cancelled=lambda: False)
     assert [d.read_bytes() for s,d in pairs] + [target.read_bytes()] == expected
+
+
+def test_wav_last_observer_cannot_rewrite_already_reviewed_companion(tmp_path, monkeypatch):
+    source, target, pairs = _stages(tmp_path)
+    expected = [s.read_bytes() for s, d in pairs]
+    original_hash = jobs.sha256_file
+    original_fsync = jobs.os.fsync
+    flushed_wave = False
+    reviewed = False
+    mutated = False
+
+    def fsync(fd):
+        nonlocal flushed_wave
+        result = original_fsync(fd)
+        if source.exists() and os.path.samestat(os.fstat(fd), source.stat()):
+            flushed_wave = True
+        return result
+
+    def digest(path, **kw):
+        nonlocal reviewed
+        result = original_hash(path, **kw)
+        if flushed_wave and Path(path) == pairs[0][1]:
+            reviewed = True
+        return result
+
+    def observer():
+        nonlocal mutated
+        if reviewed:
+            pairs[0][1].write_bytes(b'changed after its review')
+            mutated = True
+        return False
+
+    monkeypatch.setattr(jobs.os, 'fsync', fsync)
+    monkeypatch.setattr(jobs, 'sha256_file', digest)
+    music._publish_wave_and_receipts(source, target, pairs, cancelled=observer)
+    assert reviewed and not mutated
+    assert target.exists() and [d.read_bytes() for s, d in pairs] == expected
+
+
+def test_wav_last_pure_event_stop_remains_live_during_content_pass(tmp_path, monkeypatch):
+    from threading import Event
+
+    source, target, pairs = _stages(tmp_path)
+    stop = Event()
+    original_hash = jobs.sha256_file
+
+    def digest(path, **kw):
+        if Path(path) == pairs[0][1]:
+            stop.set()
+        return original_hash(path, **kw)
+
+    monkeypatch.setattr(jobs, 'sha256_file', digest)
+    with pytest.raises(InterruptedError):
+        music._publish_wave_and_receipts(source, target, pairs, cancelled=stop.is_set)
+    assert stop.is_set() and not target.exists()
+    assert all(not d.exists() for s, d in pairs)
+
+
+@pytest.mark.parametrize('sound', [False, True])
+def test_public_generation_pure_stop_during_final_companion_hash(tmp_path, monkeypatch, sound):
+    from threading import Event
+
+    binary = resolve_ffmpeg()
+    if not binary:
+        pytest.skip('Requires installed local FFmpeg.')
+    target = tmp_path / 'final.wav'
+    companion = target.with_suffix('.sfx.json' if sound else '.mid')
+    stop = Event()
+    original_hash = jobs.sha256_file
+    entered = []
+
+    def digest(path, **kw):
+        if Path(path) == companion:
+            entered.append(path)
+            stop.set()
+        return original_hash(path, **kw)
+
+    monkeypatch.setattr(jobs, 'sha256_file', digest)
+    renderer = music.render_sound_cue if sound else music.render_music
+    settings = {'cue': 'click'} if sound else {'sample_rate': 8000, 'tempo': 120}
+    with pytest.raises(InterruptedError):
+        renderer(target, ffmpeg=Path(binary).resolve(), duration=.2, seed=3,
+                 cancelled=lambda: False, content_cancelled=stop.is_set, **settings)
+    assert entered and stop.is_set() and not target.exists()
+    assert not companion.exists()
+    assert not target.with_suffix('.music.json').exists()

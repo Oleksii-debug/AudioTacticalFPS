@@ -1,0 +1,71 @@
+{
+  "schema": "res02-installed-classifier-source-evidence/1",
+  "status": "SOURCE_VALIDATION_PASS",
+  "recorded_at_utc": "2026-12-10T08:14:32.622063+00:00",
+  "issue": 3023,
+  "qualifier_commit": "66409e2959bd75e3ee569023ee63b1129b14a33f",
+  "tested_local_commit": "685521ed8a7afb89d0f65c459678b1ee07a15caa",
+  "shared_exact_tree": "676790a8ade96880c6f18dfb7f342cf3738ae1b9",
+  "production_changes": false,
+  "dependency_changes": false,
+  "workflow_changes": false,
+  "files": {
+    "source-preflight.json": {
+      "bytes": 959,
+      "sha256": "3de1ad96e425fb67673bf198d520ee52fa0f4a769b1b13903df835469a39c861"
+    },
+    "source-preflight.log": {
+      "bytes": 96041,
+      "sha256": "901899be0690317ac28bfddea52fd728c5f60e5683c926653455f54bbce0d787"
+    },
+    "source-contracts.log": {
+      "bytes": 106,
+      "sha256": "8f2bd2a028b529b502560a5e5e8a9f14e7de3dde8733cc303a6293319d3d7229"
+    },
+    "source-contracts.xml": {
+      "bytes": 2524,
+      "sha256": "3f7853044ee845d228ba94e66f59c61d47fe5c123e916d76ce8f293518337023"
+    },
+    "source-negative.json": {
+      "bytes": 73638,
+      "sha256": "1c4f70da33901b5ef1e30a1937b88836005a6808019173b78e4d90297676921e"
+    }
+  },
+  "source_contracts": {
+    "scope": "Gate integrity and source-only no-site mechanism, not installed acceptance",
+    "application_source": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "test_methods": 13,
+    "subtests": 13,
+    "junit_tests": 26,
+    "failures": 0,
+    "skipped": 0,
+    "command": "PYTHONPATH=/workspace/scratch/bfef16850b5e/resfinish-d07-d12-testdeps:carr-library/src python -B -m pytest -q carr-library/tests/packaging/test_installed_reader_classifier.py --junitxml=/workspace/scratch/bfef16850b5e/res02-classifier-source-contracts.xml",
+    "receipt_provenance": "Captured bounded committed-source execution after the earlier 13+13 tool-output result. This is a separate 0.72s source-only execution, not a reconstruction of the earlier stdout."
+  },
+  "missing_component": {
+    "scope": "Source-only actual isolated -I -S -B child, copied application source and pinned filelock; no classifier packages, import mocks or installed bundle",
+    "application_source": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "checks": 16,
+    "status": "PASS",
+    "receipt_provenance": "Separate captured source-only execution after the initial ephemeral negative-control result. The inner receipt name is the reusable gate scenario; this envelope records its actual source-only provenance."
+  },
+  "exact_wheel_preflight": {
+    "application_source": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e",
+    "wheel_sha256": "44b50d8a23c49308b12c51a389c846c4df7431855107a9928b2cfc50b95e22b9",
+    "scope": "Extracted exact first-party wheel on Linux CPython3.12.16 with py3langid0.4.0/numpy2.3.5/filelock3.29.0, not Windows FULL installation",
+    "classifier_checks": 158,
+    "reader_session_checks": 365,
+    "total_unique_check_rows": 523,
+    "synthetic_pcm_only": true,
+    "status": "PASS"
+  },
+  "not_run": [
+    "Native Windows CPython3.11 execution of this gate",
+    "Actual FULL installed-profile classifier acceptance",
+    "Actual voice synthesis or acoustic quality",
+    "Native playback",
+    "Physical keyboard",
+    "NVDA"
+  ],
+  "next_action": "Apply the qualifier-only files to the exact selected APP33d3 source and run the installed interpreter after the existing reviewed owner setup; do not rebuild unchanged application bytes or change oracle thresholds."
+}

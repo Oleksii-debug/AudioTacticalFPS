@@ -32,6 +32,12 @@ from typing import Protocol
 from urllib.parse import quote, urlencode, urlsplit
 import uuid
 
+from .provider_audio import (AUDIO_CAPABILITIES, VOICE_CLONING_MODEL,
+    MAX_AUDIO_REQUEST, MAX_AUDIO_RESPONSE, AudioRequestError, ProviderAudioRequest,
+    audio_wire, decode_audio_response)
+from .provider_ocr import (MAX_OCR_REQUEST, MAX_OCR_RESPONSE, OcrRequest,
+                           build_ocr_request, decode_ocr_response)
+
 
 MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
@@ -44,7 +50,8 @@ LOCAL_LLM_TOTAL_SECONDS = 600
 LOCAL_TRANSLATION_TOTAL_SECONDS = 600
 _LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
-CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
+PROMPT_CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
+CAPABILITIES = PROMPT_CAPABILITIES | {'ocr'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
 MAX_TRANSLATION_RESPONSE = 1024 * 1024
 _LANGUAGE = re.compile(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}')
@@ -134,6 +141,12 @@ def _digest(value):
     return sha256(_json(value)).hexdigest()
 
 
+def decoded_translation_sha256(text, detected_source):
+    """Independent, versioned binding of accepted decoded translation semantics."""
+    return _digest({'schema': 'carr-decoded-translation/1', 'text': text,
+                    'detected_source': detected_source})
+
+
 def _plain(path, *, directory=False):
     path = Path(path)
     if any(parent.is_symlink() for parent in (path, *path.parents)):
@@ -188,12 +201,16 @@ class ProviderProfile:
             raise ProviderError('This provider adapter is not installed.')
         if (not isinstance(self.capabilities, tuple) or not self.capabilities
                 or any(not isinstance(value, str) for value in self.capabilities)
-                or set(self.capabilities) - (CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):
+                or set(self.capabilities) - (CAPABILITIES | AUDIO_CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):
             raise ProviderError('Select supported, distinct capabilities.')
-        if self.provider == 'openai-compatible' and self.capabilities != ('llm',):
-            raise ProviderError('The compatible adapter currently supports text reasoning only.')
-        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects'}:
-            raise ProviderError('The speech/music adapter only supports speech, music and sound effects.')
+        if self.provider == 'openai-compatible' and self.capabilities not in (('llm',), ('transcription',), ('ocr',)):
+            raise ProviderError('Use a dedicated compatible text-reasoning, transcription or image-text profile.')
+        if self.provider == 'elevenlabs':
+            if set(self.capabilities) - {'tts', 'music', 'sound_effects', 'voice_cloning'}:
+                raise ProviderError('The speech/music adapter supports speech, music, sound effects and voice registration.')
+            if 'voice_cloning' in self.capabilities and (
+                    self.capabilities != ('voice_cloning',) or self.model != VOICE_CLONING_MODEL):
+                raise ProviderError('Voice registration requires its dedicated instant-voice-cloning profile.')
         if self.provider == 'google-translation-v2' and (
                 self.capabilities != ('translation',) or self.model != 'nmt'
                 or self.local or self.endpoint != GOOGLE_TRANSLATION_ENDPOINT):
@@ -503,6 +520,60 @@ class ProfileStore:
     def export_profiles(self):
         return {'version': 1, 'profiles': [{**asdict(p), 'credential_ref': None} for p in self.profiles()]}
 
+    def preview_import(self, path):
+        """Read an exported settings snapshot without reconnecting any account.
+
+        The immutable profiles are the reviewed input. The original file is not
+        read again when the user confirms, so a later file edit cannot change
+        the selected endpoints or models behind the confirmation.
+        """
+        try:
+            profiles = ProfileStore(path).profiles()
+        except ProviderError:
+            raise ProviderError('The selected profile export is invalid or exceeds its size limit.') from None
+        if not profiles:
+            raise ProviderError('The selected export contains no connection profiles.')
+        if any(profile.credential_ref is not None for profile in profiles):
+            raise ProviderError('Import an exported profile file without keys or credential references.')
+        return profiles
+
+    def import_profiles(self, reviewed, *, approved=False):
+        """Add reviewed secret-free copies, preserving existing accounts.
+
+        New identities deliberately invalidate approval fingerprints from the
+        source machine. Remote profiles remain disconnected; local profiles
+        still need a separately approved task. Import does not touch the vault,
+        the operation ledger, runtime files, or any provider.
+        """
+        from .ingest.writer_guard import exclusive_writer
+        if approved is not True:
+            raise ProviderError('Review the imported connection profiles before adding them.')
+        if (type(reviewed) is not tuple or not reviewed
+                or any(type(profile) is not ProviderProfile or profile.credential_ref is not None
+                       for profile in reviewed)
+                or len({profile.id for profile in reviewed}) != len(reviewed)):
+            raise ProviderError('Import an exported profile file without keys or credential references.')
+        self.warning = ''
+        with exclusive_writer(self.path.parent, timeout=10):
+            profiles = list(self.profiles())
+            identities = {profile.id for profile in profiles}
+            # Also exclude source identities even when importing into an empty
+            # destination. No imported approval may remain valid by accident.
+            identities.update(profile.id for profile in reviewed)
+            imported = []
+            for profile in reviewed:
+                identity = uuid.uuid4().hex
+                while identity in identities:
+                    identity = uuid.uuid4().hex
+                identities.add(identity)
+                imported.append(ProviderProfile(**{**asdict(profile), 'id': identity}))
+            synced = _atomic_json(self.path, {'version': 1,
+                'profiles': [asdict(profile) for profile in (*profiles, *imported)]})
+            if synced is False:
+                self.warning = ('Imported profiles are visible, but directory synchronization failed. '
+                                'Reopen connection settings before repeating the import.')
+            return tuple(imported)
+
 
 @dataclass(frozen=True)
 class ProviderRequest:
@@ -512,7 +583,7 @@ class ProviderRequest:
     duration_seconds: int | None = None
 
     def __post_init__(self):
-        if self.capability not in CAPABILITIES or not isinstance(self.text, str) or not self.text.strip():
+        if self.capability not in PROMPT_CAPABILITIES or not isinstance(self.text, str) or not self.text.strip():
             raise ProviderError('Choose a supported task and nonempty text.')
         if len(self.text.encode('utf-8')) > MAX_REQUEST // 2 or '\x00' in self.text:
             raise ProviderError('Task text exceeds its resource budget or contains NUL.')
@@ -607,10 +678,100 @@ class LocalTranslationRequest(GoogleTranslationRequest):
             raise ProviderError('Local translation text contains invalid Unicode.') from None
 
 
+# Exact alias pinned by the reviewed Hy-MT3 bridge. Other local providers
+# must never receive this optional field or route.
+HYMT_CONTEXT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
+
+
+@dataclass(frozen=True)
+class LocalContextTranslationRequest(LocalTranslationRequest):
+    """Separate request identity; do not alter historical approval hashes."""
+    background: str = ''
+
+    def __post_init__(self):
+        super().__post_init__()
+        markers = ('[Background Information]', '[Source Text]')
+        if (self.operation != 'text' or (self.source, self.target) not in (('en', 'uk'), ('uk', 'en'))
+                or len(self.text.encode('utf-8')) > 16384
+                or type(self.background) is not str or not self.background.strip()
+                or any(marker in self.text or marker in self.background for marker in markers)
+                or '<|' in self.background
+                or any(ord(c) < 32 and c not in '\t\r\n' for c in self.background)):
+            raise ProviderError('Choose an explicit bounded Hy-MT3 translation background.')
+        try:
+            if len(self.background.encode('utf-8')) > 2048:
+                raise ProviderError('Translation background exceeds its UTF-8 allowance.')
+        except UnicodeError:
+            raise ProviderError('Translation background contains invalid Unicode.') from None
+
+    def fingerprint(self, profile):
+        _local_translation_wire(profile, self)
+        return _digest({'profile': profile.fingerprint, 'route': '/translate-context',
+                        'request': asdict(self)})
+
+
+def validate_terminology(source, terms):
+    """Exact, bounded, nonoverlapping phrase hints for one source fragment."""
+    if type(terms) is not tuple or not 1 <= len(terms) <= 8:
+        raise ValueError('Choose one to eight explicit terminology pairs.')
+    spans = []
+    for pair in terms:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError('Each terminology pair must contain two strings.')
+        left, right = pair
+        for term in pair:
+            if (type(term) is not str or not term or term != term.strip()
+                    or not term.isprintable() or len(term.encode('utf-8')) > 160
+                    or any(marker in term for marker in ('[Background Information]', '[Source Text]', '<|', ' translates to '))):
+                raise ValueError('Invalid bounded terminology phrase.')
+        start = source.find(left)
+        if start < 0 or source.find(left, start + 1) >= 0 or len(left) >= len(source) // 2:
+            raise ValueError('Use a unique, source-proven phrase, not a complete reference.')
+        end = start + len(left)
+        if any(start < b and a < end for a, b in spans):
+            raise ValueError('Use nonoverlapping terminology phrases.')
+        spans.append((start, end))
+    if len(json.dumps(terms, ensure_ascii=False, separators=(',', ':')).encode('utf-8')) > 2048:
+        raise ValueError('Terminology exceeds its UTF-8 allowance.')
+
+
+@dataclass(frozen=True)
+class LocalTerminologyTranslationRequest(LocalTranslationRequest):
+    """Distinct opt-in wire and approval identity; never reinterpret background."""
+    terms: tuple[tuple[str, str], ...] = ()
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.operation != 'text' or (self.source, self.target) not in (('en', 'uk'), ('uk', 'en'))
+                or len(self.text.encode('utf-8')) > 16384
+                or any(marker in self.text for marker in ('[Source Text]', '[Background Information]', '<|'))):
+            raise ProviderError('Choose an explicit bounded Hy-MT3 terminology fragment.')
+        try:
+            validate_terminology(self.text, self.terms)
+        except (ValueError, UnicodeError):
+            raise ProviderError('Choose exact, unique and bounded source terminology phrases.') from None
+
+    def fingerprint(self, profile):
+        _local_translation_wire(profile, self)
+        return _digest({'profile': profile.fingerprint, 'route': '/translate-terminology-v1',
+                        'request': asdict(self)})
+
+
 def _local_translation_wire(profile, request):
     from .assistant.translation_local import request as local_request
-    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) is not LocalTranslationRequest:
+    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):
         raise ProviderError('Use the exact typed request for the local translator profile.')
+    if type(request) is LocalTerminologyTranslationRequest:
+        if profile.model != HYMT_CONTEXT_MODEL or not profile.local or profile.credential_ref:
+            raise ProviderError('Terminology requires the exact local Hy-MT3 profile without credentials.')
+        return '/translate-terminology-v1', {'q': request.text, 'source': request.source,
+                                            'target': request.target, 'format': 'text', 'terms': request.terms}
+    if type(request) is LocalContextTranslationRequest:
+        if profile.model != HYMT_CONTEXT_MODEL or not profile.local or profile.credential_ref:
+            raise ProviderError('Explicit background requires the exact local Hy-MT3 profile without credentials.')
+        return '/translate-context', {'q': request.text, 'source': request.source,
+                                      'target': request.target, 'format': 'text',
+                                      'background': request.background}
     payload = ({'target': 'en'} if request.operation == 'languages' else
                {'q': request.text, 'source': request.source, 'target': request.target})
     route, body, _ = local_request('translation.' + request.operation, payload)
@@ -686,10 +847,22 @@ def google_glossary(profile, value, source):
     return value
 
 
-def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary=''):
+def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', background=None, terms=None):
     """One version-aware factory for gateway, approvals and durable checkpoints."""
     if not isinstance(profile, ProviderProfile):
         raise ProviderError('Choose a typed Google Translation profile.')
+    if terms is not None:
+        if background is not None or type(glossary) is not str or glossary:
+            raise ProviderError('Local terminology cannot be combined with background or remote glossary.')
+        request = LocalTerminologyTranslationRequest(text, source, target, operation, terms)
+        _local_translation_wire(profile, request)
+        return request
+    if background is not None:
+        if type(glossary) is not str or glossary:
+            raise ProviderError('Explicit background cannot be combined with a remote glossary.')
+        request = LocalContextTranslationRequest(text, source, target, operation, background)
+        _local_translation_wire(profile, request)
+        return request
     if profile.provider == QWEN_TRANSLATION_PROVIDER:
         if not isinstance(glossary, str) or glossary:
             raise ProviderError('The reviewed Qwen translation protocol does not accept a glossary.')
@@ -838,7 +1011,7 @@ def decode_translation_response(request, raw, *, secret=None, profile=None):
                                  source=request.source, target=request.target)
         except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):
             raise ProviderError('Unsupported or incomplete Qwen translation; no result was accepted.') from None
-    if type(request) is LocalTranslationRequest:
+    if type(request) in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):
         if not isinstance(profile, ProviderProfile) or secret is not None:
             raise ProviderError('Local translation response needs its exact profile and no credential.')
         _, body = _local_translation_wire(profile, request)
@@ -953,18 +1126,25 @@ class JobApproval:
 
 class BudgetLedger:
     """Reservation survives crash/timeout; only explicit reconciliation releases it."""
-    def __init__(self, path):
+    def __init__(self, path, *, initialize=True):
         self.path = _plain(path)
         _plain(self.path.parent, directory=True)
+        if not initialize:
+            from .security._files import file_info
+            file_info(self.path)
+            return
         with self._db() as db:
             db.executescript('CREATE TABLE IF NOT EXISTS approval (id TEXT PRIMARY KEY, digest TEXT NOT NULL);'
                 'CREATE TABLE IF NOT EXISTS operation (id TEXT PRIMARY KEY, job TEXT NOT NULL, request_hash TEXT NOT NULL,'
-                'estimate_micros INTEGER NOT NULL, state TEXT NOT NULL, output_sha256 TEXT);')
+                'estimate_micros INTEGER NOT NULL, state TEXT NOT NULL, output_sha256 TEXT);'
+                'CREATE TABLE IF NOT EXISTS translation_receipt (id TEXT PRIMARY KEY, decoded_sha256 TEXT NOT NULL, '
+                'FOREIGN KEY(id) REFERENCES operation(id));')
 
     @contextmanager
-    def _db(self):
+    def _db(self, *, existing=False):
         _plain(self.path)
-        db = sqlite3.connect(self.path, timeout=10)
+        db = (sqlite3.connect(self.path.absolute().as_uri() + '?mode=rw', uri=True, timeout=10)
+              if existing else sqlite3.connect(self.path, timeout=10))
         try:
             db.execute('PRAGMA synchronous=FULL')
             with db:
@@ -1047,32 +1227,71 @@ class BudgetLedger:
         with self._operation_guard(identity):
             self._finish_locked(identity, output_sha256=output_sha256)
 
-    def _finish_locked(self, identity, *, output_sha256=None):
+    def _finish_locked(self, identity, *, output_sha256=None, decoded_sha256=None):
         if output_sha256 is not None and (not isinstance(output_sha256, str)
                 or not re.fullmatch('[0-9a-f]{64}', output_sha256)):
             raise ProviderError('Completion requires an exact output SHA-256 or an uncertain result.')
+        if decoded_sha256 is not None and (output_sha256 is None or not isinstance(decoded_sha256, str)
+                or not re.fullmatch('[0-9a-f]{64}', decoded_sha256)):
+            raise ProviderError('Decoded translation evidence requires a completed raw response.')
         with self._db() as db:
             cursor = db.execute(
                 "UPDATE operation SET state=?, output_sha256=? WHERE id=? AND state='reserved'",
                 ('complete' if output_sha256 is not None else 'uncertain', output_sha256, identity))
             if cursor.rowcount != 1:
                 raise ProviderError('Only a reserved operation can be finalized.')
+            if decoded_sha256 is not None:
+                # The raw response settlement and decoded evidence commit together.
+                db.execute('INSERT INTO translation_receipt(id, decoded_sha256) VALUES(?,?)',
+                           (identity, decoded_sha256))
+
+    def translation_receipts(self, job_id):
+        """Keep the shared operation report and historical ledger rows unchanged."""
+        with self._db() as db:
+            return dict(db.execute('SELECT r.id, r.decoded_sha256 FROM translation_receipt r '
+                                   'JOIN operation o ON r.id=o.id WHERE o.job=?', (job_id,)))
 
     def report(self, job_id):
         with self._db() as db:
             db.row_factory = sqlite3.Row
             return [dict(row) for row in db.execute('SELECT * FROM operation WHERE job=? ORDER BY rowid', (job_id,))]
 
-    def reconcile_no_charge(self, identity, *, confirmed=False):
+    def reconcile_no_charge(self, identity, *, confirmed=False,
+                            expected_binding=None, expected_ledger_identity=None):
         if confirmed is not True:
             raise ProviderError('Explicit reconciliation of provider billing is required.')
-        with self._operation_guard(identity), self._db() as db:
+        if expected_binding is not None or expected_ledger_identity is not None:
+            if (type(expected_binding) is not tuple or len(expected_binding) != 4
+                    or type(expected_binding[0]) is not str or not _ID.fullmatch(expected_binding[0])
+                    or any(type(expected_binding[n]) is not str or not re.fullmatch('[0-9a-f]{64}', expected_binding[n])
+                           for n in (1, 3))
+                    or type(expected_binding[2]) is not int or not 0 <= expected_binding[2] <= 10**12
+                    or type(expected_ledger_identity) is not tuple or len(expected_ledger_identity) != 2
+                    or any(type(n) is not int or n < 0 for n in expected_ledger_identity)):
+                raise ProviderError('Reconciliation requires the exact retained operation and original ledger.')
+        with self._operation_guard(identity), self._db(existing=True) as db:
+            db.execute('BEGIN IMMEDIATE')
+            if expected_binding is not None:
+                from .security._files import file_info
+                info = file_info(self.path)
+                if (info.st_dev, info.st_ino) != expected_ledger_identity:
+                    raise ProviderError('The original provider ledger changed after review.')
+                current = db.execute(
+                    'SELECT o.job,o.request_hash,o.estimate_micros,a.digest FROM operation o '
+                    'LEFT JOIN approval a ON a.id=o.job WHERE o.id=?', (identity,)).fetchone()
+                if current != expected_binding:
+                    raise ProviderError('The current ledger operation differs from its retained review.')
             cursor = db.execute("UPDATE operation SET state='reconciled_no_charge' WHERE id=? AND state IN ('reserved','uncertain')", (identity,))
             if cursor.rowcount != 1:
                 raise ProviderError('Only an uncertain operation can be reconciled without charge.')
 
 
 def _response_budget(profile, route):
+    if route in ('/voices/add', '/audio/transcriptions'):
+        return MAX_AUDIO_RESPONSE
+    if (profile.provider == 'openai-compatible' and profile.capabilities == ('ocr',)
+            and route == '/chat/completions'):
+        return MAX_OCR_RESPONSE
     if profile.provider in TRANSLATION_PROVIDERS:
         return MAX_TRANSLATION_RESPONSE
     if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
@@ -1095,19 +1314,39 @@ def _await_local_llm_headers(sock, active):
 
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
-    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
+    def post(self, profile, route, payload, headers, *, cancelled=lambda: False,
+             credential_expires_at=None, content_type='application/json'):
         return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
-                          credential_expires_at=credential_expires_at)
+                          credential_expires_at=credential_expires_at, content_type=content_type)
 
     def get(self, profile, route, headers, *, cancelled=lambda: False, credential_expires_at=None):
         return self._send('GET', profile, route, None, headers, cancelled=cancelled,
                           credential_expires_at=credential_expires_at)
 
-    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None):
+    def _send(self, method, profile, route, payload, headers, *, cancelled,
+              credential_expires_at=None, content_type='application/json'):
         parts = urlsplit(profile.endpoint)
         port = parts.port or (443 if parts.scheme == 'https' else 80)
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
         local_translation = profile.provider in LOCAL_TRANSLATION_PROVIDERS
+        audio_upload = route in ('/voices/add', '/audio/transcriptions')
+        image_text = profile.provider == 'openai-compatible' and profile.capabilities == ('ocr',)
+        if audio_upload:
+            expected = (profile.provider == 'elevenlabs' and profile.capabilities == ('voice_cloning',)
+                        and route == '/voices/add' and profile.model == VOICE_CLONING_MODEL
+                        or profile.provider == 'openai-compatible' and profile.capabilities == ('transcription',)
+                        and route == '/audio/transcriptions')
+            if (not expected or method != 'POST' or type(payload) is not bytes
+                    or not 0 < len(payload) <= MAX_AUDIO_REQUEST
+                    or type(content_type) is not str
+                    or not re.fullmatch(r'multipart/form-data; boundary=carr-audio-[0-9a-f]{48}', content_type)):
+                raise ProviderError('Invalid typed audio upload route or multipart framing.')
+        elif content_type != 'application/json':
+            raise ProviderError('Only the typed audio upload adapter may send multipart data.')
+        if image_text:
+            if (method != 'POST' or route != '/chat/completions' or type(payload) is not bytes
+                    or not 0 < len(payload) <= MAX_OCR_REQUEST):
+                raise ProviderError('Invalid bounded image-text transport request.')
         advanced = profile.provider == 'google-translation-v3'
         if advanced:
             current = time()
@@ -1125,7 +1364,11 @@ class DirectTransport:
             expected = (('/completion' if method == 'POST' else '/v1/models')
                         if profile.provider == QWEN_TRANSLATION_PROVIDER else
                         '/translate' if method == 'POST' else '/languages')
-            if (method not in ('GET', 'POST') or route != expected
+            context_route = (method == 'POST' and route in ('/translate-context', '/translate-terminology-v1')
+                             and profile.provider == LOCAL_TRANSLATION_PROVIDER
+                             and profile.model == HYMT_CONTEXT_MODEL
+                             and profile.local and not profile.credential_ref)
+            if (method not in ('GET', 'POST') or (route != expected and not context_route)
                     or (method == 'GET' and payload is not None) or headers):
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
         elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):
@@ -1175,12 +1418,24 @@ class DirectTransport:
                 raise ProviderError('Provider operation cancelled before transmission.')
             active(connection)
             sent = True  # Expiry gates transmission, not an already accepted response body.
-            connection.request(method, parts.path.rstrip('/') + route, body=payload,
-                headers={**headers, 'Host': host_header, 'Content-Type': 'application/json',
-                         'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
-                         'Connection': 'close'})
+            request_headers = {**headers, 'Host': host_header, 'Content-Type': content_type,
+                'Accept': 'application/json' if google or local_translation or audio_upload or route.endswith('/completions') else 'audio/mpeg',
+                'Connection': 'close'}
+            body = payload
+            if audio_upload:
+                # Keep the existing transport and deadline, checking Stop
+                # between bounded upload blocks instead of one large sendall.
+                def upload_blocks():
+                    for offset in range(0, len(payload), 65536):
+                        active(connection)
+                        yield payload[offset:offset + 65536]
+                    active(connection)
+                request_headers['Content-Length'] = str(len(payload))
+                body = upload_blocks()
+            connection.request(method, parts.path.rstrip('/') + route, body=body,
+                               headers=request_headers)
             active(connection)
-            if (local_llm or local_translation_post) and isinstance(connection.sock, socket.socket):
+            if (local_llm or local_translation_post or audio_upload) and isinstance(connection.sock, socket.socket):
                 # Preserve the ordinary 30-second connect/header/body I/O cap.
                 # Only the quiet interval before the first response bytes is
                 # longer; check cancellation and the total budget while waiting.
@@ -1199,8 +1454,8 @@ class DirectTransport:
                         any((ord(c) < 32 and c != '\t') or ord(c) == 127 for c in value)
                         for _, value in header_block.raw_items())):
                 raise ProviderError('Provider returned malformed response headers.')
-            if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
-                raise ProviderError('The selected translation provider returned an unexpected content type.')
+            if (advanced or local_translation or audio_upload or image_text) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+                raise ProviderError('The selected structured provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
             transfer = response.getheader('Transfer-Encoding')
             encoding = response.getheader('Content-Encoding')
@@ -1290,8 +1545,11 @@ def _validate_llm_response(raw, *, secret=None):
                 or message.get('role', 'assistant') != 'assistant'
                 or message.get('tool_calls') not in (None, [])
                 or message.get('function_call') is not None
-                or choice.get('finish_reason') in ('tool_calls', 'function_call')):
+                or ('finish_reason' in choice and choice['finish_reason'] != 'stop')):
             raise ValueError
+        # A length limit, filtering, or unfinished stream is not a completed
+        # result. Keep the existing omitted-field compatibility, as in the
+        # assistant LLM adapter, but require normal completion when supplied.
         # The gateway returns the original bytes, so inspect metadata and keys
         # as well as message content before recording a completed receipt.
         inspect(decoded)
@@ -1306,7 +1564,8 @@ class ProviderGateway:
 
     def perform(self, profile, request, *, approval, operation_id, estimated_micros,
                 cancelled=lambda: False):
-        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):
+        image_text = type(request) is OcrRequest
+        if not isinstance(profile, ProviderProfile) or not (isinstance(request, (ProviderRequest, GoogleTranslationRequest, ProviderAudioRequest)) or image_text) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
             raise ProviderError('This provider, model or task data is outside the approved job.')
@@ -1314,7 +1573,7 @@ class ProviderGateway:
             raise ProviderError('This profile does not provide the requested capability.')
         if ((profile.provider == 'google-translation-v2' and type(request) is not GoogleTranslationRequest)
                 or (profile.provider == 'google-translation-v3' and type(request) is not GoogleAdvancedTranslationRequest)
-                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
+                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest))
                 or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
@@ -1336,9 +1595,22 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
+        if image_text:
+            route, raw, _ = build_ocr_request(profile, request)
+            with self.ledger._operation_guard(operation_id):
+                return self._perform_reserved(profile, request, approval, operation_id,
+                    estimated_micros, route, raw, cancelled)
+        if isinstance(request, ProviderAudioRequest):
+            try:
+                route, raw, content_type = audio_wire(profile, request)
+            except AudioRequestError as exc:
+                raise ProviderError(str(exc)) from None
+            with self.ledger._operation_guard(operation_id):
+                return self._perform_reserved(profile, request, approval, operation_id,
+                    estimated_micros, route, raw, cancelled, content_type=content_type)
         if type(request) is QwenTranslationRequest:
             route, body = _qwen_translation_wire(profile, request)
-        elif type(request) is LocalTranslationRequest:
+        elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest, LocalTerminologyTranslationRequest):
             route, body = _local_translation_wire(profile, request)
         elif isinstance(request, GoogleAdvancedTranslationRequest):
             route, body = _advanced_wire(profile, request)
@@ -1371,7 +1643,7 @@ class ProviderGateway:
                                           estimated_micros, route, raw, cancelled)
 
     def _perform_reserved(self, profile, request, approval, operation_id,
-                          estimated_micros, route, raw, cancelled):
+                          estimated_micros, route, raw, cancelled, *, content_type='application/json'):
         headers = {}
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
         submitted, secret, expires_at = False, None, None
@@ -1398,6 +1670,8 @@ class ProviderGateway:
             if expires_at is not None and time() >= expires_at:
                 raise ProviderError('The OAuth token expired before transmission.')
             transport_options = {'cancelled': cancelled}
+            if isinstance(request, ProviderAudioRequest):
+                transport_options['content_type'] = content_type
             if expires_at is not None:
                 transport_options['credential_expires_at'] = expires_at
             submitted = True
@@ -1407,24 +1681,48 @@ class ProviderGateway:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
             if not isinstance(output, bytes) or not 0 < len(output) <= _response_budget(profile, route):
                 raise ProviderError('Invalid or oversized provider result.')
-            if isinstance(request, GoogleTranslationRequest):
-                decode_translation_response(request, output, secret=secret, profile=profile)
+            decoded_sha256 = None
+            if isinstance(request, ProviderAudioRequest):
+                decode_audio_response(request, output, secret=secret)
+            elif type(request) is OcrRequest:
+                decode_ocr_response(output, secret=secret)
+            elif isinstance(request, GoogleTranslationRequest):
+                decoded = decode_translation_response(request, output, secret=secret, profile=profile)
+                if request.operation != 'languages':
+                    decoded_sha256 = decoded_translation_sha256(decoded['text'], decoded['detected_source'])
             elif request.capability == 'llm':
                 _validate_llm_response(output, secret=secret)
-            self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
+            if decoded_sha256 is None:
+                self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
+            else:
+                self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest(),
+                                           decoded_sha256=decoded_sha256)
             return output
         except BaseException as exc:
-            if submitted:
-                self.ledger._finish_locked(operation_id)
-            else:
-                self.ledger._cancel_before_send_locked(operation_id)
+            settlement_failed = False
+            try:
+                if submitted:
+                    self.ledger._finish_locked(operation_id)
+                else:
+                    self.ledger._cancel_before_send_locked(operation_id)
+            except Exception:
+                # A failed or ambiguously committed SQLite settlement must not
+                # conceal dispatch state or disclose raw database/transport errors.
+                # The durable reservation is never silently released or retried.
+                settlement_failed = True
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                if settlement_failed:
+                    exc.add_note('Provider reservation settlement failed; review the ledger before retrying.')
                 raise
             # Transport implementations may include raw request/key material in
             # exceptions. No third-party exception is displayed or chained.
             if not submitted:
-                raise ProviderError('Provider operation stopped before transmission. No request was sent.') from None
-            raise ProviderError('Provider operation did not complete. Review its uncertain charge status before retrying.') from None
+                message = 'Provider operation stopped before transmission. No request was sent.'
+            else:
+                message = 'Provider operation did not complete. Review its uncertain charge status before retrying.'
+            if settlement_failed:
+                message += ' The local reservation could not be settled; review the ledger before retrying.'
+            raise ProviderError(message) from None
         finally:
             headers.clear()
             secret = None

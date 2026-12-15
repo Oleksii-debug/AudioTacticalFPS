@@ -1,0 +1,195 @@
+name: RES-11 actual Zotero bibliography roundtrip
+
+on:
+  push:
+    branches: ['resonance/plan6-zotero-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-plan6-zotero-native.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-zotero-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  actual-zotero:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: python {0}
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: |
+          import subprocess
+          subprocess.check_call(['git', 'config', '--global', 'core.autocrlf', 'false'])
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare exact third party runtime and source dependencies
+        timeout-minutes: 10
+        run: |
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+          import tarfile
+          import tomllib
+          from urllib.request import urlopen
+          import zipfile
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['GITHUB_SHA']
+          results = Path('res11-zotero-results')
+          results.mkdir()
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], 'pytest==9.0.2', 'cryptography==50.0.2'])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'check'])
+          assert not list(metadata.distributions(name=project['name'])), 'Application must remain uninstalled.'
+          package, expected = (
+              ('Zotero-10.0.10_win-x64.zip', '4775531feab0c6fdff944d4c17d60f5f7a965142d6845c1133d0c8a6d95dfd8e')
+              if os.name == 'nt' else
+              ('Zotero-10.0.10_linux-x86_64.tar.xz', '2b2fbf300b3264e62a8acb5d944696001c3ff6631934620ce5f0b9621e85354d'))
+          temporary = Path(os.environ['RUNNER_TEMP']) / ('res11-zotero-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          temporary.mkdir()
+          archive = temporary / package
+          url = 'https://download.zotero.org/client/release/10.0.10/' + package
+          with urlopen(url, timeout=90) as source, archive.open('wb') as target:
+              shutil.copyfileobj(source, target, 1024 * 1024)
+          with archive.open('rb') as downloaded:
+              actual = hashlib.file_digest(downloaded, 'sha256').hexdigest()
+          assert actual == expected, 'Official Zotero package identity changed.'
+          extracted = temporary / 'runtime'
+          extracted.mkdir()
+          if os.name == 'nt':
+              with zipfile.ZipFile(archive) as source:
+                  for entry in source.infolist():
+                      destination = (extracted / entry.filename).resolve()
+                      assert destination.is_relative_to(extracted.resolve())
+                      assert (entry.external_attr >> 16) & 0o170000 != 0o120000
+                  source.extractall(extracted)
+              executables = list(extracted.rglob('zotero.exe'))
+          else:
+              with tarfile.open(archive, 'r:xz') as source:
+                  source.extractall(extracted, filter='data')
+              executables = list(extracted.rglob('zotero'))
+          assert len(executables) == 1, executables
+          executable = executables[0].resolve()
+          record = dict(package=package, url=url, sha256=actual, version='10.0.10',
+              control_sha=os.environ['GITHUB_SHA'], executable=str(executable),
+              runtime_tree=subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),
+              application_build='NOT_RUN', application_installed=False)
+          (results / 'runtime.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              env.write('RES11_ZOTERO_EXECUTABLE=' + str(executable) + '\n')
+              env.write('RES11_ZOTERO_TEMP=' + str(temporary) + '\n')
+          print(json.dumps(record, indent=2))
+      - name: Require actual bibliography import and citation regeneration regressions
+        timeout-minutes: 10
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from xml.etree import ElementTree
+          root = Path.cwd().resolve()
+          env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / 'src'), str(root))))
+          target = root / 'res11-zotero-results/source-junit.xml'
+          subprocess.check_call([sys.executable, '-B', '-m', 'pytest', '-q',
+              '-o', 'xfail_strict=true', '--junitxml=' + str(target),
+              'tests/research/test_res11_zotero_date_interchange.py',
+              'tests/research/test_res11_csl_metadata_roundtrip.py',
+              'tests/research/test_academic_library.py',
+              'tests/citations/test_regeneration.py'], env=env)
+          cases = ElementTree.parse(target).findall('.//testcase')
+          assert len(cases) == 266, len(cases)
+          assert not any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped'))
+      - name: Ordinary product exports then actual Zotero import restart and export
+        timeout-minutes: 12
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          root = Path.cwd().resolve()
+          results = root / 'res11-zotero-results'
+          runroot = results / 'roundtrip'
+          temporary = Path(os.environ['RES11_ZOTERO_TEMP'])
+          env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root / 'src'), str(root))))
+          def run(*args):
+              subprocess.check_call([sys.executable, '-B', *map(str, args)], env=env)
+          product = root / 'scripts/qualification/res11/zotero_product_roundtrip.py'
+          helper = root / 'scripts/qualification/res11/zotero_native_bridge.py'
+          run(product, 'prepare', '--root', runroot)
+          for name, input_name in (('references', 'references.ris'), ('sources', 'source-locators.ris')):
+              run(helper, '--executable', os.environ['RES11_ZOTERO_EXECUTABLE'],
+                  '--profile-root', temporary / ('profile-' + name),
+                  '--input-ris', runroot / 'exports' / input_name,
+                  '--output-dir', results / ('zotero-' + name))
+          run(product, 'verify', '--root', runroot,
+              '--zotero-output', results / 'zotero-references',
+              '--source-zotero-output', results / 'zotero-sources')
+          run(product, 'reexchange', '--root', runroot,
+              '--zotero-executable', os.environ['RES11_ZOTERO_EXECUTABLE'],
+              '--profile-root', temporary / 'after-restore')
+      - name: Require strict actual result and unchanged source
+        run: |
+          import json
+          from pathlib import Path
+          import subprocess
+          import os
+          receipt = json.loads(Path('res11-zotero-results/roundtrip/acceptance.json').read_text(encoding='utf-8'))
+          assert receipt['status'] == 'PASS'
+          for key in ('private_notes_excluded', 'citation_insert_edit_regenerate',
+                      'source_snapshot_preserved', 'real_delete_restore_reopen',
+                      'original_assets_equal', 'backup_unchanged',
+                      'actual_zotero_after_restore', 'citation_regenerated_after_restore'):
+              assert receipt[key] is True, key
+          assert receipt['distinct_editions'] == receipt['exact_source_quotations'] == 2
+          assert len(receipt['roundtrips']) == 3
+          assert len(receipt['post_restore_roundtrips']) == 3
+          assert receipt['identity']['commit'] == os.environ['GITHUB_SHA']
+          assert receipt['current_identity'] == receipt['identity']
+          assert receipt['post_restore_identity'] == receipt['identity']
+          assert receipt['identity']['working_diff'] == ''
+          subprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'bootstrap', 'tests', 'pyproject.toml', 'scripts/qualification/res11'])
+          print(json.dumps({'status': 'PASS', 'actual_external_application': 'Zotero 10.0.10',
+              'roundtrips': 6, 'source_editions': 2, 'real_restart': True, 'real_restore': True,
+              'actual_zotero_after_restore': True}))
+      - name: Preserve evidence and exact failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-zotero-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res11-zotero-results/runtime.json
+            carr-library/res11-zotero-results/source-junit.xml
+            carr-library/res11-zotero-results/zotero-*/
+            carr-library/res11-zotero-results/roundtrip/prepared.json
+            carr-library/res11-zotero-results/roundtrip/acceptance.json
+            carr-library/res11-zotero-results/roundtrip/exports/
+            carr-library/res11-zotero-results/roundtrip/zotero-restored-*/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,12 +1,12 @@
 """Native task metadata and cooperative allowances on the existing executor."""
-from dataclasses import asdict
-import json
 from pathlib import Path
 import threading
 
 from ..operations import OperationFacade, ResourceBroker, ResourceLimits
 from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
-from .operations_labels import task_text, task_accessible_name, operation_row
+from ..operations.thermal import ThermalPolicy
+from .operations_labels import (task_text, task_accessible_name, operation_row,
+                                operation_details, resource_details)
 
 MIB = 1024**2
 GIB = 1024**3
@@ -22,11 +22,15 @@ def policy_fields(policy):
         'gpu': '\n'.join(f'{name}={(capacity + MIB - 1) // MIB}'
                         for name, capacity in policy.gpu_devices),
         'max_leases': policy.max_leases,
+        'production_seconds': policy.production_seconds,
+        'thermal_uuid': policy.thermal.gpu_uuid if policy.thermal else '',
+        'thermal_celsius': policy.thermal.maximum_celsius if policy.thermal else 0,
     }
 
 
 def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
-                       previous=None):
+                       previous=None, thermal_uuid=None, thermal_celsius=None,
+                       production_seconds=None):
     """Validate explicit allowances; unchanged fields preserve exact bytes."""
     values = dict(cpu=cpu, memory_mib=memory_mib, disk_gib=disk_gib,
                   free_mib=free_mib, gpu=gpu, max_leases=max_leases)
@@ -57,7 +61,16 @@ def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
             ('max_leases', 'max_leases', 1)):
         capacities[name] = (getattr(previous, name) if previous is not None
             and values[field] == displayed[field] else values[field] * factor)
-    return ResourceLimits(**capacities, gpu_devices=tuple(devices))
+    if thermal_uuid is None and thermal_celsius is None:
+        thermal = previous.thermal if previous is not None else None
+    elif thermal_uuid == '' and type(thermal_celsius) is int and thermal_celsius == 0:
+        thermal = None
+    else:
+        thermal = ThermalPolicy(thermal_uuid, thermal_celsius)
+    if production_seconds is None:
+        production_seconds = previous.production_seconds if previous is not None else 0
+    return ResourceLimits(**capacities, gpu_devices=tuple(devices), thermal=thermal,
+                          production_seconds=production_seconds)
 
 
 def _services(library, cancelled):
@@ -111,10 +124,21 @@ class OperationsController:
         return (self._stop.is_set() or not self.current()
                 or self.frame.cancel_event.is_set())
 
-    def report(self, message, *, focus=False):
-        if not self.closed:
-            self.status = str(message)
+    def _notify(self, focus=False):
+        # Presentation is not the owner of the saved operation or its receipt.
+        if self.closed:
+            return False
+        try:
             self.changed(focus)
+        except Exception:
+            return False
+        return True
+
+    def report(self, message, *, focus=False):
+        if self.closed:
+            return False
+        self.status = str(message)
+        return self._notify(focus)
 
     def _pair(self):
         self.guard()
@@ -142,11 +166,14 @@ class OperationsController:
             return
         self.operation_finished = True
         if self.close_pending or not self.current():
+            self._token = None
             self.busy = False
             self.close_pending = True
-            self.changed(False)
+            self._notify(False)
 
     def _job(self, title, operation, done):
+        if self.close_pending:
+            return False
         if not self.current():
             self.close_pending = True
             self.report('The selected data folder changed. Reopen Tasks and resources.', focus=True)
@@ -158,15 +185,35 @@ class OperationsController:
         self.busy, self.operation_finished = True, False
         self._stop.clear()
         token = self._token = object()
-        self.report(title + '…')
+        presented = self.report(title + '…')
+        # Rendering may fail or synchronously close/switch the task view.
+        # No worker has been admitted yet: release its token without running it.
+        if (presented is False or self.close_pending or not self.current()
+                or self._token is not token):
+            if self._token is token or (self.closed and self._token is None):
+                self._token = None
+                self.busy, self.operation_finished = False, True
+                self._stop.set()
+                if not self.current():
+                    self.close_pending = True
+                self.status = 'The task-view request did not start.'
+                if presented:
+                    self._notify(False)
+            return False
+
+        terminal_error = False
 
         def arrived(result=None, error=None):
+            nonlocal terminal_error
             if self.closed or self._token is not token:
                 return
+            # Consume terminal delivery before rendering or calling the result handler.
+            self._token = None
+            terminal_error = error is not None
             self.busy, self.operation_finished = False, True
             if self.close_pending or not self.current():
                 self.close_pending = True
-                self.changed(False)
+                self._notify(False)
                 return
             if error is not None:
                 self.report(_error_text(error), focus=True)
@@ -176,12 +223,12 @@ class OperationsController:
             except Exception:
                 self.report('The request returned; refresh the task view to review its saved state.', focus=True)
             else:
-                self.changed(False)
+                self._notify(False)
 
         def work():
             try:
                 self.guard()
-                if self.cancelled():
+                if self._token is not token or self.cancelled():
                     raise InterruptedError('The task-view request was cancelled.')
                 return operation()
             except (InterruptedError, ResourceCancelled) as exc:
@@ -207,11 +254,13 @@ class OperationsController:
             return False
         if started is False or (self.busy and not getattr(self.frame, 'working', False)
                                 and not self.operation_finished):
-            self.busy = False
-            self._stop.set()
-            self.report('The task-view request did not start.', focus=True)
+            if self._token is token:
+                self._token = None
+                self.busy = False
+                self._stop.set()
+                self.report('The task-view request did not start.', focus=True)
             return False
-        return True
+        return not terminal_error
 
     def refresh(self):
         return self._job('Loading tasks and allowances', self._load, self._display)
@@ -328,6 +377,19 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 style=wx.TE_MULTILINE, size=(-1, 95))
             self.maximum = field(policy_page, policy_layout, 'Maximum live reservations', wx.SpinCtrl,
                                  min=1, max=4096, initial=64)
+            self.production_seconds = field(policy_page, policy_layout,
+                'Whole audio production time limit in seconds (0 disables)', wx.SpinCtrl,
+                min=0, max=86400, initial=0)
+            self.thermal_uuid = field(policy_page, policy_layout,
+                'Thermal sensor NVIDIA GPU UUID (nvidia-smi -L); blank with 0 disables')
+            self.thermal_uuid.SetMaxLength(40)
+            self.thermal_celsius = field(policy_page, policy_layout,
+                'Selected GPU thermal limit in Celsius (0 disables with blank UUID)', wx.SpinCtrl,
+                min=0, max=120, initial=0)
+            thermal_notice = wx.StaticText(policy_page, label=text(
+                'Optional NVIDIA GPU telemetry stops cooperating work at the selected limit or when telemetry is missing. This is not a CPU temperature or hardware safety control.'))
+            thermal_notice.Wrap(780)
+            policy_layout.Add(thermal_notice, 0, wx.ALL | wx.EXPAND, 4)
             self.reservations = field(policy_page, policy_layout, 'Current resource reservations',
                 style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 95))
             self.gpu.SetMaxLength(16384)
@@ -371,12 +433,15 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def selected(self, event=None):
             current = self.selection()
-            self.detail.ChangeValue(json.dumps(asdict(current), ensure_ascii=False, indent=2) if current else '')
+            detail = operation_details(self._language, current)
+            if self.detail.GetValue() != detail:
+                self.detail.ChangeValue(detail)
             self.render_controls()
 
         def render_controls(self):
             ready = self.controller.policy is not None and not self.controller.busy
-            for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum):
+            for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum,
+                            self.production_seconds, self.thermal_uuid, self.thermal_celsius):
                 control.Enable(ready)
             self.buttons['refresh'].Enable(not self.controller.busy)
             self.buttons['save'].Enable(ready)
@@ -390,10 +455,16 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             current = self.selection()
             selected = current.key if current else None
             rows = tuple(self.controller.jobs)
-            self.listing.Set([operation_row(self._language, row) for row in rows])
-            self._displayed_jobs = rows
-            # A vanished selection does not grant control of its former neighbor.
-            self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+            labels = [operation_row(self._language, row) for row in rows]
+            before = [(row.key, operation_row(self._language, row)) for row in self._displayed_jobs]
+            if before != [(row.key, label) for row, label in zip(rows, labels)]:
+                self.listing.Set(labels)
+                self._displayed_jobs = rows
+                # A vanished selection does not grant control of its former neighbor.
+                self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+            else:
+                # Refresh metadata without resetting native selection or focus.
+                self._displayed_jobs = rows
             policy = self.controller.policy
             if policy is not None and policy.to_dict() != self._shown_policy:
                 self._shown_policy = policy.to_dict()
@@ -404,9 +475,15 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.free.SetValue(values['free_mib'])
                 self.gpu.ChangeValue(values['gpu'])
                 self.maximum.SetValue(values['max_leases'])
-            self.reservations.ChangeValue(json.dumps(self.controller.snapshot, ensure_ascii=False, indent=2)
-                                          if self.controller.snapshot is not None else '')
-            self.status.ChangeValue(task_text(self._language, self.controller.status))
+                self.production_seconds.SetValue(values['production_seconds'])
+                self.thermal_uuid.ChangeValue(values['thermal_uuid'])
+                self.thermal_celsius.SetValue(values['thermal_celsius'])
+            reservations = resource_details(self._language, self.controller.snapshot)
+            if self.reservations.GetValue() != reservations:
+                self.reservations.ChangeValue(reservations)
+            status = task_text(self._language, self.controller.status)
+            if self.status.GetValue() != status:
+                self.status.ChangeValue(status)
             self.selected()
             if focus:
                 self.status.SetFocus()
@@ -425,7 +502,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             try:
                 value = policy_from_fields(cpu=self.cpu.GetValue(), memory_mib=self.memory.GetValue(),
                     disk_gib=self.disk.GetValue(), free_mib=self.free.GetValue(),
-                    gpu=self.gpu.GetValue(), max_leases=self.maximum.GetValue(), previous=policy)
+                    gpu=self.gpu.GetValue(), max_leases=self.maximum.GetValue(), previous=policy,
+                    thermal_uuid=self.thermal_uuid.GetValue().strip(), thermal_celsius=self.thermal_celsius.GetValue(),
+                    production_seconds=self.production_seconds.GetValue())
                 self.controller.save(value)
             except (ValueError, TypeError) as exc:
                 self.controller.report(exc, focus=True)
@@ -455,18 +534,61 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
 
 
+def _settle_operations_dialog(frame, dialog):
+    """Keep the initiating cleanup failure and retain an unacknowledged peer."""
+    failure = None
+    try:
+        dialog.controller.dispose()
+    except BaseException as error:
+        failure = error
+    pending = False
+    try:
+        if dialog and dialog.Destroy() is False and dialog:
+            raise RuntimeError(task_text(getattr(frame, 'ui_language', 'en'),
+                'The task view could not close. Retry to close the same window.'))
+    except BaseException as error:
+        if failure is None:
+            failure = error
+        pending = bool(dialog)
+    return failure, pending
+
+
 def show_operations(frame, *, on_ready=None):
     import wx
-    dialog = create_operations_dialog(frame)
+    if getattr(frame, '_operations_show_busy', False):
+        return None
+    frame._operations_show_busy = True
     try:
-        dialog.CentreOnParent()
-        wx.CallAfter(dialog.controller.refresh)
-        if on_ready is not None:
-            wx.CallAfter(on_ready, dialog)
-        return dialog.ShowModal()
+        retained = getattr(frame, '_operations_cleanup_pending', None)
+        if retained is not None:
+            failure, pending = _settle_operations_dialog(frame, retained)
+            if not pending:
+                frame._operations_cleanup_pending = None
+            if failure is not None:
+                raise failure
+            return None
+        dialog = create_operations_dialog(frame)
+        primary = None
+        try:
+            dialog.CentreOnParent()
+            wx.CallAfter(dialog.controller.refresh)
+            if on_ready is not None:
+                wx.CallAfter(on_ready, dialog)
+            return dialog.ShowModal()
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            failure, pending = _settle_operations_dialog(frame, dialog)
+            if pending:
+                frame._operations_cleanup_pending = dialog
+            if failure is not None:
+                if primary is None:
+                    raise failure
+                primary.add_note(task_text(getattr(frame, 'ui_language', 'en'),
+                    'Task-view cleanup also failed.'))
     finally:
-        dialog.controller.dispose()
-        dialog.Destroy()
+        frame._operations_show_busy = False
 
 
 class OperationsActions:

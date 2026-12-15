@@ -1,6 +1,6 @@
 """Page-preserving adapter over pypdf, PDFium and Tesseract; trusted inputs only."""
 from dataclasses import asdict, dataclass
-from contextlib import closing
+from contextlib import ExitStack, closing
 from hashlib import sha256
 from io import BytesIO, StringIO
 from pathlib import Path
@@ -13,7 +13,8 @@ import tempfile
 import time
 
 from .pinned_tessdata import MODELS, POLICY, stage_pinned_models
-from .ocr_runtime import OcrRuntimeError, bind_model_pack, discover_ocr_runtime
+from .ocr_runtime import (OcrRuntimeError, bind_model_pack, discover_ocr_runtime,
+                          parse_engine_version)
 from .ocr_languages import model_ids, split_languages
 from .ocr_process import run_ocr
 
@@ -167,13 +168,13 @@ def _manual_ocr_raster(image, clockwise, remaining):
             rows = max(1, pixels // width)
             for top in range(0, height, rows):
                 remaining()
-                with raster.crop((0, top, width, min(height, top + rows))) as part:
+                with closing(raster.crop((0, top, width, min(height, top + rows)))) as part:
                     digest.update(part.tobytes())
         else:
             for top in range(height):
                 for left in range(0, width, pixels):
                     remaining()
-                    with raster.crop((left, top, min(width, left + pixels), top + 1)) as part:
+                    with closing(raster.crop((left, top, min(width, left + pixels), top + 1))) as part:
                         digest.update(part.tobytes())
         remaining()
         return digest.hexdigest()
@@ -263,8 +264,11 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
             result['status'] = 'review_required'
             result['warnings'].append('render_limit')
             return result
-        with closing(page.render(scale=scale)) as bitmap:
-            image = bitmap.to_pil().convert('RGB')
+        with (closing(page.render(scale=scale)) as bitmap,
+              ExitStack() as original_scope, ExitStack() as rotated_scope):
+            # Close the owned PIL copy even when an exception traceback retains it.
+            with closing(bitmap.to_pil()) as view:
+                image = original_scope.enter_context(closing(view.convert('RGB')))
             provenance['render_size'] = image.size
             # Near-white marks can still contain source text. Only an
             # entirely white raster is eligible for automatic blank status.
@@ -280,9 +284,11 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                     return seconds
 
                 if config.rotation_clockwise:
-                    original_image = image
                     image, rotation = _manual_ocr_raster(image, config.rotation_clockwise, remaining)
-                    original_image.close()
+                    rotated_scope.enter_context(closing(image))
+                    # Release the original before recognition, without losing
+                    # ownership of the rotated image if later work fails.
+                    original_scope.close()
                     provenance['manual_rotation'] = rotation
                     provenance['render_size'] = image.size
 
@@ -336,7 +342,8 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                         budget()
                         return values
 
-                    provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]
+                    provenance['ocr_engine'] = parse_engine_version(
+                        run([exe, '--version']).stdout.decode('utf-8'))
                     raw, tsv = recognize(image, 'baseline')
                     coordinate_frame = ('manual_rotation_pixels_top_left'
                         if config.rotation_clockwise else 'source_render_pixels_top_left')
@@ -444,8 +451,9 @@ def _native_visibility_warning(page, pdfium, max_pixels):
         # Bound aggregate raster work, not just the size of an individual render.
         if math.ceil(width) * math.ceil(height) * (1 + len(objects)) > 64_000_000:
             return 'native_visibility_work_limit'
-        with closing(page.render(scale=1)) as bitmap:
-            image = bitmap.to_pil().convert('RGB')
+        with (closing(page.render(scale=1)) as bitmap,
+              closing(bitmap.to_pil()) as view,
+              closing(view.convert('RGB')) as image):
             if all(lo == 255 for lo, hi in image.getextrema()):
                 return 'native_text_on_blank_render'
             baseline = sha256(image.tobytes()).digest()
@@ -456,8 +464,10 @@ def _native_visibility_warning(page, pdfium, max_pixels):
             if not raw.FPDFPageObj_SetIsActive(obj.raw, False):
                 return 'native_visibility_check_failed'
             try:
-                with closing(page.render(scale=1)) as bitmap:
-                    without = sha256(bitmap.to_pil().convert('RGB').tobytes()).digest()
+                with (closing(page.render(scale=1)) as bitmap,
+                      closing(bitmap.to_pil()) as view,
+                      closing(view.convert('RGB')) as image):
+                    without = sha256(image.tobytes()).digest()
             finally:
                 if not raw.FPDFPageObj_SetIsActive(obj.raw, True):
                     raise RuntimeError('PDFium object restoration failed')

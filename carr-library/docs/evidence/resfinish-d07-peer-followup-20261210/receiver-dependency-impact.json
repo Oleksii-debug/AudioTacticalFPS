@@ -1,0 +1,46 @@
+{
+  "base": "c21f5a144cf78ee9db4777fb8c4243b98d89a775",
+  "receiver": "734820ef55aee820f7241b06816c811c61c9c426",
+  "unchanged_named_path_count": 27,
+  "unchanged_named_path_blobs": {
+    "carr-library/src/carr_library/transcription_service.py": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+    "carr-library/src/carr_library/transcription_exports.py": "ac1f647c63799e8be2e735345fd58c84974d6d50",
+    "carr-library/src/carr_library/transcription_subtitles.py": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11",
+    "carr-library/src/carr_library/transcription_state.py": "f9a4946c505a85df395f1d74459ab501305068a7",
+    "carr-library/src/carr_library/transcription_backup.py": "b22dcccd3b4d53f6f4a1abe391c582b1197509dd",
+    "carr-library/src/carr_library/transcription_receipt.py": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "9e83c9161d802129448ffc5e85ba59cf4d7d7a27",
+    "carr-library/src/carr_library/ui/transcription_labels.py": "711a12de235fdd83466ddb8780b99318b024737c",
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+    "carr-library/src/carr_library/ui/research_actions.py": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+    "carr-library/src/carr_library/reader/narration.py": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+    "carr-library/src/carr_library/audio/model_manifest.py": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+    "carr-library/src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+    "carr-library/src/carr_library/operations/broker.py": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d",
+    "carr-library/src/carr_library/native_file_metadata.py": "9fd5fa4519c85595672588deab59225f607615d8",
+    "carr-library/src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+    "carr-library/tests/ui/test_transcription_dialog.py": "2c48bda5147549286da3f731f8195b6dc6370a75",
+    "carr-library/tests/ui/test_transcription_dialog_language.py": "dc90a6ceb39d5916af6f65d955d8881fe8a9a2ea",
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": "7222a20f225dd8ae951d8d33ed2014f741604022",
+    "carr-library/tests/test_transcription_exports.py": "cd5fff3b64ac5dc4065b025f7f0051c56a05eb25",
+    "carr-library/tests/test_transcription_service.py": "722844c56a196d1bf88260085b91748a6c3fe857",
+    "carr-library/tests/test_transcription_subtitles.py": "773c7c1c7efdbfb61deac4713800507599fb2233",
+    "carr-library/tests/test_res07_reading_copy_cancel.py": "52bdf416d6e3655fd207255eec8a33c03ab1d482",
+    "carr-library/tests/conftest.py": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "carr-library/packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "carr-library/packaging/windows-sync-test-cp311.lock": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a"
+  },
+  "changed_material_dependencies": {
+    "carr-library/scripts/ci_check.py": "Only added tests/packaging/test_local_research_model_setup.py to unrelated loopback allowlist. All six D07 modules remain offline; execution and strict verdict unchanged.",
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "receiver_blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "accepted_source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+      "pr": 3880,
+      "run": 48502749249,
+      "independent_scope": "12 full modules and356 distinct source cases per OS; Windows actual8.3 alias original mutable2FAIL+immutable2PASS to corrected4PASS.",
+      "relevance": "Service prepares and writes execution/config/archive JSON, exporter writes staged receipt. Canonical checked directory spelling now used for same leaf. Normal reviewed roots and temporary stages derive from canonical parents. Reading-only fixture project_lock unchanged."
+    }
+  },
+  "limits": "Bounded D07 dependency compare, not whole merged-tree or model/native acceptance."
+}

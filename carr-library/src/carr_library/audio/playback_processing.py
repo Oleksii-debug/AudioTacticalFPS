@@ -106,6 +106,8 @@ class PreparedPlayback:
             raise InterruptedError('Playback preparation cancelled.')
         if self._reader is not None:
             self.ready()
+            if cancelled():
+                raise InterruptedError('Playback preparation cancelled.')
             return self
         owner = verified_reader(self.audio, expected_identity=self.audio_identity)
         stream = owner.__enter__()
@@ -116,20 +118,34 @@ class PreparedPlayback:
                 if cancelled():
                     raise InterruptedError('Playback preparation cancelled.')
                 block = stream.read(min(1024**2, remaining))
+                if cancelled():
+                    raise InterruptedError('Playback preparation cancelled.')
                 if not block:
                     raise ValueError('Prepared playback PCM was truncated.')
                 hashed.update(block)
                 remaining -= len(block)
-            if stream.read(1) or hashed.hexdigest() != self.audio_sha256:
-                raise ValueError('Prepared playback PCM changed; prepare it again.')
             if cancelled():
                 raise InterruptedError('Playback preparation cancelled.')
+            tail = stream.read(1)
+            if cancelled():
+                raise InterruptedError('Playback preparation cancelled.')
+            if tail or hashed.hexdigest() != self.audio_sha256:
+                raise ValueError('Prepared playback PCM changed; prepare it again.')
             if (stream_change_time(stream) != native
                     or file_identity(os.fstat(stream.fileno())) != self.audio_identity
                     or file_identity(regular_file(self.audio)) != self.audio_identity):
                 raise ValueError('Prepared playback PCM changed; prepare it again.')
-        except BaseException:
-            owner.__exit__(None, None, None)
+            if cancelled():
+                raise InterruptedError('Playback preparation cancelled.')
+        except BaseException as error:
+            # Settle the verified reader as a failed operation, not a
+            # successful read requiring another final identity observation.
+            try:
+                owner.__exit__(type(error), error, error.__traceback__)
+            except BaseException as cleanup:
+                if cleanup is error:
+                    raise
+                raise error from cleanup
             raise
         self._reader, self._stream, self._native_change = owner, stream, native
         return self
@@ -239,8 +255,6 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
     if temporary_parent is not None:
         temporary_parent = checked_directory(temporary_parent)
     temporary = TemporaryDirectory(prefix='.carr-playback-', dir=temporary_parent)
-    stage = Path(temporary.name)
-    output = stage / 'playback.wav'
     leases = []
     result = None
 
@@ -278,6 +292,10 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
         check()
 
     try:
+        # Windows TEMP may use an 8.3 alias. Admit the owned directory before
+        # deriving the same canonical PCM path used by the current WavePlayer.
+        stage = checked_directory(temporary.name)
+        output = stage / 'playback.wav'
         check()
         request = ResourceRequest(cpu_slots=budget.threads,
             memory_bytes=coordinator.limits.memory_bytes, disk_bytes=required, disk_path=stage)
@@ -325,6 +343,7 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
                 leases.clear()
         check()
         result.ready()
+        check()
         return result
     except BaseException:
         if result is not None:

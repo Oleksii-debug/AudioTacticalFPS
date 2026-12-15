@@ -255,3 +255,75 @@ def test_retained_private_companions_are_preserved(tmp_path, checkpoint_ffmpeg):
     for p, (raw, info) in zip(companions, before):
         assert p.read_bytes() == raw
         assert os.path.samestat(info, p.stat())
+
+
+@pytest.mark.parametrize('pure_stop', [False, True])
+def test_checkpoint_postflush_content_fence(tmp_path, checkpoint_ffmpeg, monkeypatch, pure_stop):
+    """Actual FFmpeg PCM: no legacy observer after the final checkpoint digest."""
+    from pathlib import Path
+    from threading import Event
+    from carr_library.audio import jobs
+
+    target = tmp_path / 'score.wav'
+    work = tmp_path / 'score.music-work'
+    partial = work / 'part-00000000.partial.wav'
+    checkpoint = work / 'part-00000000.wav'
+    stop = Event()
+    original_publish = music._publish
+    original_fsync = jobs.os.fsync
+    original_hash = jobs.sha256_file
+    publishing = False
+    flushed = False
+    reviewed = False
+    mutated = False
+
+    def publish(source, destination, **kwargs):
+        nonlocal publishing
+        if Path(source) == partial:
+            publishing = True
+        try:
+            return original_publish(source, destination, **kwargs)
+        finally:
+            publishing = False
+
+    def fsync(fd):
+        nonlocal flushed
+        result = original_fsync(fd)
+        if publishing and partial.exists() and os.path.samestat(os.fstat(fd), partial.stat()):
+            flushed = True
+        return result
+
+    def digest(path, **kwargs):
+        nonlocal reviewed
+        if publishing and flushed and Path(path) == partial and pure_stop:
+            stop.set()
+        result = original_hash(path, **kwargs)
+        if publishing and flushed and Path(path) == partial:
+            reviewed = True
+        return result
+
+    def observer():
+        nonlocal mutated
+        if publishing and reviewed and partial.exists():
+            mutated = True
+            raw = partial.read_bytes()
+            partial.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        return False
+
+    monkeypatch.setattr(music, '_publish', publish)
+    monkeypatch.setattr(jobs.os, 'fsync', fsync)
+    monkeypatch.setattr(jobs, 'sha256_file', digest)
+    options = dict(duration=.2, sample_rate=8000, tempo=120, seed=19,
+                   ffmpeg=checkpoint_ffmpeg, cancelled=observer,
+                   content_cancelled=stop.is_set)
+    if pure_stop:
+        with pytest.raises(InterruptedError):
+            music.render_music(target, **options)
+        assert flushed and stop.is_set() and not checkpoint.exists()
+        assert not partial.exists() and not target.exists()
+        assert json.loads((work / 'state.json').read_text(encoding='utf-8'))['chunks'] == {}
+    else:
+        music.render_music(target, **options)
+        assert flushed and reviewed and not mutated and target.is_file()
+        state = json.loads((work / 'state.json').read_text(encoding='utf-8'))
+        assert state['chunks']['0']['sha256'] == original_hash(checkpoint)

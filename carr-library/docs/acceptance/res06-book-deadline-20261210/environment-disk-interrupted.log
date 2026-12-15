@@ -1,0 +1,85 @@
+RUN: required suite: tests/audio/test_res06_book_deadline.py
+RUN: required suite: tests/audio/test_res03_book_dispatch_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-lif3a_ha/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 17 items
+
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-stop] PASSED [  5%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-close] PASSED [ 11%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[retained-progress-export-stop] PASSED [ 17%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[retained-progress-export-close] PASSED [ 23%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[unlock-ffmpeg-stop] PASSED [ 29%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[unlock-ffmpeg-close] PASSED [ 35%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-project-stop] PASSED [ 41%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-project-close] PASSED [ 47%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-missing-project-stop] PASSED [ 52%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[ffmpeg-missing-project-close] PASSED [ 58%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[project-engine-stop] PASSED [ 64%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[project-engine-close] PASSED [ 70%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[engine-render-stop] PASSED [ 76%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[engine-render-close] PASSED [ 82%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[render-export-stop] PASSED [ 88%]
+tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[render-export-close] PASSED [ 94%]
+tests/audio/test_res03_book_dispatch_stop.py::test_without_stop_dispatches_all_parts PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-lif3a_ha/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-stop]
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[unlock-ffmpeg-stop]
+0.00s teardown tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[progress-lock-stop]
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[render-export-stop]
+0.00s setup    tests/audio/test_res03_book_dispatch_stop.py::test_late_stop_does_not_dispatch_next_stage[unlock-ffmpeg-close]
+============================== 17 passed in 0.72s ==============================
+PASS: tests/audio/test_res03_book_dispatch_stop.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.31
+RUN: required suite: tests/audio/test_res03_resource_cancel.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-aah22_vu/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 12 items
+
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-1] PASSED [  8%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-2] PASSED [ 16%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-3] PASSED [ 25%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-1] PASSED [ 33%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-2] PASSED [ 41%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-3] PASSED [ 50%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-1] PASSED [ 58%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-2] PASSED [ 66%]
+tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-3] PASSED [ 75%]
+tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[reserve/cache] PASSED [ 83%]
+tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[render] PASSED [ 91%]
+tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[export] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-aah22_vu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[reserve/cache-1]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-3]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[export-2]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_resource_cancel_retains_completed_parts[render-2]
+0.00s setup    tests/audio/test_res03_resource_cancel.py::test_unrelated_resource_cancel_remains_an_error[export]
+============================== 12 passed in 0.45s ==============================
+PASS: tests/audio/test_res03_resource_cancel.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+RUN: required suite: tests/audio/test_res03_batch_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-_1nbvyfe/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 35 items
+
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[33] PASSED [  2%]
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[34] PASSED [  5%]
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[128] PASSED [  8%]
+tests/audio/test_res03_batch_stop.py::test_oversized_iterator_stops_at_first_excess_item[10000] PASSED [ 11%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[None] PASSED [ 14%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[42] PASSED [ 17%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[False] PASSED [ 20%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[2.5] PASSED [ 22%]
+tests/audio/test_res03_batch_stop.py::test_noniterable_selection_is_controlled[value4] PASSED [ 25%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[value0] PASSED [ 28%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[value1] PASSED [ 31%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[value2] PASSED [ 34%]
+tests/audio/test_res03_batch_stop.py::test_empty_or_untyped_selection_is_rejected[not a plan] PASSED [ 37%]
+tests/audio/test_res03_batch_stop.py::test_cancelled_part_preserves_prior_acknowledgements[source-1] PASSED

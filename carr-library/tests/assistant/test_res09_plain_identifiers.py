@@ -111,3 +111,266 @@ def test_plain_scan_is_cancellable(monkeypatch):
     monkeypatch.setattr(literals, '_expand_whitespace', signal)
     with pytest.raises(InterruptedError):
         capture_text('Read QX-17 now.', cancelled=lambda: stopped)
+
+
+# Regression from real Hy-MT3 run 47994888479; no model required.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09', 'DOC-42'])
+@pytest.mark.parametrize('space', [' ', '\t', '\r\n', '\u00a0'])
+@pytest.mark.parametrize('before,after', [
+    ('The envelope was marked ', 'The engineer recorded it.'),
+    ('Конверт мав позначку ', 'Інженер записав її.'),
+])
+def test_literal_period_survives_provider_leading_punctuation_loss(markdown, identifier, space, before, after):
+    source = before + identifier + '.' + space + after
+    parts = literals.inline_parts(source, markdown=markdown)
+    assert ''.join(part for _, part in parts) == source
+    assert (True, ' ' + identifier + '.' + space) in parts
+    # The observed model omits leading period/whitespace; do not repair receipts.
+    result = ''.join(part if literal else part.lstrip('. \t\r\n') for literal, part in parts)
+    assert identifier + '.' + space + after in result
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', ['.txt', './/path', '.\\file', '.@user', '..suffix', '.\u0301'])
+def test_compound_token_not_promoted(markdown, suffix):
+    source = 'Read QX-17' + suffix + ' now.'
+    assert literals.inline_parts(source, markdown=markdown) == ((False, source),)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+def test_non_sentence_identifier_preserves_existing_segmentation(markdown):
+    assert literals.inline_parts('Read QX-17 now.', markdown=markdown) == (
+        (False, 'Read'), (True, ' QX-17 '), (False, 'now.'))
+
+
+@pytest.mark.parametrize('legacy', [False, True])
+@pytest.mark.parametrize('with_origin', [False, True])
+@pytest.mark.parametrize('value,old,new', [
+    ('Read QX-17.',
+     [('paragraph', 'Read'), ('literal', ' QX-17'), ('literal', '.')],
+     [('paragraph', 'Read'), ('literal', ' QX-17.')]),
+    ('QX-17. Перевірте запис.',
+     [('literal', 'QX-17'), ('paragraph', '. Перевірте запис.')],
+     [('literal', 'QX-17. '), ('paragraph', 'Перевірте запис.')]),
+    ('QX-17.\nCheck the record.',
+     [('literal', 'QX-17'), ('paragraph', '.\nCheck the record.')],
+     [('literal', 'QX-17.\n'), ('paragraph', 'Check the record.')]),
+])
+def test_html_replays_saved_period_capture_without_rewriting_receipts(
+        legacy, with_origin, value, old, new):
+    # A multiline paragraph needs the full source-bound replay, not the
+    # conservative physical-line fallback used by pre-origin rows.
+    expected_combined = with_origin or '\n' not in value
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _html_sections
+
+    rows = [dict(kind=kind, level=0, text=text,
+                 translated=text if kind == 'literal' else 'Derivative: ' + text)
+            for kind, text in (old if legacy else new)]
+    if with_origin:
+        for row in rows:
+            row['origin'] = None
+    original = deepcopy(rows)
+    rendered = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert ''.join(row['text'] for row in rendered) == value
+    assert ''.join(row['translated'] for row in rendered) == ''.join(
+        row['translated'] for row in original)
+    if expected_combined:
+        assert len(rendered) == 1
+        assert rendered[0]['kind'] == 'paragraph'
+    else:
+        assert rendered == original
+
+
+# Synthetic extension of the observed period seam failure; not inference.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09', 'DOC-42'])
+@pytest.mark.parametrize('mark', ['!', '?', '?!', '!!', '!?'])
+@pytest.mark.parametrize('space', [' ', '\t', '\r\n', '\u00a0'])
+@pytest.mark.parametrize('before,after', [
+    ('Check ', 'Next record.'),
+    ('Перевірте ', 'Наступний запис.'),
+])
+def test_terminal_marks_survive_leading_punctuation_loss(markdown, identifier, mark, space, before, after):
+    source = before + identifier + mark + space + after
+    doc = capture_text(source, markdown=markdown)
+    parts, mask = parts_and_mask(source, doc)
+    assert source_text(doc) == ''.join(parts) == source
+    assert (False, ' ' + identifier + mark + space) in tuple(zip(mask, parts))
+    output = ''.join(part.lstrip('!? \t\r\n\u00a0') if remote else part
+                     for part, remote in zip(parts, mask))
+    assert output == source
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', ['?query', '!important', '?!suffix', '?=1', '!!/path'])
+def test_nonterminal_mark_suffix_does_not_extend_identifier(markdown, suffix):
+    source = 'Read QX-17' + suffix + ' now.'
+    assert literals.inline_parts(source, markdown=markdown) == (
+        (False, 'Read'), (True, ' QX-17'), (False, suffix + ' now.'))
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('period,marks', [(False, False), (True, False), (True, True)])
+@pytest.mark.parametrize('separator', [' ', '\r\n'])
+def test_html_replays_three_identifier_policies(markdown, period, marks, separator):
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    source = 'Read QX-17.' + separator + 'Check A_B-09?!' + separator + 'Next record.'
+    rows, _ = _blocks(source, markdown=markdown, identifier_sentence_period=period,
+                      identifier_sentence_marks=marks)
+    for row in rows:
+        row['translated'] = row['text'] if row['kind'] == 'literal' else 'Derivative: ' + row['text']
+    original = deepcopy(rows)
+    literal = [row['text'] for row in rows if row['kind'] == 'literal']
+    assert (' QX-17.' + separator in literal) == period
+    assert (' A_B-09?!' + separator in literal) == marks
+    result = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert len(result) == 1 and result[0]['kind'] == 'paragraph'
+    assert result[0]['text'] == source
+    assert result[0]['translated'] == ''.join(row['translated'] for row in rows)
+
+
+def test_terminal_mark_scan_is_cooperatively_cancellable():
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 4
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('Read QX-17' + '!' * 5000 + ' Next.', markdown=False,
+                              cancelled=stop)
+
+
+# Synthetic regression: balanced wrappers and internal terminal punctuation
+# must not be sent as leading/trailing punctuation on separate prose requests.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('left,right', [('"','"'), ("'","'"), ('«','»'),
+    ('“','”'), ('‘','’'), ('(',')'), ('[',']'), ('{','}')])
+@pytest.mark.parametrize('mark', ['.', '!', '?', '?!', '!!', '!?'])
+@pytest.mark.parametrize('before,identifier,after', [
+    ('Read', 'QX-17', 'Next record.'),
+    ('Прочитайте', 'A_B-09', 'Наступний запис.'),
+])
+def test_wrapped_terminal_marks_are_exact_literals(markdown, left, right, mark,
+                                                  before, identifier, after):
+    core = left + identifier + mark + right
+    source = before + ' ' + core + ' ' + after
+    doc = capture_text(source, markdown=markdown)
+    parts, mask = parts_and_mask(source, doc)
+    assert source_text(doc) == ''.join(parts) == source
+    assert (False, ' ' + core + ' ') in tuple(zip(mask, parts))
+    # Emulate model trimming at both seams, without altering saved receipts.
+    output = ''.join(part.strip(' .!?\"\'«»“”‘’()[]{}') + ('.' if part == after else '')
+                     if remote else part for part, remote in zip(parts, mask))
+    assert output == source
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('separator', [' ', '\t', '\r\n', '\u00a0'])
+@pytest.mark.parametrize('period,marks,wrapped', [
+    (True, True, True), (True, True, False),
+    (True, False, False), (False, False, False),
+])
+def test_html_replays_all_wrapped_and_historical_policies(markdown, separator,
+                                                          period, marks, wrapped):
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    source = 'Read «QX-17?!»' + separator + 'Next record.'
+    rows, _ = _blocks(source, markdown=markdown, identifier_sentence_period=period,
+                      identifier_sentence_marks=marks, identifier_wrapped_marks=wrapped)
+    for row in rows:
+        row['translated'] = row['text'] if row['kind'] == 'literal' else 'Derivative: ' + row['text']
+    original = deepcopy(rows)
+    assert any('«QX-17?!»' in row['text'] and row['kind'] == 'literal' for row in rows) == wrapped
+    result = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert len(result) == 1 and result[0]['kind'] == 'paragraph'
+    assert result[0]['text'] == source
+    assert result[0]['translated'] == ''.join(row['translated'] for row in original)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('source', [
+    'Read QX-17?query now.', 'Read "QX-17?"suffix now.',
+    'Read «QX-17?" next.', 'Read [QX-17?](path) next.',
+    "Read foo'QX-17?' next.", 'Read "QX-17" next.',
+    'Read "QX-17.." next.', 'Read QX-17.txt now.',
+    r'Read \"QX-17?\" next.',
+])
+def test_wrapped_policy_does_not_expand_nonmatching_delimiters(markdown, source):
+    assert literals.inline_parts(source, markdown=markdown) == literals.inline_parts(
+        source, markdown=markdown, identifier_wrapped_marks=False)
+
+
+def test_wrapped_terminal_scan_is_cooperatively_cancellable():
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 4
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('Read «QX-17' + '!' * 5000 + '» Next.', markdown=False,
+                              cancelled=stop)
+
+
+# Outer punctuation after a balanced identifier with an inner terminal mark.
+# This is a synthetic punctuation-loss probe, not model inference.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('left,right', [('"','"'), ("'","'"), ('«','»'),
+    ('“','”'), ('‘','’'), ('(',')'), ('[',']'), ('{','}')])
+@pytest.mark.parametrize('outer', [',', ';', ':', '.', '!', '?'])
+@pytest.mark.parametrize('before,identifier,after', [
+    ('Read', 'QX-17', 'Next record.'), ('Прочитайте', 'A_B-09', 'Наступний запис.')])
+def test_wrapped_outer_punctuation_is_literal(markdown, left, right, outer,
+                                              before, identifier, after):
+    core = left + identifier + '?!' + right + outer
+    source = before + ' ' + core + ' ' + after
+    doc = capture_text(source, markdown=markdown)
+    parts, mask = parts_and_mask(source, doc)
+    assert source_text(doc) == ''.join(parts) == source
+    assert (False, ' ' + core + ' ') in tuple(zip(mask, parts))
+    assert tuple(part for part, remote in zip(parts, mask) if remote) == (before, after)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', ['.txt', ',suffix', ';x', ':80', '?query',
+                                    '!important', '..', '?!', '/path', '(target)'])
+def test_wrapped_outer_punctuation_does_not_extend_compounds(markdown, suffix):
+    source = 'Read «QX-17?!»' + suffix + ' now.'
+    assert literals.inline_parts(source, markdown=markdown) == literals.inline_parts(
+        source, markdown=markdown, identifier_wrapped_suffix=False)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', [False, True])
+@pytest.mark.parametrize('with_origin', [False, True])
+def test_html_replays_outer_punctuation_policy(markdown, suffix, with_origin):
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    # Starts with an inline literal so the pre-origin physical-line replay
+    # also has an unambiguous edge.
+    source = '«QX-17?!», Next record.'
+    rows, _ = _blocks(source, markdown=markdown, identifier_wrapped_suffix=suffix)
+    for row in rows:
+        row['translated'] = row['text'] if row['kind'] == 'literal' else 'Derivative: ' + row['text']
+        if not with_origin:
+            row.pop('origin', None)
+    original = deepcopy(rows)
+    assert any(row['kind'] == 'literal' and '«QX-17?!», ' in row['text']
+               for row in rows) == suffix
+    result = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert ''.join(row['text'] for row in result) == source
+    assert ''.join(row['translated'] for row in result) == ''.join(row['translated'] for row in rows)
+    # The complete historical layout is reconstructed for source-bound rows.
+    # Older pre-origin layouts may use the conservative fallback.
+    if with_origin:
+        assert len(result) == 1 and result[0]['kind'] == 'paragraph'

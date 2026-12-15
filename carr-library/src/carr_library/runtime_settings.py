@@ -219,8 +219,7 @@ class EngineProfileStore:
             raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
         if not manifest.trusted_weights:
             raise ModelManifestError('Review the runtime and model before setting trusted_weights in its local manifest.')
-        # OmniVoice manifests inventory only private reference bytes, never the
-        # runtime weights. Preserve the enrollment boundary on every reopen.
+        # OmniVoice manifests inventory only private reference bytes, never runtime weights.
         if manifest.engine == 'kx47-omnivoice':
             from .audio.kx47_omnivoice import _REF_BYTES
             report = manifest.verify(require_complete=True, require_unlinked=True,
@@ -365,13 +364,20 @@ class _ProfileSpeechEngine:
     def __init__(self, store, profile):
         self.store, self.profile_id, self.engine = store, profile.id, profile.engine
         self.id = 'local-' + profile.id
+        # A portable profile ID can survive relocation. An existing adapter
+        # cannot: it resolves assets relative to its original manifest path.
+        self._manifest_path = profile.manifest_path
         self._adapter = None
 
     def _admit(self, cancelled):
         if self.engine == 'piper' and self._adapter is not None:
             # Piper's operation validates this registration and its assets once.
+            self._current_registration(self._adapter.manifest.manifest_sha256, cancelled,
+                                       initial=True)
             return self._adapter
         reviewed = self.store.admit(self.profile_id, engine=self.engine, cancelled=cancelled)
+        if str(reviewed.manifest.path) != self._manifest_path:
+            raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         if self._adapter is None:
             from .audio.engines import DordiaiVoicesEngine, PiperEngine
             manifest = reviewed.manifest
@@ -382,13 +388,16 @@ class _ProfileSpeechEngine:
                 self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path,
                                             verify_assets=self._verify_registered_piper)
                                  if self.engine == 'piper' else DordiaiVoicesEngine(manifest.path))
-        if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
+        if (self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256
+                or str(self._adapter.manifest.path) != self._manifest_path):
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         return self._adapter
 
     def _verify_registered_piper(self, *, cancelled):
         reviewed = self.store.admit(self.profile_id, engine='piper', cancelled=cancelled)
-        if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
+        if (self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256
+                or str(reviewed.manifest.path) != self._manifest_path
+                or str(self._adapter.manifest.path) != self._manifest_path):
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
 
     def _original_voice(self, voice):
@@ -400,30 +409,132 @@ class _ProfileSpeechEngine:
         return replace(voice, id=self.id + ':' + voice.id.split(':', 1)[1], engine=self.id,
                        name=profile.name + ' — ' + voice.name)
 
+    def _current_registration(self, manifest_sha256, cancelled, *, initial=False):
+        # The underlying operation may take time (including model hashing).
+        # Recheck the small registration after it returns, without hashing
+        # the same assets again. In particular these voices can be carriers
+        # for a named OpenVoice profile.
+        _cancel(cancelled)
+        try:
+            profile = self.store.snapshot().profile(self.profile_id)
+        except ValueError as exc:
+            if initial:
+                raise  # Keep the original missing-registration admission diagnostic.
+            raise ModelManifestError('The local speech profile changed during its voice review.') from exc
+        if not profile.enabled:
+            raise ModelManifestError('The local speech profile changed during its voice review: disabled.')
+        if (profile.engine != self.engine
+                or profile.manifest_sha256 != manifest_sha256
+                or profile.manifest_path != self._manifest_path):
+            raise ModelManifestError('The local speech profile changed during its voice review.')
+        return profile
+
+    def _final_voice_review(self, manifest_sha256, cancelled):
+        # A registered adapter can return its reviewed identity before the
+        # last external Stop observer runs. A matching registration digest
+        # alone does not establish that its actual model bytes still match.
+        self._current_registration(manifest_sha256, cancelled)
+        from .progress import without_progress_observers
+        from .audio.media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+        with without_progress_observers():
+            reviewed = self.store.admit(self.profile_id, engine=self.engine,
+                                        cancelled=content_cancelled)
+            if (reviewed.manifest.manifest_sha256 != manifest_sha256
+                    or str(reviewed.manifest.path) != self._manifest_path):
+                raise ModelManifestError('The local speech profile changed during its voice review.')
+            return self._current_registration(manifest_sha256, content_cancelled)
+
     def voices(self, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
-        profile = self.store.snapshot().profile(self.profile_id)
-        return tuple(self._describe(row, profile) for row in adapter.voices(cancelled=cancelled))
+        manifest_sha256 = adapter.manifest.manifest_sha256
+        rows = adapter.voices(cancelled=cancelled)
+        profile = self._final_voice_review(manifest_sha256, cancelled)
+        return tuple(self._describe(row, profile) for row in rows)
 
     def review_voice(self, voice, *, cancelled=lambda: False):
         if self.engine != 'piper':
             return None
         adapter = self._admit(cancelled)
+        manifest_sha256 = adapter.manifest.manifest_sha256
         reviewed, identity = adapter.review_voice(self._original_voice(voice), cancelled=cancelled)
-        profile = self.store.snapshot().profile(self.profile_id)
-        if not profile.enabled or profile.manifest_sha256 != identity['manifest_sha256']:
+        if identity['manifest_sha256'] != manifest_sha256:
             raise ModelManifestError('The local speech profile changed during its voice review.')
+        profile = self._final_voice_review(manifest_sha256, cancelled)
         return self._describe(reviewed, profile), {**identity, 'local_profile_id': self.profile_id}
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
-        return {**adapter.cache_identity(self._original_voice(voice), cancelled=cancelled),
-                'local_profile_id': self.profile_id}
+        manifest_sha256 = adapter.manifest.manifest_sha256
+        identity = adapter.cache_identity(self._original_voice(voice), cancelled=cancelled)
+        self._final_voice_review(manifest_sha256, cancelled)
+        return {**identity, 'local_profile_id': self.profile_id}
 
     def synthesize(self, text, output, *, voice, cancelled=lambda: False, **settings):
+        from tempfile import TemporaryDirectory
+        from .audio.cleanup import AudioCleanupPending
+        from .audio.engines import _output, _wave_info
+        from .audio.jobs import _replacement_identity, publish_noreplace, sha256_file
+        from .audio.media_conversion import _cancellation_queries
+        from .native_file_metadata import stream_change_time
+
+        _, content_cancelled = _cancellation_queries(cancelled, None)
+
         adapter = self._admit(cancelled)
-        return adapter.synthesize(text, output, voice=self._original_voice(voice),
-                                  cancelled=cancelled, **settings)
+        original = self._original_voice(voice)
+        manifest_sha256 = adapter.manifest.manifest_sha256
+        self._current_registration(manifest_sha256, cancelled)
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        stage = TemporaryDirectory(prefix='.registered-speech-', dir=output.parent)
+        retained = False
+        try:
+            ready = Path(stage.name) / 'speech.wav'
+            adapter.synthesize(text, ready, voice=original, cancelled=cancelled, **settings)
+            info = regular_file(ready)
+            with verified_reader(ready, expected_identity=file_identity(info)) as stream:
+                change_time = stream_change_time(stream)
+                _wave_info(ready, cancelled=cancelled)
+                identity = _replacement_identity(info)
+                output_digest = sha256_file(ready, cancelled=cancelled, expected_identity=identity[:5])
+
+            def publication_cancelled():
+                # Stop callbacks may revoke a registered carrier even after
+                # inference or while the shared publisher flushes the take.
+                self._current_registration(manifest_sha256, cancelled)
+                # The adapter's own publication is only into our private stage.
+                # Stop can replace a reviewed model/config/executable afterwards
+                # without changing the registered manifest digest. Re-admit the
+                # complete installation after each outer publication callback;
+                # no external progress observer may run between that admission
+                # and the final PCM authority check.
+                from .progress import without_progress_observers
+                with without_progress_observers():
+                    reviewed = self.store.admit(self.profile_id, engine=self.engine,
+                                                cancelled=content_cancelled)
+                    if (reviewed.manifest.manifest_sha256 != manifest_sha256
+                            or str(reviewed.manifest.path) != self._manifest_path):
+                        raise ModelManifestError('The local speech profile changed during publication.')
+                    self._current_registration(manifest_sha256, content_cancelled)
+                    with verified_reader(ready, expected_identity=identity[:5]) as stream:
+                        if (stream_change_time(stream) != change_time
+                                or sha256_file(ready, expected_identity=identity[:5],
+                                               cancelled=content_cancelled) != output_digest):
+                            raise ValueError('Registered voice output changed after validation.')
+                    _cancel(content_cancelled)
+                return False
+
+            publish_noreplace(ready, output, cancelled=publication_cancelled,
+                              expected_stage_identity=identity,
+                              expected_parent_identity=(parent.st_dev, parent.st_ino))
+            return output
+        except AudioCleanupPending as exc:
+            retained = True
+            exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+            raise
+        finally:
+            if not retained:
+                stage.cleanup()
 
 
 def configured_voice_registry(library_root, *, ffmpeg=None):

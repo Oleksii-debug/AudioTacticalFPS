@@ -1,0 +1,563 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pr": 3787,
+  "initial_commit": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+  "status": "FAIL_PRESERVED",
+  "records": [
+    {
+      "kind": "source-linux",
+      "artifact_id": 16345035811,
+      "run_id": 48426061004,
+      "job_id": 148739889807,
+      "tested_commit": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+      "original_zip_bytes": 12316,
+      "original_zip_sha256": "b75cc3373b5d69b6d960d089e8f2059434ed57c6684d3eb499b6032ba1a20b31",
+      "status": "FAIL",
+      "strict_module_receipts": [
+        "PASS: tests/ui/test_res05_favorite_picker.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50",
+        "PASS: tests/ui/test_res13_marker_publication.py: junit_passed=151, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58",
+        "PASS: tests/audio/test_res03_clip_scope.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62",
+        "PASS: tests/ui/test_res13_studio_action_locale.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45",
+        "PASS: tests/audio/test_res05_asset_favorites.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.11",
+        "PASS: tests/ui/test_audio_clips.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.26",
+        "PASS: tests/audio/test_managed_projects.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79",
+        "FAIL: tests/audio/test_clips.py: junit_passed=120, failed=42, skipped=0, pytest_exit=1, elapsed_seconds=3.05",
+        "PASS: tests/ui/test_audio_studio.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.15",
+        "FAIL: tests/audio/test_input_asset_backup.py: junit_passed=15, failed=0, skipped=2, pytest_exit=1, elapsed_seconds=1.80",
+        "Required suites complete: 10; passed=8; failed=2"
+      ],
+      "distinct_cases": 501,
+      "passed": 457,
+      "failed": 42,
+      "skipped": 2,
+      "complete_modules": 10,
+      "passing_modules": 8,
+      "failed_modules": 2,
+      "cause": "Workflow did not provision actual FFmpeg/FFprobe required by existing PCM preview and backup tests."
+    },
+    {
+      "kind": "source-windows",
+      "artifact_id": 16343958773,
+      "run_id": 48426061004,
+      "job_id": 148739890568,
+      "tested_commit": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+      "original_zip_bytes": 12604,
+      "original_zip_sha256": "5d6ee8e83b2ddc2180f67db343028245114323077062bc0f6d9705a5897e2127",
+      "status": "FAIL",
+      "strict_module_receipts": [
+        "PASS: tests/ui/test_res05_favorite_picker.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67",
+        "PASS: tests/ui/test_res13_marker_publication.py: junit_passed=151, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.30",
+        "PASS: tests/audio/test_res03_clip_scope.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.14",
+        "PASS: tests/ui/test_res13_studio_action_locale.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09",
+        "PASS: tests/audio/test_res05_asset_favorites.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.76",
+        "PASS: tests/ui/test_audio_clips.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.38",
+        "PASS: tests/audio/test_managed_projects.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.88",
+        "FAIL: tests/audio/test_clips.py: junit_passed=120, failed=42, skipped=0, pytest_exit=1, elapsed_seconds=14.92",
+        "PASS: tests/ui/test_audio_studio.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.84",
+        "FAIL: tests/audio/test_input_asset_backup.py: junit_passed=15, failed=0, skipped=2, pytest_exit=1, elapsed_seconds=5.36",
+        "Required suites complete: 10; passed=8; failed=2"
+      ],
+      "distinct_cases": 501,
+      "passed": 457,
+      "failed": 42,
+      "skipped": 2,
+      "complete_modules": 10,
+      "passing_modules": 8,
+      "failed_modules": 2,
+      "cause": "Workflow did not provision actual FFmpeg/FFprobe required by existing PCM preview and backup tests."
+    },
+    {
+      "kind": "native-uk",
+      "artifact_id": 16344988086,
+      "run_id": 48426060922,
+      "job_id": 148739890540,
+      "tested_commit": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+      "original_zip_bytes": 7086478,
+      "original_zip_sha256": "3ababde5bef0df3e90e765f35e63d0e3e1534eefc9279f3df34d8fdb1c2c7f86",
+      "status": "FAIL",
+      "actual_checks": 475,
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1784, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: favorite explicit use\n",
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1878, in main\n    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report[\"nvda_shutdown\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 734, in shutdown_owned_nvda\n    process.wait(timeout=15)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res06-director-nvda-48426060922-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-uk\\\\profile', '--log-file=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-uk\\\\nvda.log', '--log-level=12']' timed out after 15 seconds\n"
+      ],
+      "transcript_sha256": "28af912913c863b623aa2b3f1144d8e2499a11f0f2a6d2d67f69cba65045de7f",
+      "transcript_records": 1087,
+      "explicit_use_observation": {
+        "caption": "Використати це збережене аудіо",
+        "generated_speech_sequences": [
+          1060,
+          1067,
+          1069
+        ],
+        "actual_synth_speech_sequences": [],
+        "verdict": "FAIL; speech intent is not actual synthesis"
+      }
+    },
+    {
+      "kind": "native-en",
+      "artifact_id": 16344179002,
+      "run_id": 48426060922,
+      "job_id": 148739891366,
+      "tested_commit": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+      "original_zip_bytes": 7127623,
+      "original_zip_sha256": "489cc7a59a91af6e4245102aedff73ae40826a9ebf5344633f41d5d5f075ebf2",
+      "status": "FAIL",
+      "actual_checks": 475,
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1784, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: favorite explicit use\n",
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1878, in main\n    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report[\"nvda_shutdown\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 734, in shutdown_owned_nvda\n    process.wait(timeout=15)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\windows_job.py\", line 276, in wait\n    raise subprocess.TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\res06-director-nvda-48426060922-1\\\\portable\\\\nvda.exe', '--minimal', '--ease-of-access', '--no-sr-flag', '--config-path=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-en\\\\profile', '--log-file=D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\nvda-source-results\\\\director-en\\\\nvda.log', '--log-level=12']' timed out after 15 seconds\n"
+      ],
+      "transcript_sha256": "178244c8172450ffe57f82f94553b602af659ee05a8546d49f44fa72dc423411",
+      "transcript_records": 1091,
+      "explicit_use_observation": {
+        "caption": "Use this saved audio",
+        "generated_speech_sequences": [
+          1064,
+          1071,
+          1073
+        ],
+        "actual_synth_speech_sequences": [],
+        "verdict": "FAIL; speech intent is not actual synthesis"
+      }
+    }
+  ],
+  "text_bundle": {
+    "path": "initial-failures-text.zip",
+    "bytes": 2807987,
+    "sha256": "f5c4f78e1546b491ccbe1e248ff61c15ec49c2ef57f91a94ef17c75664e65686",
+    "entries": [
+      {
+        "path": "source-linux/dependencies.json",
+        "bytes": 946,
+        "sha256": "a117fa05b1539be8b1ff7e54b8ab1207f9cbe922a9a26c20fc2ec32199aeffd6"
+      },
+      {
+        "path": "source-linux/runtime.json",
+        "bytes": 270,
+        "sha256": "374b1ab25ccc0174eb8b00d6179038ce5579158c9ca415a0cc37ba6d677ef9f0"
+      },
+      {
+        "path": "source-linux/source-tests.txt",
+        "bytes": 130681,
+        "sha256": "acdfd2c8c9183f2cd74e09a85260cc0bebf84ea3d27675e5d8a132837c5fe96a"
+      },
+      {
+        "path": "source-linux/source-tree.txt",
+        "bytes": 41,
+        "sha256": "8dee17e88278b283417449cc2e4c95da8f127834723855513b5df1476cc82ff2"
+      },
+      {
+        "path": "source-linux/test-tree.txt",
+        "bytes": 41,
+        "sha256": "5b3ca87a1a27c2ff1d87b9c55bd9f9352c6d5ab749c5645cb9dccb25bf72e660"
+      },
+      {
+        "path": "source-linux/tested-commit.txt",
+        "bytes": 41,
+        "sha256": "c92446b938315fb6060c48c7d9a2f5cd9548c72fc71417c80d3aaa22b7239342"
+      },
+      {
+        "path": "source-windows/dependencies.json",
+        "bytes": 1152,
+        "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b"
+      },
+      {
+        "path": "source-windows/runtime.json",
+        "bytes": 289,
+        "sha256": "563063bc36f67fdae2de0a020257af4ad05012cec44d4586e915b55098960c73"
+      },
+      {
+        "path": "source-windows/source-tests.txt",
+        "bytes": 134052,
+        "sha256": "404a771b8e920f69c8aa92bff2789a126335c51b7392a9b0b484b984eb6c0568"
+      },
+      {
+        "path": "source-windows/source-tree.txt",
+        "bytes": 41,
+        "sha256": "8dee17e88278b283417449cc2e4c95da8f127834723855513b5df1476cc82ff2"
+      },
+      {
+        "path": "source-windows/test-tree.txt",
+        "bytes": 41,
+        "sha256": "5b3ca87a1a27c2ff1d87b9c55bd9f9352c6d5ab749c5645cb9dccb25bf72e660"
+      },
+      {
+        "path": "source-windows/tested-commit.txt",
+        "bytes": 41,
+        "sha256": "c92446b938315fb6060c48c7d9a2f5cd9548c72fc71417c80d3aaa22b7239342"
+      },
+      {
+        "path": "native-uk/audio-install.log",
+        "bytes": 229,
+        "sha256": "3b0359e9975ac645814a380c1d0ed64f4707b87837aca341700d0ee33d7aa653"
+      },
+      {
+        "path": "native-uk/audio-install.log.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-uk/audio-remove.log",
+        "bytes": 100,
+        "sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109"
+      },
+      {
+        "path": "native-uk/audio-remove.log.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-uk/cleanup.txt",
+        "bytes": 100,
+        "sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109"
+      },
+      {
+        "path": "native-uk/dependencies.json",
+        "bytes": 1247,
+        "sha256": "9e1114306ed254330ef7eed3343eca484c721e93b4ed02daf4477067d0406906"
+      },
+      {
+        "path": "native-uk/devcon-contract.json",
+        "bytes": 3741,
+        "sha256": "78a2899e821f310e7f23c0ceb2076e1471d52e7180d8d5fc6d8fb68084d68fe6"
+      },
+      {
+        "path": "native-uk/devcon-contracts.txt",
+        "bytes": 93,
+        "sha256": "0587b9f5d9772dfdcc6518c067f9103a430f5627482586ce0d96e75223b5aaa6"
+      },
+      {
+        "path": "native-uk/director-outcomes.json",
+        "bytes": 124,
+        "sha256": "5304d33e5ea65cf2d0abb01a70b29b4177688fcd404bb56933897df0bce7916a"
+      },
+      {
+        "path": "native-uk/director-uk/audio-session-samples.json",
+        "bytes": 116453,
+        "sha256": "6f776684e56db8408586a62c24beae0c3818d6bc9e2c685d54cd32a9809153a2"
+      },
+      {
+        "path": "native-uk/director-uk/director-discarded-project.json",
+        "bytes": 854,
+        "sha256": "9264c6c6a2c19bc6cd18799aa17a582a9d709d1474a7e8289385f67bde720dde"
+      },
+      {
+        "path": "native-uk/director-uk/director-saved-project.json",
+        "bytes": 1037,
+        "sha256": "503d16fb1f3a44241d23401e410194d601398f0a89b1f7edb60120800a338292"
+      },
+      {
+        "path": "native-uk/director-uk/favorite-baseline.json",
+        "bytes": 1217,
+        "sha256": "4e4d5046875a13305090443d520e8105384ec3559ebe360ecb7b356ef61a540b"
+      },
+      {
+        "path": "native-uk/director-uk/favorite-saved.json",
+        "bytes": 2297,
+        "sha256": "f6a06ab29553e3c673c1bbfdd4154f89128458301ef8d4b80c8c10d1b3b20a27"
+      },
+      {
+        "path": "native-uk/director-uk/nvda.log",
+        "bytes": 146135,
+        "sha256": "7bc23c428d3bc03d8e0b32325ee8bea2165be4918386f3600fc0c663879aa36e"
+      },
+      {
+        "path": "native-uk/director-uk/profile/addonStore/_cachedCompatibleAddons.json",
+        "bytes": 9399063,
+        "sha256": "763f34436e989967cb8ce599a16cd24a90df78b3f6e32e57a7f7d409409dee87"
+      },
+      {
+        "path": "native-uk/director-uk/profile/resonance-speech.jsonl",
+        "bytes": 492720,
+        "sha256": "28af912913c863b623aa2b3f1144d8e2499a11f0f2a6d2d67f69cba65045de7f"
+      },
+      {
+        "path": "native-uk/director-uk/result.json",
+        "bytes": 2670843,
+        "sha256": "e745b95932fa7a059353368d40332dc238f87c525ab72e4f47132e99989d55e8"
+      },
+      {
+        "path": "native-uk/director-uk-console.txt",
+        "bytes": 41348,
+        "sha256": "083470895b666e99633c3a98ae31f80c686468f11bf960a3c4124a70de81d870"
+      },
+      {
+        "path": "native-uk/nvda-audio.json",
+        "bytes": 39236,
+        "sha256": "39333f2e5bf7a27d71656d3563e334ad54816c6f7db9dbbcf7003ae00e95803b"
+      },
+      {
+        "path": "native-uk/nvda-portable-setup.log",
+        "bytes": 253938,
+        "sha256": "29e029aac6cedd8e575f7b758ad37e28d81a9a872bfaf18f56c3a05dad7996c4"
+      },
+      {
+        "path": "native-uk/nvda-render-endpoints.json",
+        "bytes": 1761,
+        "sha256": "be496af38665f6147fae36c845082193029e84ae048e4600f5253b55b6f9658c"
+      },
+      {
+        "path": "native-uk/nvda-runtime.json",
+        "bytes": 42620,
+        "sha256": "ad823710afc3f608e54a89b47d28ebf06ee89b0058282ae2cce11a7f6ea2d69a"
+      },
+      {
+        "path": "native-uk/outcomes.json",
+        "bytes": 725,
+        "sha256": "e0e75bedc4b1041b4ff1a4fa07735071809c3f0684127d5743bcf8229ffdbbf2"
+      },
+      {
+        "path": "native-uk/pip-check.txt",
+        "bytes": 31,
+        "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+      },
+      {
+        "path": "native-uk/preparation.txt",
+        "bytes": 65617,
+        "sha256": "0c7469ac7a00347306168f5587ad8f3ba05cf89b396d08140921e1a9310c3889"
+      },
+      {
+        "path": "native-uk/source-contracts.json",
+        "bytes": 1635,
+        "sha256": "c3d7f13aadd313b78d0780b57d720b1edbe3cc003b91287530470ab2699552be"
+      },
+      {
+        "path": "native-uk/source-contracts.txt",
+        "bytes": 95046,
+        "sha256": "7143aa7eec8caef6a7e098e8551b4cea9fde842cc9bff007db533b5bd4ecd334"
+      },
+      {
+        "path": "native-uk/source-runtime.json",
+        "bytes": 340,
+        "sha256": "8a3025f9c32c1639269567ba6e0834fc300400a884b17bf6ff49a86a75595148"
+      },
+      {
+        "path": "native-uk/source-tree.txt",
+        "bytes": 42,
+        "sha256": "97e7ebfd35ac964537a88ae0c5968cccb2dd6db362f7ac71f235743fb12faa42"
+      },
+      {
+        "path": "native-uk/tested-commit.txt",
+        "bytes": 42,
+        "sha256": "5f2921a0a38edd0afe2fd365365e9d6c83fa5cee2d900cc03fcf51e417a7175b"
+      },
+      {
+        "path": "native-uk/vb-cable-signatures/signtool-help.stderr.txt",
+        "bytes": 4883,
+        "sha256": "fbbb8162cae44491274c28a4d2d68c2b719b21fa46943e506284d7a3360ad845"
+      },
+      {
+        "path": "native-uk/vb-cable-signatures/signtool-help.stdout.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-uk/vb-cable-signatures/vbMmeCable64_win10.inf-kernel.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-uk/vb-cable-signatures/vbMmeCable64_win10.inf-kernel.stdout.txt",
+        "bytes": 2739,
+        "sha256": "390adb45b56986750ac246bf434ff250d86c4bd5963d8872310d5b8c1c5e61a3"
+      },
+      {
+        "path": "native-uk/vb-cable-signatures/vbaudio_cable64_win10.sys-kernel.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-uk/vb-cable-signatures/vbaudio_cable64_win10.sys-kernel.stdout.txt",
+        "bytes": 2745,
+        "sha256": "9855ce5596480d0ec13357b8be3bef23daa3baa57f106881785715fd4bf70d68"
+      },
+      {
+        "path": "native-en/audio-install.log",
+        "bytes": 229,
+        "sha256": "3b0359e9975ac645814a380c1d0ed64f4707b87837aca341700d0ee33d7aa653"
+      },
+      {
+        "path": "native-en/audio-install.log.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-en/audio-remove.log",
+        "bytes": 100,
+        "sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109"
+      },
+      {
+        "path": "native-en/audio-remove.log.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-en/cleanup.txt",
+        "bytes": 100,
+        "sha256": "d18403d2c452ca1b517ea36ccb0b019b2416a6f14f713440cfc4fe3a6d01a109"
+      },
+      {
+        "path": "native-en/dependencies.json",
+        "bytes": 1247,
+        "sha256": "9e1114306ed254330ef7eed3343eca484c721e93b4ed02daf4477067d0406906"
+      },
+      {
+        "path": "native-en/devcon-contract.json",
+        "bytes": 3741,
+        "sha256": "c6f63874af4880b5ec26052be5b64a2963efe2b9e8efbf6fdbaf0d66203062cc"
+      },
+      {
+        "path": "native-en/devcon-contracts.txt",
+        "bytes": 93,
+        "sha256": "0587b9f5d9772dfdcc6518c067f9103a430f5627482586ce0d96e75223b5aaa6"
+      },
+      {
+        "path": "native-en/director-en/audio-session-samples.json",
+        "bytes": 116479,
+        "sha256": "321cf5bca629dfce45400938bb8be493b1bbe600df38a340a15f0aea4e24e08f"
+      },
+      {
+        "path": "native-en/director-en/director-discarded-project.json",
+        "bytes": 854,
+        "sha256": "8900b3843f7d06ec7d3260462bcb76172963ae2fb429054fa4c4bfb17a789447"
+      },
+      {
+        "path": "native-en/director-en/director-saved-project.json",
+        "bytes": 1037,
+        "sha256": "5c2af85c36d49f65ad457b197f96cf6888373fac457907f8a1a3f42ae9b906b3"
+      },
+      {
+        "path": "native-en/director-en/favorite-baseline.json",
+        "bytes": 1217,
+        "sha256": "44bc6f82b26d7a8d6408ee905fa30538a742f399ae731d60fef9a25a55e539e5"
+      },
+      {
+        "path": "native-en/director-en/favorite-saved.json",
+        "bytes": 2297,
+        "sha256": "2f01d05c648b0b2a03469c12419834599cf59520d51e9d8ff60f6c4f693e6b3f"
+      },
+      {
+        "path": "native-en/director-en/nvda.log",
+        "bytes": 136093,
+        "sha256": "fc569cb37df0484b1369329a49050c5974422ee45172cd69af10bd62f757b526"
+      },
+      {
+        "path": "native-en/director-en/profile/addonStore/_cachedCompatibleAddons.json",
+        "bytes": 9399063,
+        "sha256": "763f34436e989967cb8ce599a16cd24a90df78b3f6e32e57a7f7d409409dee87"
+      },
+      {
+        "path": "native-en/director-en/profile/resonance-speech.jsonl",
+        "bytes": 441228,
+        "sha256": "178244c8172450ffe57f82f94553b602af659ee05a8546d49f44fa72dc423411"
+      },
+      {
+        "path": "native-en/director-en/result.json",
+        "bytes": 2542274,
+        "sha256": "7acb7cfb32a4a64de52b121fa9ffa6cc1ba2ed6900f2f59095b1871026b14b13"
+      },
+      {
+        "path": "native-en/director-en-console.txt",
+        "bytes": 40953,
+        "sha256": "53bf8adb782b140118a27c6eac41b179afd9d4df3ed717cc2cecf618e7b2b77c"
+      },
+      {
+        "path": "native-en/director-outcomes.json",
+        "bytes": 124,
+        "sha256": "e524fe2856946b10b65ff155ced19db5abddee4c9892233f0de41d16e4063938"
+      },
+      {
+        "path": "native-en/nvda-audio.json",
+        "bytes": 39236,
+        "sha256": "39333f2e5bf7a27d71656d3563e334ad54816c6f7db9dbbcf7003ae00e95803b"
+      },
+      {
+        "path": "native-en/nvda-portable-setup.log",
+        "bytes": 253938,
+        "sha256": "29e029aac6cedd8e575f7b758ad37e28d81a9a872bfaf18f56c3a05dad7996c4"
+      },
+      {
+        "path": "native-en/nvda-render-endpoints.json",
+        "bytes": 1761,
+        "sha256": "099bf9e7a7e5595a261476657bf2d4b890e8083abbe446b7daed8fea31976046"
+      },
+      {
+        "path": "native-en/nvda-runtime.json",
+        "bytes": 42620,
+        "sha256": "66360e2046f07096f20826d59aa0d6eda278e8a86969969fd936251a5661ebff"
+      },
+      {
+        "path": "native-en/outcomes.json",
+        "bytes": 725,
+        "sha256": "39940ae2f0a87f73441ab18a53f0ef1cb18036c7c14e77ed39446adca2f8fcbb"
+      },
+      {
+        "path": "native-en/pip-check.txt",
+        "bytes": 31,
+        "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+      },
+      {
+        "path": "native-en/preparation.txt",
+        "bytes": 65617,
+        "sha256": "5bee58a6a390c62f259a52717c2d77a6246f4547ee9438ccbd5a6328d2a5190c"
+      },
+      {
+        "path": "native-en/source-contracts.json",
+        "bytes": 1635,
+        "sha256": "c3d7f13aadd313b78d0780b57d720b1edbe3cc003b91287530470ab2699552be"
+      },
+      {
+        "path": "native-en/source-contracts.txt",
+        "bytes": 95046,
+        "sha256": "2c64efccf86d75bd2d98baa0278a910d3189ba8a5966ea4cc4105e8481229304"
+      },
+      {
+        "path": "native-en/source-runtime.json",
+        "bytes": 340,
+        "sha256": "8a3025f9c32c1639269567ba6e0834fc300400a884b17bf6ff49a86a75595148"
+      },
+      {
+        "path": "native-en/source-tree.txt",
+        "bytes": 42,
+        "sha256": "97e7ebfd35ac964537a88ae0c5968cccb2dd6db362f7ac71f235743fb12faa42"
+      },
+      {
+        "path": "native-en/tested-commit.txt",
+        "bytes": 42,
+        "sha256": "5f2921a0a38edd0afe2fd365365e9d6c83fa5cee2d900cc03fcf51e417a7175b"
+      },
+      {
+        "path": "native-en/vb-cable-signatures/signtool-help.stderr.txt",
+        "bytes": 4883,
+        "sha256": "fbbb8162cae44491274c28a4d2d68c2b719b21fa46943e506284d7a3360ad845"
+      },
+      {
+        "path": "native-en/vb-cable-signatures/signtool-help.stdout.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-en/vb-cable-signatures/vbMmeCable64_win10.inf-kernel.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-en/vb-cable-signatures/vbMmeCable64_win10.inf-kernel.stdout.txt",
+        "bytes": 2739,
+        "sha256": "390adb45b56986750ac246bf434ff250d86c4bd5963d8872310d5b8c1c5e61a3"
+      },
+      {
+        "path": "native-en/vb-cable-signatures/vbaudio_cable64_win10.sys-kernel.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "native-en/vb-cable-signatures/vbaudio_cable64_win10.sys-kernel.stdout.txt",
+        "bytes": 2745,
+        "sha256": "9855ce5596480d0ec13357b8be3bef23daa3baa57f106881785715fd4bf70d68"
+      }
+    ]
+  },
+  "excluded": "WASAPI recording, executable addon bytecode and copied observer source are not included. Complete original ZIP identities are preserved above; all retained text is original byte-exact."
+}

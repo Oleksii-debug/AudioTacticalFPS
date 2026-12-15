@@ -68,6 +68,21 @@ def _stored_topic(row):
                  _name(row[2]), _position(row[3]), bool(row[4]))
 
 
+def _settled_topic_read(rows, consume, *, label):
+    """Settle a read before returning it, preserving the original failure."""
+    try:
+        result = consume(rows)
+    except BaseException as error:
+        try:
+            rows.close()
+        except BaseException:
+            error.add_note(label + ' cursor cleanup also failed.')
+        raise
+    else:
+        rows.close()
+        return result
+
+
 # Native SQLite tree traversal. Adapted from the PR17 bootstrap move_topic
 # recursive descendant query; this service never creates or migrates tables.
 _VISIBLE = '''WITH RECURSIVE visible(id) AS (
@@ -131,6 +146,31 @@ class TopicTree:
         self.db.execute('UPDATE research_topic SET archived=1 WHERE workspace=? AND id=?',
                         (self.workspace, topic))
 
+    def restore(self, topic, *, expected=None):
+        """Restore one archived node without changing its descendants or parent.
+
+        Restoring an ancestor reveals its previously active descendants. Nodes
+        archived separately stay archived and require their own explicit action.
+        The caller owns the same write transaction used by create/move/archive.
+        """
+        self._ready()
+        rows = self.db.execute('SELECT ' + _STORED_TOPIC_FIELDS +
+                               ' FROM research_topic WHERE workspace=? AND id=?',
+                               (self.workspace, _id(topic)))
+        current = _settled_topic_read(rows, lambda cursor: _stored_topic(cursor.fetchone()),
+                                      label='Topic restore')
+        if expected is not None and (not isinstance(expected, Topic) or expected != current):
+            raise ValueError('This topic changed while it was selected. Refresh before restoring it.')
+        if not current.archived:
+            raise ValueError('This topic is not archived.')
+        if current.parent is not None:
+            try:
+                self._visible(current.parent)
+            except ValueError as exc:
+                raise ValueError('Restore the archived parent topic first.') from exc
+        self.db.execute('UPDATE research_topic SET archived=0 WHERE workspace=? AND id=? AND archived=1',
+                        (self.workspace, current.id))
+
     def list_topics(self, *, include_archived=False):
         self._ready()
         fields = 'SELECT ' + _STORED_TOPIC_FIELDS + ' FROM research_topic WHERE workspace=? '
@@ -142,7 +182,5 @@ class TopicTree:
         else:
             rows = self.db.execute(_VISIBLE + fields + 'AND id IN (SELECT id FROM visible) ' + order,
                                    (self.workspace, self.workspace, self.workspace))
-        try:
-            return tuple(_stored_topic(row) for row in rows)
-        finally:
-            rows.close()
+        return _settled_topic_read(rows, lambda cursor: tuple(_stored_topic(row) for row in cursor),
+                                   label='Topic inventory')

@@ -17,19 +17,22 @@ def _windows_lease_enabled():
 
 @contextmanager
 def music_binary_guard(binary, *, cancelled):
-    def stop():
-        if cancelled():
+    def stop(query=cancelled):
+        if query():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
 
     stop()
     identity = jobs.file_identity(jobs.regular_file(binary))
+    stop()
 
-    def full_read():
-        stop()
+    def full_read(query=cancelled):
+        stop(query)
         try:
-            return jobs.sha256_file(binary, cancelled=cancelled, expected_identity=identity)
+            result = jobs.sha256_file(binary, cancelled=query, expected_identity=identity)
         except jobs.RenderCancelled as exc:
             raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
+        stop(query)
+        return result
 
     with ExitStack() as lease:
         stream = None
@@ -37,7 +40,9 @@ def music_binary_guard(binary, *, cancelled):
             # verified_reader uses FILE_SHARE_READ only on Windows and checks
             # the same descriptor, native change time and path at exit.
             stream = lease.enter_context(jobs.verified_reader(binary, expected_identity=identity))
+            stop()
             native_time = stream_change_time(stream)
+            stop()
             if native_time is None:
                 raise RuntimeError('The selected FFmpeg executable has no usable native identity.')
         digest = full_read()
@@ -46,19 +51,27 @@ def music_binary_guard(binary, *, cancelled):
         def changed():
             raise RuntimeError('The selected FFmpeg executable changed during music generation.')
 
-        def check(*, final=False):
+        def check(*, final=False, query=cancelled):
             if finished:
                 raise RuntimeError('The music executable guard is already closed.')
-            stop()
+            stop(query)
             if stream is not None:
-                if (jobs.file_identity(jobs.regular_file(binary)) != identity
-                        or jobs.file_identity(os.fstat(stream.fileno())) != identity
-                        or stream_change_time(stream) != native_time):
+                path_identity = jobs.file_identity(jobs.regular_file(binary))
+                stop(query)
+                if path_identity != identity:
+                    changed()
+                descriptor_identity = jobs.file_identity(os.fstat(stream.fileno()))
+                stop(query)
+                if descriptor_identity != identity:
+                    changed()
+                observed_time = stream_change_time(stream)
+                stop(query)
+                if observed_time != native_time:
                     changed()
             if stream is None or final:
-                if full_read() != digest:
+                if full_read(query) != digest:
                     changed()
-            stop()
+            stop(query)
 
         def finish():
             nonlocal finished

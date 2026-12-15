@@ -277,6 +277,9 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
 
     # At most one names page is live. Descending drops the parent's temporary
     # names list; the persistent stack contains identities/positions only.
+    # Completed directories no longer appear in the continuation stack.
+    # Retain their page-local identities until the entire page is accepted.
+    completed_directories = []
     names, cached_relative, names_window = deque(), None, 0
     while index < len(roots) and entries < entry_budget and examined < file_budget:
         check()
@@ -319,6 +322,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                            frame['identity'], check)
             cached_relative = index, frame['relative']
         if not names:
+            completed_directories.append((directory, tuple(frame['identity'])))
             stack.pop()
             cached_relative = None
             if not stack:
@@ -356,14 +360,19 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             reject(path, root, str(exc))
         frame['after'] = name
     check()
+    for directory, identity in completed_directories:
+        check()
+        _directory(directory, identity)
     if index < len(roots):
         for frame in stack:
+            check()
             path = roots[index].joinpath(*PurePosixPath(frame['relative']).parts) if frame['relative'] else roots[index]
             _directory(path, frame['identity'])
     if omitted:
         append(base._row(omitted_path, omitted_path, 'rejected',
             f'{omitted} additional entries were rejected or skipped; {rejections} total in this scan page.'))
     continuation = _encode(binding, index, stack) if index < len(roots) else None
+    check()
     return ScanPage(tuple(rows), continuation, entries, examined, rejections)
 
 

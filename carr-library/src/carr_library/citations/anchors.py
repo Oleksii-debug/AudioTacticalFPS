@@ -9,6 +9,30 @@ def digest(text):
     return sha256(text.encode('utf-8')).hexdigest()
 
 
+def _is_noncharacter(ch):
+    """Unicode permanently reserves these 66 scalar values for internal use."""
+    code = ord(ch)
+    return 0xFDD0 <= code <= 0xFDEF or (code & 0xFFFF) in (0xFFFE, 0xFFFF)
+
+
+def _has_label_base(value, *, historical=False):
+    """Distinguish a missing display label from a label with a real base.
+
+    Do not normalize or replace stored metadata. A format control, combining
+    mark, whitespace, noncharacter or known blank placeholder alone is not an edition.
+    The existing printed-page authority check also uses this predicate.
+    """
+    return isinstance(value, str) and any(
+        not ch.isspace() and unicodedata.category(ch) not in ('Cc', 'Cf', 'Cs', 'Mn', 'Me')
+        and (historical or not _is_noncharacter(ch))
+        and ch not in '\u115f\u1160\u3164\uffa0\u2800' for ch in value)
+
+
+def has_visible_label_base(value):
+    """Whether a label has a visible base under current authority rules."""
+    return _has_label_base(value)
+
+
 @dataclass(frozen=True)
 class Locator:
     kind: str
@@ -16,7 +40,26 @@ class Locator:
     printed: str | None = None
     verified: bool = False
 
+    @classmethod
+    def from_persisted(cls, kind, index, printed=None, verified=False):
+        """Rehydrate an original flag without granting new label authority."""
+        if verified is not True or has_visible_label_base(printed):
+            return cls(kind, index, printed, verified)
+        # Construct a fresh private value, then validate the exact old flag.
+        # The public constructor remains strict and has no bypass parameter.
+        result = cls(kind, index, printed, False)
+        object.__setattr__(result, 'verified', True)
+        result._validate(historical=True)
+        return result
+
+    @property
+    def has_verified_printed_label(self):
+        return self.verified and has_visible_label_base(self.printed)
+
     def __post_init__(self):
+        self._validate(historical=False)
+
+    def _validate(self, *, historical):
         if self.kind not in ('physical_page', 'logical_segment') or type(self.index) is not int or self.index < 1:
             raise ValueError('invalid locator')
         if type(self.verified) is not bool or (self.printed is not None and not isinstance(self.printed, str)):
@@ -41,16 +84,16 @@ class Locator:
         # blank placeholders (Hangul fillers and blank Braille) alone cannot
         # establish a printed page label. Preserve original candidate text and
         # legitimate labels containing these characters alongside a base.
-        if self.verified and not any(
-                not ch.isspace() and unicodedata.category(ch) not in ('Cf', 'Mn', 'Me')
-                and ch not in '\u115f\u1160\u3164\uffa0\u2800'
-                for ch in self.printed):
-            raise ValueError('invalid printed label: no base character')
+        if self.verified and not has_visible_label_base(self.printed):
+            # Old snapshots could carry a reserved-only label with verified=True.
+            # Only rehydration may preserve that exact flag and label.
+            if not historical or not _has_label_base(self.printed, historical=True):
+                raise ValueError('invalid printed label: no base character')
 
     def display(self):
         if self.kind == 'logical_segment':
             return f'Segment {self.index} (unpaginated)'
-        if self.verified:
+        if self.has_verified_printed_label:
             return f'p. {self.printed} (PDF page {self.index})'
         return f'PDF page {self.index} (printed page unverified)'
 
@@ -174,10 +217,11 @@ def validate_span(anchors):
 
 def format_citation(anchor):
     m = anchor.metadata
-    fields = [m.author or 'Unknown author', m.title or 'Unknown title']
-    if m.volume:
+    fields = [m.author if has_visible_label_base(m.author) else 'Unknown author',
+              m.title if has_visible_label_base(m.title) else 'Unknown title']
+    if has_visible_label_base(m.volume):
         fields.append(f'vol. {m.volume}')
-    edition = m.edition if m.edition and m.edition.strip() else 'unknown'
+    edition = m.edition if has_visible_label_base(m.edition) else 'unknown'
     fields.append(f'edition {edition}')
     return ', '.join([*fields, anchor.locator.display()])
 

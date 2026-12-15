@@ -1,0 +1,78 @@
+{
+  "schema": "resfinish-d07-two-os-source/1",
+  "status": "DONE_SOURCE_TWO_OS",
+  "receiver_base": "c21f5a144cf78ee9db4777fb8c4243b98d89a775",
+  "production_changes": [],
+  "scope": "Actual reading-copy locks, complementary verified-output export lifecycle and unchanged received peer export product code.",
+  "strict_distinct_source_cases": 226,
+  "complete_modules": 6,
+  "failed": 0,
+  "skipped": 0,
+  "linux": {
+    "run": 48502119850,
+    "job": 148998718986,
+    "commit": "3ced2eea22e46d30c2b09bbfb257c69080057e8a",
+    "runtime": "Ubuntu24.04/Python3.11.18",
+    "job_conclusion": "SUCCESS",
+    "aggregate_run_conclusion": "FAILURE due to separate Windows setup failure",
+    "artifact": 16383445467
+  },
+  "windows": {
+    "run": 48505936504,
+    "job": 149011705964,
+    "commit": "67058bd41b5601b77a02d76a174318bc37f97043",
+    "runtime": "Windows2022/Python3.11.9",
+    "job_conclusion": "SUCCESS",
+    "aggregate_run_conclusion": "SUCCESS",
+    "artifact": 16383758202
+  },
+  "original_failures": [
+    {
+      "run": 48501801517,
+      "job": 148997641094,
+      "os": "Windows",
+      "status": "FAIL",
+      "stage": "setup-python",
+      "reason": "3.11.18 unavailable for Windows2022 x64",
+      "tests": "NOT_RUN",
+      "evidence": "Owner/root read original primary job log."
+    },
+    {
+      "run": 48501801517,
+      "job": 148997641367,
+      "os": "Ubuntu",
+      "status": "FAIL",
+      "stage": "admission",
+      "reason": "AssertionError line21: original filelock extraction did not stop at next requirement",
+      "tests": "NOT_RUN",
+      "evidence": "Owner/root read original primary job log."
+    },
+    {
+      "run": 48502119850,
+      "job": 148998719456,
+      "os": "Windows",
+      "status": "FAIL",
+      "stage": "setup-python",
+      "reason": "3.11.18 unavailable for Windows2022 x64",
+      "tests": "NOT_RUN",
+      "evidence": "windows-setup-failure-48502119850.log"
+    }
+  ],
+  "artifacts": "two-os-verified-artifacts.json",
+  "receiver_impact": "receiver-dependency-impact.json",
+  "independent_review": "plan_inventory confirmed seven identical material input groups, same six complete source modules and exact failed Windows setup log, before final Windows execution.",
+  "retirement": "Temporary branch-specific workflow removed after terminal source-only qualification; no CI rerun signaled by retirement. Both verified original binary ZIPs remain outside this public source follow-up.",
+  "limits": [
+    "The same 226 cases ran per OS, not 452 distinct cases.",
+    "Synthetic protocol peer, not real Whisper inference.",
+    "No native wx, physical NVDA or manual keyboard claims.",
+    "The changed receiver JSON writer has its own separate #3880 qualification; this does not claim the original D07 run executed on a later merged tree.",
+    "No complete CEU, original plan or release promotion."
+  ],
+  "proof_sha256": {
+    "two-os-verified-artifacts.json": "fa734b61fb545148e6122a0816521e432b5bf206b9e23f297aa487aa774cc1db",
+    "receiver-dependency-impact.json": "dc7746472433c1db8860d5ad20df3a5415ca2a31f20bd8b3a37e41bef0c48730",
+    "linux-148998718986.log": "141dbac31b26f1152f85f7a23282227661e3b025cb7ecc0d6079ada0c0f968ab",
+    "windows-149011705964.log": "51ab0e0b0dce85de788ff82e294009dbc07145c40a12afe82d307642fb8f1b98"
+  }
+}

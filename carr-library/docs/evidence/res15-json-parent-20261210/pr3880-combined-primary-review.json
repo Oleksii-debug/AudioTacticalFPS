@@ -1,0 +1,250 @@
+{
+  "schema": "ac2e-pr3880-combined-primary-review/1",
+  "reviewer": "/root/plan5_work",
+  "verdict": "ACCEPT_EXACT_SOURCE_CORRECTION_AND_ORIGINAL_WINDOWS_CAUSAL_PROOF",
+  "source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+  "run": 48502749249,
+  "linux": {
+    "run": 48502749249,
+    "job": 149000879739,
+    "source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+    "artifact": 16385205303,
+    "archive_sha256": "dec78b044328ae0d7cbd5bdeba758cd7760ad809648013ef837421cee941e83d",
+    "archive_bytes": 5955,
+    "unique_crc_clean_members": 6,
+    "source_tree": "9d5e6596adc38afa4c94def97d342cdc10c1fe34",
+    "tests_tree": "ac2a9a9035b90c1c958e96963fdc6053006c8445",
+    "source_modules": {
+      "tests/audio/test_res12_immutable_receipt_readback.py": 3,
+      "tests/audio/test_res12_publication_json.py": 16,
+      "tests/audio/test_res12_owned_stage_cleanup.py": 12,
+      "tests/audio/test_res12_publication_digest.py": 44,
+      "tests/audio/test_res12_publication_flush_close.py": 8,
+      "tests/audio/test_res12_owned_stage_stream.py": 10,
+      "tests/audio/test_res12_windows_json_rename_cleanup.py": 12,
+      "tests/audio/test_res12_stage_close.py": 14,
+      "tests/operations/test_state.py": 11,
+      "tests/operations/test_res12_publication_broker.py": 20,
+      "tests/audio/test_res12_publication_admission.py": 14,
+      "tests/audio/test_res04_recording_publication.py": 192
+    },
+    "unique_source_nodes": 356,
+    "source_failures": 0,
+    "source_skips": 0,
+    "returncode": 0,
+    "dependencies": [
+      {
+        "name": "defusedxml",
+        "version": "0.7.1"
+      },
+      {
+        "name": "filelock",
+        "version": "3.29.0"
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.1"
+      },
+      {
+        "name": "packaging",
+        "version": "26.4"
+      },
+      {
+        "name": "pip",
+        "version": "26.3"
+      },
+      {
+        "name": "platformdirs",
+        "version": "4.10.0"
+      },
+      {
+        "name": "pluggy",
+        "version": "1.7.0"
+      },
+      {
+        "name": "Pygments",
+        "version": "2.21.0"
+      },
+      {
+        "name": "pytest",
+        "version": "9.0.2"
+      },
+      {
+        "name": "setuptools",
+        "version": "79.0.1"
+      }
+    ],
+    "native_windows_alias": "NOT_APPLICABLE"
+  },
+  "windows": {
+    "schema": "ac2e-pr3880-windows-primary-review/1",
+    "status": "ACCEPT_WINDOWS_BASELINE_AND_FIXED_NATIVE_SOURCE",
+    "source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+    "run": 48502749249,
+    "job": 149000879233,
+    "artifact": 16383185194,
+    "archive_sha256": "588c6b37cd223084d3b6f8d56b94b5a2a83d2401b492f95e28503e5366d8ebc1",
+    "archive_bytes": 10519,
+    "unique_crc_clean_members": 11,
+    "source_tree": "9d5e6596adc38afa4c94def97d342cdc10c1fe34",
+    "tests_tree": "ac2a9a9035b90c1c958e96963fdc6053006c8445",
+    "source_modules": {
+      "tests/audio/test_res12_immutable_receipt_readback.py": 3,
+      "tests/audio/test_res12_publication_json.py": 16,
+      "tests/audio/test_res12_owned_stage_cleanup.py": 12,
+      "tests/audio/test_res12_publication_flush_close.py": 8,
+      "tests/audio/test_res12_publication_digest.py": 44,
+      "tests/audio/test_res12_owned_stage_stream.py": 10,
+      "tests/audio/test_res12_windows_json_rename_cleanup.py": 12,
+      "tests/audio/test_res12_stage_close.py": 14,
+      "tests/operations/test_state.py": 11,
+      "tests/operations/test_res12_publication_broker.py": 20,
+      "tests/audio/test_res12_publication_admission.py": 14,
+      "tests/audio/test_res04_recording_publication.py": 192
+    },
+    "unique_source_nodes": 356,
+    "source_failures": 0,
+    "source_skips": 0,
+    "baseline": {
+      "source": "7054c8fb84c08aecd39bd0a783721e78953a51bb",
+      "writer_sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+      "exit": 1,
+      "failed": [
+        "test_real_short_parent_retains_publication_contract[new]",
+        "test_real_short_parent_retains_publication_contract[replace]"
+      ],
+      "passed": [
+        "test_real_short_parent_retains_publication_contract[create-only]",
+        "test_real_short_parent_retains_publication_contract[create-only-existing]"
+      ],
+      "errors": 0,
+      "skipped": 0,
+      "causal_error": "ValueError: JSON staging and destination must share one local directory.",
+      "actual_distinct_short_parent_records": [
+        {
+          "requested_parent": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\RESONA~1",
+          "canonical_parent": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Resonance JSON path vwjl71o0",
+          "same_native_directory": true
+        },
+        {
+          "requested_parent": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\RESONA~1",
+          "canonical_parent": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Resonance JSON path yvh6o2i7",
+          "same_native_directory": true
+        },
+        {
+          "requested_parent": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\RESONA~1",
+          "canonical_parent": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Resonance JSON path q_8syztg",
+          "same_native_directory": true
+        },
+        {
+          "requested_parent": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\RESONA~1",
+          "canonical_parent": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Resonance JSON path dckwux3l",
+          "same_native_directory": true
+        }
+      ],
+      "scope": "Only exact7054 audio/jobs.py was temporarily used within the bdf8dc83 checkout; other source, native test and dependencies remained the published candidate. This is a causal writer comparison, not a full7054 checkout qualification."
+    },
+    "restored_writer_sha256": "55690c65bdd113322b85eb957a9b0317028a1fd7495d55b1050478d24ce41a78",
+    "fixed_native": {
+      "unique_passed_nodes": 4,
+      "failed": 0,
+      "skipped": 0,
+      "returncode": 0,
+      "cases": [
+        "scripts/qualification/test_res15_json_short_parent.py::test_real_short_parent_retains_publication_contract[new]",
+        "scripts/qualification/test_res15_json_short_parent.py::test_real_short_parent_retains_publication_contract[replace]",
+        "scripts/qualification/test_res15_json_short_parent.py::test_real_short_parent_retains_publication_contract[create-only]",
+        "scripts/qualification/test_res15_json_short_parent.py::test_real_short_parent_retains_publication_contract[create-only-existing]"
+      ]
+    },
+    "dependencies": [
+      {
+        "name": "colorama",
+        "version": "0.4.6"
+      },
+      {
+        "name": "defusedxml",
+        "version": "0.7.1"
+      },
+      {
+        "name": "filelock",
+        "version": "3.29.0"
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.1"
+      },
+      {
+        "name": "packaging",
+        "version": "26.4"
+      },
+      {
+        "name": "pip",
+        "version": "26.3"
+      },
+      {
+        "name": "platformdirs",
+        "version": "4.10.0"
+      },
+      {
+        "name": "pluggy",
+        "version": "1.7.0"
+      },
+      {
+        "name": "Pygments",
+        "version": "2.21.0"
+      },
+      {
+        "name": "pytest",
+        "version": "9.0.2"
+      },
+      {
+        "name": "setuptools",
+        "version": "65.5.0"
+      }
+    ],
+    "linux_356": "PENDING_PRIMARY_OUTPUTS",
+    "test_or_model_execution_by_reviewer": false,
+    "whole_plan_acceptance": false
+  },
+  "cross_platform_source_node_sets_identical": true,
+  "distinct_portable_source_cases": 356,
+  "source_platform_executions": 712,
+  "additional_distinct_windows_native_cases": 4,
+  "baseline_preserved": "Exact7054 writer:2mutableFAIL with same-directory spelling error and2immutablePASS,0ERROR/SKIP. Actual Win32 alias records preserved. Remaining checkout bdf source; exact final writer restored before corrected4PASS and356source gate.",
+  "authorities": "Reviewed one-line canonical-parent target rebase; target,stage,parent identity pins, symlink/reparse/hardlink refusal, caller guards, no-replace semantics and owned cleanup preserved.",
+  "source_pins": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "3c8054ad601356cc43f740f832744cf480a6fa89",
+      "sha256": "55690c65bdd113322b85eb957a9b0317028a1fd7495d55b1050478d24ce41a78",
+      "bytes": 64827
+    },
+    {
+      "path": "carr-library/scripts/qualification/test_res15_json_short_parent.py",
+      "blob": "610467f0fd2ee0e2cddd0456b665a689dbbad857",
+      "sha256": "a3c34eb409ecc9e0e240cf232c6be4e13561464763af35e845eb9ea1010cd759",
+      "bytes": 2903
+    },
+    {
+      "path": "carr-library/scripts/qualification/res15/json_parent_cases.json",
+      "blob": "4ebd5958436eeb2fabc817fd5f60815cfd413425",
+      "sha256": "f08a48e88e0fec853d69d9099fb241051a3ebd16c1170e4b1f9099b0aef03df7",
+      "bytes": 661
+    },
+    {
+      "path": ".github/workflows/res15-json-canonical-parent.yml",
+      "blob": "5d9c7e21f628f9a6895fc2520d5549649e7824d6",
+      "sha256": "4313077a903d94a0a084ba4d3dc74f938b4b64c27a884dbba14ac4dc3e78061e",
+      "bytes": 8366
+    }
+  ],
+  "baseline_writer_sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+  "prior_windows_receipt_note": "Its linux_356 pending field records review time before Linux completion; this combined receipt resolves it with original Linux artifact above.",
+  "tests_models_CI_rerun_by_reviewer": false,
+  "remote_or_product_mutation_by_reviewer": false,
+  "whole_plan_acceptance": false,
+  "physical_microphone_hearing_keyboard_NVDA": "NOT_CLAIMED",
+  "final_package_rebuild": "NOT_ESTABLISHED_BY_THIS_SOURCE_SCOPE",
+  "concrete_blockers": []
+}

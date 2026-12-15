@@ -45,7 +45,9 @@ def probe(flags, name, environment, arguments=()):
     record['flags'] = flags
     record['arguments'] = arguments
     record['variables'] = {key: environment[key] for key in
-        ('PYTHONNOUSERSITE', 'PYTHONSAFEPATH', 'PYTHONDONTWRITEBYTECODE', 'PIP_NO_INDEX')
+        ('PYTHONNOUSERSITE', 'PYTHONSAFEPATH', 'PYTHONDONTWRITEBYTECODE', 'PIP_NO_INDEX',
+         'PYTHONUTF8', 'PYTHONIOENCODING', 'PYTHONPATH', 'PYTHONHOME',
+         'PIP_INDEX_URL', 'PIP_TRUSTED_HOST', 'PIP_CONFIG_FILE')
         if key in environment}
     with (root / 'child-processes.jsonl').open('a', encoding='utf-8') as stream:
         stream.write(json.dumps(record) + '\n')
@@ -360,6 +362,68 @@ def test_launcher_requires_completion_before_python(name):
                    if line.lstrip().startswith('"%~dp0.venv\\Scripts\\python.exe" ')]
     assert invocations
     assert all(launcher.index(line) > end for line in invocations)
+
+
+def test_real_offline_ensurepip_preserves_utf8_in_nested_pip_under_unicode_temp(tmp_path):
+    """Use production argv/env, then run real ensurepip and its nested pip."""
+    bundle = fixture(tmp_path / 'Offline bundle Ω')
+    temporary = tmp_path / 'Тимчасові файли Ω'
+    temporary.mkdir()
+    environment = dict(os.environ, TEMP=str(temporary), TMP=str(temporary), TMPDIR=str(temporary),
+                       PYTHONUTF8='0', PYTHONIOENCODING='ascii:strict',
+                       PYTHONPATH='untrusted-python-path', PYTHONHOME='untrusted-python-home',
+                       PIP_INDEX_URL='https://untrusted.invalid/simple',
+                       PIP_TRUSTED_HOST='untrusted.invalid', PIP_CONFIG_FILE='untrusted-pip.ini')
+    captured = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c',
+                               INSTALL_HARNESS, str(bundle)], env=environment,
+                              capture_output=True, encoding='utf-8', timeout=30)
+    assert captured.returncode == 0, captured.stdout + captured.stderr
+    operations = [json.loads(line) for line in
+                  (bundle / 'child-processes.jsonl').read_text(encoding='utf-8').splitlines()]
+    bootstrap, = [row for row in operations if row['stage'] == 'bootstrap_runtime_probe']
+    variables = bootstrap['variables']
+    assert not {'PYTHONIOENCODING', 'PYTHONPATH', 'PYTHONHOME',
+                'PIP_INDEX_URL', 'PIP_TRUSTED_HOST'} & variables.keys()
+    assert variables['PIP_CONFIG_FILE'] == os.devnull
+    assert variables['PIP_NO_INDEX'] == '1'
+    assert all(variables[key] == '1' for key in
+               ('PYTHONNOUSERSITE', 'PYTHONSAFEPATH', 'PYTHONDONTWRITEBYTECODE'))
+
+    target = tmp_path / 'Справжнє середовище Ω'
+    builder = venv.EnvBuilder(with_pip=False, clear=False, symlinks=False)
+    builder.create(target)
+    executable = target / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+    packages = Path(builder._venv_path(str(target), 'purelib'))
+    log = tmp_path / 'actual-ensurepip-processes.jsonl'
+    (packages / 'unicode_bootstrap_probe.py').write_text('VALUE = 1\n', encoding='utf-8')
+    (packages / 'sitecustomize.py').write_text(
+        'import json, os, sys, unicode_bootstrap_probe\n'
+        'with open(' + repr(str(log)) + ', "a", encoding="utf-8") as stream:\n'
+        '    stream.write(json.dumps({"utf8_mode": sys.flags.utf8_mode, '
+        '"stdout_encoding": sys.stdout.encoding, "dont_write": sys.dont_write_bytecode, '
+        '"no_user_site": bool(sys.flags.no_user_site), "safe_path": bool(sys.flags.safe_path), '
+        '"temporary": os.environ.get("TEMP")}) + "\\n")\n', encoding='utf-8')
+    child_environment = {key: value for key, value in environment.items()
+                         if not key.upper().startswith(('PYTHON', 'PIP_'))}
+    child_environment.update(variables)
+    # The caller's -X utf8 is deliberately not copied to the nested process:
+    # ensurepip itself creates that child, just as in the actual offline install.
+    installed = subprocess.run([str(executable), *bootstrap['flags'], *bootstrap['arguments']],
+                               env=child_environment, capture_output=True,
+                               encoding='utf-8', timeout=120)
+    assert installed.returncode == 0, installed.stdout + installed.stderr
+    records = [json.loads(line) for line in log.read_text(encoding='utf-8').splitlines()]
+    assert len(records) >= 2, records
+    assert all(row['utf8_mode'] == 1 and row['stdout_encoding'] == 'utf-8'
+               for row in records), records
+    assert all(row['dont_write'] and row['no_user_site'] and row['safe_path']
+               and row['temporary'] == str(temporary) for row in records), records
+    assert not list(target.rglob('unicode_bootstrap_probe.*.pyc'))
+    checked = subprocess.run([str(executable), '-I', '-B', '-X', 'utf8', '-m', 'pip', '--version'],
+                             env=child_environment, capture_output=True,
+                             encoding='utf-8', timeout=30, check=True)
+    assert str(target).casefold() in checked.stdout.casefold()
+    installer_module().verify(bundle)
 
 
 if __name__ == '__main__':

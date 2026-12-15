@@ -1,0 +1,2248 @@
+{
+  "schema": 2,
+  "kind": "original_plan7_clause_map",
+  "candidate_sha": "23b2e2959ed7241a5d103053ca1848b659634006",
+  "candidate_tree": "89daeffc687ecbb36649794069b983c92440f989",
+  "source_equivalent_local_commit": "23b2e2959ed7241a5d103053ca1848b659634006",
+  "original_control": "7cf7603fc35f4b3b9982ee6a93582973ed9f509d",
+  "status": "ORIGINAL_FEATURES_IMPLEMENTED_ACCEPTANCE_PENDING",
+  "whole_plan_complete": false,
+  "required_original_sections": [
+    "V3-06",
+    "V3-11"
+  ],
+  "clauses": [
+    {
+      "id": "V3-06.01",
+      "specification_lines": [
+        35
+      ],
+      "requirement": "Contextual save of notes, metadata, source-derived text, topics and reading/bookmark changes.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The main window commits its scoped note transaction. Modal metadata/topic/reading editors use their existing durable operations; committed records do not become unsaved merely because Save All is contextual.",
+      "production_paths": [
+        "carr-library/src/carr_library/ui/productivity.py",
+        "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+        "carr-library/src/carr_library/application.py",
+        "carr-library/src/carr_library/reader/reading_state.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/ui/test_evidence_draft_recovery.py",
+        "carr-library/tests/ui/test_res12_save_revision.py",
+        "carr-library/tests/catalog/test_metadata_backup_roundtrip.py",
+        "carr-library/tests/storage/test_live_reading_backup.py"
+      ],
+      "evidence": [
+        "native388",
+        "received-save-all",
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.02",
+      "specification_lines": [
+        35
+      ],
+      "requirement": "Save pronunciation/settings, audio timeline/roles/effects, playback queue, agent plan and UI settings.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Studio, reading copy and playback queue register with the owning SaveCoordinator. Assistant records and settings use their own atomic typed stores. Backup retains the corresponding registered state.",
+      "production_paths": [
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/narration_editor.py",
+        "carr-library/src/carr_library/ui/playback_queue.py",
+        "carr-library/src/carr_library/assistant/service.py",
+        "carr-library/src/carr_library/ui/keyboard_settings.py",
+        "carr-library/src/carr_library/runtime_settings.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/ui/test_save_all_current_drafts.py",
+        "carr-library/tests/storage/test_backup_productivity_state.py",
+        "carr-library/tests/storage/test_backup_assistant_state.py",
+        "carr-library/tests/storage/test_backup_unified_audio.py"
+      ],
+      "evidence": [
+        "received-save-all",
+        "graph-primary",
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.03",
+      "specification_lines": [
+        35
+      ],
+      "requirement": "Ctrl+S, contextual Ctrl+Shift+S/Save As and explicit application-wide Save All.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Ctrl+S saves the active context. Editable Studio/reading documents own Save As and Ctrl+Shift+S; the main frame exposes Save All. Completion waits for durable participant callbacks and rechecks newer edits before closing.",
+      "production_paths": [
+        "carr-library/src/carr_library/ui/productivity.py",
+        "carr-library/src/carr_library/ui/save_all.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/narration_editor.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/ui/test_save_all.py",
+        "carr-library/tests/ui/test_save_all_current_drafts.py",
+        "carr-library/tests/ui/test_save_all_receipt_delivery.py"
+      ],
+      "evidence": [
+        "native388",
+        "received-save-all"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.04",
+      "specification_lines": [
+        35
+      ],
+      "requirement": "Autosave, recoverable invalid/unsaved drafts, dirty state, clear spoken outcomes, cancellation and no false all-saved result.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing draft stores retain source/baseline identities; SaveCoordinator reports each failed or newer draft instead of counting truthy returns as saves. Native whole-process recovery and Save All remain valid scoped evidence.",
+      "production_paths": [
+        "carr-library/src/carr_library/evidence_drafts.py",
+        "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+        "carr-library/src/carr_library/ui/save_all.py",
+        "carr-library/src/carr_library/ui/audio_studio.py",
+        "carr-library/src/carr_library/ui/narration_editor.py",
+        "carr-library/src/carr_library/research/export_file.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/ui/test_evidence_draft_recovery.py",
+        "carr-library/tests/ui/test_save_all.py",
+        "carr-library/tests/ui/test_res12_save_final_stop.py",
+        "carr-library/tests/ui/test_native_application_recovery.py"
+      ],
+      "evidence": [
+        "native388",
+        "received-save-all",
+        "preserved-D15-C"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.05",
+      "specification_lines": [
+        35,
+        36
+      ],
+      "requirement": "Immutable originals, citations and logical source/revision identity; derived edits never become source evidence.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The complete backup and elected full merge preserve original asset bytes and immutable workspace/edition/revision/page/citation identities. Internal search page row IDs are rebuilt as derived indexes; ephemeral read references are never portable authority. Losing editable versions remain authenticated inert history.",
+      "production_paths": [
+        "carr-library/src/carr_library/storage/revisions.py",
+        "carr-library/src/carr_library/application.py",
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/reader/narration.py",
+        "carr-library/src/carr_library/backup_merge.py",
+        "carr-library/src/carr_library/backup_merge_catalog.py",
+        "carr-library/src/carr_library/backup_merge_history.py",
+        "carr-library/src/carr_library/backup_merge_pending.py",
+        "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+        "carr-library/src/carr_library/ui/backup_merge_labels.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_backup_recovery_and_verify.py",
+        "carr-library/tests/storage/test_library_backup_reading_state.py",
+        "carr-library/tests/storage/test_translation_structure_backup.py",
+        "carr-library/tests/storage/test_backup_merge.py",
+        "carr-library/tests/storage/test_backup_merge_content_stop.py",
+        "carr-library/tests/storage/test_res12_full_merge_union.py",
+        "carr-library/tests/storage/test_backup_merge_typed_union.py",
+        "carr-library/tests/storage/test_res12_merge_provider_preferences.py",
+        "carr-library/tests/storage/test_backup_merge_process_death.py",
+        "carr-library/tests/ui/test_backup_merge_dialog.py",
+        "carr-library/tests/ui/test_native_res12_merge_journey.py"
+      ],
+      "evidence": [
+        "native388",
+        "graph-primary",
+        "preserved-D15-A",
+        "full-merge-source-1a47",
+        "full-merge-common-source"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.06",
+      "specification_lines": [
+        35
+      ],
+      "requirement": "Durable transactions, schema migration/rollback and refusal of silent overwrites.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Exact historical schemas are distinguished from schema numbers alone. Producers use owned staging/publication and current transaction contracts; occupied destinations and changed baselines are refused.",
+      "production_paths": [
+        "carr-library/src/carr_library/storage/schema_identity.py",
+        "carr-library/src/carr_library/storage/revisions.py",
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/file_publication.py",
+        "carr-library/src/carr_library/security/academic_migration.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_backup_schema_identity.py",
+        "carr-library/tests/storage/test_publication_migration.py",
+        "carr-library/tests/storage/test_res12_v2_migration_owners.py",
+        "carr-library/tests/storage/test_crash_backup.py"
+      ],
+      "evidence": [
+        "preserved-D15-A",
+        "graph-primary"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.07",
+      "specification_lines": [
+        35
+      ],
+      "requirement": "Reboot/crash recovery and physical power-loss testing where supported.",
+      "status": "CONDITIONAL_NOT_RUN",
+      "coverage": "Actual owned application death, fresh-process restart, database-publication exit73 and incomplete-root refusal are proven. This does not claim a physical power cut.",
+      "production_paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/evidence_drafts.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_crash_backup.py",
+        "carr-library/tests/ui/test_native_application_recovery.py",
+        "carr-library/tests/ui/test_plan7_ui_recovery.py"
+      ],
+      "evidence": [
+        "native388",
+        "graph-primary",
+        "preserved-D15-C"
+      ],
+      "remaining_group": null,
+      "condition": "Physical power-loss and physical keyboard/manual-listening tests remain NOT_RUN where no controlled physical facility is supplied; actual process death is independently recorded.",
+      "checkpoint273_status": "CONDITIONAL_NOT_RUN",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.08",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Versioned full-library/project/settings export/import with SHA256, schema, originals, historical revisions, evidence, bibliography, notes, topics, tags and saved queries.",
+      "status": "IMPLEMENTED_SOURCE_QUALIFIED_NATIVE_PENDING",
+      "coverage": "Versioned complete producers retain catalogs, originals, historical/evidence state and typed projects. The elected api-preferences.json sidecar now retains exact non-secret settings with the old root/profile fingerprints. Review and explicit fresh-current-account rebind use the existing typed schema; credentials, prior task reviews and ledgers remain absent. Direct and composed transfer tests pass; the new ordinary restored-choice native stage is pending.",
+      "production_paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/backup_historical.py",
+        "carr-library/src/carr_library/backup_legacy_state.py",
+        "carr-library/src/carr_library/sync/service.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py",
+        "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "carr-library/src/carr_library/ui/api_connections.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_library_backup.py",
+        "carr-library/tests/storage/test_backup_schema_identity.py",
+        "carr-library/tests/storage/test_academic_edition_backup.py",
+        "carr-library/tests/storage/test_canonical_common_backup.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "preserved-D15-A",
+        "graph-primary",
+        "native388",
+        "preferences-source-f4bad",
+        "preferences-recovery-direct",
+        "preferences-recovery-native-oracle",
+        "preferences-mode-followup-e271",
+        "full-merge-common-source"
+      ],
+      "remaining_group": "defaults-overrides",
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": [
+        "preferences-native"
+      ]
+    },
+    {
+      "id": "V3-06.09",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Reading/audio resume, bookmarks, pronunciation, audio projects, pending queues/journals and their required inputs.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Typed producers retain reader/Studio/media/ASR/translation/voice/assistant state and complete pending-import components. Restore opens saved artifacts without inference and refuses previous execution authority; active producers cooperate through their own guards.",
+      "production_paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/pending_backup.py",
+        "carr-library/src/carr_library/audio/backup.py",
+        "carr-library/src/carr_library/transcription_backup.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_complete_pending_backup.py",
+        "carr-library/tests/storage/test_backup_unified_audio.py",
+        "carr-library/tests/storage/test_backup_reading_state.py",
+        "carr-library/tests/storage/test_backup_assistant_state.py"
+      ],
+      "evidence": [
+        "graph-primary",
+        "graph-retained-replay",
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.10",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Optional generated audio/model assets, exact inclusion/exclusion manifest and reuse of existing backup services.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Managed generated audio, required retained inputs and licensed permitted profile state use typed producers. External model weights/runtime executables/credentials are explicitly excluded or require separate installation/recovery; optional assets are not falsely described as mandatory machine-image content.",
+      "production_paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/audio/backup.py",
+        "carr-library/src/carr_library/audio/voice_profile_backup.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_backup_unified_audio.py",
+        "carr-library/tests/storage/test_voice_profile_backup.py",
+        "carr-library/tests/storage/test_optional_backup_roots.py"
+      ],
+      "evidence": [
+        "graph-primary",
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.11",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Verify hashes/schema/references before restore into a fresh destination; portable workspace and explicit permission recovery.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The canonical fresh-destination restore and ordinary default-No/open route remain accepted. Incomplete roots, corrupt components and occupied destinations are refused. Portable settings now remain inert until explicit native review/rebind; that additional UI path has direct source qualification and is covered by the remaining preferences-native observation.",
+      "production_paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/sync/service.py",
+        "carr-library/src/carr_library/ui/desktop_app.py",
+        "carr-library/src/carr_library/ui/portable_sync.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py",
+        "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "carr-library/src/carr_library/ui/api_connections.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_backup_recovery_and_verify.py",
+        "carr-library/tests/sync/test_complete_state.py",
+        "carr-library/tests/ui/test_backup_dialog_accessibility.py",
+        "carr-library/tests/ui/test_plan7_ui_recovery.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "native388",
+        "graph-primary",
+        "preserved-D15-C",
+        "preferences-source-f4bad",
+        "preferences-recovery-direct",
+        "preferences-recovery-native-oracle",
+        "preferences-mode-followup-e271"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.12",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Conflict preview and full non-destructive merge into a fresh destination, without retargeting evidence.",
+      "status": "IMPLEMENTED_SOURCE_QUALIFIED_NATIVE_PENDING",
+      "coverage": "One elected complete typed merger is received: exact verified inputs, immutable identity blockers, readable per-conflict first/second choices, detached immutable decision snapshot, pure Stop query, fresh atomic destination, exact pending inputs and authenticated losing catalog/component history. Separate selective-content and keep-both collection alternatives are excluded. Both-OS corrected source53 and common typed unions/preferences/death cases pass; actual native merge and cross-OS new death receipts remain pending.",
+      "production_paths": [
+        "carr-library/src/carr_library/backup_merge.py",
+        "carr-library/src/carr_library/backup_merge_catalog.py",
+        "carr-library/src/carr_library/backup_merge_history.py",
+        "carr-library/src/carr_library/backup_merge_pending.py",
+        "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+        "carr-library/src/carr_library/ui/backup_merge_labels.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_backup_merge.py",
+        "carr-library/tests/storage/test_backup_merge_content_stop.py",
+        "carr-library/tests/storage/test_res12_full_merge_union.py",
+        "carr-library/tests/storage/test_backup_merge_typed_union.py",
+        "carr-library/tests/storage/test_res12_merge_provider_preferences.py",
+        "carr-library/tests/storage/test_backup_merge_process_death.py",
+        "carr-library/tests/ui/test_backup_merge_dialog.py",
+        "carr-library/tests/ui/test_native_res12_merge_journey.py"
+      ],
+      "evidence": [
+        "full-merge-source-review",
+        "full-merge-native-owner",
+        "full-merge-source-1a47",
+        "full-merge-common-source"
+      ],
+      "remaining_group": "full-typed-merge",
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": [
+        "full-merge-native",
+        "full-merge-crash-primary"
+      ]
+    },
+    {
+      "id": "V3-06.13",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Incremental backups.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing content-addressed repository reuses unchanged payloads, verifies reusable bytes, retains old checkpoints and materializes independent full restores. It preserves current producer limits and commit/cancellation boundaries.",
+      "production_paths": [
+        "carr-library/src/carr_library/incremental_backup.py",
+        "carr-library/src/carr_library/incremental_backup_cli.py",
+        "carr-library/src/carr_library/ui/incremental_backup_dialog.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_incremental_backup.py",
+        "carr-library/tests/storage/test_incremental_backup_cli.py",
+        "carr-library/tests/ui/test_incremental_backup_dialog.py"
+      ],
+      "evidence": [
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.14",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Optional scheduled backups.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The existing assistant can schedule the canonical library.backup tool in one explicitly armed foreground session. A stored time does not arm a task; changed plans, expiry, clock rollback and restored roots require review. The specification does not require an additional always-running backup daemon.",
+      "production_paths": [
+        "carr-library/src/carr_library/assistant/scheduling.py",
+        "carr-library/src/carr_library/assistant/service.py",
+        "carr-library/src/carr_library/ui/assistant_schedule.py",
+        "carr-library/src/carr_library/ui/assistant_dialog.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/assistant/test_scheduling.py",
+        "carr-library/tests/assistant/test_canonical_backup.py"
+      ],
+      "evidence": [
+        "preserved-D15-A",
+        "graph-assistant-bridge"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.15",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Optional local encryption with a user-managed key.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The portable backup flow supports explicit user-supplied passphrases and authenticated local snapshot encryption. Passwords are operation-local; wrong passwords/tampered content fail, and credentials are not copied as backup state.",
+      "production_paths": [
+        "carr-library/src/carr_library/sync/crypto.py",
+        "carr-library/src/carr_library/sync/service.py",
+        "carr-library/src/carr_library/ui/portable_sync.py",
+        "carr-library/src/carr_library/sync/cli.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/sync/test_crypto.py",
+        "carr-library/tests/sync/test_complete_state.py",
+        "carr-library/tests/sync/test_res12_protected_archive.py"
+      ],
+      "evidence": [
+        "graph-primary",
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.16",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Selective exports.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing selected-topic/bibliography exports, reading-copy/Studio project interchange and non-secret settings exports are selective operations. The additional research-content merge route remains explicitly narrower than full-library merge.",
+      "production_paths": [
+        "carr-library/src/carr_library/research/export_file.py",
+        "carr-library/src/carr_library/ui/academic_actions.py",
+        "carr-library/src/carr_library/reader/narration.py",
+        "carr-library/src/carr_library/audio/backup.py",
+        "carr-library/src/carr_library/ui/productivity.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/audio/test_project_backup.py",
+        "carr-library/tests/audio/test_project_backup_publication.py",
+        "carr-library/tests/storage/test_backup_productivity_state.py"
+      ],
+      "evidence": [
+        "preserved-D15-A"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-06.17",
+      "specification_lines": [
+        36
+      ],
+      "requirement": "Active-job backup, corrupt/partial archive, disk-full, Unicode, cross-version, duplicate restore, cancel and privacy acceptance.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing corrupt/partial/disk-full/Unicode/version/duplicate/cancellation/privacy cohorts remain scoped acceptance. The complete merger now has actual source fault cases, unchanged two-input inventories, pure Stop, typed rebackup/history and an actual child-death publication case. The latter is locally PASS and awaits the same common-source cross-OS primary qualification; prior application/model crash proof remains retained.",
+      "production_paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/pending_backup.py",
+        "carr-library/src/carr_library/backup_capacity.py",
+        "carr-library/src/carr_library/sync/service.py",
+        "carr-library/src/carr_library/backup_merge.py",
+        "carr-library/src/carr_library/backup_merge_catalog.py",
+        "carr-library/src/carr_library/backup_merge_history.py",
+        "carr-library/src/carr_library/backup_merge_pending.py",
+        "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+        "carr-library/src/carr_library/ui/backup_merge_labels.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/storage/test_backup_boundary.py",
+        "carr-library/tests/storage/test_backup_v3_compatibility.py",
+        "carr-library/tests/storage/test_backup_content_revalidation.py",
+        "carr-library/tests/storage/test_crash_backup.py",
+        "carr-library/tests/storage/test_pending_backup.py",
+        "carr-library/tests/sync/test_res12_portable_archive.py",
+        "carr-library/tests/storage/test_backup_merge.py",
+        "carr-library/tests/storage/test_backup_merge_content_stop.py",
+        "carr-library/tests/storage/test_res12_full_merge_union.py",
+        "carr-library/tests/storage/test_backup_merge_typed_union.py",
+        "carr-library/tests/storage/test_res12_merge_provider_preferences.py",
+        "carr-library/tests/storage/test_backup_merge_process_death.py",
+        "carr-library/tests/ui/test_backup_merge_dialog.py",
+        "carr-library/tests/ui/test_native_res12_merge_journey.py"
+      ],
+      "evidence": [
+        "preserved-D15-A",
+        "graph-primary",
+        "native388",
+        "full-merge-source-1a47",
+        "full-merge-common-source"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": [
+        "full-merge-crash-primary"
+      ]
+    },
+    {
+      "id": "V3-11.01",
+      "specification_lines": [
+        77
+      ],
+      "requirement": "Offline-first optional providers, no bundled/shared account or payment requirement, explicit per-task activation.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Profile creation/settings/startup make no provider request. Installed local work and restored local source access remain available after the controlled optional peer stops. No real paid provider call is required by this acceptance.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_optional_modes.py",
+        "carr-library/tests/ui/test_plan7_provider_route.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.02",
+      "specification_lines": [
+        77
+      ],
+      "requirement": "Multiple accounts and models; distinguish explicitly allowed local HTTP from remote providers.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Distinct profile identities bind provider/destination/model/capability and opaque credentials. Local numeric-loopback and remote TLS policies are separate; an account/model change does not silently reuse the old credential binding.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/security/credentials.py",
+        "carr-library/src/carr_library/ui/api_connections.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_res14_profile_admission.py",
+        "carr-library/tests/e2e/test_provider_transport_boundaries.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.03",
+      "specification_lines": [
+        77,
+        79
+      ],
+      "requirement": "Official APIs and truthful dynamic availability/terms/quota/pricing; evaluate LiteLLM OSS without enterprise assumptions.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing documented speech/music/SFX/chat adapters cite official endpoints. The original source records a pinned MIT LiteLLM evaluation and non-adoption at line98; smaller bounded adapters remain the selected implementation. No current vendor price, regional access or account capability is invented.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/docs/AUDIO_STUDIO_V3.md",
+        "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_transport_contract.py"
+      ],
+      "evidence": [
+        "provider-source388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.04",
+      "specification_lines": [
+        78
+      ],
+      "requirement": "Native accessible add/edit/test/remove profiles, friendly names, endpoint/model/voice/capability and explicit disclosed credential testing.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Native Add/Edit/remove/export and reviewed-task execution are implemented. The explicit reviewed task discloses destination/data/cost and performs the functional test; a separate cosmetic Test caption is not another requirement.",
+      "production_paths": [
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/ui/api_connection_labels.py",
+        "carr-library/src/carr_library/providers.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/ui/test_plan7_provider_route.py",
+        "carr-library/tests/e2e/test_res14_profile_publication.py"
+      ],
+      "evidence": [
+        "provider-native3633",
+        "native388",
+        "provider-source388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.05",
+      "specification_lines": [
+        78,
+        79
+      ],
+      "requirement": "Masked secrets, optional explicit reveal, OS-protected opaque references, no plaintext fallback or secret propagation.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Keys are resolved just-in-time under the approved transport binding; local profiles need no key. Export/restoration omit credential authority, and responses cannot give the local agent key values or executable authority.",
+      "production_paths": [
+        "carr-library/src/carr_library/security/credentials.py",
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/security/test_windows_vault.py",
+        "carr-library/tests/security/test_res14_vault_blob_admission.py",
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_transport_contract.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "provider-native3633",
+        "native388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.06",
+      "specification_lines": [
+        78
+      ],
+      "requirement": "Import/export non-secret profiles and reconnect after restore.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The elected reviewed importer is received. Existing accounts are preserved, imported profiles receive fresh identities, no credential/task approval is imported and no request is sent. The exact accepted six EN/UK file-cancel/No/Yes cases and three AST-identical importer methods are retained through35d8; current composed source/import cases pass. Specific import NVDA is not inferred from its keyboard/UIA probe.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_res14_profile_publication.py",
+        "carr-library/tests/ui/test_plan7_provider_route.py",
+        "carr-library/tests/e2e/test_res14_profile_restore.py"
+      ],
+      "evidence": [
+        "provider-native3633",
+        "native388",
+        "profile-import-owner",
+        "profile-import-qualified",
+        "preferences-source-f4bad"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.07",
+      "specification_lines": [
+        78,
+        80
+      ],
+      "requirement": "Persisted capability defaults and explicit task-specific profile/model overrides, with non-authorizing settings interchange.",
+      "status": "IMPLEMENTED_SOURCE_QUALIFIED_NATIVE_PENDING",
+      "coverage": "ProviderPreferenceStore/ProfileChoice/TaskPolicy now persist capability defaults and bind explicit account/mode overrides to exact current profiles and library/workspace scopes. Settings, selected-profile translation and selected-audio routes share that typed policy. Non-secret choices survive complete backup inert and use the reachable Review restored choices UI for explicit current-account rebind. Source/direct UI and actual-service tests pass; existing preferences plus restored-choice native stages are the remaining UI observations.",
+      "production_paths": [
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py",
+        "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "carr-library/src/carr_library/ui/translation_dialog.py",
+        "carr-library/src/carr_library/ui/provider_audio_tasks.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_res14_profile_admission.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "preferences-owner",
+        "preferences-source-f4bad",
+        "preferences-recovery-direct",
+        "preferences-recovery-native-oracle",
+        "preferences-mode-followup-e271"
+      ],
+      "remaining_group": "defaults-overrides",
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": [
+        "preferences-native"
+      ]
+    },
+    {
+      "id": "V3-11.08",
+      "specification_lines": [
+        77,
+        79
+      ],
+      "requirement": "Documented TTS/STT, LLM, music and SFX adapters, with supported normalization/OCR/research modalities represented truthfully.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Documented LLM/TTS/music/SFX/translation and elected #3680 immutable selected-audio transcription/authorized voice-registration routes are received. The actual transcription/voice_cloning capability names and provider_audio implementation compose with the elected TaskPolicy; no parallel stt adapter is introduced. Controlled EN/UK audio native proof is accepted. Local OCR, normalization and research retain truthful supported boundaries; this is not a claim of remote OCR or live vendor quality.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/docs/AUDIO_STUDIO_V3.md",
+        "carr-library/src/carr_library/provider_audio.py",
+        "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+        "carr-library/src/carr_library/provider_capabilities.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_transport_contract.py",
+        "carr-library/tests/e2e/test_provider_audio.py",
+        "carr-library/tests/loopback/test_provider_audio_upload.py",
+        "carr-library/tests/ui/test_provider_audio_tasks.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "audio-owner3680",
+        "capability-registry-qualified",
+        "preferences-source-f4bad"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.09",
+      "specification_lines": [
+        77,
+        79
+      ],
+      "requirement": "Versioned capability manifest: schema, voices/languages/formats/limits/parameters, costs, polling/cancel/retry/idempotency/streaming, rights/privacy; local registry where feasible.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "One received passive versioned registry supplies all coordinated interfaces and delegates actual audio descriptors. It describes current request types/formats/limits, unknown prices/availability/language quality, client versus server cancellation and local Voice capabilities without inventing features or rights. Both-OS108+54 accepted source proof and exact registry blob are retained; ordinary Settings uses that record and task reviews retain its policy linkage.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/provider_capabilities.py",
+        "carr-library/src/carr_library/provider_audio.py",
+        "carr-library/src/carr_library/provider_preferences.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_capabilities.py",
+        "carr-library/tests/e2e/test_provider_preferences.py"
+      ],
+      "evidence": [
+        "capability-owner3686",
+        "capability-registry-qualified",
+        "preferences-source-f4bad"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.10",
+      "specification_lines": [
+        79
+      ],
+      "requirement": "Restricted just-in-time credential dispatch; destination/host/TLS/redirect/path bounds; request/response/time/rate/schema/publication limits; no automatic paid/remote fallback.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The existing transport is pinned and bounded, rejects unsafe redirects/proxies/destinations and performs one approved call without automatic replay. Durable reservations precede credential access; publication is exact and controlled.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/security/credentials.py",
+        "carr-library/src/carr_library/research/export_file.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_transport_contract.py",
+        "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+        "carr-library/tests/e2e/test_provider_budget_transitions.py",
+        "carr-library/tests/e2e/test_res14_direct_profile_validation.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.11",
+      "specification_lines": [
+        80
+      ],
+      "requirement": "Ordinary per-project/job LOCAL ONLY default, APPROVED REMOTE and HYBRID choice, bound to actual approval.",
+      "status": "IMPLEMENTED_SOURCE_QUALIFIED_NATIVE_PENDING",
+      "coverage": "Ordinary library/workspace preferences and per-task overrides now expose LOCAL_ONLY, APPROVED_REMOTE and HYBRID, with LOCAL_ONLY as the unarmed default. Exact TaskPolicy reaches the actual approval/gateway/transport boundary; cancellation observes the original Stop then revalidates current policy. Completed responses retain their real result rather than becoming false retries. Actual-service workspace/default/override and cancellation cases pass; remaining native preferences scope is bounded to the existing two journeys.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py",
+        "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "carr-library/src/carr_library/ui/translation_dialog.py",
+        "carr-library/src/carr_library/ui/provider_audio_tasks.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_optional_modes.py",
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "preferences-owner",
+        "preferences-source-f4bad",
+        "preferences-recovery-direct",
+        "preferences-recovery-native-oracle",
+        "preferences-mode-followup-e271"
+      ],
+      "remaining_group": "ordinary-modes",
+      "condition": null,
+      "checkpoint273_status": "ORIGINAL_SCOPE_REMAINS_OPEN",
+      "remaining_acceptance": [
+        "preferences-native"
+      ]
+    },
+    {
+      "id": "V3-11.12",
+      "specification_lines": [
+        80
+      ],
+      "requirement": "Exact provider/data allowlists, user budgets/estimates/unknown-cost review, bounded repeated-plan authorization and no per-line reapproval requirement.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing immutable exact payload/profile approval, integer budgets, maximum calls and bounded repeated translation approval remain enforced. The new typed modes/defaults only preselect an account; actual-service reviews create the bounded JobApproval separately, including selected-audio tasks. Inert restoration and settings Save create neither budget reservation nor task authority.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/ui/translation_dialog.py",
+        "carr-library/src/carr_library/ui/provider_audio_tasks.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_budget_transitions.py",
+        "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+        "carr-library/tests/e2e/test_provider_optional_modes.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388",
+        "preferences-source-f4bad",
+        "preferences-recovery-direct"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.13",
+      "specification_lines": [
+        80
+      ],
+      "requirement": "Provider/model/operation/hash/usage/estimated-versus-billed/rights/artifact receipts without unnecessary secrets or original content.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The durable ledger retains operation/request/result hashes and distinguishes estimates from unknown actual bills. The received passive task-review record additionally binds project/mode/explicit override/exact account/model and truthful capability/rights metadata without raw submitted content or credentials. Existing controlled provider receipts remain accepted; actual-service preference review cases verify the new binding.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/research/export_file.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_capabilities.py",
+        "carr-library/src/carr_library/provider_audio.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_ledger_lifetime.py",
+        "carr-library/tests/e2e/test_provider_budget_transitions.py",
+        "carr-library/tests/ui/test_plan7_provider_route.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/e2e/test_provider_audio.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388",
+        "preferences-source-f4bad",
+        "capability-registry-qualified",
+        "audio-owner3680"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.14",
+      "specification_lines": [
+        80
+      ],
+      "requirement": "Private document boundaries, disclosed retention/terms, no whole-library upload or implicit access from agents or untrusted document content.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Only exact disclosed bounded data is admitted. Elected selected-audio tasks require rights and immutable file review, use generic upload names and preserve uncertain outcomes without replay. Provider responses cannot grant agent actions; settings or restored choices cannot expand source access, restore keys or revive budgets. Original/local offline routes remain available.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/assistant/service.py",
+        "carr-library/src/carr_library/provider_audio.py",
+        "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_transport_contract.py",
+        "carr-library/tests/e2e/test_provider_optional_modes.py",
+        "carr-library/tests/e2e/test_provider_audio.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388",
+        "audio-owner3680",
+        "preferences-source-f4bad"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.15",
+      "specification_lines": [
+        80
+      ],
+      "requirement": "Budget-limited retries, uncertainty reconciliation, clear failure/fallback/partial-output/cost/stop behavior.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "The accepted native journey observes uncertain then complete as two distinct explicitly reviewed requests, cancellation through the ordinary button, zero automatic replay, exact publication and an offline alternative. A failed observer cannot rewrite a committed output as a request retry.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/research/export_file.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_budget_transitions.py",
+        "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+        "carr-library/tests/ui/test_plan7_provider_route.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.16",
+      "specification_lines": [
+        81
+      ],
+      "requirement": "Mock/owned-peer tests for destination, redirects, redaction, account/revoked key, offline/missing provider, retry/cancel/budget/restricted data/untrusted response.",
+      "status": "IMPLEMENTED_RETAINED_ACCEPTED_SCOPE",
+      "coverage": "Existing strict hostile transport/account/redaction/offline/revoked key/cancel/budget/response cohorts remain accepted. The received import/default/mode/manifest/audio/transfer composition has its finite relevant complete source/controlled-peer qualification, including real policy revocation and completed-result boundaries. No new model/vendor run or unchanged broad native replay is required.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py",
+        "carr-library/src/carr_library/security/credentials.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py",
+        "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/provider_audio.py",
+        "carr-library/src/carr_library/provider_capabilities.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py",
+        "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+        "carr-library/tests/e2e/test_provider_budget_transitions.py",
+        "carr-library/tests/security/test_windows_vault.py",
+        "carr-library/tests/loopback/test_res14_provider_native_lifecycle.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388",
+        "preferences-source-f4bad",
+        "profile-import-qualified",
+        "capability-registry-qualified"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": []
+    },
+    {
+      "id": "V3-11.17",
+      "specification_lines": [
+        81
+      ],
+      "requirement": "Windows keyboard/NVDA key management and error recovery.",
+      "status": "IMPLEMENTED_SOURCE_QUALIFIED_NATIVE_PENDING",
+      "coverage": "Accepted settings/Vault/consent/cancel/retry/backup/restore/offline native NVDA evidence and selected-audio EN/UK native proof are preserved. Reviewed profile import has its own accepted actual keyboard/UIA scope. The only remaining new provider native UI evidence is ordinary persisted preferences plus the reachable explicit restored-choice review, on the received common source and existing owned host.",
+      "production_paths": [
+        "carr-library/src/carr_library/ui/api_connections.py",
+        "carr-library/src/carr_library/security/credentials.py",
+        "carr-library/src/carr_library/provider_preferences.py",
+        "carr-library/src/carr_library/provider_preference_transfer.py",
+        "carr-library/src/carr_library/ui/provider_preference_recovery.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/ui/test_plan7_provider_route.py",
+        "carr-library/tests/security/test_windows_vault.py",
+        "carr-library/tests/e2e/test_provider_preferences.py",
+        "carr-library/tests/storage/test_provider_preference_transfer.py",
+        "carr-library/tests/ui/test_provider_preferences_dialog.py",
+        "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+        "carr-library/tests/ui/test_translation_provider_preferences.py",
+        "carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+      ],
+      "evidence": [
+        "provider-native3633",
+        "native388",
+        "audio-owner3680",
+        "profile-import-qualified",
+        "preferences-source-f4bad",
+        "preferences-recovery-direct",
+        "preferences-recovery-native-oracle",
+        "preferences-mode-followup-e271"
+      ],
+      "remaining_group": null,
+      "condition": null,
+      "checkpoint273_status": "EXISTING_IMPLEMENTATION_AND_RETAINED_SCOPE",
+      "remaining_acceptance": [
+        "preferences-native"
+      ]
+    },
+    {
+      "id": "V3-11.18",
+      "specification_lines": [
+        81
+      ],
+      "requirement": "Actual provider smoke only with explicitly authorized user credentials; no real paid CI by default.",
+      "status": "CONDITIONAL_NOT_RUN",
+      "coverage": "Owned synthetic HTTP peers and genuine OS credential storage provide controlled transport/UI evidence. No live vendor inference, commercial availability, ASR accuracy or voice quality is claimed.",
+      "production_paths": [
+        "carr-library/src/carr_library/providers.py"
+      ],
+      "source_test_paths": [
+        "carr-library/tests/e2e/test_provider_gateway.py"
+      ],
+      "evidence": [
+        "provider-source388",
+        "native388",
+        "audio-owner3680"
+      ],
+      "remaining_group": null,
+      "condition": "No user-authorized real provider credential/payment scope was supplied. Actual paid/vendor smoke is conditional NOT_RUN, not a mandatory purchase or a reason to invent credentials.",
+      "checkpoint273_status": "CONDITIONAL_NOT_RUN",
+      "remaining_acceptance": []
+    }
+  ],
+  "remaining_groups": [
+    "defaults-overrides",
+    "ordinary-modes",
+    "full-typed-merge"
+  ],
+  "specification": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+    "lines": [
+      34,
+      35,
+      36,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      98
+    ],
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md"
+  },
+  "finalization": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+    "lines": [
+      74,
+      76,
+      78,
+      80
+    ],
+    "interpretation": "Fresh destination, exact immutable identity, typed component completeness, explicit credentials/review and honest capacity limits remain mandatory. Fresh destination does not remove staged non-destructive merge."
+  },
+  "evidence": {
+    "native388": {
+      "run": 48320779702,
+      "source": "38805712ae5b2fdd480e28a9e8591d4f380ca029",
+      "status": "PASS",
+      "scope": "Both ordinary native recovery/provider journeys; exact raw event/PCM/ownership/checksum replay independently completed.",
+      "en_job": 148362377679,
+      "uk_job": 148362377108,
+      "independent_audit": "plan7-final-native-audit.json",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48320779702"
+    },
+    "provider-source388": {
+      "run": 48320779669,
+      "source": "38805712ae5b2fdd480e28a9e8591d4f380ca029",
+      "status": "PASS",
+      "scope": "Windows/Linux1053 strict cases each, actual Windows credential contracts separately retained.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48320779669"
+    },
+    "provider-native3633": {
+      "run": 48314416748,
+      "source": "98573b605da293b9bd86dd3804947ccd5deed147",
+      "status": "PASS",
+      "scope": "Both locales214 native settings/consent/restored-offline checks; method-level compatibility mapped.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48314416748"
+    },
+    "graph-primary": {
+      "run": 48313569002,
+      "source": "5ba87855fde0beb4f57022a94187fbc4b9e053d6",
+      "status": "PASS",
+      "scope": "Both OS four actual full-graph cases; ASR/Qwen/Piper/OCR, exact passive restore and zero restored inference.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48313569002"
+    },
+    "graph-retained-replay": {
+      "run": 48321969011,
+      "status": "PASS",
+      "scope": "Both OS four retained public-ASR graph replays without new inference; primary graph remains separately qualified.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48321969011"
+    },
+    "graph-assistant-bridge": {
+      "run": 48310885872,
+      "status": "PASS",
+      "scope": "676 assistant source cases per OS; exact current qualified method/blob bridge retained.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48310885872"
+    },
+    "preserved-D15-A": {
+      "run": 48175165940,
+      "status": "DONE_SCOPED_PRESERVED",
+      "scope": "Canonical synthetic persistence/backup/recovery gate; original new full merge is not inferred.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175165940"
+    },
+    "preserved-D15-C": {
+      "runs": [
+        48314081439,
+        48313044326
+      ],
+      "status": "DONE_SCOPED_PRESERVED",
+      "scope": "Compatible actual four-process save/crash/recovery evidence; conditional physical tests not claimed."
+    },
+    "received-save-all": {
+      "pr": 3671,
+      "status": "RECEIVED_IN_COMMON273",
+      "scope": "Existing current Save All/receipt/close corrections; root separately qualified affected source composition195PASS.",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3671"
+    },
+    "profile-import-owner": {
+      "pr": 3640,
+      "source": "392b56667f49f27ce9dcd1899bbdf2b103db052d",
+      "run": 48323061219,
+      "status": "HISTORICAL_CHECKPOINT_SUPERSEDED_BY_RECEIVED_EVIDENCE",
+      "scope": "Reviewed non-secret importer already exists. Default-No semantic-ID fix is present; remaining native displayed-text/focus observer is with existing owner.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48323061219",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3640"
+    },
+    "audio-owner3680": {
+      "pr": 3680,
+      "source": "dc07cd3ff14b9618ddb87d860fe7a4f6a7105da2",
+      "run": 48323630382,
+      "status": "ACCEPTED_CONTROLLED_NATIVE_RECEIVED",
+      "scope": "Linux741, Windows739 plus60 native Vault, EN/UK350 native observations,256 keyboard events and14 genuine eSpeak assertions each. Rights-No/output-cancel/final-No send nothing; approved exact authored uploads are retained. Current TaskPolicy integration is separately source-qualified on f4bad; no live vendor TLS/model-quality claim.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48323630382",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3680",
+      "merge": "4288b97a851dbbeda5561aca6b835fab93eaac55",
+      "en_artifact": 16294784998,
+      "uk_artifact": 16295182350,
+      "en_artifact_sha256": "4b199e2c6395cc120626eb04fab2676d9a9bd88af2b115060999231e11c2702e",
+      "uk_artifact_sha256": "e0695e87a500291e59adccbb2620a7b3af8aaadd18520f96e82a271f3c3d6fba"
+    },
+    "capability-owner3686": {
+      "pr": 3686,
+      "source": "5e7840a0ea0c5ff31116cc4110b1cb93a293cfb4",
+      "status": "HISTORICAL_CHECKPOINT_SUPERSEDED_BY_RECEIVED_EVIDENCE",
+      "scope": "Single reconciled versioned registry;57 focused and150 overlapping composed cases are source-only.",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3686"
+    },
+    "preferences-owner": {
+      "status": "HISTORICAL_CHECKPOINT_SUPERSEDED_BY_RECEIVED_EVIDENCE",
+      "scope": "Existing ProviderPreferenceStore/TaskPolicy/ProfileChoice owner; ordinary three-mode enforcement and inert portable sidecar must compose with actual transcription/voice_cloning capabilities."
+    },
+    "full-merge-source-review": {
+      "status": "SOURCE_REVIEW_PASS_WITH_ELECTED_CORRECTIONS",
+      "scope": "Frozen UI14PASS; full owner module plus immutable-decision regression18PASS; distinct-input Studio v1/v2 graph2PASS. Catalog unique-name correction12PASS separately owned. These do not imply native or common-candidate acceptance.",
+      "ui_inventory": "merge-ui-review-results/inventory.json",
+      "ui_junit": "merge-ui-review-results/ui-review.xml",
+      "typed_graph_review": "merge-review-results/full-merge-review.json"
+    },
+    "full-merge-native-owner": {
+      "status": "PENDING_ACCEPTED_PRIMARY",
+      "pr": 3690,
+      "run": 48333830132,
+      "source": "a6657b6b37010718911fb4c4d939c620de54303a",
+      "source_note": "Received native-entry checkpoint. The later observed Windows keyboard status-focus correction39c973331c9f4fd9b20050aba0ad95fa3a73a0d0 and successful compatible primary receipt must be bound at final stamp.",
+      "paths": [
+        "carr-library/tests/ui/native_res12_merge_journey.py",
+        "carr-library/tests/ui/test_native_res12_merge_journey.py",
+        "carr-library/tests/ui/native_res14_connections_smoke.py"
+      ],
+      "scope": "One existing owned source/NVDA host; merge-only native run is retained separately. Current helper selects catalog note from second and saved reading component from first, preserves exact losing history and returns the original live library.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333830132",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3690"
+    },
+    "profile-import-qualified": {
+      "pr": 3640,
+      "source": "928c953ff5dc0547807423381952cc70c276b66d",
+      "run": 48331101456,
+      "status": "ACCEPTED_DONOR_RECEIVED",
+      "merge": "35d8a239855318d75fc55069e481ab687f731bcb",
+      "windows_job": 148399505797,
+      "linux_job": 148399506541,
+      "scope": "2060 source cases and56 subtests per OS;30 Windows native/ownership cases include six EN/UK profile file-cancel/No/Yes decisions. Exact importer methods are AST-compatible through the receive; current source208 and import18 cases separately pass.",
+      "native_nvda": "NOT_RUN in the specific profile-import probe; broader accepted provider NVDA remains separately scoped.",
+      "receipt_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/35d8a239855318d75fc55069e481ab687f731bcb/carr-library/docs/acceptance/res14-profile-import-928c953-20261209.json",
+      "windows_artifact": 16298677244,
+      "windows_artifact_sha256": "9897ed7325b73f1df5095e8beeed2349cd1d5e710c41bc6def28a8c66e58fa16",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48331101456",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3640"
+    },
+    "capability-registry-qualified": {
+      "pr": 3686,
+      "source": "5e7840a0ea0c5ff31116cc4110b1cb93a293cfb4",
+      "run": 48326896174,
+      "status": "ACCEPTED_DONOR_RECEIVED",
+      "merge": "a3fe2c1e6be6d34602990112d7851108b3e37a6b",
+      "registry_blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+      "scope": "Both OS108 source cases and54 subtests. Passive registry composes actual transcription/voice_cloning descriptors and local Voice metadata; it creates no execution authority.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48326896174",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3686"
+    },
+    "preferences-source-f4bad": {
+      "source": "f4badc743f047ee7fcd2d5f301d6dd6868afcc14",
+      "tree": "7bbf9a51d9a454146920a2f594fe7c603fedac05",
+      "status": "LOCAL_SOURCE_PASS_RECEIVED",
+      "scope": "36 complete modules1083 source cases plus two controlled-loopback modules27 cases, zero failure/skip. This includes actual preference dispatch/cancellation, selected-account barriers, audio-policy composition,29 transfer and18 direct recovery UI cases. Totals overlap individual reviews.",
+      "later_import_composition": "On current35d8 receive: six complete modules208 cases and18 actual import/loopback cases PASS. No false all1083 rerun claim.",
+      "local_primary_logs": [
+        {
+          "path": "provider-preference-evidence/composed-source-final.log",
+          "sha256": "85fdf2d2f0185327a1be04d246afa59cdc6f32689b57da0b54431582d8cf91f2",
+          "complete_modules": 36,
+          "passed": 1083,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "provider-preference-evidence/composed-loopback.log",
+          "sha256": "e33621fe68586be46de79f0997fa695ec9b5b5f9a0413d7b7854dc7901c85e33",
+          "complete_modules": 2,
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "provider-preference-evidence/receiver35d8-composition-source.log",
+          "sha256": "0c8c329142598cedf412dcde8fb1e682c7240fe5d901352574c27ecc7795f560",
+          "complete_modules": 6,
+          "passed": 208,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "provider-preference-evidence/receiver35d8-import-loopback.log",
+          "sha256": "46b1beaf245055b42dad6355794b4f6c171fe54dbf9cc7bf7d64e5f61209a916",
+          "complete_modules": 1,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "preferences-recovery-direct": {
+      "source": "f4badc743f047ee7fcd2d5f301d6dd6868afcc14",
+      "test_commit": "4a45ecdce5f1fd6e99ad8e25ce09c2bf540490cc",
+      "status": "SOURCE_PASS",
+      "cases": 18,
+      "recovery_sha256": "9be989b2ea86dd5d2bbbb2f6830d837baf4bc6bba204fe084d5fbd989d547cc3",
+      "scope": "Real producer backup/restore and real review/apply publication with controlled widgets, EN/UK; seven cancellation stages, changed-owner/account/retained-bytes refusal and no credentials/network/grants. Native keyboard is separately pending."
+    },
+    "preferences-recovery-native-oracle": {
+      "source": "f4badc743f047ee7fcd2d5f301d6dd6868afcc14",
+      "helper_commit": "e4c73d7028dbbf613d0fdedacca20bd37fd6bfbb",
+      "status": "SOURCE_PASS_NATIVE_PENDING",
+      "cases": 16,
+      "scope": "Actual two-scope backup/restore and strict inert/current result oracle;14 mutation/authority cases reject. The existing native host must execute the real ordinary-open/Settings/No/Cancel/Yes stage before native acceptance.",
+      "helper_sha256": "eafaa33436026251cd0c2c5b837b915bdb60cf31795568ea927f03ebf250c58e"
+    },
+    "preferences-mode-followup-e271": {
+      "source": "e27161e67ef217c7c47b2461f46f5f6d38b5ba51",
+      "status": "SCOPED_SOURCE_PASS_ROOT_RECEIVING",
+      "scope": "Only translation select_policy handles preference-load errors and rejects invalid native indices. Five actual dispatch cases include workspace default and two explicit mode overrides; four relevant complete modules51 cases pass. This does not claim all1083 reran.",
+      "received_production_path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "received_blob": "1fb1ee4952b3618716cdeb7be1027533749903e1",
+      "received_sha256": "76ab16998848f61f789e3eb6b88d16ca2326f65c43b0744db673ab4eb595706e"
+    },
+    "full-merge-source-1a47": {
+      "pr": 3690,
+      "source": "1a47d2d38c23003982c7fc0c133f09b9d01da48b",
+      "run": 48330397896,
+      "status": "BOTH_OS_SOURCE_PASS",
+      "windows_job": 148396988059,
+      "linux_job": 148396988420,
+      "scope": "53 original/full correction source cases per OS, including caller-decision snapshot, natural-name blockers and pure content Stop. Separate full graph union and native observations retain their own scopes.",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48330397896",
+      "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3690"
+    },
+    "full-merge-common-source": {
+      "source": "23b2e2959ed7241a5d103053ca1848b659634006",
+      "status": "LOCAL_COMPOSITION_PASS",
+      "scope": "Received complete engine, elected preferences and library backup: two disjoint complete typed graphs, four mixed-choice common-fork graphs, two inert preference-sidecar/history/rebind cases and one actual child-death publication case PASS. No new model execution. Earlier coherent actual model graph remains separately accepted.",
+      "cases": {
+        "disjoint": 2,
+        "mixed": 4,
+        "preferences": 2,
+        "process_death": 1
+      },
+      "local_primary_logs": [
+        {
+          "path": "merge-review-results/root-composed-union.log",
+          "sha256": "ab771d59b6b5d57e588873378516d4911db9fba85c4d75d7bdfc0685951f1b62",
+          "complete_modules": 2,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "merge-review-results/root-process-death-preferences.log",
+          "sha256": "f3137fe5fa55341fa9e98e4e4fcbade578e45ef990f00d90fc9eb4b26af819f9",
+          "complete_modules": 2,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "exact_source_bindings": {
+    "carr-library/docs/AUDIO_STUDIO_V3.md": {
+      "git_blob": "0afcfaa8123b8ee5eb3aafb0e77b6621364fbf23",
+      "sha256": "e5c94e1d6829ab38a13415cf26826be7334ac6e0ce533d157308f4f23c6e8bef",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/docs/AUDIO_STUDIO_V3.md"
+    },
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md": {
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "sha256": "9f44d48c0b75bdd1f202f6c86055ea5349e3bce8d7c664c261880e8221438177",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md"
+    },
+    "carr-library/src/carr_library/application.py": {
+      "git_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "sha256": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/application.py"
+    },
+    "carr-library/src/carr_library/assistant/scheduling.py": {
+      "git_blob": "6310441e66daeb0f74aac56890203feab57e54b1",
+      "sha256": "c1596563a9b7e6ac61078bf8c8f6e3bb26ffb3996658ea786282949a24abd864",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/assistant/scheduling.py"
+    },
+    "carr-library/src/carr_library/assistant/service.py": {
+      "git_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+      "sha256": "0bcd11827abc774dad9b5675f11a4fa357416b6c96b2201b6241610b5395412b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/assistant/service.py"
+    },
+    "carr-library/src/carr_library/audio/backup.py": {
+      "git_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+      "sha256": "9afc2b34223c67153f0e71c4749c544b07463253fb5ee3ba2e989b865273eb31",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/audio/backup.py"
+    },
+    "carr-library/src/carr_library/audio/voice_profile_backup.py": {
+      "git_blob": "05069e9a17d2adfb8fe8e8faa999d730045dd331",
+      "sha256": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/audio/voice_profile_backup.py"
+    },
+    "carr-library/src/carr_library/backup_capacity.py": {
+      "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_capacity.py"
+    },
+    "carr-library/src/carr_library/backup_historical.py": {
+      "git_blob": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "sha256": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_historical.py"
+    },
+    "carr-library/src/carr_library/backup_legacy_state.py": {
+      "git_blob": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "sha256": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_legacy_state.py"
+    },
+    "carr-library/src/carr_library/backup_merge.py": {
+      "git_blob": "491d342c5805f4653105b221841ec4392f982cdd",
+      "sha256": "f3ef92cc12ad6400180f980b11fd367cd63ff65450dbdaafe3ff035f7372e049",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_merge.py"
+    },
+    "carr-library/src/carr_library/backup_merge_catalog.py": {
+      "git_blob": "e053317325d602009bdc437a5e5df081c4948a34",
+      "sha256": "cc42ea1029ca12ce94da80fe046cb4c6eabacf44ece4c2f6985f8805d2f11fea",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_merge_catalog.py"
+    },
+    "carr-library/src/carr_library/backup_merge_history.py": {
+      "git_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+      "sha256": "7ed23f34d3a57ff394913b0aee167665e5dc1a9b0e9c41cc175f94dbacc0c0ee",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_merge_history.py"
+    },
+    "carr-library/src/carr_library/backup_merge_pending.py": {
+      "git_blob": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "sha256": "db5dcaca5570b383f82ee4e7e078030b22c5997a327bc2efc65b7ca01c125985",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/backup_merge_pending.py"
+    },
+    "carr-library/src/carr_library/evidence_drafts.py": {
+      "git_blob": "37cd55b5839baff7835e2925263d3a95922480be",
+      "sha256": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/evidence_drafts.py"
+    },
+    "carr-library/src/carr_library/file_publication.py": {
+      "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/file_publication.py"
+    },
+    "carr-library/src/carr_library/incremental_backup.py": {
+      "git_blob": "3a6627daf9d04b9e8322d152502f54de0e047734",
+      "sha256": "93ff2265df0a8dad7dfd240b1dc284d9f07e24f8a737d33ea0402029a832e463",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/incremental_backup.py"
+    },
+    "carr-library/src/carr_library/incremental_backup_cli.py": {
+      "git_blob": "1508711c207d65f3037294e86c7412281a44e45b",
+      "sha256": "5f099e759b88b72d51c1d6f9c928f0c804370f75ac3474293174df2468087612",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/incremental_backup_cli.py"
+    },
+    "carr-library/src/carr_library/library_backup.py": {
+      "git_blob": "d690d5f3750eebeb11712e432bb30365c058cdb2",
+      "sha256": "741e053586498c774a5195925812b7771e97a08f6a38d4b50c36c61b492433ff",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/library_backup.py"
+    },
+    "carr-library/src/carr_library/pending_backup.py": {
+      "git_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+      "sha256": "5bf28e43a4c88da7e6ee991b10e5f2251d5d93a3a3fd228bf1530c79fdab428c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/pending_backup.py"
+    },
+    "carr-library/src/carr_library/provider_audio.py": {
+      "git_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+      "sha256": "407a18a32b371170b88069a50323ae1e58cdf20fdd78ea60e00e6aaf9755210f",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/provider_audio.py"
+    },
+    "carr-library/src/carr_library/provider_capabilities.py": {
+      "git_blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+      "sha256": "2a16c7026e2c74b6c54842de62f05a21107f2ef9a491bb2053d517c84298dfa5",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/provider_capabilities.py"
+    },
+    "carr-library/src/carr_library/provider_preference_transfer.py": {
+      "git_blob": "b1c0b9b38dc2053a2ce1bc79063ef7b47758dca2",
+      "sha256": "e5a0d7078922679425176ece530ec46f43699b935900defbbd075627ceede8e8",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/provider_preference_transfer.py"
+    },
+    "carr-library/src/carr_library/provider_preferences.py": {
+      "git_blob": "a03d0dfcb64042fc009a2949a13752fdf0b1d03b",
+      "sha256": "3b6a85e0e4e768b316d1783277a1724c547067bac6befed13d4a8e5ed21d79d9",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/provider_preferences.py"
+    },
+    "carr-library/src/carr_library/providers.py": {
+      "git_blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+      "sha256": "3991095f28cfe2ed085b7d1a8cdb5e999bdac6ca7a814651091f2d3e42befe5e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/providers.py"
+    },
+    "carr-library/src/carr_library/reader/narration.py": {
+      "git_blob": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+      "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/reader/narration.py"
+    },
+    "carr-library/src/carr_library/reader/reading_state.py": {
+      "git_blob": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+      "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/reader/reading_state.py"
+    },
+    "carr-library/src/carr_library/research/export_file.py": {
+      "git_blob": "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4",
+      "sha256": "090a8dbf754abfd8d1e572fbc19990449dcfedfc9e972cf0e9ee9def9d0929d3",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/research/export_file.py"
+    },
+    "carr-library/src/carr_library/runtime_settings.py": {
+      "git_blob": "bb13977501d3e621510cb55b60967396344ba688",
+      "sha256": "26832facdf0b2a836e8a5ee3f7212f8388fbec925f675cac597404d597cc3615",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/runtime_settings.py"
+    },
+    "carr-library/src/carr_library/security/academic_migration.py": {
+      "git_blob": "4db4a5e06701fcf9815d22cfb4c10fd64f70963f",
+      "sha256": "f20f8d74f5cb3e7521b3bef81a139466aba42f3c38674c306b57636ed5f0457b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/security/academic_migration.py"
+    },
+    "carr-library/src/carr_library/security/credentials.py": {
+      "git_blob": "e38a8966d24412b2bc7e2b46801ad9ab3cc5ee96",
+      "sha256": "c3bda6cd7f4d0647bf663ffae8d684faf24cae23a1f8ace77636d19e10dee77e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/security/credentials.py"
+    },
+    "carr-library/src/carr_library/storage/revisions.py": {
+      "git_blob": "332d13e5354a696b934700e941b883b31caed3d5",
+      "sha256": "3bd86fd33c4c351f392b6bb3408723a62dc012168519c48fe44d0fa1ac07f9e0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/storage/revisions.py"
+    },
+    "carr-library/src/carr_library/storage/schema_identity.py": {
+      "git_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "sha256": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/storage/schema_identity.py"
+    },
+    "carr-library/src/carr_library/sync/cli.py": {
+      "git_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+      "sha256": "33e885b22b095857adfe3e194eebb6bca898b41f9b908575b293e8f50e0ba1d7",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/sync/cli.py"
+    },
+    "carr-library/src/carr_library/sync/crypto.py": {
+      "git_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5",
+      "sha256": "93fc33604c6179cf6d590ee21ba900265bc4edcea567a9cc8d4062939bb3e131",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/sync/crypto.py"
+    },
+    "carr-library/src/carr_library/sync/service.py": {
+      "git_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+      "sha256": "3daf1fa84c56e65afbaf99d32b21d4aca5a76f15a223d3fd361e6f5c396927cf",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/sync/service.py"
+    },
+    "carr-library/src/carr_library/transcription_backup.py": {
+      "git_blob": "b22dcccd3b4d53f6f4a1abe391c582b1197509dd",
+      "sha256": "5c89d59f5f668a2aa9a362c5a7616383526ef12bcb28db2afe4eefee7503dc4f",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/transcription_backup.py"
+    },
+    "carr-library/src/carr_library/ui/academic_actions.py": {
+      "git_blob": "5287cff82ad64798726c3b467100478c88462649",
+      "sha256": "1077adc06649a1eedc3df126c739bcf641dd7bc0eb4c3fd19e925bd64be2ddd3",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/academic_actions.py"
+    },
+    "carr-library/src/carr_library/ui/api_connection_labels.py": {
+      "git_blob": "73f4a415ee5f5903af2b357b9b33d324e846d177",
+      "sha256": "c39cd65d05f79194b8517e3fa9381d21736908e39c069ed4d87708402bb70091",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/api_connection_labels.py"
+    },
+    "carr-library/src/carr_library/ui/api_connections.py": {
+      "git_blob": "411e70960041c590974c627880c496e2249ffb57",
+      "sha256": "74e9b2cf6af2c1a403a76d00dacfa9ba69e7b981b2912635df60d99bf7b13343",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/api_connections.py"
+    },
+    "carr-library/src/carr_library/ui/assistant_dialog.py": {
+      "git_blob": "b52e3c5d8afecba414257e1a8a10d18f2a94ca07",
+      "sha256": "9aac7ba81648ec6f61619406cc4ed4b098f7c843bbfd7088be5bd806ad960d94",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/assistant_dialog.py"
+    },
+    "carr-library/src/carr_library/ui/assistant_schedule.py": {
+      "git_blob": "018ccb9e7436111a4d142d2231defa4e18d8f2b4",
+      "sha256": "acc973b0d0fa187c2fe91d475d8a44ab49b2b11db7b583f03f04816e0b5601ab",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/assistant_schedule.py"
+    },
+    "carr-library/src/carr_library/ui/audio_studio.py": {
+      "git_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+      "sha256": "b3775d35c5feead2432f594f5fa9ec2bcd2bd01bbf2b7d2f9d928b4dbd37bc90",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/audio_studio.py"
+    },
+    "carr-library/src/carr_library/ui/backup_merge_dialog.py": {
+      "git_blob": "94f1d59b0e53d854d788007e60cccbc2449b44bf",
+      "sha256": "543491aa9840001088c02a91caa1ecd8df9d95176ad30973d6d610ebdbbacb6f",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/backup_merge_dialog.py"
+    },
+    "carr-library/src/carr_library/ui/backup_merge_labels.py": {
+      "git_blob": "2dde575fb6fb1b29b8ea469fa519a8a8f27719f6",
+      "sha256": "4dffcbb50597313670dc00f0d03d9777a4da16f5a400910c39e9619e05fe39af",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/backup_merge_labels.py"
+    },
+    "carr-library/src/carr_library/ui/desktop_app.py": {
+      "git_blob": "daf3425ac566471e61bc39a896f64ed4e2d4dce6",
+      "sha256": "75428e62265a2e1858e05a50955f86beb7b438381193a328c0bac25141865086",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/desktop_app.py"
+    },
+    "carr-library/src/carr_library/ui/desktop_evidence_panel.py": {
+      "git_blob": "c187be0e9ce4ef30f9011cdf5ec1eb1a47dd9b5a",
+      "sha256": "1763f84f311da3c38ba3f9539416d9eb30b8af075a0384cc62b5c305ae8435ca",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/desktop_evidence_panel.py"
+    },
+    "carr-library/src/carr_library/ui/incremental_backup_dialog.py": {
+      "git_blob": "c908d4ff879930796665ccb296fd0bbf0922a845",
+      "sha256": "823f38c3a48d6269e6a7950ef335f7230e6103d9d3b1fced752318d2522e0592",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/incremental_backup_dialog.py"
+    },
+    "carr-library/src/carr_library/ui/keyboard_settings.py": {
+      "git_blob": "ba52214b5f398e01d7a1570f6ae1c4d7878f9cf0",
+      "sha256": "b0d32bb4db10fa423221a16deead68b542df60513a3583b45e05b098d6cef486",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/keyboard_settings.py"
+    },
+    "carr-library/src/carr_library/ui/narration_editor.py": {
+      "git_blob": "52f2c4c8f0107e5bc4ea0f3280789b65620a5831",
+      "sha256": "dc85a048084de9122f4e7c377539d4112e4190a311a6ee16f1bc59084538ea0c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/narration_editor.py"
+    },
+    "carr-library/src/carr_library/ui/playback_queue.py": {
+      "git_blob": "cee5faa98723b88fceddc7d41471ad98e9239e5f",
+      "sha256": "f85ab561da55572b637233922dbd174ab9310eeed1fb5fce69f6fd204e3c7b59",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/playback_queue.py"
+    },
+    "carr-library/src/carr_library/ui/portable_sync.py": {
+      "git_blob": "6a52170e108663ce1a247bbe8bc64bb1c88014ee",
+      "sha256": "d31343eeed0fed10e963963ec658c6ee04401e6b4e6b7941615be8a523688c70",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/portable_sync.py"
+    },
+    "carr-library/src/carr_library/ui/productivity.py": {
+      "git_blob": "73a9c8e40c006cc25b3f6484b3579451ce3d523d",
+      "sha256": "a8d1af2c8c36f0bf409faed4fd16d841f8fbe4ed8f4b9e962ea191cef7468c23",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/productivity.py"
+    },
+    "carr-library/src/carr_library/ui/provider_audio_tasks.py": {
+      "git_blob": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+      "sha256": "fe5a771c00e8c4c1a5059723a1f405297b2e354b3a4faa3c6dc201bb2f162f67",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/provider_audio_tasks.py"
+    },
+    "carr-library/src/carr_library/ui/provider_preference_recovery.py": {
+      "git_blob": "5ee0001a38321efb1f8607baafc30dfd623ddc62",
+      "sha256": "9be989b2ea86dd5d2bbbb2f6830d837baf4bc6bba204fe084d5fbd989d547cc3",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/provider_preference_recovery.py"
+    },
+    "carr-library/src/carr_library/ui/save_all.py": {
+      "git_blob": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+      "sha256": "23558680c72e8a66f28146202e2e3becd76394b4dc9c0a1c2bf68d159dc890e6",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/save_all.py"
+    },
+    "carr-library/src/carr_library/ui/translation_dialog.py": {
+      "git_blob": "c3e80c5cd963b4192b97fb90b9f6c86292395dd3",
+      "sha256": "309f5af4d4196dbdab3f1761258c6eb80cb95f743695b4f2940c9a7a6ebc5690",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/src/carr_library/ui/translation_dialog.py"
+    },
+    "carr-library/tests/assistant/test_canonical_backup.py": {
+      "git_blob": "2ea4963733f99abd0ef03ec30ee4055f4f74112c",
+      "sha256": "ba30ddaefc9eb8a052d1ca006e8ec326232d40b2d32c69d0f0f7748e92862f50",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/assistant/test_canonical_backup.py"
+    },
+    "carr-library/tests/assistant/test_scheduling.py": {
+      "git_blob": "6d7988a7ec5f92964312349966f1945d83900285",
+      "sha256": "cc779601420e3747ef400fb4e10ccd0d9f0afd175d3e1cd9cf36f5af54a18e59",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/assistant/test_scheduling.py"
+    },
+    "carr-library/tests/audio/test_project_backup.py": {
+      "git_blob": "fbc106bd62b92a3a3597109ba777b9c3aeecf3ae",
+      "sha256": "c6829b2240195301ee80819a1557365d869a979633e073f6a4a8e45b25e1a864",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/audio/test_project_backup.py"
+    },
+    "carr-library/tests/audio/test_project_backup_publication.py": {
+      "git_blob": "7a801cb76514bb77da5dc7d1de6e24e3188f2ec8",
+      "sha256": "7c69a55c9c2184380af368b8b926708cba407ab722922c32f306fe95fbeb77e4",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/audio/test_project_backup_publication.py"
+    },
+    "carr-library/tests/catalog/test_metadata_backup_roundtrip.py": {
+      "git_blob": "16c650d640122c750125aeb67db9290d4e07698f",
+      "sha256": "877ac52684264a2e2d60c08f3a5d424298d5246b88418bc33dd0a2bd0acb69d5",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/catalog/test_metadata_backup_roundtrip.py"
+    },
+    "carr-library/tests/e2e/test_provider_audio.py": {
+      "git_blob": "9ab7e44e0cc9e99aac68d3884d6c0227fc49db90",
+      "sha256": "7463338cc551fc72becde97fc6c41b896e90272992d8b9e73a1c5dae39e41519",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_audio.py"
+    },
+    "carr-library/tests/e2e/test_provider_budget_transitions.py": {
+      "git_blob": "450092840cf6933d26d81deafcd62009428a3f07",
+      "sha256": "8d957ac62c03021f8f6fd2c4c51c93ae093bde2b1e4d46859182cd075614b60c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_budget_transitions.py"
+    },
+    "carr-library/tests/e2e/test_provider_capabilities.py": {
+      "git_blob": "763294974d35f738b307e01eec609402eba1208c",
+      "sha256": "6a1eb1510779f406335d89a287d29f1eae57eb08b25f5f75125ed30ac34409b9",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_capabilities.py"
+    },
+    "carr-library/tests/e2e/test_provider_gateway.py": {
+      "git_blob": "ab0ad0784697a912c3b7cf5d14c241058f47fe42",
+      "sha256": "a05fc6c5c70ce6a3feadb200f3f83714e0cf7f442245487abc7d0f25ba7ed70d",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_gateway.py"
+    },
+    "carr-library/tests/e2e/test_provider_ledger_lifetime.py": {
+      "git_blob": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "sha256": "6ea1494886075921ca8481a1d71e858c110fe763dbf310e577e713d460a0fb0c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_ledger_lifetime.py"
+    },
+    "carr-library/tests/e2e/test_provider_optional_modes.py": {
+      "git_blob": "fd21246b6c2c24a88bede70b5c99406a5e5d77eb",
+      "sha256": "ae3720fa0349089ba7fdd27e9f0d1c3aa1344ff5d2fdacd6c32b05ccf9eb0333",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_optional_modes.py"
+    },
+    "carr-library/tests/e2e/test_provider_preferences.py": {
+      "git_blob": "ad6a2da0307ec910936e7a3d338147bac6833b70",
+      "sha256": "faa2e102c8aebce2d7907c0658201a940e90a57f02acd7336b8468601c68e721",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_preferences.py"
+    },
+    "carr-library/tests/e2e/test_provider_transport_boundaries.py": {
+      "git_blob": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",
+      "sha256": "b1a8e85cb37e87c2712474282d6839fd56be4ca128c81cbc0136deabdc9d0c31",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_transport_boundaries.py"
+    },
+    "carr-library/tests/e2e/test_provider_transport_contract.py": {
+      "git_blob": "a17e7b8f9a150584c858967d3bf0c9ab85121772",
+      "sha256": "33fec4372380cbe62bcaebc781cc8e202e586ba0a94d70a0b1e74534bf1d44c0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_provider_transport_contract.py"
+    },
+    "carr-library/tests/e2e/test_res14_active_provider_reservation.py": {
+      "git_blob": "b13f5cc96dffa51eedd6186bc3406d0063159da7",
+      "sha256": "593111ff5e85dd5e3c6ca771be19c3b5ce6ab6304057e6be6fc1b6beca804f71",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_res14_active_provider_reservation.py"
+    },
+    "carr-library/tests/e2e/test_res14_direct_profile_validation.py": {
+      "git_blob": "34b5879a76deb2a09fc2155ce35c2bff94a657ad",
+      "sha256": "e306d24959257c851d1d764e4102fe1f167b07113f241dd80c20ad6a79dd85d8",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_res14_direct_profile_validation.py"
+    },
+    "carr-library/tests/e2e/test_res14_profile_admission.py": {
+      "git_blob": "560d19b310751d750b536de2f4394777d09103ea",
+      "sha256": "a99c9d159b205db803a5fd596b50fe7c93d2e9b53526c058eb2df3340a86c7f0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_res14_profile_admission.py"
+    },
+    "carr-library/tests/e2e/test_res14_profile_publication.py": {
+      "git_blob": "3eea6304a755951a4b0c2812d24b92675882ce4e",
+      "sha256": "2cea672427f5cffed67a43e9008e5eb073e38179171d9c821e73feb0060c6171",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_res14_profile_publication.py"
+    },
+    "carr-library/tests/e2e/test_res14_profile_restore.py": {
+      "git_blob": "fefe310a8c26fde0c3874a1a85f04196c61be4b6",
+      "sha256": "01fabc94733b1b8b1e5a1dc3f116a5cd1b483ca35d463ccdd9a1024358fd4f1a",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/e2e/test_res14_profile_restore.py"
+    },
+    "carr-library/tests/loopback/test_provider_audio_upload.py": {
+      "git_blob": "63a44b6fbc4be7057fea7984c97cb0b63b590218",
+      "sha256": "4f844eeb755b5257e06edca6b1c50783ca626abe5c1ac2f8043f37a1e1586b2a",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/loopback/test_provider_audio_upload.py"
+    },
+    "carr-library/tests/loopback/test_res14_provider_native_lifecycle.py": {
+      "git_blob": "bde3031b07e2c815d1c64794ab76e53def5d0856",
+      "sha256": "c7fd0d63140457fccd0c81df0226206eb1acf3d24fc71a0decee0324ec4861f6",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/loopback/test_res14_provider_native_lifecycle.py"
+    },
+    "carr-library/tests/security/test_res14_vault_blob_admission.py": {
+      "git_blob": "934a16a0207c8ca48bda8ae691d971690e652011",
+      "sha256": "b5acbd5e07d01c1d99c81a66d78c5b7af50aa86920666b5c8ca3c026cc7e11b7",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/security/test_res14_vault_blob_admission.py"
+    },
+    "carr-library/tests/security/test_windows_vault.py": {
+      "git_blob": "c148d2083befe73821ee2b41f71c1b29ed36ae23",
+      "sha256": "61d4e7c75cb3780a24c7bb851f108a1256d4bd3ecf52ff111694c12b7eeb5de6",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/security/test_windows_vault.py"
+    },
+    "carr-library/tests/storage/test_academic_edition_backup.py": {
+      "git_blob": "330d3a58a726468828554213981226796fca24f0",
+      "sha256": "7d336c631063c3857fbc404cb46919ed9e567b0fd93a359791ddc12210fe0a0f",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_academic_edition_backup.py"
+    },
+    "carr-library/tests/storage/test_backup_assistant_state.py": {
+      "git_blob": "e871a055158a3f7173cf93905dcc90735717203f",
+      "sha256": "65b877b03d762e3047450dfd85ebb70150deed525c8360c8d56b8fc2f438ec27",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_assistant_state.py"
+    },
+    "carr-library/tests/storage/test_backup_boundary.py": {
+      "git_blob": "896613d3d73ba46cfb3df571dbd0501236f84689",
+      "sha256": "6d2e6ca2c294ae52736f630e52884445e566ba79283f4e63a26a4ed5ddf695b7",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_boundary.py"
+    },
+    "carr-library/tests/storage/test_backup_content_revalidation.py": {
+      "git_blob": "7e1a28c1469cfd6e63e0486f00f65701eae4b030",
+      "sha256": "7ab5b1e87bb7b59289725cb40457ceac352c5c4c637b7743f6bc78a2c36a809a",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_content_revalidation.py"
+    },
+    "carr-library/tests/storage/test_backup_merge.py": {
+      "git_blob": "26cb42322a69ac1833f3f3b49198ef2ea31bce33",
+      "sha256": "e472d8a880358915a6bc284a1a210477f0475c1d3178da4f1e0a13a423c00adc",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_merge.py"
+    },
+    "carr-library/tests/storage/test_backup_merge_content_stop.py": {
+      "git_blob": "639897f9ced28aab46b37dfdb1fb5b3eb21f48f7",
+      "sha256": "9ff69f18b5cda573a310bcdf8a15315a7c00716e485fe534f508e2cd5fee1b82",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_merge_content_stop.py"
+    },
+    "carr-library/tests/storage/test_backup_merge_typed_union.py": {
+      "git_blob": "99052b7ecdeefe19abb94c6f5844d448ce324fe6",
+      "sha256": "d9905dee6dc19face455f3f738ff7568bf38fc5203cdda6db2315c1da133f9ee",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_merge_typed_union.py"
+    },
+    "carr-library/tests/storage/test_backup_productivity_state.py": {
+      "git_blob": "8ef21521aa79a9b725f21d050de9802608f019a6",
+      "sha256": "4284f9703c614b19301ff64b382773fa6d913d8fd59c6e4ba1a4fec6d6138f8e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_productivity_state.py"
+    },
+    "carr-library/tests/storage/test_backup_reading_state.py": {
+      "git_blob": "4377b52be43399b1739f2978320a8e9988ae558a",
+      "sha256": "4e0c57b52bf6194cb6205fe3bec8b21060a2a6ce874f62842bd9e497eb48fd9c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_reading_state.py"
+    },
+    "carr-library/tests/storage/test_backup_recovery_and_verify.py": {
+      "git_blob": "57b2305d3868acebfb9671dc73f90e4af6c65b5a",
+      "sha256": "64c5ae1d728c06063726e10bb3a6b7555c8fcbe633bbf9e9f31892114539a7b7",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_recovery_and_verify.py"
+    },
+    "carr-library/tests/storage/test_backup_schema_identity.py": {
+      "git_blob": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+      "sha256": "6eb6316c0bed1a562aa606ddf8560cebf8c37139cbfcb5fb48363304ef076efd",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_schema_identity.py"
+    },
+    "carr-library/tests/storage/test_backup_unified_audio.py": {
+      "git_blob": "78ba167e65ae6c8a87bfa164aca2826910de7470",
+      "sha256": "64381bbecfcf9da536d8c9257e4e9653e060b369c04e6f73c94143a43fc5db1e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_unified_audio.py"
+    },
+    "carr-library/tests/storage/test_backup_v3_compatibility.py": {
+      "git_blob": "4069f29a4e66911ffc28b0642037cea81b22d832",
+      "sha256": "90b4cbddc3c8efc8be7f3b45005adfbc345858c680bd127fc355948898c1edab",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_backup_v3_compatibility.py"
+    },
+    "carr-library/tests/storage/test_canonical_common_backup.py": {
+      "git_blob": "af2ad8a3cc5c9627be165ee872f9a81a0f228b1e",
+      "sha256": "c1f9e883a019b1a175645e01f26a0c5be1bc7d62c001ee96aca39d60eef58dee",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_canonical_common_backup.py"
+    },
+    "carr-library/tests/storage/test_complete_pending_backup.py": {
+      "git_blob": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
+      "sha256": "059df14632292dc6f4526af5f4291a8b3c6c2ac7ccc0dd063ca287deef6fb3ac",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_complete_pending_backup.py"
+    },
+    "carr-library/tests/storage/test_crash_backup.py": {
+      "git_blob": "56f62614c5f32aff2435f76c08b37a7e451fd875",
+      "sha256": "6041eabb41c25783e895949a47b00e7d934a78167d768eadbc79429fe64f3f46",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_crash_backup.py"
+    },
+    "carr-library/tests/storage/test_incremental_backup.py": {
+      "git_blob": "84e72c98629ac18c64f6fd8ba129780d094ed726",
+      "sha256": "56ba8acc97b6172743bb122bbc8c9a508ae77c827cbd27142fc82a58d1d64140",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_incremental_backup.py"
+    },
+    "carr-library/tests/storage/test_incremental_backup_cli.py": {
+      "git_blob": "57c9453f8480395037177de7f35f036cbd131dad",
+      "sha256": "afc7e7b16de27ae881e2bc9d429ffe700ce5563802e0d5faf71c85f1a906c15c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_incremental_backup_cli.py"
+    },
+    "carr-library/tests/storage/test_library_backup.py": {
+      "git_blob": "e24e6b50ff4e31010970ccc212d19933ef33d8a1",
+      "sha256": "4167e6773e9ecb795f54f0d40ed094cbf8fd87d4b8e2cf228973c8a150a1d96c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_library_backup.py"
+    },
+    "carr-library/tests/storage/test_library_backup_reading_state.py": {
+      "git_blob": "eaef660c37d3e3646bb1b1d1cf61b1912154cdea",
+      "sha256": "8af21c405bedf3450fa96a6240c060e1c993c522cf288440bc489a411b6a026c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_library_backup_reading_state.py"
+    },
+    "carr-library/tests/storage/test_live_reading_backup.py": {
+      "git_blob": "b77a0b17ae19179ce1b1de952db2400c28a0ee0b",
+      "sha256": "5e3387efc846fcb319a0792adf603d6542b02284fc7014225611726a1bb524ca",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_live_reading_backup.py"
+    },
+    "carr-library/tests/storage/test_optional_backup_roots.py": {
+      "git_blob": "9b0e6e2b148e7741f36fd2291f9193f9898f7478",
+      "sha256": "49103f6d628f89b6c6ea9160aa2cf2150dc37892cb889e2bbb6ebebc431e0521",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_optional_backup_roots.py"
+    },
+    "carr-library/tests/storage/test_pending_backup.py": {
+      "git_blob": "126c0727028d8baf4663c3c5201f70d0b326b704",
+      "sha256": "eabbbb8634a6071193efcef0515d1a24c6ab62cdaea259069790510f6dfa11dd",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_pending_backup.py"
+    },
+    "carr-library/tests/storage/test_provider_preference_transfer.py": {
+      "git_blob": "5659f69a2c95b7383d87302201a6e4aaecd31fa5",
+      "sha256": "e2dc6f0a180b40e3f2c1c51b3db9e00b16439208927fb8030bb22067d8f6c910",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_provider_preference_transfer.py"
+    },
+    "carr-library/tests/storage/test_publication_migration.py": {
+      "git_blob": "787028fd491e4b423da5c78bf71291f0933710a0",
+      "sha256": "1355e35a70f3879c064cefd1ef383dc66627c2d351e8cb3c3449e1aaa8948629",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_publication_migration.py"
+    },
+    "carr-library/tests/storage/test_res12_v2_migration_owners.py": {
+      "git_blob": "6cb72d9a54a7576c7dd4dea0b64414118f8e9cca",
+      "sha256": "f631aef8152db291e612b8f716d5af740fc391e8359ab0b080669bccd790e310",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_res12_v2_migration_owners.py"
+    },
+    "carr-library/tests/storage/test_translation_structure_backup.py": {
+      "git_blob": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+      "sha256": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_translation_structure_backup.py"
+    },
+    "carr-library/tests/storage/test_voice_profile_backup.py": {
+      "git_blob": "ee89861cc24ea33fe82bafcc9b59790f4ca2c587",
+      "sha256": "4561f426cd40591c0bb5921bd16a64cd80d50c8c67ff8f2f3fc5eea475e6d198",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/storage/test_voice_profile_backup.py"
+    },
+    "carr-library/tests/sync/test_complete_state.py": {
+      "git_blob": "a6f94130ad676f0fbe169ebd97de6ec69514eb5c",
+      "sha256": "3b1b2734aedae5ee36282abd5fea6178e0d0cf5c55aa9b538911dabf5372854d",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/sync/test_complete_state.py"
+    },
+    "carr-library/tests/sync/test_crypto.py": {
+      "git_blob": "00aa99dab26d45e2b696106ae82f17fc99306197",
+      "sha256": "6897a169f2e3d01b3c2318e6b908c4da07fa0b2fd6029a15b1fa85831c37dc87",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/sync/test_crypto.py"
+    },
+    "carr-library/tests/sync/test_res12_portable_archive.py": {
+      "git_blob": "ed9399d099ea33ce399ad3baa6262d7ca710a33c",
+      "sha256": "9763d45d452b02350ddde04e6e7c5afc38d12c050f825f4b792bbf558f3d7606",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/sync/test_res12_portable_archive.py"
+    },
+    "carr-library/tests/sync/test_res12_protected_archive.py": {
+      "git_blob": "d4d2c20f34ebd315edd1f77c7c670a8ba318bca1",
+      "sha256": "d6fa1c8016a35c4106628bcec3656b71a020cd83f7fe355e4d4d30f3254f218e",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/sync/test_res12_protected_archive.py"
+    },
+    "carr-library/tests/ui/test_backup_dialog_accessibility.py": {
+      "git_blob": "05e63c9bf24d5ab5a12fea36cefc29e263f02ad2",
+      "sha256": "3f19ec9c26fa7fb880c26a1ed023468280875e543dbb8ee60639fb7a225ed3a9",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_backup_dialog_accessibility.py"
+    },
+    "carr-library/tests/ui/test_backup_merge_dialog.py": {
+      "git_blob": "36ed91929eb590e261b72bcc8363efa7fb915f7c",
+      "sha256": "e912753f686d62c9c499a96928b9a0cad0095b67af6a43a426fe53d5c0b99c28",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_backup_merge_dialog.py"
+    },
+    "carr-library/tests/ui/test_evidence_draft_recovery.py": {
+      "git_blob": "71f4a76a5bff4fbff51b41cf0f84a7401faf708e",
+      "sha256": "a1553c08891d2cf20b64358320e266e9d337389b851ad261e1f0fb34ad253b32",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_evidence_draft_recovery.py"
+    },
+    "carr-library/tests/ui/test_incremental_backup_dialog.py": {
+      "git_blob": "de3dfa3c55d642b0798cda2abb85b26f2359ddb1",
+      "sha256": "b615416e127aae84e9d526dd47777e5778d400bc1d247e06b05763c86dc5f7de",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_incremental_backup_dialog.py"
+    },
+    "carr-library/tests/ui/test_native_application_recovery.py": {
+      "git_blob": "8fe0d571b625754af1c00cd86f8166178c6fe5dc",
+      "sha256": "aaaff1a2a43e9a8f41547101b7a323d60310a8776128a8527988c443a6606065",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_native_application_recovery.py"
+    },
+    "carr-library/tests/ui/test_native_res12_merge_journey.py": {
+      "git_blob": "1cb31a3d035942cf734a25a4b6887cfbcab54624",
+      "sha256": "aa1ebef6434c948bf4448e35f207eaf368dea65efe87e3270a89fd3464f38781",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_native_res12_merge_journey.py"
+    },
+    "carr-library/tests/ui/test_plan7_provider_route.py": {
+      "git_blob": "d7db1d2b2df996336e42dec6c241f9489cc8af61",
+      "sha256": "6b0ae0abf49ac294e1ad3510bb2ee3720e19006ed59136ddc40cb79caa21fabe",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_plan7_provider_route.py"
+    },
+    "carr-library/tests/ui/test_plan7_ui_recovery.py": {
+      "git_blob": "3584c129edf790fdbff8f3cf98ca099d5f7cea42",
+      "sha256": "a0236675937d461f265d493f7407b26ddf91c8364bde1b745edcfc7469b44674",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_plan7_ui_recovery.py"
+    },
+    "carr-library/tests/ui/test_provider_audio_tasks.py": {
+      "git_blob": "613d2981d80e3503a390b9abf5c137a76cb89d78",
+      "sha256": "e870904fb30ccc2a788284c51745324ad5f806714fdbb47d24e20034dba190b6",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_provider_audio_tasks.py"
+    },
+    "carr-library/tests/ui/test_provider_preference_dispatch_review.py": {
+      "git_blob": "f47a25e3da48bbdfc5b7931da1c92b2010ac70d5",
+      "sha256": "64bd9fbb5a0291de3fb3c80d30b85dd4abbe32f99e2636255c599510abe772f0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_provider_preference_dispatch_review.py"
+    },
+    "carr-library/tests/ui/test_provider_preference_recovery_review.py": {
+      "git_blob": "94ac3b14a5f7a631778a6327b36833fbd99ac891",
+      "sha256": "f0099ba90f0b7511e4b4f81fb9a6fb5360e88d32172df062834524102e31cd64",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_provider_preference_recovery_review.py"
+    },
+    "carr-library/tests/ui/test_provider_preferences_dialog.py": {
+      "git_blob": "e6c47eefceea32091a4e99150a2af87b38252ebc",
+      "sha256": "c9220086a6a1117becd65734e712c36b27b8b6f062c2c91c0d2d3e20bfdbe54b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_provider_preferences_dialog.py"
+    },
+    "carr-library/tests/ui/test_res12_save_final_stop.py": {
+      "git_blob": "3613b0a4cd64d5833c2b4633fd7c180b08306083",
+      "sha256": "b88cdd93f65b11436ccc2a7bab5502be2c64c589d1a2b73e4f1df0f422f697ce",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_res12_save_final_stop.py"
+    },
+    "carr-library/tests/ui/test_res12_save_revision.py": {
+      "git_blob": "550f459c52db6d2c7ca57c8a5a2fe1d78f727ec8",
+      "sha256": "9d5058333e8c6845b36521dfb95980ab0486884687a2391a497c5f515836b410",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_res12_save_revision.py"
+    },
+    "carr-library/tests/ui/test_save_all.py": {
+      "git_blob": "3888e65e924761f2cd61fb44978b9cf1310903e0",
+      "sha256": "a5e65f8eb63404cf307c1c73cc8bd23bfd5dc76e1c048bed1cf85fb934a6d5e0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_save_all.py"
+    },
+    "carr-library/tests/ui/test_save_all_current_drafts.py": {
+      "git_blob": "c3ca05388704e699ec04ad44475fe108237e9df1",
+      "sha256": "b3fb4a602a956f19d146ee33a5c5496cce7efe04f4d109f510ae511db9436e78",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_save_all_current_drafts.py"
+    },
+    "carr-library/tests/ui/test_save_all_receipt_delivery.py": {
+      "git_blob": "019c7da7f90483fe6e5d6b7a0f4913488a9b83ea",
+      "sha256": "669b0b47aefd927305f932cf61b067d99b946ec6412105dc646e06bfd6e23f0c",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_save_all_receipt_delivery.py"
+    },
+    "carr-library/tests/ui/test_translation_provider_preferences.py": {
+      "git_blob": "cdefbbe75b6cf75bf1416c22b56009ba96a8295e",
+      "sha256": "4b1f9ae393ed7b7082c826bc3baf21ede4111b5cfaf0596009d4105b58cbc2a4",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/23b2e2959ed7241a5d103053ca1848b659634006/carr-library/tests/ui/test_translation_provider_preferences.py"
+    }
+  },
+  "non_requirements": [
+    "A separate Test caption when the existing reviewed task performs the disclosed functional test.",
+    "A second merge engine, capability schema, provider adapter or observer framework.",
+    "An always-running backup daemon in addition to the existing explicitly armed scheduling capability.",
+    "A live paid/vendor call without user-authorized credentials.",
+    "Repeating unchanged accepted native/model routes solely because unrelated commits advance.",
+    "A new native execution for every possible workspace/default/override permutation after relevant actual-service and direct UI coverage.",
+    "A second transcription implementation or stt alias solely to satisfy an obsolete observer stage.",
+    "A new mandatory remote OCR endpoint inferred from the capability-role examples; local OCR and truthful supported-boundary records remain explicit."
+  ],
+  "accounting_correction": "The earlier six-CEU literal-only review is superseded for whole-plan acceptance. Primary PASS evidence is unchanged; original requirements remain explicit.",
+  "control_writes_performed": false,
+  "preserved_checkpoint": {
+    "candidate_sha": "273baaa4970fd52073cddf07ac338b37c73e8a95",
+    "candidate_tree": "70d2da65123ed6c8c89fb206476ca2226a3daea8",
+    "path": "original-clause-map.json",
+    "sha256": "1d6c2b45e884b606570c0b2c962dea9521653b01fa267a53991d3886ff50abb0",
+    "source_commits": [
+      "9e513eb5f61ad826458ba8afd4652e8f0d6dff38",
+      "050ae6d7906b287ba6ccb07870db3e07b1bfccfa"
+    ]
+  },
+  "final_published_candidate": null,
+  "final_stamp": "Pending root election, primary native receipts and material successor compatibility.",
+  "implementation_gaps": [],
+  "remaining_acceptance": [
+    {
+      "id": "preferences-native",
+      "status": "PENDING",
+      "scope": "Existing ordinary preferences journey plus restored-choice journey on the common source, EN/UK, same owned keyboard/NVDA host.",
+      "clauses": [
+        "V3-06.08",
+        "V3-11.07",
+        "V3-11.11",
+        "V3-11.17"
+      ],
+      "helper_commit": "e4c73d7028dbbf613d0fdedacca20bd37fd6bfbb",
+      "scope_limit": "No new native permutation gate for every workspace/override combination. Actual-service and direct UI tests cover those boundaries."
+    },
+    {
+      "id": "full-merge-native",
+      "status": "PENDING_ACCEPTED_PRIMARY",
+      "scope": "Existing elected full-merge keyboard/NVDA journey, explicit opposite catalog/component choices, default Cancel/Open later and exact retained history.",
+      "clauses": [
+        "V3-06.12"
+      ],
+      "run": 48333830132,
+      "scope_limit": "Retain any failed attempt; accept only actual successful compatible primary receipts. No duplicate merge engine or host."
+    },
+    {
+      "id": "full-merge-crash-primary",
+      "status": "LOCAL_PASS_PRIMARY_CROSS_OS_PENDING",
+      "scope": "The received actual child-death full-merge case and typed composition in the current Windows/Linux source qualification.",
+      "clauses": [
+        "V3-06.12",
+        "V3-06.17"
+      ],
+      "scope_limit": "One real local child-death case already passes. This is the new merge publication boundary, not a requirement to repeat accepted general application crash/model routes."
+    }
+  ],
+  "scope_interpretations": {
+    "ocr": {
+      "kind": "reasoned textual interpretation",
+      "sources": [
+        {
+          "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+          "lines": [
+            77,
+            79
+          ]
+        },
+        {
+          "path": "carr-library/docs/OWNER_TECHNICAL_BRIEF_UK.txt",
+          "lines": [
+            119,
+            164,
+            175
+          ]
+        }
+      ],
+      "conclusion": "V3-11 lists OCR among optional capability roles and includes local adapters. Its explicit API list names TTS/STT, LLM, music and SFX. The owner brief explicitly asks for local OCR; its external-provider section does not name OCR. Existing local OCR plus truthful capability boundaries does not imply a proven remote OCR implementation or create a seventh remaining group."
+    },
+    "settings_portability": "Non-secret defaults/modes/profile choices are settings under V3-06. Their exact old-root document is retained inert; only explicit current-account rebind applies it. Credentials, task reviews and ledgers remain excluded.",
+    "physical_and_paid": "Physical power cut, physical keyboard/manual listening, final installation and live paid/vendor inference retain their explicit NOT_RUN scopes. They are not inferred from controlled native/process/source receipts."
+  },
+  "received_source_test_bindings": {
+    "carr-library/tests/storage/test_backup_merge_process_death.py": {
+      "sha256": "bce3865b747fe1fbbfe51790c5d471328a497dc592366208fa780abcfd5459ae",
+      "state": "RECEIVED_LOCAL_TEST_NOT_IN_CHECKPOINT_COMMIT",
+      "final_binding": "Bind this exact received test to the final published candidate; no23b blob/URL is claimed."
+    },
+    "carr-library/tests/storage/test_res12_full_merge_union.py": {
+      "sha256": "5682bcc8de697356f39aa67095bb498854f7ee46db3e0037e8d67344a09f2685",
+      "state": "RECEIVED_LOCAL_TEST_NOT_IN_CHECKPOINT_COMMIT",
+      "final_binding": "Bind this exact received test to the final published candidate; no23b blob/URL is claimed."
+    },
+    "carr-library/tests/storage/test_res12_merge_provider_preferences.py": {
+      "sha256": "60cc422190c4be2337d65a40ea7877ae825ce19779108e010ae172a93b0f56d8",
+      "state": "RECEIVED_LOCAL_TEST_NOT_IN_CHECKPOINT_COMMIT",
+      "final_binding": "Bind this exact received test to the final published candidate; no23b blob/URL is claimed."
+    }
+  },
+  "changed_bound_paths_since273": [
+    "carr-library/src/carr_library/backup_merge.py",
+    "carr-library/src/carr_library/backup_merge_catalog.py",
+    "carr-library/src/carr_library/backup_merge_history.py",
+    "carr-library/src/carr_library/backup_merge_pending.py",
+    "carr-library/src/carr_library/library_backup.py",
+    "carr-library/src/carr_library/provider_audio.py",
+    "carr-library/src/carr_library/provider_capabilities.py",
+    "carr-library/src/carr_library/provider_preference_transfer.py",
+    "carr-library/src/carr_library/provider_preferences.py",
+    "carr-library/src/carr_library/providers.py",
+    "carr-library/src/carr_library/ui/api_connection_labels.py",
+    "carr-library/src/carr_library/ui/api_connections.py",
+    "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+    "carr-library/src/carr_library/ui/backup_merge_labels.py",
+    "carr-library/src/carr_library/ui/desktop_app.py",
+    "carr-library/src/carr_library/ui/narration_editor.py",
+    "carr-library/src/carr_library/ui/portable_sync.py",
+    "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+    "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+    "carr-library/src/carr_library/ui/translation_dialog.py",
+    "carr-library/tests/e2e/test_provider_audio.py",
+    "carr-library/tests/e2e/test_provider_capabilities.py",
+    "carr-library/tests/e2e/test_provider_gateway.py",
+    "carr-library/tests/e2e/test_provider_preferences.py",
+    "carr-library/tests/e2e/test_res14_profile_restore.py",
+    "carr-library/tests/loopback/test_provider_audio_upload.py",
+    "carr-library/tests/storage/test_backup_merge.py",
+    "carr-library/tests/storage/test_backup_merge_content_stop.py",
+    "carr-library/tests/storage/test_backup_merge_typed_union.py",
+    "carr-library/tests/storage/test_provider_preference_transfer.py",
+    "carr-library/tests/ui/test_backup_merge_dialog.py",
+    "carr-library/tests/ui/test_native_res12_merge_journey.py",
+    "carr-library/tests/ui/test_plan7_ui_recovery.py",
+    "carr-library/tests/ui/test_provider_audio_tasks.py",
+    "carr-library/tests/ui/test_provider_preference_dispatch_review.py",
+    "carr-library/tests/ui/test_provider_preference_recovery_review.py",
+    "carr-library/tests/ui/test_provider_preferences_dialog.py",
+    "carr-library/tests/ui/test_translation_provider_preferences.py"
+  ],
+  "evidence_policy": "Local source counts overlap donor/focused tests and are not additive product coverage. Exact native PASS is never inferred from helper contracts, current receipt JSON, pending jobs or a source merge. Historical primary proof remains bound to its executed source plus material compatibility review."
+}

@@ -519,3 +519,886 @@ def test_derived_voice_cannot_be_registered_as_openvoice_carrier(input_data, mon
     assert not destination.exists()
     assert not list(profile.parent.glob('.kx47-named-voice-*'))
     assert recording.read_bytes() == original
+
+
+@pytest.mark.parametrize('action', ['disable', 'remove'])
+@pytest.mark.parametrize('operation', ['voices', 'cache', 'publish-first', 'publish-last'])
+def test_named_voice_refuses_registration_revoked_at_final_boundary(input_data, monkeypatch, operation, action):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    library = embedding.parent / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    manifest = named.prepare_named_voice(embedding, root, embedding.parent / 'named-profile',
+        name='Test clone', registry=registry, authorized=True, carrier='fixture:voice', language='en')
+    profile = store.register(manifest)
+    engine = named.NamedOpenVoiceEngine(store, profile, registry)
+    output = embedding.parent / 'late-disabled.wav'
+    # Confirm the fixture is genuinely usable before injecting a late change.
+    assert engine.voices()[0].id == engine.voice_id
+    assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
+
+    def revoke():
+        if action == 'disable':
+            store.set_enabled(profile.id, False)
+        else:
+            store.remove(profile.id)
+
+    if operation in ('voices', 'cache'):
+        verify = engine._verify_runtime
+
+        def revoke_after_review(*args, **kwargs):
+            verify(*args, **kwargs)
+            revoke()
+
+        monkeypatch.setattr(engine, '_verify_runtime', revoke_after_review)
+        invoke = (engine.voices if operation == 'voices'
+                  else lambda: engine.cache_identity(engine.voice_id))
+    else:
+        publish = named.publish_noreplace
+        probes = []
+        target = 1 if operation == 'publish-first' else 2
+
+        def revoke_on_publication(source, destination, *, cancelled, **kwargs):
+            def probe():
+                probes.append(1)
+                if len(probes) == target:
+                    # This is not a Stop: the callback returns the same
+                    # cancellation result, but local authorization changed.
+                    revoke()
+                return cancelled()
+            return publish(source, destination, cancelled=probe, **kwargs)
+
+        monkeypatch.setattr(named, 'publish_noreplace', revoke_on_publication)
+        invoke = lambda: engine.synthesize('Words for this profile.', output, voice=engine.voice_id)
+
+    with pytest.raises(engines.EngineUnavailable, match='registration changed'):
+        invoke()
+    if action == 'disable':
+        assert not store.snapshot().profile(profile.id).enabled
+    else:
+        with pytest.raises(ValueError, match='no longer exists'):
+            store.snapshot().profile(profile.id)
+    assert not output.exists()
+    assert not list(output.parent.glob('.kx47-voice-*'))
+
+
+@pytest.mark.parametrize('operation', ['enroll', 'transfer', 'named-enroll', 'named-carrier', 'named-transfer'])
+@pytest.mark.parametrize('fault', ['pending', 'already-quiet', 'ordinary-error'])
+def test_openvoice_scratch_follows_native_cleanup_owner(input_data, monkeypatch, operation, fault):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    before = recording.read_bytes()
+    if operation in ('transfer', 'named-carrier', 'named-transfer'):
+        module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    embedding_before = embedding.read_bytes() if embedding.exists() else None
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    quiet = [fault == 'already-quiet']
+    owner = CleanupOwner(lambda: quiet[0])
+    if quiet[0]:
+        assert owner.close()
+    observed = []
+
+    def fail(stage):
+        marker = Path(stage) / 'native-still-owned.bin'
+        marker.write_bytes(b'owned scratch')
+        observed.append(marker)
+        if fault == 'ordinary-error':
+            raise ValueError('Synthetic ordinary failure.')
+        raise AudioCleanupPending('Synthetic pending native process.', cleanup_owner=owner)
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            if operation == 'named-carrier':
+                fail(output.parent)
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    destination = embedding.parent / 'named-profile'
+
+    def prepare(source, recordings=None):
+        return named.prepare_named_voice(source, root, destination, name='Reviewed clone',
+            registry=registry, authorized=True, carrier='fixture:voice', language='en', recordings=recordings)
+
+    if operation in ('named-carrier', 'named-transfer'):
+        manifest = prepare(embedding)
+        library = embedding.parent / 'library'
+        library.mkdir()
+        store = EngineProfileStore(library)
+        engine = named.NamedOpenVoiceEngine(store, store.register(manifest), registry)
+    output = embedding.parent / 'take.wav'
+    if operation != 'named-carrier':
+        monkeypatch.setattr(module, 'run_engine', lambda *args, cwd, **kwargs: fail(cwd))
+
+    def invoke():
+        if operation == 'enroll':
+            return module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+        if operation == 'transfer':
+            return module.transfer_voice_profile(root, recording, embedding, output, python=_reviewed_python())
+        if operation == 'named-enroll':
+            return prepare(None, (recording,))
+        return engine.synthesize('Words for this profile.', output, voice=engine.voice_id)
+
+    try:
+        if fault == 'ordinary-error':
+            with pytest.raises(ValueError, match='Synthetic ordinary failure'):
+                invoke()
+        else:
+            with pytest.raises(AudioCleanupPending) as caught:
+                invoke()
+            assert caught.value.cleanup_owner is owner
+        assert len(observed) == 1
+        assert not output.exists()
+        assert recording.read_bytes() == before
+        if embedding_before is None:
+            assert not embedding.exists()
+        else:
+            assert embedding.read_bytes() == embedding_before
+        if operation == 'named-enroll':
+            assert not destination.exists()
+        if fault == 'pending':
+            assert not owner.quiescent
+            assert not owner.close()
+            assert observed[0].read_bytes() == b'owned scratch'
+            # The outer named directory must also survive nested native failure.
+            assert len(list(embedding.parent.glob('.kx47-*'))) == 1
+        else:
+            assert not observed[0].exists()
+            assert not list(embedding.parent.glob('.kx47-*'))
+    finally:
+        quiet[0] = True
+        assert owner.close()
+    assert not observed[0].exists()
+    assert not list(embedding.parent.glob('.kx47-*'))
+    assert not output.exists()
+
+
+@pytest.mark.parametrize('operation', ['prepare', 'synthesize'])
+@pytest.mark.parametrize('boundary', [1, 2])
+@pytest.mark.parametrize('change', ['revision', 'remove', 'unchanged'])
+def test_named_openvoice_rechecks_carrier_at_publication(input_data, monkeypatch, operation, boundary, change):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def __init__(self):
+            self.revisions = {'en': 1, 'uk': 1}
+
+        def voices(self, **_):
+            return tuple(engines.Voice('fixture:' + locale, locale, (locale,), self.id)
+                         for locale in self.revisions)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice, 'revision': self.revisions[voice.split(':')[1]]}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    carrier = Carrier()
+    registry = engines.VoiceRegistry((carrier,))
+    destination = embedding.parent / 'named-carrier-fence'
+
+    def prepare():
+        return named.prepare_named_voice(embedding, root, destination, name='Bilingual clone',
+            registry=registry, authorized=True, carriers={'en': 'fixture:en', 'uk': 'fixture:uk'})
+
+    if operation == 'synthesize':
+        manifest = prepare()
+        library = embedding.parent / 'carrier-fence-library'
+        library.mkdir()
+        store = EngineProfileStore(library)
+        profile = store.register(manifest)
+        engine = named.NamedOpenVoiceEngine(store, profile, registry)
+        output = embedding.parent / 'carrier-fence.wav'
+        invoke = lambda: engine.synthesize('Українська репліка.', output, voice=engine.voice_id, language='uk')
+    else:
+        output = destination
+        invoke = prepare
+
+    publish = named.publish_noreplace
+    probes = []
+
+    def mutate_on_publication(source, destination, *, cancelled, **kwargs):
+        def probe():
+            probes.append(1)
+            if len(probes) == boundary:
+                if change == 'revision':
+                    carrier.revisions['uk'] += 1
+                elif change == 'remove':
+                    del carrier.revisions['uk']
+            return cancelled()
+        return publish(source, destination, cancelled=probe, **kwargs)
+
+    monkeypatch.setattr(named, 'publish_noreplace', mutate_on_publication)
+    original_recording, original_embedding = recording.read_bytes(), embedding.read_bytes()
+    if change == 'unchanged':
+        invoke()
+        assert output.exists()
+        assert len(probes) == 2
+    else:
+        with pytest.raises(engines.EngineUnavailable, match='carrier voice'):
+            invoke()
+        assert not output.exists()
+        assert len(probes) == boundary
+    assert recording.read_bytes() == original_recording
+    assert embedding.read_bytes() == original_embedding
+    assert not list(embedding.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache'])
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('change', ['revision', 'remove', 'unchanged'])
+def test_named_openvoice_metadata_rechecks_carriers_after_runtime(input_data, monkeypatch, operation, locale, change):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def __init__(self):
+            self.revisions = {'en': 1, 'uk': 1}
+
+        def voices(self, **_):
+            return tuple(engines.Voice('fixture:' + code, code, (code,), self.id)
+                         for code in self.revisions)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice, 'revision': self.revisions[voice.split(':')[1]]}
+
+    carrier = Carrier()
+    registry = engines.VoiceRegistry((carrier,))
+    manifest = named.prepare_named_voice(embedding, root, embedding.parent / 'metadata-profile',
+        name='Bilingual clone', registry=registry, authorized=True,
+        carriers={'en': 'fixture:en', 'uk': 'fixture:uk'})
+    library = embedding.parent / 'metadata-library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    engine = named.NamedOpenVoiceEngine(store, store.register(manifest), registry)
+    expected_voices = engine.voices()
+    expected_cache = engine.cache_identity(engine.voice_id)
+    assert expected_voices[0].languages == ('en', 'uk')
+    original = recording.read_bytes(), embedding.read_bytes(), manifest.read_bytes()
+    verify = engine._verify_runtime
+    reviews = []
+
+    def mutate_after_review(*args, **kwargs):
+        verify(*args, **kwargs)
+        reviews.append(1)
+        if change == 'revision':
+            carrier.revisions[locale] += 1
+        elif change == 'remove':
+            del carrier.revisions[locale]
+
+    monkeypatch.setattr(engine, '_verify_runtime', mutate_after_review)
+    invoke = engine.voices if operation == 'voices' else lambda: engine.cache_identity(engine.voice_id)
+    if change == 'unchanged':
+        assert invoke() == (expected_voices if operation == 'voices' else expected_cache)
+    else:
+        with pytest.raises(engines.EngineUnavailable, match='carrier voice'):
+            invoke()
+    assert len(reviews) == 1
+    assert (recording.read_bytes(), embedding.read_bytes(), manifest.read_bytes()) == original
+    assert not list(embedding.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action', ['embedding', 'manifest', 'unchanged'])
+@pytest.mark.parametrize('operation', ['voices', 'cache', 'publish-first', 'publish-last'])
+def test_named_voice_revalidates_saved_profile_bytes_at_final_boundary(input_data, monkeypatch, operation, action):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    library = embedding.parent / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    manifest = named.prepare_named_voice(embedding, root, embedding.parent / 'named-profile',
+        name='Test clone', registry=registry, authorized=True, carrier='fixture:voice', language='en')
+    profile = store.register(manifest)
+    engine = named.NamedOpenVoiceEngine(store, profile, registry)
+    output = embedding.parent / 'late-profile.wav'
+    # Confirm the fixture is genuinely usable before injecting a late change.
+    assert engine.voices()[0].id == engine.voice_id
+    assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
+
+    selected = manifest.parent / 'profile.npz' if action == 'embedding' else manifest
+    original = selected.read_bytes()
+    initial = store.snapshot()
+    source_bytes = recording.read_bytes(), embedding.read_bytes()
+    observations = []
+
+    def revoke():
+        observations.append(action)
+        if action != 'unchanged':
+            # Keep the container syntactically readable but invalidate its exact
+            # approved bytes. Registration metadata remains byte-for-byte unchanged.
+            selected.write_bytes(original + b'\n')
+
+    if operation in ('voices', 'cache'):
+        verify = engine._verify_runtime
+
+        def revoke_after_review(*args, **kwargs):
+            verify(*args, **kwargs)
+            revoke()
+
+        monkeypatch.setattr(engine, '_verify_runtime', revoke_after_review)
+        invoke = (engine.voices if operation == 'voices'
+                  else lambda: engine.cache_identity(engine.voice_id))
+    else:
+        publish = named.publish_noreplace
+        probes = []
+        target = 1 if operation == 'publish-first' else 2
+
+        def revoke_on_publication(source, destination, *, cancelled, **kwargs):
+            def probe():
+                probes.append(1)
+                if len(probes) == target:
+                    # This is not a Stop: the callback returns the same
+                    # cancellation result, but local authorization changed.
+                    revoke()
+                return cancelled()
+            return publish(source, destination, cancelled=probe, **kwargs)
+
+        monkeypatch.setattr(named, 'publish_noreplace', revoke_on_publication)
+        invoke = lambda: engine.synthesize('Words for this profile.', output, voice=engine.voice_id)
+
+    try:
+        if action == 'unchanged':
+            invoke()
+            assert output.exists() == operation.startswith('publish')
+        else:
+            message = 'Checksum mismatch for local asset: profile.npz' if action == 'embedding' else 'local model manifest has changed'
+            with pytest.raises(ValueError, match=message):
+                invoke()
+            assert not output.exists()
+            assert selected.read_bytes() == original + b'\n'
+        assert observations == [action]
+        assert store.snapshot() == initial
+        assert (recording.read_bytes(), embedding.read_bytes()) == source_bytes
+        assert not list(output.parent.glob('.kx47-voice-*'))
+    finally:
+        selected.write_bytes(original)
+    # The exact approved profile can be reopened after the controlled mutation.
+    if operation in ('voices', 'cache'):
+        monkeypatch.setattr(engine, '_verify_runtime', verify)
+    assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
+
+
+@pytest.mark.parametrize('operation', ['prepare', 'synthesize', 'voices', 'cache'])
+def test_named_openvoice_pure_stop_during_final_authority(input_data, monkeypatch, operation):
+    """Stop during final model/profile admission must withhold the result."""
+    from carr_library.audio import engines, kx47_named_voice as named, model_manifest
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    destination = embedding.parent / 'named-final-stop'
+    stop = Event()
+
+    def prepare():
+        return named.prepare_named_voice(embedding, root, destination, name='Test clone',
+            registry=registry, authorized=True, carrier='fixture:voice', language='en',
+            cancelled=stop.is_set)
+
+    library = embedding.parent / 'final-stop-library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    output = embedding.parent / 'final-stop.wav'
+    inside_final = observed = False
+    if operation != 'prepare':
+        profile = store.register(prepare())
+        engine = named.NamedOpenVoiceEngine(store, profile, registry)
+        assert engine.voices()[0].id == engine.voice_id
+        if operation in ('voices', 'cache'):
+            final_authority = engine._final_profile_authority
+
+            def observe_authority(*args, **kwargs):
+                nonlocal inside_final
+                inside_final = True
+                try:
+                    return final_authority(*args, **kwargs)
+                finally:
+                    inside_final = False
+
+            monkeypatch.setattr(engine, '_final_profile_authority', observe_authority)
+
+    if operation in ('prepare', 'synthesize'):
+        publish = named.publish_noreplace
+        target = destination if operation == 'prepare' else output
+
+        def observe_publication(source, destination, **kwargs):
+            nonlocal inside_final
+            if destination != target:
+                return publish(source, destination, **kwargs)
+            inside_final = True
+            try:
+                return publish(source, destination, **kwargs)
+            finally:
+                inside_final = False
+
+        monkeypatch.setattr(named, 'publish_noreplace', observe_publication)
+        actual_digest = module._digest_snapshot
+
+        def stop_in_model_hash(path, **kwargs):
+            nonlocal observed
+            if inside_final and not observed and path.name == module._CONVERTERS[0]:
+                observed = True
+                stop.set()
+            return actual_digest(path, **kwargs)
+
+        monkeypatch.setattr(module, '_digest_snapshot', stop_in_model_hash)
+    else:
+        actual_digest = model_manifest._digest_snapshot
+
+        def stop_in_profile_hash(path, **kwargs):
+            nonlocal observed
+            if inside_final and not observed and path.name == 'profile.npz':
+                observed = True
+                stop.set()
+            return actual_digest(path, **kwargs)
+
+        monkeypatch.setattr(model_manifest, '_digest_snapshot', stop_in_profile_hash)
+
+    if operation == 'prepare':
+        invoke = prepare
+    elif operation == 'synthesize':
+        invoke = lambda: engine.synthesize('Words for this profile.', output,
+            voice=engine.voice_id, cancelled=stop.is_set)
+    elif operation == 'voices':
+        invoke = lambda: engine.voices(cancelled=stop.is_set)
+    else:
+        invoke = lambda: engine.cache_identity(engine.voice_id, cancelled=stop.is_set)
+
+    initial = store.snapshot()
+    source_bytes = recording.read_bytes(), embedding.read_bytes()
+    with pytest.raises(InterruptedError, match='cancelled'):
+        invoke()
+    assert observed
+    assert not output.exists()
+    assert destination.exists() == (operation != 'prepare')
+    assert store.snapshot() == initial
+    assert (recording.read_bytes(), embedding.read_bytes()) == source_bytes
+    assert not list(embedding.parent.glob('.kx47-*'))
+    stop.clear()
+    result = invoke()
+    assert result
+    assert destination.exists()
+    assert output.exists() == (operation == 'synthesize')
+    assert store.snapshot() == initial
+
+
+@pytest.mark.parametrize('operation', ['enroll', 'transfer'])
+@pytest.mark.parametrize('error_type', [InterruptedError, OSError, ValueError, KeyboardInterrupt])
+def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data, monkeypatch, operation, error_type):
+    from carr_library.audio import cleanup
+
+    root, recording, embedding = input_data
+    before = recording.read_bytes()
+    if operation == 'transfer':
+        module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    embedding_before = embedding.read_bytes() if embedding.exists() else None
+    output = embedding if operation == 'enroll' else embedding.with_suffix('.wav')
+    stages, markers = [], []
+    primary = error_type('Original synthetic voice failure.')
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+
+    def fail_child(*args, cwd, **kwargs):
+        marker = Path(cwd) / 'owned-private-scratch.bin'
+        marker.write_bytes(b'local synthetic scratch')
+        markers.append(marker)
+        raise primary
+
+    def fail_cleanup(stage):
+        if Path(stage.name).name.startswith('.kx47-'):
+            stages.append(stage)
+            raise PermissionError('Synthetic secondary cleanup failure.')
+        return original_cleanup(stage)
+
+    def invoke():
+        if operation == 'enroll':
+            return module.create_voice_profile(root, [recording], output, python=_reviewed_python())
+        return module.transfer_voice_profile(root, recording, embedding, output, python=_reviewed_python())
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module, 'run_engine', fail_child)
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail_cleanup)
+        try:
+            with pytest.raises(error_type) as caught:
+                invoke()
+            assert caught.value is primary
+            assert caught.value.__notes__ == [
+                'KX-47 private scratch cleanup failed; local cleanup is still required.']
+            assert len(stages) == len(markers) == 1
+            assert markers[0].read_bytes() == b'local synthetic scratch'
+            assert not output.exists()
+            assert recording.read_bytes() == before
+            if embedding_before is not None:
+                assert embedding.read_bytes() == embedding_before
+            # Failed ordinary cleanup has an explicit owner even without a native error.
+            assert cleanup.retry_retained_private_cleanup() == 1
+            assert markers[0].read_bytes() == b'local synthetic scratch'
+        finally:
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', original_cleanup)
+            assert cleanup.retry_retained_private_cleanup() == 0
+    assert not list(embedding.parent.glob('.kx47-*'))
+    receipt = invoke()
+    assert receipt['sha256'] == sha256(output.read_bytes()).hexdigest()
+    assert recording.read_bytes() == before
+    if embedding_before is not None:
+        assert embedding.read_bytes() == embedding_before
+    assert not list(embedding.parent.glob('.kx47-*'))
+
+
+def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_path, monkeypatch):
+    from carr_library.audio import cleanup
+
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+    stages = []
+    failure = PermissionError('Synthetic cleanup failure without a primary error.')
+
+    def fail_cleanup(stage):
+        stages.append(stage)
+        raise failure
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail_cleanup)
+        try:
+            with pytest.raises(PermissionError) as caught:
+                with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                    (Path(stage) / 'scratch.bin').write_bytes(b'local synthetic scratch')
+            assert caught.value is failure
+            assert cleanup.retry_retained_private_cleanup() == 1
+            assert (Path(stage) / 'scratch.bin').read_bytes() == b'local synthetic scratch'
+        finally:
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', original_cleanup)
+            assert cleanup.retry_retained_private_cleanup() == 0
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('signal_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('with_primary', [False, True])
+def test_openvoice_retains_private_scratch_when_cleanup_interrupted(tmp_path, monkeypatch, signal_type, with_primary):
+    from carr_library.audio import cleanup
+
+    signal = signal_type('Synthetic cleanup interruption.')
+    primary = ValueError('Synthetic original voice failure.') if with_primary else None
+    stages = []
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+
+    def interrupted(stage):
+        stages.append(stage)
+        raise signal
+
+    try:
+        with monkeypatch.context() as scoped:
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', interrupted)
+            with pytest.raises(signal_type) as caught:
+                with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                    marker = Path(stage) / 'private.bin'
+                    marker.write_bytes(b'local synthetic scratch')
+                    if primary is not None:
+                        raise primary
+            assert caught.value is signal
+            if primary is not None:
+                assert caught.value.__context__ is primary
+            assert marker.read_bytes() == b'local synthetic scratch'
+            assert stages[0] in cleanup._PRIVATE_STAGE_OWNERS
+            with pytest.raises(signal_type) as retried:
+                cleanup.retry_retained_private_cleanup()
+            assert retried.value is signal
+            assert marker.read_bytes() == b'local synthetic scratch'
+        assert cleanup.retry_retained_private_cleanup() == 0
+        assert not marker.exists()
+        assert stages[0] not in cleanup._PRIVATE_STAGES
+        assert stages[0] not in cleanup._PRIVATE_STAGE_OWNERS
+    finally:
+        # Isolate a failing regression without weakening the assertions above.
+        for owned in stages:
+            original_cleanup(owned)
+        cleanup.retry_retained_private_cleanup()
+
+
+@pytest.mark.parametrize('timing', ['deferred', 'already-quiet'])
+@pytest.mark.parametrize('fault', ['none', 'transient', 'permanent'])
+def test_openvoice_private_scratch_settlement_is_separate_from_native_quiescence(tmp_path, monkeypatch, timing, fault):
+    from carr_library.audio import cleanup
+
+    native_calls, notifications, attempts = [], [], []
+    owner = cleanup.CleanupOwner(lambda: native_calls.append(1) or True)
+    owner.add_quiescent_callback(lambda: notifications.append(1))
+    if timing == 'already-quiet':
+        assert owner.close()
+    primary = cleanup.AudioCleanupPending('Synthetic pending native process.', cleanup_owner=owner)
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+
+    def fail(stage):
+        attempts.append(1)
+        if fault == 'permanent' or (fault == 'transient' and len(attempts) == 1):
+            raise PermissionError(f'Synthetic denial: {stage.name}')
+        return original_cleanup(stage)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        with pytest.raises(cleanup.AudioCleanupPending) as caught:
+            with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                marker = Path(stage) / 'private.bin'
+                marker.write_bytes(b'synthetic private scratch')
+                raise primary
+        assert caught.value is primary
+        if timing == 'deferred':
+            assert marker.is_file() and owner.private_cleanup_pending
+            assert not owner.retry_private_cleanup()
+            assert attempts == []
+        assert owner.close() and owner.close()
+        assert owner.quiescent and owner.last_error is None
+        assert native_calls == notifications == attempts == [1]
+        assert owner.private_cleanup_pending == (fault != 'none')
+        assert marker.exists() == (fault != 'none')
+        if fault != 'none':
+            assert owner.retry_private_cleanup() == (fault == 'transient')
+            assert attempts == [1, 1]
+            assert owner.private_cleanup_pending == (fault == 'permanent')
+            assert marker.exists() == (fault == 'permanent')
+    assert owner.retry_private_cleanup()
+    assert not owner.private_cleanup_pending and not marker.exists()
+    assert native_calls == notifications == [1]
+    assert owner not in cleanup._PRIVATE_RETAINED
+
+
+@pytest.mark.parametrize('replacement', ['stage', 'parent'])
+def test_openvoice_private_scratch_retry_rejects_replaced_directory(tmp_path, monkeypatch, replacement):
+    from carr_library.audio import cleanup
+
+    parent = tmp_path / 'parent'
+    parent.mkdir()
+    owner = cleanup.CleanupOwner(lambda: True)
+    with monkeypatch.context() as scoped:
+        def fail(stage):
+            raise PermissionError('Synthetic transient cleanup denial.')
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        with pytest.raises(cleanup.AudioCleanupPending):
+            with module._retained_stage(prefix='.kx47-', directory=parent) as stage:
+                owned = Path(stage)
+                (owned / 'private.bin').write_bytes(b'original synthetic scratch')
+                raise cleanup.AudioCleanupPending('Synthetic pending.', cleanup_owner=owner)
+        assert owner.close() and owner.private_cleanup_pending
+    target = owned if replacement == 'stage' else parent
+    moved = target.with_name(target.name + '-moved')
+    target.rename(moved)
+    target.mkdir()
+    if replacement == 'parent':
+        owned.mkdir()
+    (owned / 'replacement.bin').write_bytes(b'independent bytes')
+    assert not owner.retry_private_cleanup()
+    assert owner.quiescent and owner.private_cleanup_pending and owner.last_error is None
+    assert (owned / 'replacement.bin').read_bytes() == b'independent bytes'
+    moved_stage = moved if replacement == 'stage' else moved / owned.name
+    assert (moved_stage / 'private.bin').read_bytes() == b'original synthetic scratch'
+    other = target.with_name(target.name + '-replacement')
+    target.rename(other)
+    moved.rename(target)
+    assert owner.retry_private_cleanup()
+    assert not owned.exists() and not owner.private_cleanup_pending
+    other_stage = other if replacement == 'stage' else other / owned.name
+    assert (other_stage / 'replacement.bin').read_bytes() == b'independent bytes'
+    assert owner not in cleanup._PRIVATE_RETAINED
+
+
+def test_openvoice_private_scratch_retention_survives_caller_release(tmp_path, monkeypatch):
+    from carr_library.audio import cleanup
+    from weakref import ref
+    import gc
+
+    def leave_pending():
+        owner = cleanup.CleanupOwner(lambda: True)
+        with pytest.raises(cleanup.AudioCleanupPending):
+            with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                marker = Path(stage) / 'private.bin'
+                marker.write_bytes(b'synthetic scratch')
+                raise cleanup.AudioCleanupPending('Synthetic pending.', cleanup_owner=owner)
+        assert owner.close() and owner.private_cleanup_pending
+        return ref(owner), marker
+
+    with monkeypatch.context() as scoped:
+        def fail(stage):
+            raise PermissionError('Synthetic transient cleanup denial.')
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        owner_ref, marker = leave_pending()
+        gc.collect()
+        assert owner_ref() is not None and marker.exists()
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not marker.exists()
+    gc.collect()
+    assert owner_ref() is None
+
+
+@pytest.mark.parametrize('timing', ['deferred', 'already-quiet'])
+def test_openvoice_private_scratch_parent_waits_for_failed_nested_stage(tmp_path, monkeypatch, timing):
+    from carr_library.audio import cleanup
+
+    owner = cleanup.CleanupOwner(lambda: True)
+    if timing == 'already-quiet':
+        assert owner.close()
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+    attempts = []
+
+    def fail(stage):
+        attempts.append(Path(stage.name).name)
+        if Path(stage.name).name.startswith('.kx47-inner-'):
+            raise PermissionError('Synthetic nested cleanup denial.')
+        return original_cleanup(stage)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        with pytest.raises(cleanup.AudioCleanupPending):
+            with module._retained_stage(prefix='.kx47-outer-', directory=tmp_path) as outer:
+                outer_marker = Path(outer) / 'outer.bin'
+                outer_marker.write_bytes(b'outer scratch')
+                with module._retained_stage(prefix='.kx47-inner-', directory=outer) as inner:
+                    inner_marker = Path(inner) / 'inner.bin'
+                    inner_marker.write_bytes(b'inner scratch')
+                    raise cleanup.AudioCleanupPending('Synthetic pending.', cleanup_owner=owner)
+        assert owner.close() and owner.private_cleanup_pending
+        assert attempts == [Path(inner).name]
+        assert inner_marker.exists() and outer_marker.exists()
+        assert not owner.retry_private_cleanup()
+        assert attempts == [Path(inner).name, Path(inner).name]
+        assert inner_marker.exists() and outer_marker.exists()
+    assert owner.retry_private_cleanup()
+    assert not owner.private_cleanup_pending and not Path(outer).exists()
+    assert owner not in cleanup._PRIVATE_RETAINED
+
+def test_openvoice_ordinary_nested_replacement_survives_parent_cleanup(tmp_path):
+    from carr_library.audio import cleanup
+
+    primary = InterruptedError('Primary synthetic cancellation.')
+    with pytest.raises(InterruptedError) as caught:
+        with module._retained_stage(prefix='.kx47-outer-', directory=tmp_path) as outer:
+            with module._retained_stage(prefix='.kx47-inner-', directory=outer) as inner_str:
+                inner = Path(inner_str)
+                moved = inner.with_name(inner.name + '-moved')
+                (inner / 'private.bin').write_bytes(b'original synthetic scratch')
+                inner.rename(moved)
+                inner.mkdir()
+                (inner / 'replacement.bin').write_bytes(b'independent bytes')
+                raise primary
+    assert caught.value is primary
+    assert (inner / 'replacement.bin').read_bytes() == b'independent bytes'
+    assert (moved / 'private.bin').read_bytes() == b'original synthetic scratch'
+    assert cleanup.retry_retained_private_cleanup() == 2
+    replacement = tmp_path / 'replacement'
+    inner.rename(replacement)
+    moved.rename(inner)
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not Path(outer).exists()
+    assert (replacement / 'replacement.bin').read_bytes() == b'independent bytes'
+
+
+def test_openvoice_parent_owner_waits_for_active_unowned_nested_stage(tmp_path):
+    from carr_library.audio import cleanup
+
+    outer = cleanup.PrivateScratchDirectory(prefix='.kx47-outer-', dir=tmp_path)
+    owner = cleanup.CleanupOwner(lambda: True)
+    owner.retain_private_stage(outer, settle_on_quiescence=False)
+    inner = cleanup.PrivateScratchDirectory(prefix='.kx47-inner-', dir=outer.name)
+    marker = Path(inner.name) / 'private.bin'
+    marker.write_bytes(b'active nested private scratch')
+    assert owner.close()
+
+    # The inner stage is live but has not failed or transferred to an owner.
+    # A parent retry must not recursively remove bytes still owned by that
+    # active nested operation.
+    assert cleanup.retry_retained_private_cleanup() == 1
+    assert marker.read_bytes() == b'active nested private scratch'
+    assert Path(outer.name).is_dir()
+    assert owner.private_cleanup_pending
+
+    inner.cleanup()
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not Path(outer.name).exists()
+    assert not owner.private_cleanup_pending
+    assert owner not in cleanup._PRIVATE_RETAINED
+    assert outer not in cleanup._PRIVATE_STAGES
+    assert inner not in cleanup._PRIVATE_STAGES

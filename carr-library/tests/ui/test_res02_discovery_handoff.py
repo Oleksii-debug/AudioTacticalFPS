@@ -49,6 +49,7 @@ def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
 
     monkeypatch.setattr(live_reading, 'output_devices', devices)
     reader = object.__new__(live_reading.LiveReadingDialog)
+    reader.native_alive = True
     reader.root = tmp_path
     reader.guard = lambda: None
     reader.registry = VoiceRegistry((Engine(),))

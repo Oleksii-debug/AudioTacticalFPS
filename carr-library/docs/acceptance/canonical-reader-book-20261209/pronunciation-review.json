@@ -1,0 +1,124 @@
+{
+  "scope": "Restore exact qualified canonical literal candidate semantics to current product; no native/model/build claims.",
+  "base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "commit_sha": "a3a1f66dd8c21cdac50fd15a9d07f0eb27d0c1a2",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "postimages": {
+    "carr-library/src/carr_library/reader/pronunciation_worker.py": {
+      "git_blob": "ee5c2472acf24985a5eb96554bc36e3ace722c27",
+      "sha256": "789b3c2c644505a67860af184d3cb387bb8e24dfeaf2e402520e6733e9cd92bf",
+      "bytes": 8465,
+      "equal_canonical": true
+    },
+    "carr-library/tests/reader/test_pronunciation_worker_contract.py": {
+      "git_blob": "f0fcd576b409e4a1dcd36e0d8da578c58a725665",
+      "sha256": "ada592a396d453bdc080a89505d57755d2376e064e4bbc78640b3e1bb294a82f",
+      "bytes": 7249,
+      "equal_canonical": true
+    }
+  },
+  "worker_results": {
+    "baseline": {
+      "total": 65,
+      "passed": 50,
+      "failed": 15,
+      "errors": 0,
+      "skipped": 0
+    },
+    "fixed-second": {
+      "total": 65,
+      "passed": 65,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "adjacent_strict_results": [
+    {
+      "suite": "tests/reader/test_pronunciation_preview_admission.py",
+      "passed": "17",
+      "failed": "0",
+      "skipped": "0",
+      "exit": "0",
+      "elapsed": "0.56"
+    },
+    {
+      "suite": "tests/ui/test_pronunciation_preview.py",
+      "passed": "18",
+      "failed": "0",
+      "skipped": "0",
+      "exit": "0",
+      "elapsed": "0.55"
+    },
+    {
+      "suite": "tests/reader/test_scoped_pronunciation.py",
+      "passed": "32",
+      "failed": "0",
+      "skipped": "0",
+      "exit": "0",
+      "elapsed": "1.78"
+    },
+    {
+      "suite": "tests/reader/test_narration.py",
+      "passed": "44",
+      "failed": "0",
+      "skipped": "0",
+      "exit": "0",
+      "elapsed": "1.09"
+    }
+  ],
+  "unchanged_test_population": true,
+  "artifacts": {
+    "adjacent-second-strict.log": {
+      "bytes": 24294,
+      "sha256": "c90437f02bd707a1e5fb38d14abe5744cb7b538a28a3d2b6f975888c3861118d"
+    },
+    "adjacent-strict.log": {
+      "bytes": 4096,
+      "sha256": "b7f922c29d560a9b61f0e09c35db72df1db577d4b02a783535c0fbda1e7d18fb"
+    },
+    "baseline.log": {
+      "bytes": 18579,
+      "sha256": "2c31dfe1285b1ec7e9ca431ab41de420f9dff9bc829fdb9d63141bf71fa7f588"
+    },
+    "baseline.xml": {
+      "bytes": 29218,
+      "sha256": "7de519fa2ad0fc01dc6bc0ca029587a1bfaa7538b80aa7d04c67ed315efd5be2"
+    },
+    "fixed-second.log": {
+      "bytes": 99,
+      "sha256": "5d6024e140a0679514a32a041ca4964de14c20390b02b7c8e44acf6f87e1470e"
+    },
+    "fixed-second.xml": {
+      "bytes": 10280,
+      "sha256": "8c3945a35d52c92a68a9f9c15da7af354393d2bbfb973217713d5ca9a4c013bf"
+    },
+    "fixed.log": {
+      "bytes": 4096,
+      "sha256": "48f38a73fc4f93552b0306f1f14bf362d365bfde50420c6e441c3447a35919a2"
+    },
+    "fixed.xml": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pronunciation.patch": {
+      "bytes": 5328,
+      "sha256": "7e3f89c89a62f5665bf8d08e08ed3eb577c01cf8580ddb94e15de4ebf2096df4"
+    }
+  },
+  "preserved_environment_failures": [
+    {
+      "artifacts": [
+        "fixed.log",
+        "fixed.xml",
+        "adjacent-strict.log"
+      ],
+      "status": "ENVIRONMENT_ERROR",
+      "process_exit": 120,
+      "cause": "ENOSPC during report/log flush; not accepted as a fresh PASS.",
+      "prior_completed_before_executor_restart": "Historical prior identical source and tests ran65+111PASS, but /tmp primary files were lost on restart; not added to current count."
+    }
+  ],
+  "total_distinct_fixed_cases": 176
+}

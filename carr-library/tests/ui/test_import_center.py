@@ -116,8 +116,8 @@ def test_import_report_keeps_file_changed_during_report_render(center, monkeypat
     monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
     original = ui.batch_report
 
-    def changed_during_render(value):
-        report = original(value)
+    def changed_during_render(value, **kwargs):
+        report = original(value, **kwargs)
         target.write_bytes(b'Newer import report from another application')
         return report
 
@@ -352,3 +352,134 @@ def test_import_report_preserves_success_and_cleanup_notice(center, monkeypatch,
     assert 'Import report saved.' in center.status.GetValue()
     assert 'Saved; temporary cleanup needs attention.' in center.status.GetValue()
     chooser.Destroy.assert_called_once()
+
+
+def test_terminal_callback_is_consumed_once_even_without_a_next_job(center):
+    center.run()
+    job = center.jobs[-1]
+    complete(center, job, batch('first', ('complete',)))
+    center.library.import_batches.reset_mock()
+    before = (deepcopy(center.batch), center.status.value)
+    job.failed(RuntimeError('stale failure'))
+    job.done(batch('unexpected'))
+    assert (center.batch, center.status.value) == before
+    center.library.import_batches.assert_not_called()
+
+
+def test_terminal_control_reentry_cannot_start_or_close_another_operation(center):
+    center.run()
+    first = center.jobs[-1]
+    event = SimpleNamespace(CanVeto=lambda: True, Veto=Mock())
+    original = center.mutable[0].Enable
+    entered = False
+
+    def enable():
+        nonlocal entered
+        original()
+        if not entered:
+            entered = True
+            first.failed(RuntimeError('stale failure'))
+            center.run()
+            center.close(event)
+
+    center.mutable[0].Enable = enable
+    complete(center, first, batch('first', ('complete',)))
+    assert len(center.jobs) == 1
+    assert not center.busy and not center.cancel.enabled and not center.closed
+    assert all(control.enabled for control in center.mutable)
+    event.Veto.assert_called_once()
+    center.EndModal.assert_not_called()
+    center.mutable[0].Enable = original
+    center.run()
+    assert len(center.jobs) == 2 and center.busy and center.cancel.enabled
+
+
+@pytest.mark.parametrize('change', ['library', 'working'])
+def test_dispatch_rechecks_authority_after_native_focus(center, change):
+    original = center.status.SetFocus
+    changed = False
+
+    def focus():
+        nonlocal changed
+        original()
+        if not changed:
+            changed = True
+            if change == 'library':
+                center.frame.library = SimpleNamespace()
+            else:
+                center.frame.working = True
+
+    center.status.SetFocus = focus
+    center.run()
+    center.frame.run_job.assert_not_called()
+    assert not center.busy and not center.cancel.enabled
+    assert all(control.enabled for control in center.mutable)
+    assert not center.frame.cancel_event.is_set()
+    if change == 'library':
+        assert 'library folder changed' in center.status.value
+    else:
+        assert center.frame.working
+        assert 'operation is already running' in center.status.value.lower()
+
+
+@pytest.mark.parametrize('locale,expected', [
+    ('en', 'Operation cancelled before it started.'),
+    ('uk', 'Операцію скасовано до її початку.'),
+])
+@pytest.mark.parametrize('boundary', ['disable', 'focus'])
+@pytest.mark.parametrize('prior_cancel', [False, True])
+def test_stop_before_frame_dispatch_is_not_cleared_or_borrowed(
+        center, locale, expected, boundary, prior_cancel):
+    center.frame.ui_language = locale
+    if prior_cancel:
+        center.frame.cancel_event.set()
+    control = center.mutable[0] if boundary == 'disable' else center.status
+    method = 'Disable' if boundary == 'disable' else 'SetFocus'
+    original = getattr(control, method)
+    entered = False
+
+    def callback():
+        nonlocal entered
+        original()
+        if not entered:
+            entered = True
+            center.cancel_operation()
+
+    setattr(control, method, callback)
+    center.run()
+    center.frame.run_job.assert_not_called()
+    center.library.run_import_batch.assert_not_called()
+    assert center.frame.cancel_event.is_set() is prior_cancel
+    assert not center.busy and not center.cancel.enabled
+    assert all(item.enabled for item in center.mutable)
+    assert expected in center.status.value
+    assert center.status.focused
+    setattr(control, method, original)
+    center.run()
+    center.frame.run_job.assert_called_once()
+    assert center.busy and center.cancel.enabled
+    assert not center.frame.cancel_event.is_set()
+    center.cancel_operation()
+    assert center.frame.cancel_event.is_set()
+
+
+def test_admission_stop_never_cancels_another_frame_operation(center):
+    original = center.status.SetFocus
+    entered = False
+
+    def focus():
+        nonlocal entered
+        original()
+        if not entered:
+            entered = True
+            center.frame.working = True
+            center.cancel_operation()
+
+    center.status.SetFocus = focus
+    center.run()
+    center.frame.run_job.assert_not_called()
+    center.library.run_import_batch.assert_not_called()
+    assert center.frame.working
+    assert not center.frame.cancel_event.is_set()
+    assert not center.busy and not center.cancel.enabled
+    assert 'Operation cancelled before it started.' in center.status.value

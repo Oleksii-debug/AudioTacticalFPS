@@ -1,0 +1,1369 @@
+{
+  "review_kind": "read-only scoped source compatibility; no new model/native/product execution",
+  "baseline": "1b20227e29b4d243710d336604b2a25c0b0b7828",
+  "target": "e437951ec887fd50fd543606988a66bdeed4b7f0",
+  "target_tree": "dcbf0376d9ef7a108354e01ed0a72b667b1b8845",
+  "target_source_tree": "43d4a9dd103187c0d2f3ec552f8c220ee33a8e72",
+  "accepted_actual_neural_sources": [
+    "15eec64754f3b0a5f9b1295986a5662608f8ea29",
+    "5ba87855fde0beb4f57022a94187fbc4b9e053d6"
+  ],
+  "unchanged_or_exact_qualified_groups": {
+    "backup_sync_metadata": {
+      "donor": "1b20227e29b4d243710d336604b2a25c0b0b7828",
+      "count": 11,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/backup_capacity.py",
+          "donor_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+          "target_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+        },
+        {
+          "path": "carr-library/src/carr_library/backup_files.py",
+          "donor_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+          "target_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "donor_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+          "target_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516"
+        },
+        {
+          "path": "carr-library/src/carr_library/native_file_metadata.py",
+          "donor_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+          "target_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/__init__.py",
+          "donor_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+          "target_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "donor_blob": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "target_blob": "9300084b1f2f66e38c79491efee07a99b2404fd1"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/cli.py",
+          "donor_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+          "target_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/crypto.py",
+          "donor_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5",
+          "target_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "donor_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c",
+          "target_blob": "f6c6f74faad634fe0a20983d3e3a86437a952f3c"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/vault.py",
+          "donor_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+          "target_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+          "donor_blob": "4f0ca1930173497052d6b70eef60c95cf42b6087",
+          "target_blob": "4f0ca1930173497052d6b70eef60c95cf42b6087"
+        }
+      ]
+    },
+    "transcription_core": {
+      "donor": "1b20227e29b4d243710d336604b2a25c0b0b7828",
+      "count": 13,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/assistant/transcription.py",
+          "donor_blob": "67ce21cfec52b6af835478e656b677b3413297a6",
+          "target_blob": "67ce21cfec52b6af835478e656b677b3413297a6"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/transcription_model.py",
+          "donor_blob": "0d29fb67bedf405ccd32559c334777fd32916d18",
+          "target_blob": "0d29fb67bedf405ccd32559c334777fd32916d18"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_backup.py",
+          "donor_blob": "b22dcccd3b4d53f6f4a1abe391c582b1197509dd",
+          "target_blob": "b22dcccd3b4d53f6f4a1abe391c582b1197509dd"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_cli.py",
+          "donor_blob": "406e960e51e7c71a890015dcf6248807c59e8d53",
+          "target_blob": "406e960e51e7c71a890015dcf6248807c59e8d53"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_diarization.py",
+          "donor_blob": "c7a5c5464777b06d83d5599e8d57098274c0bb5a",
+          "target_blob": "c7a5c5464777b06d83d5599e8d57098274c0bb5a"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_exports.py",
+          "donor_blob": "35453cca1df2aece925dc757cf977b818edf12b5",
+          "target_blob": "35453cca1df2aece925dc757cf977b818edf12b5"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_media.py",
+          "donor_blob": "e01df1821a1e0a33365a3ed487a9d884ac07ac76",
+          "target_blob": "e01df1821a1e0a33365a3ed487a9d884ac07ac76"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_quality.py",
+          "donor_blob": "568b5169e63e176ec3c932b64890edcc29cc8d3a",
+          "target_blob": "568b5169e63e176ec3c932b64890edcc29cc8d3a"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_receipt.py",
+          "donor_blob": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+          "target_blob": "59d1099caefc936c21802d6a3fb5d23d741aba27"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_service.py",
+          "donor_blob": "be0e49e56d7d37e3fb9e2b4f46e17c2e6fe6ba46",
+          "target_blob": "be0e49e56d7d37e3fb9e2b4f46e17c2e6fe6ba46"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_setup.py",
+          "donor_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+          "target_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_state.py",
+          "donor_blob": "f9a4946c505a85df395f1d74459ab501305068a7",
+          "target_blob": "f9a4946c505a85df395f1d74459ab501305068a7"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_timing.py",
+          "donor_blob": "7156dba437c80900ddac424157d3a8ff4cb9bdc1",
+          "target_blob": "7156dba437c80900ddac424157d3a8ff4cb9bdc1"
+        }
+      ]
+    },
+    "translation": {
+      "donor": "1b20227e29b4d243710d336604b2a25c0b0b7828",
+      "count": 7,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "donor_blob": "d0621023ca03141c83198b101f8ac2a700f5d6d7",
+          "target_blob": "d0621023ca03141c83198b101f8ac2a700f5d6d7"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_html.py",
+          "donor_blob": "05fd57a627a8fabbb7eca590f921162f0f8387ec",
+          "target_blob": "05fd57a627a8fabbb7eca590f921162f0f8387ec"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+          "donor_blob": "d5530f02a90647c83bfed809e021b03cb748e0ce",
+          "target_blob": "d5530f02a90647c83bfed809e021b03cb748e0ce"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_local.py",
+          "donor_blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+          "target_blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "donor_blob": "f9d0cf39abdd15642fcb601ae4e12febfed638d1",
+          "target_blob": "f9d0cf39abdd15642fcb601ae4e12febfed638d1"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "donor_blob": "a4a9f99ec9132b77795bb0c58d8d2b9fc66d18d2",
+          "target_blob": "a4a9f99ec9132b77795bb0c58d8d2b9fc66d18d2"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "donor_blob": "fd4619fdc47456144733e619e017afa50c5e4dbf",
+          "target_blob": "fd4619fdc47456144733e619e017afa50c5e4dbf"
+        }
+      ]
+    },
+    "current_entire_audio": {
+      "donor": "b240369e96c53d7437d2f0bb5fe87f21dcbf3ad1",
+      "count": 80,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/audio/SAPI4_ABI.md",
+          "donor_blob": "7a9a14ebe4d0c97de43a817a70f3e4562770076a",
+          "target_blob": "7a9a14ebe4d0c97de43a817a70f3e4562770076a"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/__init__.py",
+          "donor_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+          "target_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/backup.py",
+          "donor_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b",
+          "target_blob": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_audio.py",
+          "donor_blob": "e8d8c9dea8d6fc4ca3b8ba025755d83eda0a38a2",
+          "target_blob": "e8d8c9dea8d6fc4ca3b8ba025755d83eda0a38a2"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_batch.py",
+          "donor_blob": "d530ad87a637fd8c74829a2df633b16bdde8a5aa",
+          "target_blob": "d530ad87a637fd8c74829a2df633b16bdde8a5aa"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_cli.py",
+          "donor_blob": "699b6f415c3e28fb25db89fbfcf5588504a4bfce",
+          "target_blob": "699b6f415c3e28fb25db89fbfcf5588504a4bfce"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_export.py",
+          "donor_blob": "dc5c3551a5e94d84855d018711d9876d46bd3977",
+          "target_blob": "dc5c3551a5e94d84855d018711d9876d46bd3977"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+          "donor_blob": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed",
+          "target_blob": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_plan.py",
+          "donor_blob": "e226d35d1e253b98d37ffa297f9e18fc2da062ec",
+          "target_blob": "e226d35d1e253b98d37ffa297f9e18fc2da062ec"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/book_store.py",
+          "donor_blob": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9",
+          "target_blob": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/builtin_effect_presets.py",
+          "donor_blob": "c1e10b5480f354ae172c84004637f145262c3dfd",
+          "target_blob": "c1e10b5480f354ae172c84004637f145262c3dfd"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/capture_process.py",
+          "donor_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+          "target_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/capture_types.py",
+          "donor_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+          "target_blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/cleanup.py",
+          "donor_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+          "target_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/clip_audio.py",
+          "donor_blob": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6",
+          "target_blob": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+          "donor_blob": "20be4afaecce511407e275928604e8ac0e79dad2",
+          "target_blob": "20be4afaecce511407e275928604e8ac0e79dad2"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/clips.py",
+          "donor_blob": "de0b722cf02b21dd61f684fef95032b61c760e53",
+          "target_blob": "de0b722cf02b21dd61f684fef95032b61c760e53"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "donor_blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+          "target_blob": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+          "donor_blob": "950cb851039120f4b2051154dfd0a837db74eac3",
+          "target_blob": "950cb851039120f4b2051154dfd0a837db74eac3"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+          "donor_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+          "target_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/effect_editing.py",
+          "donor_blob": "b75e83746328831afce5e7e777d1d70fe1f5a3c6",
+          "target_blob": "b75e83746328831afce5e7e777d1d70fe1f5a3c6"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "donor_blob": "221439f27eff8f0f334ed467331630ea1153df31",
+          "target_blob": "221439f27eff8f0f334ed467331630ea1153df31"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/export_measurement.py",
+          "donor_blob": "2848d64d17f45f7ac24ea3b3f4ac740f300da305",
+          "target_blob": "2848d64d17f45f7ac24ea3b3f4ac740f300da305"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+          "donor_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+          "target_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "donor_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "target_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+          "donor_blob": "2603a21140a857d52bab86b0432a239fd8b629b7",
+          "target_blob": "2603a21140a857d52bab86b0432a239fd8b629b7"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+          "donor_blob": "63c66e8570cd4238df05c15905eef9b6f701d334",
+          "target_blob": "63c66e8570cd4238df05c15905eef9b6f701d334"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+          "donor_blob": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6",
+          "target_blob": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_playlist.py",
+          "donor_blob": "9179e971917ca5b66ed662e6e3670415fc709f08",
+          "target_blob": "9179e971917ca5b66ed662e6e3670415fc709f08"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+          "donor_blob": "22672fb1005e0389d86b094e4122f56b0174b161",
+          "target_blob": "22672fb1005e0389d86b094e4122f56b0174b161"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_project.py",
+          "donor_blob": "eb7d5a5858c63273e629461e40441a2f243d34d2",
+          "target_blob": "eb7d5a5858c63273e629461e40441a2f243d34d2"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+          "donor_blob": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+          "target_blob": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/managed.py",
+          "donor_blob": "737c922e9759bb19c192871d5c416683899e38f9",
+          "target_blob": "737c922e9759bb19c192871d5c416683899e38f9"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/markers.py",
+          "donor_blob": "bc468b08864fd20b6e210a11da62b134d5b59735",
+          "target_blob": "bc468b08864fd20b6e210a11da62b134d5b59735"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/master_loudness.py",
+          "donor_blob": "32c852b8b950dab7d40f6cd37ba76b8499b75747",
+          "target_blob": "32c852b8b950dab7d40f6cd37ba76b8499b75747"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/mastering.py",
+          "donor_blob": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa",
+          "target_blob": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/measured_audio.py",
+          "donor_blob": "d5088c2abb74a40f782e2ac5da8055c89ccab02a",
+          "target_blob": "d5088c2abb74a40f782e2ac5da8055c89ccab02a"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/media_backup.py",
+          "donor_blob": "391ede74986bce0670e3eceb1384b43a1d0b4f23",
+          "target_blob": "391ede74986bce0670e3eceb1384b43a1d0b4f23"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/media_conversion.py",
+          "donor_blob": "24fef52ded5799eb680d8f868641cfd0cddae9ac",
+          "target_blob": "24fef52ded5799eb680d8f868641cfd0cddae9ac"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/media_types.py",
+          "donor_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+          "target_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/media_worker.py",
+          "donor_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+          "target_blob": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/model_manifest.py",
+          "donor_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+          "target_blob": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/models.py",
+          "donor_blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510",
+          "target_blob": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/mp3_gapless.py",
+          "donor_blob": "afc6e89ee20e08f886850404a853c219651bb2d7",
+          "target_blob": "afc6e89ee20e08f886850404a853c219651bb2d7"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/music.py",
+          "donor_blob": "3d962bc71315cec1426d926807b2f1c9753578ee",
+          "target_blob": "3d962bc71315cec1426d926807b2f1c9753578ee"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/music_binary.py",
+          "donor_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+          "target_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+          "donor_blob": "65840fe0b8e0a386c92ffc4f54f968a407504344",
+          "target_blob": "65840fe0b8e0a386c92ffc4f54f968a407504344"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/omnivoice_avx2_contract.py",
+          "donor_blob": "14e0fbc6af8969fec161e46a67a233386d0ac73f",
+          "target_blob": "14e0fbc6af8969fec161e46a67a233386d0ac73f"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/omnivoice_avx2_languages.py",
+          "donor_blob": "e24e998eab7f76fd1b38c36e5b94e88779add9f3",
+          "target_blob": "e24e998eab7f76fd1b38c36e5b94e88779add9f3"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/omnivoice_avx2_setup.py",
+          "donor_blob": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7",
+          "target_blob": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/omnivoice_avx2_worker.py",
+          "donor_blob": "24076e4c65463f6969fd1496a73eb2fe4856d4b9",
+          "target_blob": "24076e4c65463f6969fd1496a73eb2fe4856d4b9"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
+          "donor_blob": "98dc65388291654d73cf77a4cad95cbbda89f59a",
+          "target_blob": "98dc65388291654d73cf77a4cad95cbbda89f59a"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/openvoice_npz.py",
+          "donor_blob": "00e867910fcb4e1dfbd815ac661220afe16f1a5b",
+          "target_blob": "00e867910fcb4e1dfbd815ac661220afe16f1a5b"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/paths.py",
+          "donor_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+          "target_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/pcm_peak.py",
+          "donor_blob": "9341794b703eb9f8b2ef14e7570a2f057f43b763",
+          "target_blob": "9341794b703eb9f8b2ef14e7570a2f057f43b763"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/peak_guard.py",
+          "donor_blob": "d478d295d2aa6b5e9d33663aed1b944711752aa0",
+          "target_blob": "d478d295d2aa6b5e9d33663aed1b944711752aa0"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/piper_module_worker.py",
+          "donor_blob": "f21ad28624d8fd105d0916b43fbdf44be3b713ed",
+          "target_blob": "f21ad28624d8fd105d0916b43fbdf44be3b713ed"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/playback.py",
+          "donor_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+          "target_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/playback_devices.py",
+          "donor_blob": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711",
+          "target_blob": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/playback_processing.py",
+          "donor_blob": "6eeb0fcd37a6f70ce43029f58132d0e36d9768cc",
+          "target_blob": "6eeb0fcd37a6f70ce43029f58132d0e36d9768cc"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/player.py",
+          "donor_blob": "d0b471234c71947492fff3c75496ea3e9c616ad1",
+          "target_blob": "d0b471234c71947492fff3c75496ea3e9c616ad1"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/playlist.py",
+          "donor_blob": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5",
+          "target_blob": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/production.py",
+          "donor_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+          "target_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/production_markers.py",
+          "donor_blob": "64e91f78d141e9264888bac1bcefff94b7e44701",
+          "target_blob": "64e91f78d141e9264888bac1bcefff94b7e44701"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "donor_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+          "target_blob": "1d60af5e4356ea07b5fa776b935362ea5a528d21"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/recording.py",
+          "donor_blob": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+          "target_blob": "b8a859eba72a52c381ee5ed470aafea34c1d1885"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/recording_backup.py",
+          "donor_blob": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040",
+          "target_blob": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/recording_monitor.py",
+          "donor_blob": "ac56c920ebf3d0e6d4524dad69ac3c3050ad87b4",
+          "target_blob": "ac56c920ebf3d0e6d4524dad69ac3c3050ad87b4"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/runtime.py",
+          "donor_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+          "target_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/sapi4.py",
+          "donor_blob": "bb89b0e4b3236d2f9c3f486df086c9f2eaba509c",
+          "target_blob": "bb89b0e4b3236d2f9c3f486df086c9f2eaba509c"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/sapi4_worker.py",
+          "donor_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+          "target_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+          "donor_blob": "4f5891540ea6721b719acc99f31b1b8a3c086689",
+          "target_blob": "4f5891540ea6721b719acc99f31b1b8a3c086689"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/studio_document.py",
+          "donor_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+          "target_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_profile_backup.py",
+          "donor_blob": "05069e9a17d2adfb8fe8e8faa999d730045dd331",
+          "target_blob": "05069e9a17d2adfb8fe8e8faa999d730045dd331"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_profile_exchange.py",
+          "donor_blob": "21f12dee7440907a28f182819b7bba50cf390d12",
+          "target_blob": "21f12dee7440907a28f182819b7bba50cf390d12"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+          "donor_blob": "af7c7712531ed964533d60000681a9b6079345a3",
+          "target_blob": "af7c7712531ed964533d60000681a9b6079345a3"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voiceworkshop_contour.py",
+          "donor_blob": "92d3b9ed45fd7a833c3a5b934b1bc751db7442a2",
+          "target_blob": "92d3b9ed45fd7a833c3a5b934b1bc751db7442a2"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voiceworkshop_review.py",
+          "donor_blob": "a6610d26a4daef9dea0e061b24516bf5ef37b7fd",
+          "target_blob": "a6610d26a4daef9dea0e061b24516bf5ef37b7fd"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/windows_job.py",
+          "donor_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+          "target_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/windows_recording.py",
+          "donor_blob": "032f3c647ddf9620f8f63f0330fb0796d7767a6d",
+          "target_blob": "032f3c647ddf9620f8f63f0330fb0796d7767a6d"
+        }
+      ]
+    },
+    "shared_audio_support": {
+      "donor": "b240369e96c53d7437d2f0bb5fe87f21dcbf3ad1",
+      "count": 4,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/ui/audio_studio.py",
+          "donor_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022",
+          "target_blob": "5e89efafa77d64100db19b446ab05b7e8f0db022"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/narration_text.py",
+          "donor_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+          "target_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "donor_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+          "target_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516"
+        },
+        {
+          "path": "carr-library/src/carr_library/native_file_metadata.py",
+          "donor_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+          "target_blob": "a7280f8b0975c99d7ed6e8beccdda5451c187f65"
+        }
+      ]
+    },
+    "provider_core": {
+      "donor": "dc07cd3ff14b9618ddb87d860fe7a4f6a7105da2",
+      "count": 2,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/providers.py",
+          "donor_blob": "c198843530e2188f28c2fb6b1a26c062ba13782e",
+          "target_blob": "c198843530e2188f28c2fb6b1a26c062ba13782e"
+        },
+        {
+          "path": "carr-library/src/carr_library/provider_audio.py",
+          "donor_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+          "target_blob": "596c5052bda46109fdda070548d234ca938ec85f"
+        }
+      ]
+    },
+    "ocr_import_conversion": {
+      "donor": "91561c004868f04670d5a513733b2faf7f6c28f8",
+      "count": 68,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/conversion/__init__.py",
+          "donor_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+          "target_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/adapters.py",
+          "donor_blob": "273edc18c73fcf0f2729bba31d391787ef49ff8d",
+          "target_blob": "273edc18c73fcf0f2729bba31d391787ef49ff8d"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/calibre.py",
+          "donor_blob": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339",
+          "target_blob": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/capabilities.py",
+          "donor_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+          "target_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/models.py",
+          "donor_blob": "a46136eb89241f401591446639dbf74e5c2f0e73",
+          "target_blob": "a46136eb89241f401591446639dbf74e5c2f0e73"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/office.py",
+          "donor_blob": "f25a8ab70f1c07d7913bc257e3d1db554e61e804",
+          "target_blob": "f25a8ab70f1c07d7913bc257e3d1db554e61e804"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/office_profile.py",
+          "donor_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+          "target_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/service.py",
+          "donor_blob": "a917b5c7f2a3ddfa54d3792b250809f38525725d",
+          "target_blob": "a917b5c7f2a3ddfa54d3792b250809f38525725d"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/worker.py",
+          "donor_blob": "b6a0368d166cbed592cc498d3c75824b549764ad",
+          "target_blob": "b6a0368d166cbed592cc498d3c75824b549764ad"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/DOCX_REUSE.md",
+          "donor_blob": "86ec06f080c16d056aafad9b98bce6178cf7ed91",
+          "target_blob": "86ec06f080c16d056aafad9b98bce6178cf7ed91"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/EPUB_REUSE.md",
+          "donor_blob": "65256e68133ca63f8c1d72f098bb0d69ba82238a",
+          "target_blob": "65256e68133ca63f8c1d72f098bb0d69ba82238a"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/OCR_MODELS.md",
+          "donor_blob": "4d70414af150f1eda4fe4752569264032e04065b",
+          "target_blob": "4d70414af150f1eda4fe4752569264032e04065b"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/OCR_MODEL_CATALOG_REUSE.md",
+          "donor_blob": "e7c4c50f34bb9b51f7a7d4d9277b9526af206ce4",
+          "target_blob": "e7c4c50f34bb9b51f7a7d4d9277b9526af206ce4"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/OCR_REUSE.md",
+          "donor_blob": "a2a6850e62bfe61d0ebef1e828c436792bb1f472",
+          "target_blob": "a2a6850e62bfe61d0ebef1e828c436792bb1f472"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ORIENTATION_REUSE.md",
+          "donor_blob": "81abfd86c2e74db02862fe1380b253807ea10e05",
+          "target_blob": "81abfd86c2e74db02862fe1380b253807ea10e05"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/PY3LANGID_LICENSE",
+          "donor_blob": "0fe5497e6ec0c31a974783851d8b9d0a97cafd12",
+          "target_blob": "0fe5497e6ec0c31a974783851d8b9d0a97cafd12"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/RUNTIME_IDENTITY.md",
+          "donor_blob": "d8a41e4f2274ae0604b47f11593b0933dfd24a86",
+          "target_blob": "d8a41e4f2274ae0604b47f11593b0933dfd24a86"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/TESSDATA_BEST_LICENSE",
+          "donor_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+          "target_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/TESSDATA_FAST_LICENSE",
+          "donor_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "target_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+          "donor_blob": "725e594d11edb440d003db82b50151b36d28122b",
+          "target_blob": "725e594d11edb440d003db82b50151b36d28122b"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+          "donor_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+          "target_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+          "donor_blob": "1e46205f425522367d527c916c3a3704d55c0434",
+          "target_blob": "1e46205f425522367d527c916c3a3704d55c0434"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/epub_ordered.py",
+          "donor_blob": "caad93aa285d10ad7edc801cacf27f2258224099",
+          "target_blob": "caad93aa285d10ad7edc801cacf27f2258224099"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/language_detection.py",
+          "donor_blob": "15fd2580b676d4ce53c9fff6f934482043a766fc",
+          "target_blob": "15fd2580b676d4ce53c9fff6f934482043a766fc"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/language_manager.py",
+          "donor_blob": "17381bcb40a7ed1fd92ee39c243c60cdd4de1b7c",
+          "target_blob": "17381bcb40a7ed1fd92ee39c243c60cdd4de1b7c"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/managed_ocr.py",
+          "donor_blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+          "target_blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/model_catalog.py",
+          "donor_blob": "6c8765e3ebb83206903bc74e4fc3751e862056d1",
+          "target_blob": "6c8765e3ebb83206903bc74e4fc3751e862056d1"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+          "donor_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+          "target_blob": "8b48a0322aa27d74433345317c417d8b679dfc89"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr-model-catalog.json",
+          "donor_blob": "620838122518996f48fe07cd888dddfb4eacd36f",
+          "target_blob": "620838122518996f48fe07cd888dddfb4eacd36f"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+          "donor_blob": "2611544bfb169c6a1fd04292ac491212bb82f970",
+          "target_blob": "2611544bfb169c6a1fd04292ac491212bb82f970"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_model_catalog.py",
+          "donor_blob": "a7e7456206bad46345ba51bd9db86aaedbeb513a",
+          "target_blob": "a7e7456206bad46345ba51bd9db86aaedbeb513a"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_model_store.py",
+          "donor_blob": "7b4530d1832de55be9af25fb5d078bc0b92b6367",
+          "target_blob": "7b4530d1832de55be9af25fb5d078bc0b92b6367"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+          "donor_blob": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+          "target_blob": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_page_coverage.py",
+          "donor_blob": "6f63c02338e36e9b0db7bfb71044e0db21b409dd",
+          "target_blob": "6f63c02338e36e9b0db7bfb71044e0db21b409dd"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_process.py",
+          "donor_blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+          "target_blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+          "donor_blob": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+          "target_blob": "173a1c2d84c81337b5d5517673c7362e90e51c9b"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_runtime.py",
+          "donor_blob": "bc939724405ed6611e2567cc649143819baf2985",
+          "target_blob": "bc939724405ed6611e2567cc649143819baf2985"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/orientation.py",
+          "donor_blob": "7c74ac06511153ce254193f5bf4e54b3d70bad8a",
+          "target_blob": "7c74ac06511153ce254193f5bf4e54b3d70bad8a"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "donor_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+          "target_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+          "donor_blob": "b129bac6e85557e718e9ed694c57462f19c30b28",
+          "target_blob": "b129bac6e85557e718e9ed694c57462f19c30b28"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+          "donor_blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+          "target_blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/ASSET_COPY.md",
+          "donor_blob": "ad826a9bdd6ac043a45ec6934ea55b60fbbabb32",
+          "target_blob": "ad826a9bdd6ac043a45ec6934ea55b60fbbabb32"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/BUNDLE.md",
+          "donor_blob": "6a7eea093e1be4f94f1f297c30f89e0b7ba44557",
+          "target_blob": "6a7eea093e1be4f94f1f297c30f89e0b7ba44557"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/CATALOG_ASSET_COPY.md",
+          "donor_blob": "06c53d9dcdfaf4d88bf4a93777b475fc2bc4f44b",
+          "target_blob": "06c53d9dcdfaf4d88bf4a93777b475fc2bc4f44b"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/GUARDED_ROUNDTRIP.md",
+          "donor_blob": "bb0492abe30357fdd07bd4b727972301f17e7d83",
+          "target_blob": "bb0492abe30357fdd07bd4b727972301f17e7d83"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/IMPORT_ROUNDTRIP.md",
+          "donor_blob": "41a1e483e835bdadcca1f6b55793040c5890d7c5",
+          "target_blob": "41a1e483e835bdadcca1f6b55793040c5890d7c5"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/README.md",
+          "donor_blob": "7958c10e8f43c7836f764881816d84b71c2907dc",
+          "target_blob": "7958c10e8f43c7836f764881816d84b71c2907dc"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/RESTORE.md",
+          "donor_blob": "52a4145df87708e2b6a04b22ae3a35996106df36",
+          "target_blob": "52a4145df87708e2b6a04b22ae3a35996106df36"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/RETAINED_ASSETS.md",
+          "donor_blob": "c2046e2d6bf95348870e7be6db148fa951db5d62",
+          "target_blob": "c2046e2d6bf95348870e7be6db148fa951db5d62"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/WRITER_GUARD.md",
+          "donor_blob": "cbbbd94866596bc7b3fe9b7b94957b0a9da3a915",
+          "target_blob": "cbbbd94866596bc7b3fe9b7b94957b0a9da3a915"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/asset_copy.py",
+          "donor_blob": "0e5df593a191b43983ad332a327d33151837709a",
+          "target_blob": "0e5df593a191b43983ad332a327d33151837709a"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/batch_scan.py",
+          "donor_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63",
+          "target_blob": "481ae483eefd5e39cbdb571b2ab8a014ef28bf63"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/batches.py",
+          "donor_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+          "target_blob": "fadab72df378fd521eadcd5de8df340145ac6be3"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/bundle.py",
+          "donor_blob": "8c1189647da75d78e88209686e326c85d460c818",
+          "target_blob": "8c1189647da75d78e88209686e326c85d460c818"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+          "donor_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2",
+          "target_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+          "donor_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+          "target_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+          "donor_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a",
+          "target_blob": "37b81a1ab1f3e1a72ca259185217de06014df16a"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/pipeline.py",
+          "donor_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+          "target_blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+          "donor_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+          "target_blob": "965079180d80e4356d80c8acecd4d596c275fea2"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/publication_settlement.py",
+          "donor_blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+          "target_blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/restore.py",
+          "donor_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+          "target_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+          "donor_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+          "target_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+          "donor_blob": "3ee6a5765cf838a5e60574944739d968a5a99502",
+          "target_blob": "3ee6a5765cf838a5e60574944739d968a5a99502"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+          "donor_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+          "target_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+          "donor_blob": "7ec859d42ec73e8913aebe04f9a91a3d111aff8d",
+          "target_blob": "7ec859d42ec73e8913aebe04f9a91a3d111aff8d"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+          "donor_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+          "target_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/worker.py",
+          "donor_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+          "target_blob": "e39d6514b6f99b1503472391bc1d833491985e2c"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+          "donor_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+          "target_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6"
+        }
+      ]
+    },
+    "ranking": {
+      "donor": "029bc393ae125a23ed85641944806a6a310c1661",
+      "count": 10,
+      "all_bytes_equal": true,
+      "paths": [
+        {
+          "path": "carr-library/src/carr_library/application.py",
+          "donor_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+          "target_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344"
+        },
+        {
+          "path": "carr-library/src/carr_library/semantic.py",
+          "donor_blob": "21034c7f486dc7275335469af523eb60419bff16",
+          "target_blob": "21034c7f486dc7275335469af523eb60419bff16"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/federated.py",
+          "donor_blob": "2f8eb62f86b00a178d15293e4fa5ec66d9dfe55c",
+          "target_blob": "2f8eb62f86b00a178d15293e4fa5ec66d9dfe55c"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/federated_pages.py",
+          "donor_blob": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+          "target_blob": "319a1d475e4d0ebc7bb6a473487216908bbcc551"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/pagination.py",
+          "donor_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+          "target_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/ranking.py",
+          "donor_blob": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+          "target_blob": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/semantic_windows.py",
+          "donor_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+          "target_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/thematic.py",
+          "donor_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+          "target_blob": "49ea522ad94b878875e525577acb4b09a2a4da38"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/federated_search.py",
+          "donor_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+          "target_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/search_labels.py",
+          "donor_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+          "target_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86"
+        }
+      ]
+    }
+  },
+  "stable_authority_and_graph_methods": {
+    "assistant/service.py:AssistantService.get": true,
+    "assistant/service.py:AssistantService._load": true,
+    "assistant/service.py:AssistantService.review_instruction": true,
+    "assistant/service.py:AssistantService.submit": true,
+    "providers.py:BudgetLedger": true,
+    "providers.py:ProviderProfile.fingerprint": true,
+    "providers.py:_qwen_translation_wire": true,
+    "providers.py:decode_translation_response": true,
+    "providers.py:decoded_translation_sha256": true,
+    "ui/audio_studio.py:StudioController": true,
+    "application.py:LibraryApp.import_file": true,
+    "application.py:LibraryApp.resume_import": true
+  },
+  "ocr_help_only_delta_ast_verified": true,
+  "changed_source_paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "baseline_blob": "a78a592396383f2109cba9173dd68c7b46dd85ae",
+      "target_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "baseline_blob": "3da2f0fedd84d4243a60ce3968deca00e9a34e72",
+      "target_blob": "6d43f7ac76272bf0924d446e3918694f9b905e7e",
+      "scope": "Director audio adapter or LLM prompt; the complete graph creates only an explicit library.search assistant job."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/production.py",
+      "baseline_blob": "4a2f8b8d42f24a0df87cf741654a7762766efc54",
+      "target_blob": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+      "scope": "Director audio adapter or LLM prompt; the complete graph creates only an explicit library.search assistant job."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "baseline_blob": "754039ec9d9299c41e3bd2c54eb0a27acf243975",
+      "target_blob": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+      "scope": "Pure cancellation forwarding only for built-in audio.produce and backup; fixture executes library.search. Four admission/restored-authority methods AST-equal."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "baseline_blob": "27341cfa7d97989cdc44fa68b8bfea1851500713",
+      "target_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+      "scope": "Material final input/output content and pure cancellation fences; exact actual b240 shared-render bridge."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/csl.py",
+      "baseline_blob": "24e3b8fdf6cd5bb3f7f388f699b4cc008cd3ea3d",
+      "target_blob": "596aa2e4a23739366bde2d08a5aa0345209e4d11",
+      "scope": "Adds bounded CSL numeric-string date admission without changing retained values; fixture does not import CSL dates or invoke new date cases."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "baseline_blob": "96310d6eeaf0ae134c51fa740beb8f7e93322bae",
+      "target_blob": "273edc18c73fcf0f2729bba31d391787ef49ff8d",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/models.py",
+      "baseline_blob": "eedd0780c167f101b7493f0186fc406739c95f0e",
+      "target_blob": "a46136eb89241f401591446639dbf74e5c2f0e73",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "baseline_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "target_blob": "b6a0368d166cbed592cc498d3c75824b549764ad",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "baseline_blob": "d15eaecb3e16ec637b8d82015741e0953d073814",
+      "target_blob": "0104931f6825731415cc0ac55643ae7fac0d76e8",
+      "scope": "Display-only document help accessor; all prior functions AST-identical to accepted OCR donor."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "baseline_blob": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+      "target_blob": "725e594d11edb440d003db82b50151b36d28122b",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "baseline_blob": "22c2ad33d06fe8ab593246c021e370b757643364",
+      "target_blob": "2611544bfb169c6a1fd04292ac491212bb82f970",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+      "baseline_blob": "4570018cda3fcbf1f132fea6d560a8b2cb972938",
+      "target_blob": "0f9d9e33ffd98a7198f37baf6fe9d6b5c352ed66",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "baseline_blob": "ecac0555be6b523a5ba2032bfc6b0fcd7a9a02db",
+      "target_blob": "173a1c2d84c81337b5d5517673c7362e90e51c9b",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "baseline_blob": "e57c3f7f75d8531dc1674e5133c85af73e88bd63",
+      "target_blob": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+      "baseline_blob": "13541a673d10fec4a9599879e7954ff90ec092e3",
+      "target_blob": "b129bac6e85557e718e9ed694c57462f19c30b28",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "baseline_blob": "7d3191efd8e6cf9b016d18a799be13a4bdb0ecc9",
+      "target_blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "baseline_blob": "a08cc421ca6fdd3ee2224d35edfdcc00c022b2ce",
+      "target_blob": "965079180d80e4356d80c8acecd4d596c275fea2",
+      "scope": "Exact accepted 91561c extraction/conversion source. Legacy manual config bytes preserved; completed import replay stays before worker launch."
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_audio.py",
+      "baseline_blob": null,
+      "target_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+      "scope": "Exact accepted dc07 audio gateway source. Typed audio branch added; existing Qwen/translation defaults, bindings, ledger and decoders preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "baseline_blob": null,
+      "target_blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+      "scope": "Inert capability declaration registry; complete graph does not call it or gain dispatch authority from it."
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "baseline_blob": "e4ebd6494b267e3c4e1c6c12ae9d71c71cb7966f",
+      "target_blob": "c198843530e2188f28c2fb6b1a26c062ba13782e",
+      "scope": "Exact accepted dc07 audio gateway source. Typed audio branch added; existing Qwen/translation defaults, bindings, ledger and decoders preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "baseline_blob": "4febcf8f23e3f5c6d61d0aff58add7d12fcd1916",
+      "target_blob": "149f49cc5620ccd265d14a8380618ce3f9217c3e",
+      "scope": "Display-only historical-description translation; no reader/project bytes or restored authority change."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "baseline_blob": "84cd996856cf22ccd338f77820fa38f055f10521",
+      "target_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+      "scope": "Adds bounded CSL numeric-string date admission without changing retained values; fixture does not import CSL dates or invoke new date cases."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated.py",
+      "baseline_blob": "60f62375baa72f29b1288b471bdd49ac4e7cab4d",
+      "target_blob": "2f8eb62f86b00a178d15293e4fa5ec66d9dfe55c",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated_pages.py",
+      "baseline_blob": "2d5927085daf746d3ca3e038988adc9a8a2292f6",
+      "target_blob": "319a1d475e4d0ebc7bb6a473487216908bbcc551",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "baseline_blob": "9355ea11c48a4110e80739562275188376f69f44",
+      "target_blob": "ae318b14b58869eddb2d5283061ae1fdc4224de2",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/ranking.py",
+      "baseline_blob": null,
+      "target_blob": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "baseline_blob": "080c8c0f9c3d4c44884be8bd7047d1f7a18d7d4c",
+      "target_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "baseline_blob": "64d27f3c3ddf9fff08eae87c8226adcbba489d3b",
+      "target_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "baseline_blob": "a568b2efefd9449b8cd3b189b267a6fb343e5090",
+      "target_blob": "21034c7f486dc7275335469af523eb60419bff16",
+      "scope": "Exact accepted ranking donor. Graph uses default literal phrase search; default cursor/source binding and ordering preserved."
+    },
+    {
+      "path": "carr-library/src/carr_library/streamed_import_cli.py",
+      "baseline_blob": "bb562a89fe2b9d9c049ee02872451917bc39a7c5",
+      "target_blob": "906d734ccf4fdb97c2b7f59c55a0545bc270d2a4",
+      "scope": "Standalone CLI request-ID reporting; graph calls LibraryApp/import worker APIs directly."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "baseline_blob": "96fac7d402c1e1fec17eec42fd0f58323391858e",
+      "target_blob": "131a3d0b8b98e6729dcd77d6184bc283cb04281b",
+      "scope": "Separate edited subtitle search/export corrections; graph retains native ASR completion exports and does not edit/export a subtitle project."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "baseline_blob": "933dbc2792280092fae22e03d252459cccafaadf",
+      "target_blob": "a2c9c91afcbceafc08083443107f8080a7f3f57c",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "baseline_blob": "f825e9c6f081f8c5978f16d5b1897726501c38c5",
+      "target_blob": "59129dea2f4fb853893120e3571e01f7241dd06d",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "baseline_blob": "fcb335f733480f89fd0e4eaf16aaba1714340da6",
+      "target_blob": "b52e3c5d8afecba414257e1a8a10d18f2a94ca07",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "baseline_blob": "463ebe88d571a2bb88ad771deb71e004b500972c",
+      "target_blob": "e60211213cd8ed342dc7f0c26e7d7930077cb20c",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "baseline_blob": "14fea2b1335bc02cfe4a8a3fa76e273c59a1c688",
+      "target_blob": "d4dbb5e0fc3f55e9099c760ddfaeae292337a299",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "baseline_blob": "519a0a0c3cc1f3adccb3d4a1a7926bca36e36685",
+      "target_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "baseline_blob": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "target_blob": "dff751ea6a007858bf1ab3d1a2e03c05f534dcb7",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "baseline_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "target_blob": "d1053dad2567e2934b3c7af9995b56c7de8892ca",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_selector_labels.py",
+      "baseline_blob": "22f0774c540497def28fa2517b57ccc5a63ecc40",
+      "target_blob": "1d4d3dff0593ed7f95382df63069ff64142c1e18",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+      "baseline_blob": null,
+      "target_blob": "50edeb7d11bbf6204d13b0c0a82e65fda65f8e3e",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_history_labels.py",
+      "baseline_blob": null,
+      "target_blob": "71919dd84d9f9be6f83c213e1a744c2f6141e5b3",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_import.py",
+      "baseline_blob": "192bbb2332a3f29cad86e0528a84b2678ce177cb",
+      "target_blob": "b1a54784f7e11738a179ff75448530e4519ec327",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "baseline_blob": "68c1773755677b24adec8692c36b4b3083905f95",
+      "target_blob": "0d67c4f8226f11effce089b5480b15a5083e72d2",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_labels.py",
+      "baseline_blob": "dc9f1e877a5d229043dff84ec991b75ac10a64af",
+      "target_blob": "736ccb3e2f11be97b5e4dc44ed086697ef911f86",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "baseline_blob": "8b42f0db6044870126e9563e05d1e4f024d15651",
+      "target_blob": "a5180b97914e028ef064600c4142824daf77a031",
+      "scope": "Separate ordinary UI/labels/consent route, not instantiated by source-level complete graph; unchanged StudioController used by the graph."
+    }
+  ],
+  "engine_B_ordinary_backup_compatibility": {
+    "source": "1a47d2d38c23003982c7fc0c133f09b9d01da48b",
+    "current_backup_blob": "6282d4e60485bf6cded42b7fb50a0d9a6cee8516",
+    "engine_B_backup_blob": "b57efbb8dcafc77bbdb3b26a20d7d3e13fd618cc",
+    "history_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+    "removed_analysis_hooks": [
+      "import",
+      "is_state_path allowance",
+      "is_state_path allowance",
+      "state_paths inventory loop",
+      "validate_state_tree",
+      "is_state_path allowance",
+      "validate_state_tree"
+    ],
+    "all_other_backup_AST_equal": true,
+    "applies_only_when_history_directory_absent": true,
+    "merge_native_qualification_inferred": false
+  },
+  "input_review_sha256": {
+    "/workspace/scratch/400f3426ef63/d15b-review-15eec647/REVIEW.md": "7171ddf44b5472c54dff09ab3c85ca199da0777482fdbe06af8b5c3298cfd28f",
+    "/workspace/scratch/400f3426ef63/d15b-review-15eec647/COMPOSITION_REVIEW.md": "0a89dae1bafc1a1dd52e802f5ad7ef913d0ee61e447e67d5297f77b5fea263ab",
+    "/workspace/scratch/400f3426ef63/d15b-review-5ba87855/REVIEW.md": "c15c94f071fff75141d006be172abe5cb826fdec66f619b8f988fcf4e2006028",
+    "/workspace/scratch/400f3426ef63/audio-acceptance-dc07/D03_D15C_CARRY_REVIEW.md": "3b22c8885476c4c3794de2f6fa7539db7465edc3aba43f2814dd5ad07c243474",
+    "/workspace/scratch/400f3426ef63/plan7-control-proposal/D11_CURRENT_CARRY_REVIEW.md": "8fa7e7914b64d8b6d6d90e3a1f04626a65577f7aa7c9c56b35a873ff04e2ebb7"
+  },
+  "unexplained_executed_graph_dependency": []
+}

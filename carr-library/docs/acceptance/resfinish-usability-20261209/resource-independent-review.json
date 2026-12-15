@@ -1,0 +1,72 @@
+{
+  "schema": "independent-resource-timeout-review/1",
+  "reviewer": "upstream_inventory",
+  "verdict": "ACCEPT_SCOPED",
+  "base": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "reviewed_donor": "8186ea3a0b46a2c7badc2f6968e3b9bf380cc6f7",
+  "current_composition": "14aadca9fa693ee437b35e802400ba9264bb8598",
+  "exact_donor_blobs_preserved_in_composition": true,
+  "files": {
+    "carr-library/src/carr_library/operations/broker.py": {
+      "sha256": "86e323d7bcd14f8698e854845b44d37c548fe7f6f06344ca453e7012c1218e34",
+      "git_blob": "640bd7ef198a4b4d9a769e5778d9cfffae6e0540",
+      "bytes": 35311
+    },
+    "carr-library/tests/operations/test_resources.py": {
+      "sha256": "6df7aebfa02c71a219bd279221d04153dc208695c2a54cfd21c6ace1aec329b3",
+      "git_blob": "e29e498086c9dcb0defd02a4fbb299f8b272e2d6",
+      "bytes": 40490
+    }
+  },
+  "production_ast_equivalence": "Only reason initialization and existing post-poll deadline diagnostic differ; every other AST node equals base.",
+  "before_regressions": [
+    {
+      "name": "test_capacity_freed_after_deadline_does_not_start_late_worker",
+      "failures": 1
+    },
+    {
+      "name": "test_disk_timeout_keeps_observed_cause_after_last_poll",
+      "failures": 1
+    }
+  ],
+  "after_full_module": {
+    "tests": 56,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "primary_logs": {
+    "resource-before.log": {
+      "sha256": "6ffc4659495a542ba5f61755216b3441ffd6e6836a4141eeef59e7b7dedd7310",
+      "git_blob": "b8017239b60a5fc9a22046c8baee03b74c5ff756",
+      "bytes": 11637
+    },
+    "resource-before.xml": {
+      "sha256": "12e2e8957e43289009056ca492073bd7f43e865f5e47857655c573ad26855ab7",
+      "git_blob": "46cb53b2e98b4bc0ec008ee704a5c96934ce5509",
+      "bytes": 12039
+    },
+    "resource-after.log": {
+      "sha256": "b8edc72e9ddaebd6cda45c9dc713dbf849c1caa077356ed18a24164f78baf50d",
+      "git_blob": "aee65dd3929dd9e3951ff6908390d42f58899da6",
+      "bytes": 99
+    },
+    "resource-after.xml": {
+      "sha256": "b9f7b88a06cce7638d77dd236bb4401d269351127e02ae6b113274b83ac4bad9",
+      "git_blob": "3323a6066cbb2d49d1e72a6cf9af38f7b5849bd8",
+      "bytes": 8517
+    }
+  },
+  "review_findings": [
+    "The deadline rejection remains before gate/admission, preserving refusal even if capacity becomes free after sleep.",
+    "Cancellation retains its existing priority before the top deadline check and its existing checks around publication and sleep.",
+    "The retained reason is from fixed categories in _reason; no path, device ID, operation ID or private text is included.",
+    "New deterministic disk regression asserts one disk observation, one bounded sleep, no leaked path and no live lease.",
+    "Existing late-capacity regression is tightened to verify cpu_slots while keeping prior no-late-worker assertions.",
+    "Reason-bearing timeout message already exists in immediate deadline branch; no new error-vocabulary/locale contract is introduced."
+  ],
+  "not_claimed": [
+    "No Windows/native execution or whole-product completion from this Linux module.",
+    "No new independent re-execution was necessary; this review read the primary before/after receipts and verified the exact source AST."
+  ]
+}

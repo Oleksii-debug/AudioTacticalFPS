@@ -1,0 +1,143 @@
+{
+  "schema": "d18-independent-source-artifact-review/1",
+  "reviewer": "plan_audit_late",
+  "status": "ACCEPT_SCOPED_SOURCE",
+  "source": "3e9e2a75dcad6cbf176f73ef7e9fcdacaa4e8f34",
+  "pull_request": 3847,
+  "run_id": 48499766575,
+  "source_files": {
+    "src/carr_library/ui/language_matrix.py": {
+      "git_blob": "14719b1f26c0f24463c3050646634153e6243b24",
+      "sha256": "7297d9a946f46247b79e33e687b22ebf2082ef397db21a135bd93068beb12fab"
+    },
+    "src/carr_library/ui/language_matrix_labels.py": {
+      "git_blob": "57f5652232c6d3229e0f8171a5ba7c50611ed2e4",
+      "sha256": "e31183183e393550539caf35c4dd9be9e29b837cf0bd0ebbfb6f3c6e5b568986"
+    },
+    "src/carr_library/language_qualification/catalog.py": {
+      "git_blob": "eb6f9bdf566663d3266de41143fcca6c88dda6d5",
+      "sha256": "9bf7c63ddf8c58ffc6f6a0147f98d9b62876f29e7188e4151922550a3d64ae92"
+    },
+    "tests/language_qualification/test_ui.py": {
+      "git_blob": "db8206b49668293f03c729aa2b9b1637bcaa3a43",
+      "sha256": "3e3eda639ae7a80f2b5a64f17a29bbb37711907c64cde75b485895378fe04e4b"
+    },
+    "tests/language_qualification/test_catalog.py": {
+      "git_blob": "df1151479d9e5e81178d04f0e4cac02dea210141",
+      "sha256": "f7b3db7553e21cfb5fe3529775553e7f75eb87240ae1e63c7db7e0fa24c1f9a4"
+    },
+    "tests/language_qualification/test_res15_language_boundary.py": {
+      "git_blob": "36622a2d3466585d57b6ab8a9faf6de00e070b73",
+      "sha256": "e0e5f90b79e2040e627c27d535b2f19806480414e790394824e2fd2df9793075"
+    }
+  },
+  "artifacts": [
+    {
+      "artifact_id": 16380476956,
+      "file_name": "d18-windows-original.zip",
+      "bytes": 7135,
+      "sha256": "cdf696339ce04ee0722e40d10afaadbf3ee75c56b20d549a3f660c2dca7e04cd",
+      "crc": "PASS",
+      "members": {
+        "current-source.txt": "e0bc9c669c74bea3eb9e60a293381a5b1df334f9cafb77d742e09727e3fd7509",
+        "original-source.txt": "feac924247f014073cae63c99ba32f202292bd45de68952a4c9b49ac4ea0a60e",
+        "dependencies.json": "fa564864b3b7fe3c54b2dde2697fe47788df658fe3456536db987f700735f90a",
+        "original-source.xml": "6833c1f65218f1c86fa181d580024d77cb4894148c0d520d657bcb340398af6b",
+        "source.json": "2e7c2602cbc0339eb8546a3d450275dbaa735b69345b0158081a2a4afe392d06"
+      },
+      "source_files_exact": 6,
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.20348-SP0",
+      "baseline_tests": 3,
+      "baseline_failures": 3,
+      "baseline_errors": 0,
+      "baseline_skips": 0,
+      "current_modules": [
+        {
+          "module": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/language_qualification/test_res15_language_boundary.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/language_qualification/test_ui.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "distinct_passed_cases": 63,
+      "nodeid_set_sha256": "a3eca6310b8740a3c1bed9bf15bb74d2aa034bc54f53156d2cea742b346121b2"
+    },
+    {
+      "artifact_id": 16380386157,
+      "file_name": "d18-linux-original.zip",
+      "bytes": 7034,
+      "sha256": "7d18397b07b63af58ffe0bd1b81611953d79587ecaa1035edf081cbbe0ef9c74",
+      "crc": "PASS",
+      "members": {
+        "original-source.txt": "e1395670b195e47a114156726ff62850d25eb09403c1f68c74841b53b0c46ab7",
+        "original-source.xml": "892feaf3bf3479c48b4d320bb69b89b64bfdd8523ef683b2019dcc1a5417ae57",
+        "current-source.txt": "542b64898e6b077ad9e69b1297d6b93720b0b08f8a4c2a10594baec47abeb02a",
+        "dependencies.json": "a117fa05b1539be8b1ff7e54b8ab1207f9cbe922a9a26c20fc2ec32199aeffd6",
+        "source.json": "bcc85fe34ee620b892aac34d83d2acc47f498265ad43dfe10ed7823fd10f6a91"
+      },
+      "source_files_exact": 6,
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "baseline_tests": 3,
+      "baseline_failures": 3,
+      "baseline_errors": 0,
+      "baseline_skips": 0,
+      "current_modules": [
+        {
+          "module": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/language_qualification/test_res15_language_boundary.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/language_qualification/test_ui.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "distinct_passed_cases": 63,
+      "nodeid_set_sha256": "a3eca6310b8740a3c1bed9bf15bb74d2aa034bc54f53156d2cea742b346121b2"
+    }
+  ],
+  "same_nodeids_across_platforms": true,
+  "source_review": [
+    "Only UI presentation captions and fixed policy/identity prose are translated. Raw imported report detail, runtime, commit and proof hashes remain unchanged.",
+    "Catalog source and region/language associations retain their original data; tests cover all135 entries and every identity note.",
+    "New positive/negative result captions say reported result; tests explicitly retain executed versus qualified distinction and qualified_entries==0.",
+    "All three original presentation regressions are reproduced on original exact production bytes on each OS, then pass in the complete affected suites."
+  ],
+  "limits": {
+    "native_wx_nvda": "NOT_RUN",
+    "model_or_language_quality": "NOT_QUALIFIED",
+    "D18_B_C": "NOT_PROMOTED",
+    "whole_plan1": "NOT_ACCEPTED",
+    "test_rerun": "NOT_RUN_BY_REVIEWER"
+  },
+  "review_method": "Independent original ZIP size/SHA256/CRC, all5member inventory, six immutable Git source byte identities, original JUnit and every current PASSED node ID/strict module row; full source diff review."
+}

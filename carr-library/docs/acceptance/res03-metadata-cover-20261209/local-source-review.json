@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "base": "11a68bd01b4965c95ef2648e04d1334dd07cfd3b",
+  "donor": "f5c2a315fd2cd7dac06c5a6142ab563d6aed254e",
+  "runs": [
+    {
+      "file": "plan2-metadata-initial.xml.gz",
+      "cases": 97,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "decompressed_sha256": "8141ba79377674f454843617ea3103ed3f7f95d639abccdfd0fec4e1f41c7f25",
+      "sha256": "d50bd40eca5ddf02bf445e4477c21fecd857311466535d97954edaba10039cf4"
+    },
+    {
+      "file": "plan2-metadata-locale.xml",
+      "cases": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "fbeee06e95bd4a7e1e879c93f1b4a7fc097746f573b697c8820426fe9b514597"
+    },
+    {
+      "file": "plan2-metadata-source.xml",
+      "cases": 100,
+      "failures": 0,
+      "errors": 3,
+      "skipped": 0,
+      "sha256": "687d89cf0110f2373bf105f7707c828958a872be82ef6eab5a13420ff948841d"
+    }
+  ],
+  "accepted_scope": "97 unchanged actual FFmpeg/service/UI cases after cancellation fix plus3 locale cases after correcting missing test fixture import. Full100 source CI and native EN/UK remain pending.",
+  "historical_failures": "Initial 1/97 failed because current processor cleanup polls Stop after committed export. Runtime commit-bound cancellation guard fixes it; original regression retained. Subsequent3 locale tests had missing fixture setup, corrected by importing existing actual fixture; no product assertion relaxed.",
+  "app_build": "NOT_RUN",
+  "app_install": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "physical": "NOT_RUN"
+}

@@ -41,7 +41,7 @@ def voice_case(request, tmp_path, monkeypatch):
         manifest = store.admit(engine.profile_id).manifest
         broker = broker_for(store.library_root)
         template, _, _ = result_template.__wrapped__(tmp_path)
-        module, expected_adapter = avx2, 'omnivoice-avx2-fma-3'
+        module, expected_adapter = avx2, 'omnivoice-avx2-fma-4'
 
         def worker(command, **options):
             assert options['cancelled']() is False
@@ -69,7 +69,7 @@ def voice_case(request, tmp_path, monkeypatch):
             store = EngineProfileStore(library)
             engine = omni.OmniVoiceEngine(store, profile)
             original_run = omni._run
-            expected_adapter = 'kx47-omnivoice-cpu-avx2-3'
+            expected_adapter = 'kx47-omnivoice-cpu-avx2-4'
 
             def worker(command, **options):
                 result = original_run(command, **options)
@@ -89,7 +89,7 @@ def voice_case(request, tmp_path, monkeypatch):
             store = EngineProfileStore(library)
             profile = store.register(path)
             engine = omni.OmniVoiceEngine(store, profile)
-            expected_adapter = 'kx47-omnivoice-6'
+            expected_adapter = 'kx47-omnivoice-7'
 
             def worker(command, **options):
                 assert command[command.index('-c') + 1] == omni._WORKER
@@ -278,6 +278,12 @@ def test_unchanged_output_keeps_saved_profile_and_uses_new_cache_authority(
     assert omni._wave_info(target)['frames'] == 2400
     identity = voice_case.engine.cache_identity(voice_case.engine.voice_id)
     assert identity['adapter'] == voice_case.expected_adapter
+    # Identical saved profiles must not reuse an older PCM publication.
+    previous = {'kx47-omnivoice-cpu-avx2-4': 'kx47-omnivoice-cpu-avx2-3',
+                'kx47-omnivoice-7': 'kx47-omnivoice-6',
+                'omnivoice-avx2-fma-4': 'omnivoice-avx2-fma-3'}
+    prior = dict(identity, adapter=previous[identity['adapter']])
+    assert omni.digest(prior) != omni.digest(identity)
     assert identity['manifest_sha256'] == voice_case.manifest.manifest_sha256
     assert voice_case.manifest.path.read_bytes() == original
     assert voice_case.store.snapshot() == registration

@@ -412,3 +412,86 @@ def test_actual_unicode_external_pack_discovery_and_inference_preserve_selected_
     assert before == {path: sha256(path.read_bytes()).hexdigest() for path in before}
     assert list(temporary.iterdir()) == []
     runtime.assert_unchanged()
+
+
+@pytest.mark.parametrize('fault', ['marker-write', 'marker-publication'])
+def test_res10_install_marker_failure_allows_retry(prepared, tmp_path, monkeypatch, fault):
+    source, digest, manifest = prepared
+    destination = tmp_path / 'Пакет моделей'
+    name = '_write' if fault == 'marker-write' else '_publish'
+    original = getattr(packs, name)
+
+    def fail_after_effect(path, *args):
+        original(path, *args)
+        if path.name == packs.INCOMPLETE:
+            raise OSError('synthetic marker failure')
+
+    with monkeypatch.context() as patched:
+        patched.setattr(packs, name, fail_after_effect)
+        with pytest.raises(OSError, match='synthetic marker failure'):
+            packs.install_offline_pack(source, destination, expected_manifest_sha256=digest)
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.ocr-install-*'))
+    for code, item in manifest['models'].items():
+        assert sha256((source / (code + '.traineddata')).read_bytes()).hexdigest() == item['sha256']
+    packs.install_offline_pack(source, destination, expected_manifest_sha256=digest)
+    assert packs.verify_offline_pack(destination, expected_manifest_sha256=digest).languages
+
+
+def test_res10_install_rollback_preserves_replaced_payload(prepared, tmp_path, monkeypatch):
+    source, digest, _ = prepared
+    destination = tmp_path / 'installed'
+    original = packs._publish
+    detached = tmp_path / 'detached-license'
+
+    def fail_after_replacement(path, target, remaining):
+        original(path, target, remaining)
+        if target.name == packs.READY:
+            license_path = destination / 'LICENSE.txt'
+            license_path.rename(detached)
+            license_path.write_bytes(b'unrelated replacement')
+            raise OSError('synthetic publication failure')
+
+    monkeypatch.setattr(packs, '_publish', fail_after_replacement)
+    with pytest.raises(OSError, match='synthetic publication failure'):
+        packs.install_offline_pack(source, destination, expected_manifest_sha256=digest)
+    assert (destination / 'LICENSE.txt').read_bytes() == b'unrelated replacement'
+    assert sorted(p.name for p in destination.iterdir()) == ['LICENSE.txt']
+
+
+@pytest.mark.parametrize('fault', ['stop', 'marker-replacement'])
+def test_res10_install_rechecks_stop_and_marker_before_ready(prepared, tmp_path, monkeypatch, fault):
+    source, digest, _ = prepared
+    destination = tmp_path / 'installed'
+    original = packs._sync
+    detached = tmp_path / 'detached-marker'
+    destination_syncs = 0
+    stop = False
+
+    def sync_then_change(path):
+        nonlocal destination_syncs, stop
+        original(path)
+        if path == destination:
+            destination_syncs += 1
+            if destination_syncs == 2:
+                if fault == 'stop':
+                    stop = True
+                else:
+                    marker = destination / packs.INCOMPLETE
+                    marker.rename(detached)
+                    marker.write_bytes(b'unrelated replacement')
+
+    with monkeypatch.context() as patched:
+        patched.setattr(packs, '_sync', sync_then_change)
+        error = InterruptedError if fault == 'stop' else packs.OcrRuntimeError
+        with pytest.raises(error):
+            packs.install_offline_pack(source, destination, expected_manifest_sha256=digest,
+                                       cancelled=lambda: stop)
+    assert not (destination / packs.READY).exists()
+    if fault == 'stop':
+        assert not destination.exists()
+        packs.install_offline_pack(source, destination, expected_manifest_sha256=digest)
+        assert packs.verify_offline_pack(destination, expected_manifest_sha256=digest).languages
+    else:
+        assert (destination / packs.INCOMPLETE).read_bytes() == b'unrelated replacement'
+        assert sorted(p.name for p in destination.iterdir()) == [packs.INCOMPLETE]

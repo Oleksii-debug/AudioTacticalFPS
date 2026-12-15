@@ -1,0 +1,495 @@
+{
+  "status": "PASS",
+  "review_kind": "independent_retained_primary_byte_corroboration",
+  "run_id": 48362232725,
+  "actual_source_commit": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+  "actual_full_git_tree": "d384f6efbb3f25c5ec68acbcf737adafbdda2bf3",
+  "actual_product_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+  "locales": {
+    "en": {
+      "artifact_id": 16314092910,
+      "artifact_bytes": 5863904,
+      "artifact_sha256": "95e19cb7656afc382568d665e9844e878d461d64f6d0bfd403791b4e354a8bda",
+      "archive_entries": 65,
+      "all_crc": "PASS",
+      "job_id": 148511634010,
+      "source_prerequisites": {
+        "provider-contracts.txt": {
+          "sha256": "534d38dc5c84a0c9cc41331c35cf723bf2a627a97ce302173899870dc318a841",
+          "complete_modules": 47,
+          "passed_cases": 1363
+        },
+        "provider-loopback.txt": {
+          "sha256": "b7904e7f004bf70e2f74d0cdee8288005d6cb0a7e1c64e68a2647283864ef324",
+          "complete_modules": 4,
+          "passed_cases": 87
+        }
+      },
+      "receipt_origin_contracts": 452,
+      "primary_log_bytes": 785301,
+      "primary_log_sha256": "6e5bcfca046cbb939e242ef256b607cc0ad44acc61a421128c8afde7d7410234",
+      "phases": {
+        "initial": {
+          "checks": 338,
+          "result_sha256": "e6b1f0927134751770bb1c5ee50088cddbf6f21b74fc7edff84663f2101eb174",
+          "product_pid": 6312,
+          "nvda_pid": 2968,
+          "python_source_blobs": 294,
+          "namespace_origins": 11,
+          "source_helpers": 7,
+          "speech_assertions": 8,
+          "transcript_rows": 386,
+          "transcript_sha256": "982fe5ccbd452595dde88f62346cd3a461fd4a916e43c45d7abbeb76b88b777e",
+          "keyboard_events": 83,
+          "reader_key_edges": 8,
+          "speech": [
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 125,
+              "sequences": [
+                128,
+                131
+              ],
+              "required_text": [
+                "No"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 139,
+              "sequences": [
+                141,
+                146
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "whole HYBRID result",
+              "after_sequence": 153,
+              "sequences": [
+                155,
+                157
+              ],
+              "required_text": [
+                "Provider plan",
+                "2 slash 2 completed",
+                "Results and costs remain in provider history"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 261,
+              "sequences": [
+                263,
+                268
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 307,
+              "sequences": [
+                309,
+                314
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 343,
+              "sequences": [
+                345,
+                350,
+                353
+              ],
+              "required_text": [
+                "No"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 359,
+              "sequences": [
+                360,
+                365
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "no-charge history result",
+              "after_sequence": 357,
+              "sequences": [
+                360,
+                365,
+                368,
+                372
+              ],
+              "required_text": [
+                "No charge confirmed. The operation remains in history; no request was sent."
+              ]
+            }
+          ],
+          "wav_sha256": "b7ae1ae250a95a62757fa724df629869280f2cfe8d4cc987511a51e7acc7850c",
+          "wav_bytes": 11723600,
+          "pcm_sha256": "907aca917224cc1645f8b84096be6d4fcc2436566ceb419939ddccf72abedfa7",
+          "pcm_bytes": 11723520,
+          "pcm_packets": 3053,
+          "nonzero_float_samples": 1770488,
+          "endpoint_binding": "PASS",
+          "nvda_exit_code": 0,
+          "forced_termination": false,
+          "credential_and_private_root_cleanup": "PASS"
+        },
+        "restored": {
+          "checks": 111,
+          "result_sha256": "91dd318fbf3dcaa0da5b10695400748bbf55c32b236c43f02aafd22624709e08",
+          "product_pid": 7840,
+          "nvda_pid": 1776,
+          "python_source_blobs": 294,
+          "namespace_origins": 11,
+          "source_helpers": 7,
+          "speech_assertions": 2,
+          "transcript_rows": 150,
+          "transcript_sha256": "e8a352f77884def386ccd6b7909953b10db382a15e77e7473faa2b7a57e6904d",
+          "keyboard_events": 17,
+          "reader_key_edges": 34,
+          "speech": [
+            {
+              "name": "restored plan permission refusal",
+              "after_sequence": 56,
+              "sequences": [
+                58
+              ],
+              "required_text": [
+                "A reviewed account changed or was disconnected. Review a new plan; no fallback was selected."
+              ]
+            },
+            {
+              "name": "restored inactive history",
+              "after_sequence": 89,
+              "sequences": [
+                91,
+                93,
+                95,
+                97,
+                99,
+                102,
+                104,
+                106,
+                108,
+                110,
+                112,
+                114,
+                116,
+                118,
+                120
+              ],
+              "required_text": [
+                "Historical copy: saved results are available; spending and reconciliation permissions are inactive."
+              ]
+            }
+          ],
+          "wav_sha256": "c6268c1c8b3bf79f5562bde56ffefc0da9963a69866b00cc971006093cf619bd",
+          "wav_bytes": 5141840,
+          "pcm_sha256": "b848f33841672997ea2df5c2528bad28d8de9343dfbfaa5f8c14c6f9c1802a26",
+          "pcm_bytes": 5141760,
+          "pcm_packets": 1339,
+          "nonzero_float_samples": 872440,
+          "endpoint_binding": "PASS",
+          "nvda_exit_code": 0,
+          "forced_termination": false,
+          "credential_and_private_root_cleanup": "PASS"
+        }
+      },
+      "consent_decisions": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "requests_before_decisions": [
+        0,
+        0,
+        2,
+        3,
+        3,
+        3
+      ],
+      "initial_actual_requests": 3,
+      "restored_actual_requests": 0,
+      "backup_manifest_sha256": "f525ffdab7cf9e10ab3cbbadc026a8405acdf6889fd580bd636fd5db64f44af0",
+      "backup_members_hashed": 13,
+      "retained_typed_component_files": 9,
+      "backup_states": [
+        "complete",
+        "complete",
+        "uncertain"
+      ],
+      "restored_profiles": 0,
+      "restored_ledger_operations": 0,
+      "all_retained_hashes_after_restore_equal": true,
+      "exact_completed_raw_bytes": 104,
+      "exact_completed_rendered_bytes": 61,
+      "normal_owned_audio_device_cleanup": "PASS"
+    },
+    "uk": {
+      "artifact_id": 16314726801,
+      "artifact_bytes": 6024161,
+      "artifact_sha256": "49e0c38774e8202d87ca0a3ff8a958a3355b99460f54790931eb33cef4492477",
+      "archive_entries": 65,
+      "all_crc": "PASS",
+      "job_id": 148511634815,
+      "source_prerequisites": {
+        "provider-contracts.txt": {
+          "sha256": "9ebb43617a22c01dc9b837790e2e7e7d267414d880a3ecd28524b4d69c87b386",
+          "complete_modules": 47,
+          "passed_cases": 1363
+        },
+        "provider-loopback.txt": {
+          "sha256": "6e293e45afb362b758ee947bf109b4ba032a85914b349a99c368cea874d0242d",
+          "complete_modules": 4,
+          "passed_cases": 87
+        }
+      },
+      "receipt_origin_contracts": 452,
+      "primary_log_bytes": 802911,
+      "primary_log_sha256": "90fd04b204b15c333ad86cf2b0f71b8c3c70e977ad9cc0cbcd7f8076430aa99a",
+      "phases": {
+        "initial": {
+          "checks": 338,
+          "result_sha256": "39a91b27dbda3df2f9df1158194dc9c74f86bcf8186c4d28035abad4a0c38a2f",
+          "product_pid": 5280,
+          "nvda_pid": 2944,
+          "python_source_blobs": 294,
+          "namespace_origins": 11,
+          "source_helpers": 7,
+          "speech_assertions": 8,
+          "transcript_rows": 389,
+          "transcript_sha256": "95ac45cf77f84146f84e220ce028f26616c3b94810b8c2200b7d37c6d3524c9c",
+          "keyboard_events": 83,
+          "reader_key_edges": 8,
+          "speech": [
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 128,
+              "sequences": [
+                131,
+                134
+              ],
+              "required_text": [
+                "No"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 142,
+              "sequences": [
+                143,
+                148
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "whole HYBRID result",
+              "after_sequence": 155,
+              "sequences": [
+                157,
+                159
+              ],
+              "required_text": [
+                "План запитів",
+                "завершено 2 слеш 2",
+                "Результати й витрати залишаються в історії запитів"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 265,
+              "sequences": [
+                270
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 311,
+              "sequences": [
+                313,
+                318
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 347,
+              "sequences": [
+                349,
+                354,
+                357
+              ],
+              "required_text": [
+                "No"
+              ]
+            },
+            {
+              "name": "native confirmation decision",
+              "after_sequence": 364,
+              "sequences": [
+                369
+              ],
+              "required_text": [
+                "Yes"
+              ]
+            },
+            {
+              "name": "no-charge history result",
+              "after_sequence": 361,
+              "sequences": [
+                364,
+                369,
+                372,
+                376
+              ],
+              "required_text": [
+                "Відсутність списання підтверджено. Запит залишається в історії; нічого не надсилалося."
+              ]
+            }
+          ],
+          "wav_sha256": "f20dfad8eb71898405e7e94d37544c875b2fa2294a87fcbf3384500b3fdaa52f",
+          "wav_bytes": 11331920,
+          "pcm_sha256": "7fc2bce6cb4912f8fce647532833d1fffb1e7d2e0f5f37802cd62922a6badc10",
+          "pcm_bytes": 11331840,
+          "pcm_packets": 2951,
+          "nonzero_float_samples": 1861600,
+          "endpoint_binding": "PASS",
+          "nvda_exit_code": 0,
+          "forced_termination": false,
+          "credential_and_private_root_cleanup": "PASS"
+        },
+        "restored": {
+          "checks": 111,
+          "result_sha256": "1e2d1d98ff73bac943eefc4461fe1ff756137abf868b2f1755b42b2926224f37",
+          "product_pid": 1644,
+          "nvda_pid": 5548,
+          "python_source_blobs": 294,
+          "namespace_origins": 11,
+          "source_helpers": 7,
+          "speech_assertions": 2,
+          "transcript_rows": 153,
+          "transcript_sha256": "412d69379f56689791da386b9c74ec89f0746317f6a274ea75f4a851dea27099",
+          "keyboard_events": 17,
+          "reader_key_edges": 34,
+          "speech": [
+            {
+              "name": "restored plan permission refusal",
+              "after_sequence": 58,
+              "sequences": [
+                60
+              ],
+              "required_text": [
+                "Погоджене підключення змінилося або його від’єднано. Перегляньте новий план; заміну не вибрано."
+              ]
+            },
+            {
+              "name": "restored inactive history",
+              "after_sequence": 92,
+              "sequences": [
+                94,
+                96,
+                98,
+                100,
+                102,
+                104,
+                106,
+                108,
+                110,
+                112,
+                114,
+                116,
+                118,
+                120,
+                122
+              ],
+              "required_text": [
+                "Історична копія: збережені результати доступні; дозволи на витрати й підтвердження списання неактивні."
+              ]
+            }
+          ],
+          "wav_sha256": "24d137e88ab60876df0d3d26d7a85730254be9c6db1a64f482c2db5f2d130397",
+          "wav_bytes": 5049680,
+          "pcm_sha256": "8097eb48e8168123f62f9893c2a3f97be71d39e4168596f6063fb563f1a34094",
+          "pcm_bytes": 5049600,
+          "pcm_packets": 1315,
+          "nonzero_float_samples": 911012,
+          "endpoint_binding": "PASS",
+          "nvda_exit_code": 0,
+          "forced_termination": false,
+          "credential_and_private_root_cleanup": "PASS"
+        }
+      },
+      "consent_decisions": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "requests_before_decisions": [
+        0,
+        0,
+        2,
+        3,
+        3,
+        3
+      ],
+      "initial_actual_requests": 3,
+      "restored_actual_requests": 0,
+      "backup_manifest_sha256": "eccc800ccfcacda6274e13025cedfe95e1078ef29631c3746b0425fabb8b24a0",
+      "backup_members_hashed": 13,
+      "retained_typed_component_files": 9,
+      "backup_states": [
+        "complete",
+        "complete",
+        "uncertain"
+      ],
+      "restored_profiles": 0,
+      "restored_ledger_operations": 0,
+      "all_retained_hashes_after_restore_equal": true,
+      "exact_completed_raw_bytes": 104,
+      "exact_completed_rendered_bytes": 61,
+      "normal_owned_audio_device_cleanup": "PASS"
+    }
+  },
+  "no_new_product_test_or_native_execution": true,
+  "failure_only_console_followup": "Separate source-only carry; successful e2 execution does not exercise fail() console ordering.",
+  "total_native_checks": 898,
+  "total_speech_assertions": 20,
+  "total_pcm_packets_rehashed": 8658,
+  "distinct_source_files_independently_rehashed": 310,
+  "limits": [
+    "Source/uninstalled execution; no final application build or installed-package acceptance.",
+    "Synthetic numeric-loopback HTTP only; external account routing is controlled, not vendor TLS or model/billing quality.",
+    "Actual owned eSpeak synth text and bound WASAPI PCM are verified; physical listening/keyboard and isolated speaker/process audio identity are not established.",
+    "Historical approval, root and ledger identity descriptors remain inert backup metadata. Restored native fixture deliberately creates a fresh empty ledger; zero inherited operations does not mean no SQLite file exists.",
+    "The snapshot precedes original no-charge reconciliation and therefore preserves the historical uncertain request; restore has no active reconciliation/spending authority.",
+    "Successful e2 does not exercise failure-only diagnostic cleanup. Separate console-order child requires source-only receipt and explicit unchanged-success-path carry.",
+    "Prior 2e and 1ac native failures remain failures and retain their original evidence."
+  ]
+}

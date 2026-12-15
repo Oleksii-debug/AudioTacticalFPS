@@ -4,8 +4,8 @@ import pytest
 from carr_library.ui.federated_search import result_summary
 
 GUIDANCE = {
-    'en': {'thematic': 'Thematic search requires all search concepts in one source span. Try fewer keywords, or semantic search for a full question.', 'semantic': 'No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.'},
-    'uk': {'thematic': 'Тематичний пошук вимагає всіх пошукових понять в одному фрагменті джерела. Спробуйте менше ключових слів або семантичний пошук для повного запитання.', 'semantic': 'На цій сторінці пошуку немає семантичних уривків. Це не доводить, що відповіді немає. Спробуйте інше формулювання або точні ключові слова.'},
+    'en': {'thematic': 'No thematic excerpts matched the search concepts. Try fewer keywords or semantic search; a keyword match does not establish an answer.', 'semantic': 'No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.'},
+    'uk': {'thematic': 'Не знайдено тематичних уривків за поняттями запиту. Спробуйте менше ключових слів або семантичний пошук; збіг слів не підтверджує відповідь.', 'semantic': 'На цій сторінці пошуку немає семантичних уривків. Це не доводить, що відповіді немає. Спробуйте інше формулювання або точні ключові слова.'},
 }
 
 @pytest.mark.parametrize('language', ['en', 'uk'])

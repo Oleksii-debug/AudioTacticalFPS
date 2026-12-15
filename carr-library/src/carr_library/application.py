@@ -199,31 +199,90 @@ class LibraryApp:
 
     @contextmanager
     def read(self, workspace=None, *, budget=None):
-        with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
-                                     isolation_level=None, timeout=0 if budget is not None else 5)) as db:
+        db = None
+        primary = None
+        try:
+            db = sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
+                                 isolation_level=None, timeout=0 if budget is not None else 5)
             db.row_factory = sqlite3.Row
             if budget is not None:
                 # Schema validation and authorization belong to the same
                 # cancellable operation as retrieval. A SQLite busy handler
                 # would otherwise sleep for five seconds without checking it.
                 db.set_progress_handler(lambda: int(budget.stopped()), 1000)
-            try:
-                db.execute('PRAGMA foreign_keys=ON')
-                db.execute('PRAGMA recursive_triggers=ON')
-                db.execute('PRAGMA query_only=ON')
-                db.execute('BEGIN')
-                if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):
-                    raise ValueError('The library schema has changed.')
-                if workspace is not None:
-                    self._authorize(db, workspace)
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('PRAGMA recursive_triggers=ON')
+            db.execute('PRAGMA query_only=ON')
+            db.execute('BEGIN')
+            if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):
+                raise ValueError('The library schema has changed.')
+            if workspace is not None:
+                self._authorize(db, workspace)
+            if budget is not None:
+                budget.check()
+            yield db
+        except BaseException as failure:
+            primary = failure
+            raise
+        finally:
+            # Attempt every teardown step. A rollback failure must not prevent
+            # close; ordinary cleanup is noted, while new process-control remains authoritative.
+            # Never let one failed teardown step skip the final connection close.
+            if db is not None:
+                cleanup_failures = []
                 if budget is not None:
-                    budget.check()
-                yield db
-            finally:
-                if budget is not None:
-                    # Cleanup must work even when cancellation remains latched.
-                    db.set_progress_handler(None, 0)
-                db.rollback()
+                    try:
+                        db.set_progress_handler(None, 0)
+                    except BaseException as failure:
+                        cleanup_failures.append(('progress-handler removal', failure))
+                try:
+                    db.rollback()
+                except BaseException as failure:
+                    cleanup_failures.append(('rollback', failure))
+                try:
+                    db.close()
+                except BaseException as failure:
+                    cleanup_failures.append(('close', failure))
+
+                process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
+                cleanup = None
+                cleanup_name = None
+                for name, failure in cleanup_failures:
+                    if cleanup is None:
+                        cleanup, cleanup_name = failure, name
+                    elif (isinstance(failure, process_control)
+                          and not isinstance(cleanup, process_control)):
+                        previous_cleanup = cleanup
+                        failure.add_note(
+                            'Earlier database read cleanup (' + cleanup_name + ') also failed: '
+                            + type(previous_cleanup).__name__
+                        )
+                        for note in getattr(previous_cleanup, '__notes__', ()):
+                            if note not in getattr(failure, '__notes__', ()):
+                                failure.add_note(note)
+                        cleanup, cleanup_name = failure, name
+                    elif failure is not cleanup:
+                        cleanup.add_note(
+                            'Database read ' + name + ' cleanup also failed: ' + type(failure).__name__
+                        )
+
+                if cleanup is not None:
+                    if primary is None:
+                        raise cleanup
+                    if (isinstance(cleanup, process_control)
+                            and not isinstance(primary, process_control)):
+                        cleanup.add_note(
+                            'Database read operation also failed: ' + type(primary).__name__
+                        )
+                        raise cleanup
+                    if cleanup is not primary:
+                        primary.add_note(
+                            'Database read ' + cleanup_name + ' cleanup also failed: '
+                            + type(cleanup).__name__
+                        )
+                        for note in getattr(cleanup, '__notes__', ()):
+                            if note not in getattr(primary, '__notes__', ()):
+                                primary.add_note(note)
 
     @contextmanager
     def write(self, workspace=None):
@@ -257,6 +316,9 @@ class LibraryApp:
             if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
                 raise RuntimeError('The library is busy. Retry the search after the writer finishes.') from exc
             raise
+        # Read cleanup can itself consume the deadline or receive Stop. Only
+        # acknowledge a successful operation after the snapshot is fully closed.
+        budget.check()
 
     def workspaces(self, *, include_archived=False):
         with self.read() as db:
@@ -386,8 +448,12 @@ class LibraryApp:
         """Inspect catalog completeness without granting source verification."""
         from .catalog.catalog_reports import catalog_report
         with self.read(workspace) as db:
-            return catalog_report(db, workspace, collection=collection,
-                                  cancelled=cancelled, timeout=60.0)
+            result = catalog_report(db, workspace, collection=collection,
+                                    cancelled=cancelled, timeout=60.0)
+        # A successful report is provisional until the caller's read closes.
+        if cancelled is not None and cancelled():
+            raise TimeoutError('Catalog report cancelled.')
+        return result
 
     def export_catalog(self, workspace, *, collection=None, format='csl-json',
                        cancelled=lambda: False):
@@ -987,8 +1053,11 @@ class LibraryApp:
         if sha256(row['raw'].encode('utf-8')).hexdigest() != row['digest']:
             raise ValueError('The stored source text has been damaged.')
         identity = Identity(workspace, selected.edition, row['asset'], revision)
-        locator = (Locator('physical_page', row['physical'], row['printed'], bool(row['verified']))
-                   if row['physical'] is not None else Locator('logical_segment', row['ordinal']))
+        if type(row['verified']) is not int or row['verified'] not in (0, 1):
+            raise ValueError('Invalid stored source label state.')
+        physical = row['physical']
+        locator = Locator.from_persisted('physical_page' if physical is not None else 'logical_segment',
+            physical if physical is not None else row['ordinal'], row['printed'], bool(row['verified']))
         meta = db.execute('SELECT author,title,volume,edition_label FROM source_metadata '
             'WHERE workspace=? AND edition=? AND revision=?', (workspace, selected.edition, revision)).fetchone()
         if meta is None:
@@ -998,9 +1067,11 @@ class LibraryApp:
     def search(self, workspace, query, *, mode='phrase', collection=None, title=None,
                author=None, language=None, edition=None, edition_id=None, limit=100, timeout=60.0,
                cancelled=lambda: False, authorized_topic=None, on_status=None,
-               result_mode=None):
+               result_mode=None, ranking='diverse'):
+        from .search.ranking import validate_ranking
         if mode not in ('word', 'phrase', 'terms', 'thematic', 'semantic', 'advanced'):
             raise ValueError('Unknown search mode.')
+        validate_ranking(ranking, mode=mode)
         if result_mode not in (None, 'short', 'thematic'):
             raise ValueError('Choose Short quotations or Thematic excerpts.')
         if type(limit) is not int or not 1 <= limit <= 100:
@@ -1040,12 +1111,13 @@ class LibraryApp:
                     from .semantic import search_snapshot
                     hits = search_snapshot(db, workspace, allowed, query, self.semantic_ranker,
                                            limit=limit, timeout=budget.remaining(), cancelled=budget.stopped,
-                                           on_status=on_status, cache=self.semantic_cache)
+                                           on_status=on_status, cache=self.semantic_cache, ranking=ranking)
                 else:
                     if mode == 'semantic' and on_status is not None:
                         on_status('Local model unavailable; keyword search used.')
                     hits = thematic.search_active(db, workspace, allowed, query, limit=limit,
-                                                  timeout=budget.remaining(), cancelled=budget.stopped)
+                                                  timeout=budget.remaining(), cancelled=budget.stopped,
+                                                  ranking=ranking)
             elif large_literal_scope:
                 hits = literal.search_catalog(db, workspace, query, collection=collection,
                     title=title, author=author, language=language, edition=edition,
@@ -1068,7 +1140,7 @@ class LibraryApp:
                     title=None, author=None, language=None, edition=None, edition_id=None, limit=100,
                     page_budget=500, character_budget=5_000_000, timeout=60.0,
                     cancelled=lambda: False, authorized_topic=None, on_status=None,
-                    result_mode=None):
+                    result_mode=None, ranking='diverse'):
         """A resumable, bounded page; a cursor never grants source permissions.
 
         Literal matches follow source order. Thematic/semantic scores are local
@@ -1077,6 +1149,8 @@ class LibraryApp:
         no matches. Each request owns a fresh read transaction and deadline.
         """
         from .search.pagination import SearchPage, candidates, decode_cursor, encode_cursor, query_binding
+        from .search.ranking import validate_ranking
+        validate_ranking(ranking, mode=mode)
         if result_mode not in (None, 'short', 'thematic'):
             raise ValueError('Choose Short quotations or Thematic excerpts.')
         if on_status is not None and not callable(on_status):
@@ -1087,6 +1161,10 @@ class LibraryApp:
             # binding a selected source to every subsequent page.
             filters['edition_id'] = edition_id
         options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
+        # Preserve default continuation identities while binding the explicit
+        # alternative order so it cannot resume a differently ranked page.
+        if ranking != 'diverse':
+            options['ranking'] = ranking
         with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
             if authorized_topic is not None:
                 TopicTree(db, workspace)._visible(authorized_topic)
@@ -1100,7 +1178,8 @@ class LibraryApp:
             hits, continuation, scanned, count = candidates(db, workspace, query,
                 binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
                 page_budget=page_budget, character_budget=character_budget, budget=budget,
-                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status)
+                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status,
+                ranking=ranking)
             results, selections = self._materialize_search(db, workspace, hits, budget,
                 query=query, mode=mode, collection=collection, result_mode=result_mode,
                 previous_display=previous['display'] if previous else None)
@@ -1113,6 +1192,8 @@ class LibraryApp:
             del self._selections[next(iter(self._selections))]
         ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
                     else 'Source windows in edition/segment order; relevance is local to each window.')
+        if mode in ('thematic', 'semantic'):
+            ordering += (' Work diversity first.' if ranking == 'diverse' else ' Relevance first.')
         return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
 
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
@@ -1159,7 +1240,8 @@ class LibraryApp:
                     meta.edition, locator.display()])) + ' [extracted text requires independent review]'
             reason = hit.get('reason', 'literal source match')
             if mode == 'semantic' and self.semantic_ranker is None:
-                reason = 'Semantic model unavailable; using lexical thematic search.'
+                notice = 'Semantic model unavailable; using lexical thematic search.'
+                reason = notice + ' ' + reason if hit.get('question_fallback') is True else notice
             results.append(SearchResult(workspace, ref, identity.revision, identity.edition_id,
                 meta.title, meta.author or 'Unknown author', meta.edition or '', locator.display(),
                 raw[selected.start:selected.end], citation, verified, reason))

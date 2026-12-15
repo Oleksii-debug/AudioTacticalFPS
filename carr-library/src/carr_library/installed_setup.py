@@ -42,6 +42,22 @@ MODEL_NOT_VERIFIED = ('Local model tools could not be verified. '
                       'Repair this installation and try again.')
 MODEL_NOT_OPENED = 'Windows could not open the local model command. Check this installation and try again.'
 
+
+RESEARCH_SETUP_LAUNCHER = 'SetupLocalResearchModel.cmd'
+RESEARCH_START_LAUNCHER = 'StartLocalResearchModel.cmd'
+RESEARCH_DIRECTORY = 'tools/research-model-setup'
+RESEARCH_REQUIRED = frozenset((RESEARCH_SETUP_LAUNCHER, RESEARCH_START_LAUNCHER,
+    RESEARCH_DIRECTORY + '/setup_local_research_model.py',
+    RESEARCH_DIRECTORY + '/source-lock.json',
+    RESEARCH_DIRECTORY + '/LLAMA_LICENSE.txt', RESEARCH_DIRECTORY + '/LLVM_LICENSE.txt',
+    RESEARCH_DIRECTORY + '/QWEN3_LICENSE.txt', RESEARCH_DIRECTORY + '/QWEN3_MODEL_CARD.md',
+    RESEARCH_DIRECTORY + '/QUANT_MODEL_CARD.md'))
+RESEARCH_NOT_INSTALLED = ('Local research model tools are not installed with this copy. '
+    'Install the Windows desktop package to use this command.')
+RESEARCH_NOT_VERIFIED = ('Local research model tools could not be verified. '
+    'Repair this installation and try again.')
+RESEARCH_NOT_OPENED = 'Windows could not open the local research model command. Check this installation and try again.'
+
 AUDIO_LAUNCHER = 'SetupLocalAudio.cmd'
 AUDIO_DIRECTORY = 'tools/audio-setup'
 AUDIO_REQUIRED = frozenset((AUDIO_LAUNCHER,
@@ -219,3 +235,19 @@ def open_cpu_voice_setup(opener):
         launchers=(CPU_VOICE_LAUNCHER,), required=CPU_VOICE_REQUIRED,
         not_installed=CPU_VOICE_NOT_INSTALLED, not_verified=CPU_VOICE_NOT_VERIFIED,
         not_opened=CPU_VOICE_NOT_OPENED)
+
+
+def open_local_research_model_setup(opener):
+    """Open the fixed research setup without changing an existing model profile."""
+    return _open_setup(opener, launcher=RESEARCH_SETUP_LAUNCHER, setup_directory=RESEARCH_DIRECTORY,
+        launchers=(RESEARCH_SETUP_LAUNCHER, RESEARCH_START_LAUNCHER), required=RESEARCH_REQUIRED,
+        not_installed=RESEARCH_NOT_INSTALLED, not_verified=RESEARCH_NOT_VERIFIED,
+        not_opened=RESEARCH_NOT_OPENED)
+
+
+def open_local_research_model_start(opener):
+    """Open the fixed research controller, which verifies and owns its runtime."""
+    return _open_setup(opener, launcher=RESEARCH_START_LAUNCHER, setup_directory=RESEARCH_DIRECTORY,
+        launchers=(RESEARCH_SETUP_LAUNCHER, RESEARCH_START_LAUNCHER), required=RESEARCH_REQUIRED,
+        not_installed=RESEARCH_NOT_INSTALLED, not_verified=RESEARCH_NOT_VERIFIED,
+        not_opened=RESEARCH_NOT_OPENED)
