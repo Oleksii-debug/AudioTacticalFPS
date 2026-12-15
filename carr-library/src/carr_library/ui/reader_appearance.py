@@ -45,6 +45,7 @@ _UK = {
     "The selected font is not installed on this computer.": "Вибраний шрифт не встановлено на цьому комп’ютері.",
     "Choose a valid text colour.": "Виберіть дійсний колір тексту.",
     "The reader has closed.": "Читалку закрито.",
+    "The reader appearance window could not be closed.": "Не вдалося закрити вікно вигляду читалки.",
     "The library changed. Reopen its reader appearance settings.": "Бібліотека змінилася. Відкрийте налаштування вигляду знову.",
     "The saved font {face} is unavailable; the system font is being used.": "Збережений шрифт {face} недоступний; використовується системний шрифт.",
     "Windows high contrast is active; system text colours take priority.": "Висока контрастність Windows активна; системні кольори тексту мають пріоритет.",
@@ -222,35 +223,71 @@ class ReaderAppearance:
             self.active_dialog.dispose()
 
     def show(self, event=None):
-        if self.closed or self.active_dialog is not None:
+        if self.closed or getattr(self, '_appearance_show_busy', False):
             return
-        dialog = None
-        reported = False
+        self._appearance_show_busy = True
         try:
-            self.check()
-            snapshot = load_appearance(self.root)
-            dialog = create_appearance_dialog(self, snapshot)
-            self.active_dialog = dialog
-            dialog.ShowModal()
-        except (OSError, ValueError, RuntimeError) as exc:
-            if not self.closed and self.alive() and self.window:
-                self.report(dialog_translator(self.window, _UK)(str(exc)))
-                reported = True
-        finally:
+            dialog = self.active_dialog
+            primary = cleanup_error = None
+            pending = False
             if dialog is not None:
-                dialog.dispose()
-                if dialog:
-                    dialog.Destroy()
-            self.active_dialog = None
-        if not self.closed and self.alive() and self.window and self.text:
-            # A native modal loop can change the library or reader owner.
-            # Liveness alone does not authorize restoring focus to old text.
+                # An unsuccessful native destruction keeps ownership of the old
+                # dialog. An explicit retry settles it; it cannot open a second one.
+                if not getattr(self, '_appearance_cleanup_pending', False):
+                    return
+                self._appearance_cleanup_pending = False
+                cleanup_error, pending = _settle_appearance_dialog(dialog)
+            else:
+                try:
+                    self.check()
+                    snapshot = load_appearance(self.root)
+                    dialog = create_appearance_dialog(self, snapshot)
+                    self.active_dialog = dialog
+                    dialog.ShowModal()
+                except (OSError, ValueError, RuntimeError) as exc:
+                    primary = exc
+                finally:
+                    if dialog is not None:
+                        cleanup_error, pending = _settle_appearance_dialog(dialog)
+                    self.active_dialog = dialog if pending else None
+            self.active_dialog = dialog if pending else None
+            reported = False
             try:
-                self.check()
-                self.text.SetFocus()
-            except (OSError, ValueError, RuntimeError) as exc:
-                if not reported and not self.closed and self.alive() and self.window:
-                    self.report(dialog_translator(self.window, _UK)(str(exc)))
+                if primary is not None or cleanup_error is not None:
+                    if not self.closed and self.alive() and self.window:
+                        self.report(dialog_translator(self.window, _UK)(str(
+                            primary if primary is not None else cleanup_error)))
+                        reported = True
+            finally:
+                self._appearance_cleanup_pending = pending
+            if cleanup_error is not None or pending:
+                return
+            if not self.closed and self.alive() and self.window and self.text:
+                # A native modal loop can change the library or reader owner.
+                # Liveness alone does not authorize restoring focus to old text.
+                try:
+                    self.check()
+                    self.text.SetFocus()
+                except (OSError, ValueError, RuntimeError) as exc:
+                    if not reported and not self.closed and self.alive() and self.window:
+                        self.report(dialog_translator(self.window, _UK)(str(exc)))
+        finally:
+            self._appearance_show_busy = False
+
+
+def _settle_appearance_dialog(dialog):
+    """Attempt both cleanup steps, retaining the first failure and live owner."""
+    failure = None
+    try:
+        dialog.dispose()
+    except (OSError, ValueError, RuntimeError) as exc:
+        failure = exc
+    try:
+        if dialog:
+            dialog.Destroy()
+    except (OSError, ValueError, RuntimeError) as exc:
+        return failure if failure is not None else exc, bool(dialog)
+    return failure, False
 
 
 def create_appearance_dialog(binding, snapshot):
@@ -492,7 +529,15 @@ def create_appearance_dialog(binding, snapshot):
             if self._destroy_requested or not self:
                 return False
             self._destroy_requested = True
-            return super().Destroy()
+            try:
+                result = super().Destroy()
+                if result is False and self:
+                    raise RuntimeError('The reader appearance window could not be closed.')
+                return result
+            except (OSError, ValueError, RuntimeError):
+                # A failed request is not an acknowledged native destruction.
+                self._destroy_requested = False
+                raise
 
         def on_close(self, event=None):
             self.dispose()
