@@ -2951,5 +2951,44 @@
     "next_action": "Compare #4300 scoped UI delta against live query-manager implementation; retain only missing necessary behavior, if any, coordinate existing owners; reconcile #4363 selector redundancy. No duplicate gate. Do not promote D12-B or shared release.",
     "updated_utc": "2026-12-15T09:18:40Z",
     "new_done_ceu_ids": []
+  },
+  "res11_current_product_archive_independent_receipt_20261215_0918": {
+    "status": "EXACT_DUAL_OS_SOURCE_INSTALLED_ACCEPTED_ARCHIVES_REHASHED",
+    "candidate_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "observed_live_sha": "cd307a6cfc0e9e8a4886b8e6a67ddd957819999f",
+    "source_tree": "b446286ffaabb28d7781dc3680cebba7ef3d709b",
+    "verified_scope": "Downloaded both original CI artifacts; locally computed full ZIP SHA-256 and exact size match API metadata. CRC verified all 18 Windows and 12 Linux entries, nested wheels CRC passed and locally computed wheel digests match wheel-source-proof.json. Both source.json and wheel proof bind exact source commit/tree; 614 payload files and 542 required runtime files reported. Artifact primary text strict receipts: Win162/162 source,156/156 installed; Linux160/160 source,154/154 installed; no FAIL/SKIP receipts; all 45 query actions, 34 model-free, 51 topic tests per phase on both OS; Windows native EN/UK lifecycle both exit0, explicit NVDA speech and physical keyboard NOT_RUN. Comparison tested→observed live 27 ahead/0 behind/13 paths, no direct D11-D13 code/test changes; provider backup and product gate changed, so not whole live/release acceptance. #4300 claimed QueryDialogs.definition, labels, test and source selector all present; full 246-line donor UI module ordered subsequence of 249-line live module, only added three lines binding original library location. #4363 corrected test blob exact donor/tested/live and selected in product source+installed; separate RES11 convergence selector absent. No new CEU, build, model, release or threshold change.",
+    "artifacts": {
+      "windows": {
+        "id": 16860631469,
+        "bytes": 3607159,
+        "sha256": "019b2768826af8d6bc68047161b51d1260f157a763f53b18b698fa97277a3b96",
+        "entries": 18,
+        "wheel_sha256": "ad75e87c40f7e69d728448b1f4936d5f7b4ed44f996b839191626e85f658f571"
+      },
+      "linux": {
+        "id": 16856633438,
+        "bytes": 3593219,
+        "sha256": "47f925856984997d63794fd8ce6f09f359dc4d89c20ad585455e004bdf74873e",
+        "entries": 12,
+        "wheel_sha256": "d54283a0b2ba7f7bbcc0990d73a2560a933fec9b20213ad0afe5c9ea19893c0e"
+      }
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367649411",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367648963",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/artifacts/16860631469",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/artifacts/16856633438",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/0b9316e88c781150d8d67f2f92b77176b7267c0c...cd307a6cfc0e9e8a4886b8e6a67ddd957819999f"
+    ],
+    "pending_pr": [
+      4300,
+      4363
+    ],
+    "pending_run": [],
+    "blocker": "D12-B actual P8 23/384 mismatches and separate V3-08 quality FAIL; sealed bundles and authorized isolated executor required. Native physical/NVDA and common release acceptance separate.",
+    "next_action": "Retire superseded #4300 only after current head/scope readback; retain #4363 convergence selector via exact existing PR or owner union if still needed; no redundant product test dispatch.",
+    "updated_utc": "2026-12-15T09:18:40Z",
+    "new_done_ceu_ids": []
   }
 }
