@@ -12,8 +12,7 @@ env:
   TRANSFORMERS_OFFLINE: '1'
 jobs:
   english:
-    # Completed at run 49252793961; retain the immutable negative result, do not repeat.
-    if: ${{ false }}
+    # Paired exposed-corpus regression after material parser change; not blind acceptance.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -23,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d107c637ec68533a098e76bf8b48470c1bb07f3a
+          ref: 5d40a1e443ba200fce873b2dad1cf4012b722e24
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,12 +45,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4118.py)" = "1870896daf0179b8e34223e5960209317aae621e"
+          test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4118.py)" = "c924795d0023cf0de0f15f291431a28d10ea4f25"
           test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4058.py)" = "a74d18dda6f29400ee272baf6cfeb71586b047be"
           test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4064.py)" = "7632e7785b29d2ebe51aaccd46aa45bf013cd190"
           test "$(git hash-object carr-library/scripts/observe_res03_normalized_offsets.py)" = "20a48e07d53c0d54a513da9f0c018062380a5854"
           python3 -B carr-library/scripts/observe_res03_normalized_offsets.py
-          python3 -B carr-library/scripts/observe_res03_litbank_after4118.py candidate d107c637ec68533a098e76bf8b48470c1bb07f3a litbank "$RUNNER_TEMP/english.json"
+          python3 -B carr-library/scripts/observe_res03_litbank_after4118.py candidate 5d40a1e443ba200fce873b2dad1cf4012b722e24 litbank "$RUNNER_TEMP/english.json"
       - name: Upload aggregate receipt only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -68,7 +67,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d107c637ec68533a098e76bf8b48470c1bb07f3a
+          ref: 5d40a1e443ba200fce873b2dad1cf4012b722e24
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -87,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git hash-object carr-library/scripts/observe_res03_udracor.py)" = "98befce48ed34fd455d67dcd39d9ede1c907057b"
-          python3 -B carr-library/scripts/observe_res03_udracor.py candidate d107c637ec68533a098e76bf8b48470c1bb07f3a eeea5b1425405b691eb1c006e915c2d5b349e341 udracor "$RUNNER_TEMP/ukrainian.json"
+          python3 -B carr-library/scripts/observe_res03_udracor.py candidate 5d40a1e443ba200fce873b2dad1cf4012b722e24 6068d655785d72d595d73af44634784e651a6f15 udracor "$RUNNER_TEMP/ukrainian.json"
       - name: Upload aggregate receipt only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
