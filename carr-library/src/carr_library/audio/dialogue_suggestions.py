@@ -683,7 +683,13 @@ def _named(line):
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
             or label.casefold() in _REVIEW_NON_NAMES
-            or any(word.casefold() in _REVIEW_NON_NAME_WORDS for word in words)
+            # In an explicit multiword role, terminal One may be a
+            # character identifier (Captain One), not an inferred name.
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS
+                   and not (index == len(words) - 1 and index > 0
+                            and word.casefold() == 'one'
+                            and words[index - 1].casefold() not in _REVIEW_NON_NAMES)
+                   for index, word in enumerate(words))
             or _review_temporal_prefill(words)
             # A lowercase final reporting verb is prose ("Lena said:"); title-case
             # surnames ("Edward Said:") and deliberately uppercase role labels
