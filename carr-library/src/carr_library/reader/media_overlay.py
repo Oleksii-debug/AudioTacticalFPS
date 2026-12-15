@@ -492,10 +492,11 @@ class OverlaySession:
         if self.invalid_audio:
             raise ValueError('Prepared playback validation failed; reopen the publication.')
         if self._reader is not None:
-            if file_identity(regular_file(self.document.audio)) != self.document.audio_identity:
-                raise ValueError('Prepared playback audio changed; reopen the publication.')
+            observed = file_identity(regular_file(self.document.audio))
             if cancelled():
                 raise PublicationCancelled('Playback verification cancelled.')
+            if observed != self.document.audio_identity:
+                raise ValueError('Prepared playback audio changed; reopen the publication.')
             return
         document = self.document
         owner = verified_reader(document.audio, expected_identity=document.audio_identity)
@@ -506,17 +507,21 @@ class OverlaySession:
                 if cancelled():
                     raise PublicationCancelled('Playback verification cancelled.')
                 block = stream.read(1024**2)
-                if not block:
-                    break
                 if cancelled():
                     raise PublicationCancelled('Playback verification cancelled.')
+                if not block:
+                    break
                 digest.update(block)
             if digest.hexdigest() != document.audio_sha256:
                 raise ValueError('Prepared playback audio changed; reopen the publication.')
             if cancelled():
                 raise PublicationCancelled('Playback verification cancelled.')
-        except BaseException:
-            owner.__exit__(None, None, None)
+        except BaseException as error:
+            try:
+                owner.__exit__(type(error), error, error.__traceback__)
+            except BaseException as cleanup:
+                if cleanup is not error:
+                    error.add_note('Playback reader cleanup also failed: ' + type(cleanup).__name__)
             raise
         self._reader = owner
 

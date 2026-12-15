@@ -307,3 +307,88 @@ def test_zip_directory_read_without_count_is_bounded_before_allocation():
         module._DirectoryReader(BytesIO(b'x' * (1024**2 + 2))).read()
     with pytest.raises(ValueError):
         module._DirectoryReader(BytesIO(b'x')).read(1024**2 + 1)
+
+
+@pytest.mark.parametrize('kind', ['epub', 'daisy'])
+@pytest.mark.parametrize('boundary', ['eof_stop', 'held_identity_stop', 'read_and_close_failure', 'ordinary_mismatch'])
+def test_retained_overlay_verification_preserves_stop_and_primary_error(environment, monkeypatch, kind, boundary):
+    prepare, root, stage, broker, paths = environment
+    original = paths[kind].read_bytes()
+    document = prepare(kind)
+    pcm = document.audio.read_bytes()
+    player = Player()
+    session = OverlaySession(document, player)
+    session.select(2)
+    cursor = session.cursor
+    store = PublicationPositions(root)
+    session.remember(store)
+    saved = store.path.read_bytes()
+    stop, events = Event(), []
+    actual_owner, actual_identity = module.verified_reader, module.file_identity
+
+    class ObservedOwner:
+        def __init__(self, path, **options):
+            self.owner = actual_owner(path, **options)
+            self.first = True
+        def __enter__(self):
+            self.stream = self.owner.__enter__()
+            return self
+        def read(self, size):
+            block = self.stream.read(size)
+            if boundary == 'read_and_close_failure':
+                events.append('read')
+                raise OSError('primary observation failure')
+            if block and self.first:
+                self.first = False
+                # Only the observation differs; the retained PCM is unchanged.
+                return bytes([block[0] ^ 1]) + block[1:]
+            if not block and boundary == 'eof_stop':
+                events.append('eof')
+                stop.set()
+            return block
+        def __exit__(self, *exc):
+            result = self.owner.__exit__(*exc)
+            events.append('close')
+            if boundary == 'read_and_close_failure':
+                raise OSError('secondary close failure')
+            return result
+
+    def stale_identity(info):
+        value = actual_identity(info)
+        events.append('identity')
+        stop.set()
+        return (*value[:-1], value[-1] + 1)
+
+    if boundary == 'held_identity_stop':
+        session.verify_audio()
+    held = session._reader
+    with monkeypatch.context() as patch:
+        if boundary == 'held_identity_stop':
+            patch.setattr(module, 'file_identity', stale_identity)
+        else:
+            patch.setattr(module, 'verified_reader', ObservedOwner)
+        error, match = {
+            'eof_stop': (PublicationCancelled, 'cancelled'),
+            'held_identity_stop': (PublicationCancelled, 'cancelled'),
+            'read_and_close_failure': (OSError, 'primary observation failure'),
+            'ordinary_mismatch': (ValueError, 'changed'),
+        }[boundary]
+        with pytest.raises(error, match=match):
+            session.verify_audio(cancelled=stop.is_set)
+    assert events == {
+        'eof_stop': ['eof', 'close'],
+        'held_identity_stop': ['identity'],
+        'read_and_close_failure': ['read', 'close'],
+        'ordinary_mismatch': ['close'],
+    }[boundary]
+    assert session._reader is held and not player.calls
+    assert session.cursor == cursor and document.audio.read_bytes() == pcm
+    assert paths[kind].read_bytes() == original and store.path.read_bytes() == saved
+    session.stop()
+    session.verify_audio()
+    session.stop()
+    session.remember(store)
+    assert PublicationPositions(root).load(document) == cursor
+    session.close()
+    assert not document.audio.exists() and list(stage.iterdir()) == []
+    assert broker.snapshot()['leases'] == [] and paths[kind].read_bytes() == original
