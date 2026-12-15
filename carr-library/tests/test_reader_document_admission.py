@@ -178,3 +178,112 @@ def test_selection_guard_releases_after_rejected_document(tmp_path):
     path.write_bytes(b'changed!')
     assert read_document(path) == b'changed!'
     path.unlink()
+
+
+@pytest.mark.parametrize('boundary', ['transfer', 'read'])
+@pytest.mark.parametrize('secondary', [False, True])
+def test_document_retains_primary_failure_through_owned_cleanup(tmp_path, monkeypatch, boundary, secondary):
+    path = tmp_path / 'Книга.txt'
+    payload = 'Україна\r\nEnglish\nза́мок'.encode('utf-8')
+    path.write_bytes(payload)
+    primary = InterruptedError('primary document interruption')
+    close_fault = OSError('secondary document cleanup')
+    original_open, original_fdopen, original_close = reader.open_snapshot_descriptor, os.fdopen, os.close
+    descriptors, streams, settlements = [], [], []
+
+    def selected_open(name, flags):
+        fd = original_open(name, flags)
+        descriptors.append(fd)
+        return fd
+
+    def selected_close(fd):
+        original_close(fd)
+        if boundary == 'transfer' and fd in descriptors:
+            settlements.append(fd)
+            if secondary:
+                raise close_fault
+
+    class FaultingReader:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+            settlements.append(self.stream)
+            if secondary:
+                raise close_fault
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            raise primary
+
+    def selected_fdopen(fd, *args, **kwargs):
+        if fd not in descriptors:
+            return original_fdopen(fd, *args, **kwargs)
+        if boundary == 'transfer':
+            raise primary
+        stream = original_fdopen(fd, *args, **kwargs)
+        streams.append(stream)
+        return FaultingReader(stream)
+
+    with monkeypatch.context() as faults:
+        faults.setattr(reader, 'open_snapshot_descriptor', selected_open)
+        faults.setattr(os, 'fdopen', selected_fdopen)
+        faults.setattr(os, 'close', selected_close)
+        with pytest.raises(InterruptedError) as caught:
+            read_document(path)
+    assert caught.value is primary
+    assert len(descriptors) == len(settlements) == 1
+    if boundary == 'read':
+        assert len(streams) == 1 and streams[0].closed
+    else:
+        with pytest.raises(OSError):
+            os.fstat(descriptors[0])
+    if secondary:
+        assert len(primary.__notes__) == 1 and 'cleanup failure' in primary.__notes__[0]
+    assert path.read_bytes() == payload
+    assert read_document(path) == payload
+
+
+def test_document_standalone_close_failure_is_not_success(tmp_path, monkeypatch):
+    path = tmp_path / 'Книга.txt'
+    payload = b'unchanged source'
+    path.write_bytes(payload)
+    failure = OSError('standalone document close failure')
+    original_fdopen = os.fdopen
+    streams = []
+
+    class Reader:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+            raise failure
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, size):
+            return self.stream.read(size)
+
+    def wrap(fd, *args, **kwargs):
+        stream = original_fdopen(fd, *args, **kwargs)
+        streams.append(stream)
+        return Reader(stream)
+
+    with monkeypatch.context() as faults:
+        faults.setattr(os, 'fdopen', wrap)
+        with pytest.raises(OSError) as caught:
+            read_document(path)
+    assert caught.value is failure
+    assert len(streams) == 1 and streams[0].closed
+    assert read_document(path) == path.read_bytes() == payload

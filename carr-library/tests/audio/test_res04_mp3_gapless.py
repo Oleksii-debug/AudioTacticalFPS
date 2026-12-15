@@ -320,3 +320,84 @@ def test_only_affected_completed_exports_change_identity_without_resynthesis(tmp
     assert Path(previous['output']).read_bytes() == previous_bytes
     repeated = production.render_project(plan, tmp_path, engine=engine, ffmpeg=binary)
     assert repeated['run_key'] == renewed['run_key'] and engine.calls == ['Affected.']
+
+
+@pytest.mark.parametrize('stop', [False, True])
+def test_gapless_noop_observes_stop_after_reader_settlement(tmp_path, binary, monkeypatch, stop):
+    from contextlib import contextmanager
+    source, target = encoded(tmp_path, binary, rate=44100)
+    original, source_bytes = target.read_bytes(), source.read_bytes()
+    settled = []
+    actual = mp3_gapless.verified_reader
+    interruption = InterruptedError('Stop after MP3 reader settlement')
+
+    @contextmanager
+    def observed(*args, **kwargs):
+        with actual(*args, **kwargs) as stream:
+            yield stream
+        assert stream.closed
+        settled.append(True)
+
+    def check():
+        if stop and settled:
+            raise interruption
+
+    with monkeypatch.context() as faults:
+        faults.setattr(mp3_gapless, 'verified_reader', observed)
+        if stop:
+            with pytest.raises(InterruptedError) as caught:
+                mp3_gapless.correct_ffmpeg_mp3_delay(target, check=check)
+            assert caught.value is interruption
+        else:
+            assert mp3_gapless.correct_ffmpeg_mp3_delay(target, check=check) is False
+    assert settled == [True]
+    assert target.read_bytes() == original and source.read_bytes() == source_bytes
+    assert mp3_gapless.correct_ffmpeg_mp3_delay(target) is False
+
+
+@pytest.mark.parametrize('stop', [False, True])
+def test_gapless_repair_observes_stop_after_writer_settlement(tmp_path, binary, monkeypatch, stop):
+    source, target = encoded(tmp_path, binary, rate=22050)
+    source_bytes = source.read_bytes()
+    original = set_delay(target, 47)
+    settled = []
+    interruption = InterruptedError('Stop after MP3 writer settlement')
+    actual_fdopen = os.fdopen
+
+    class Writer:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            return self.stream
+
+        def __exit__(self, *args):
+            self.stream.close()
+            settled.append(self.stream.closed)
+
+    def wrap(fd, mode, *args, **kwargs):
+        stream = actual_fdopen(fd, mode, *args, **kwargs)
+        return Writer(stream) if mode == 'r+b' else stream
+
+    def check():
+        if stop and settled:
+            raise interruption
+
+    kwargs = dict(expected_rate=22050, expected_channels=1, expected_frames=529)
+    with monkeypatch.context() as faults:
+        faults.setattr(mp3_gapless.os, 'fdopen', wrap)
+        if stop:
+            with pytest.raises(InterruptedError) as caught:
+                mp3_gapless.correct_ffmpeg_mp3_delay(target, check=check, **kwargs)
+            assert caught.value is interruption
+        else:
+            assert mp3_gapless.correct_ffmpeg_mp3_delay(target, check=check, **kwargs)
+    assert settled == [True]
+    corrected = target.read_bytes()
+    _, _, _, packed, crc = layout(original)
+    permitted = set(range(packed, packed + 3)) | set(range(crc, crc + 2))
+    changes = {i for i, (a, b) in enumerate(zip(original, corrected)) if a != b}
+    assert len(corrected) == len(original) and changes and changes <= permitted
+    assert int.from_bytes(corrected[crc:crc + 2], 'big') == tag_crc(corrected)
+    assert mp3_gapless.correct_ffmpeg_mp3_delay(target, **kwargs) is False
+    assert target.read_bytes() == corrected and source.read_bytes() == source_bytes

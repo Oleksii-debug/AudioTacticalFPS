@@ -76,7 +76,7 @@ jobs:
 
       - name: Require the three previously omitted source regression suites
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/test_res08_legacy_final_cancel.py 2>&1 | Tee-Object res08-source-results/strict-retained.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/test_res08_legacy_final_cancel.py tests/test_reader_document_admission.py tests/audio/test_res04_mp3_gapless.py 2>&1 | Tee-Object res08-source-results/strict-retained.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source-only qualification evidence
         if: always()
@@ -132,7 +132,7 @@ jobs:
       - name: Require the three previously omitted source regression suites
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/test_res08_legacy_final_cancel.py 2>&1 | tee res08-linux-results/strict-retained.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/test_res08_legacy_final_cancel.py tests/test_reader_document_admission.py tests/audio/test_res04_mp3_gapless.py 2>&1 | tee res08-linux-results/strict-retained.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

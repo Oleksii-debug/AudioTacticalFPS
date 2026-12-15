@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-14",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "scope": [
+    "D02-A document read primary failure",
+    "D08-A MP3 gapless stop after descriptor settlement"
+  ],
+  "baseline_blobs": {
+    "carr-library/src/carr_library/reader/narration_text.py": "4904083f09c6032157f327b8d513c0f3d19ead90",
+    "carr-library/src/carr_library/audio/mp3_gapless.py": "afc6e89ee20e08f886850404a853c219651bb2d7",
+    "carr-library/tests/test_reader_document_admission.py": "24bf1d131ebb2a1595abacdde83a1feec4946bc7",
+    "carr-library/tests/audio/test_res04_mp3_gapless.py": "198b9f6caea74f58b364a9779bf04ca9d309dd06",
+    ".github/workflows/res08-retained-extent-stop.yml": "56641a4edeb43e9b65acf8507dc3f28b07f53242"
+  },
+  "local": {
+    "environment": "Linux Python 3.13.5 FFmpeg 7.1.5; real Unicode paths, WAV/MP3 and file descriptors; exact function excerpts reconstructed, dependency seams for local filesystem; no full package",
+    "source_excerpt_identities": {
+      "reader": "2636 ASCII characters, FNV1a32 34da0b01",
+      "mp3": "7807 ASCII characters, FNV1a32 029db704"
+    },
+    "baseline": {
+      "pass": 6,
+      "fail": 4
+    },
+    "candidate": {
+      "pass": 10,
+      "fail": 0
+    },
+    "unique_cases": 10,
+    "failures": [
+      "descriptor wrapping failure replaced by close failure",
+      "read interruption replaced by stream close failure",
+      "late cancellation after verified reader release returns False",
+      "late cancellation after repaired writer release returns True"
+    ],
+    "positive": [
+      "read bytes retained and successful explicit retry",
+      "actual MPEG1 no-op byte identity",
+      "real low-rate FFmpeg corrected only tag; repeat no-op"
+    ],
+    "harness_sha256": [
+      "bc6a221925255af7698685c7a167d413a59f96355a1eda549ecb8ed9fadb184b",
+      "91185b72b21430d17bc0399fb1a645b280238d627b286b6ec535cfce4cb9111c"
+    ]
+  },
+  "full_source_native_installed_manual": "NOT_RUN locally; natural existing dual-OS source gate pending",
+  "new_ceu": 0
+}
