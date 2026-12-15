@@ -110,6 +110,7 @@ env:
     tests/e2e/test_res06_local_llm_wait.py
     tests/audio/test_res05_music_binary_guard.py
     tests/extract/test_ocr_languages.py
+    tests/extract/test_ocr_execution_capture.py
     tests/audio/test_res04_consolidation_settlement.py
     tests/audio/test_res04_dshow_inventory_authority.py
     tests/audio/test_res03_dialogue_reporting_context.py
@@ -160,6 +161,26 @@ env:
     tests/storage/test_backup_merge_content_stop.py
     tests/ui/test_res12_incremental_modal_settlement.py
     tests/ui/test_res12_incremental_receipt_owner.py
+    tests/storage/test_res12_incremental_content_stop.py
+    tests/storage/test_res12_incremental_final_stop.py
+    tests/test_bibliography_file_admission.py::test_exact_bytes
+    tests/test_bibliography_file_admission.py::test_exact_budget
+    tests/test_bibliography_file_admission.py::test_oversize_rejected_before_open
+    tests/test_bibliography_file_admission.py::test_windows_aliases_rejected_before_io
+    tests/test_bibliography_file_admission.py::test_directory_rejected_before_open
+    tests/test_bibliography_file_admission.py::test_links_rejected
+    tests/test_bibliography_file_admission.py::test_replacement_before_descriptor_open
+    tests/test_bibliography_file_admission.py::test_native_change_time_contract
+    tests/test_bibliography_file_admission.py::test_custom_style_uses_same_admission
+    tests/test_bibliography_file_admission.py::test_metadata_stream_cleanup_preserves_primary_and_retry
+    tests/test_bibliography_file_admission.py::test_metadata_descriptor_cleanup_records_secondary_control_failure
+  PRODUCT_P8_SOURCE_REQUIRED_SUITES: |
+    tests/packaging/test_p8_windows_preparation.py
+    tests/packaging/test_p8_installed_preparation.py
+    tests/packaging/test_retrieval_launcher_decline.py
+    tests/packaging/test_windows_bundle.py
+    tests/packaging/test_res14_staged_wheel_runtime.py
+    tests/packaging/test_source_wheel.py
   PRODUCT_WINDOWS_REQUIRED_SUITES: |
     tests/audio/test_res05_music_binary_guard_native.py
     tests/audio/test_windows_job_limits_native.py
@@ -231,7 +252,9 @@ jobs:
               (evidence / 'python-archive.json').write_text(json.dumps({
                   'bytes': size, 'sha256': checksum, 'source': 'packaging/windows-python.json',
               }, indent=2) + '\n', encoding='utf-8')
-          subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', str(environment)], check=True)
+          # KX-47's reviewed child resolves the interpreter before hashing and launch.
+          # Copy it so POSIX resolution retains this isolated environment and its dependencies.
+          subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', '--copies', str(environment)], check=True)
           python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
           runtime_identity = json.loads(subprocess.check_output([str(python), '-I', '-B', '-c',
               'import json, struct, sys; assert sys.version_info[:3] == (3, 11, 18); '
@@ -247,9 +270,17 @@ jobs:
                   '-r', 'packaging/windows-cp311.lock', '-r', 'packaging/windows-sync-test-cp311.lock']
           else:
               requirements = list(dict.fromkeys(project['dependencies'] + project['optional-dependencies']['test']))
-              requirements += ['setuptools==84.2.1', 'wheel==0.48.0']
+              # Match the already reviewed RES-01 synthetic PCM child dependency.
+              requirements += ['setuptools==84.2.1', 'wheel==0.48.0', 'numpy==2.3.5']
           subprocess.run([str(python), '-I', '-m', 'pip', 'install', *requirements], check=True)
           subprocess.run([str(python), '-I', '-m', 'pip', 'check'], check=True)
+          # Exercise the exact resolved child before the long mandatory source/installed suites.
+          subprocess.run([str(python.resolve(strict=True)), '-I', '-B', '-c',
+              'import sys, pathlib, numpy; '
+              'assert pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.argv[1]).resolve(); '
+              'assert numpy.__version__ == sys.argv[2]; '
+              'assert numpy.ones(2, dtype=numpy.float32).tolist() == [1., 1.]',
+              str(environment), '2.4.6' if os.name == 'nt' else '2.3.5'], check=True)
           subprocess.run([str(python), '-I', '-c',
               'import importlib.metadata as m; assert not list(m.distributions(name="universal-research-library"))'], check=True)
           with (evidence / 'dependencies.json').open('wb') as output:
@@ -324,6 +355,9 @@ jobs:
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
           suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
           windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          p8_source_suites = os.environ['PRODUCT_P8_SOURCE_REQUIRED_SUITES'].split()
+          assert p8_source_suites and all(Path(suite).is_file() for suite in p8_source_suites)
+          suites += p8_source_suites
           assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
           not_applicable = [] if os.name == 'nt' else windows_suites
           if os.name == 'nt':
