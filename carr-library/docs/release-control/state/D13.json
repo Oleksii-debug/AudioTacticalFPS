@@ -2284,5 +2284,58 @@
     "updated_utc": "2026-12-15T12:22:21Z",
     "new_done_ceu_ids": [],
     "release_candidate_changed": false
+  },
+  "res11_d13_selector_linux_archive_20261215": {
+    "status": "PARTIAL_EXACT_LINUX_SOURCE_INSTALLED_ACCEPTED_WINDOWS_PENDING",
+    "candidate_sha": "f56a4c0ae75735bc0b9c183cd6bd8f5113d967c8",
+    "candidate_tree": "7759767f6a667daacd870aabbdf9a86d9dc71321",
+    "observed_product_sha": "56370542d1a8d39565c7b66703bfeac6dcb00691",
+    "verified_scope": "PR #4367 exact run 49538793415 Ubuntu job152522115544 SUCCESS. Original artifact16879747488 independently downloaded: 3,641,125 bytes, ZIP SHA256 dceffa8638a08f0c485656677428d57597f744d07bf6d100ba32e40d1435a4e6 equals API digest, all12 ZIP members CRC clean. source.json/wheel-source-proof.json bind exact commit/tree; wheel SHA256 6e054453f16003108cd8ec4cd19d81382c93e5573c5e71cf21c69c2cbe9bb9e5 independently computed and equals proof; all631 RECORD rows/hash/size checked, no unrecorded members, inner wheel CRC clean. Source 196/196 strict suite receipts, 12148 summed passing executions; installed 190/190, 11923; both process exit0, no failed/skipped/nonzero in strict rows. Each of the 16 newly added selectors occurs exactly once in both recorded commands and terminal receipt rows, 539 passing executions per phase, 0 FAIL/SKIP. Selector counts in original archive listed separately. Shared source-only run49537800764 on base157063552e75761a11e6aaf26ace75ee13ec254f also terminal SUCCESS Windows149 suites/6000 and Linux139/6005, primary logs only, no new model/native/installed claim from that run. Live head56370542 is two commits ahead of common ancestor1570635, no behind; exact compare only workflow +2 selectors tests/test_reader_document_admission.py and tests/audio/test_res04_mp3_gapless.py; all16 D13 donor additions still missing from live workflow; no removals from base in either workflow. No rebase/merge while #4367 Windows exact job152522115848 IN_PROGRESS. No new run or quality threshold change; prior Windows timeout retained.",
+    "selector_counts": {
+      "tests/catalog/test_ris_apply.py": 11,
+      "tests/citations/test_documents.py": 11,
+      "tests/ingest/test_res10_profile_duplicate_identity.py": 29,
+      "tests/ingest/test_res10_streamed_final_boundary.py": 18,
+      "tests/storage/test_res12_pending_restore_route.py": 16,
+      "tests/storage/test_res12_restore_final_stop.py": 43,
+      "tests/research/test_res11_export_preflight.py": 99,
+      "tests/research/test_res11_export_roundtrip.py": 104,
+      "tests/research/test_res11_topic_search_signals.py": 28,
+      "tests/research/test_saved_evidence_read_bounds.py": 19,
+      "tests/search/test_res11_excerpt_control_signals.py": 21,
+      "tests/search/test_res11_evaluation_input_integrity.py": 40,
+      "tests/ui/test_notebook_search_actions.py": 29,
+      "tests/research/test_res11_visible_edition_base.py": 33,
+      "tests/ui/test_bibliography_import.py": 24,
+      "tests/research/test_academic_editions.py": 14
+    },
+    "workflow_blobs": {
+      "common_base": "c9a5e10c14c6f9fdeeed2020f0a449a737b38f35",
+      "donor": "af60a6e3d724010988c370856db9e467f8397748",
+      "live": "248cd08a94395930a13a73ff2489a7d9390b8caf"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4367",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49538793415/job/152522115544",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49538793415/artifacts/16879747488",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49537800764/job/152519322252",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49537800764/job/152519323009",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/157063552e75761a11e6aaf26ace75ee13ec254f...56370542d1a8d39565c7b66703bfeac6dcb00691"
+    ],
+    "pending_pr": [
+      4367,
+      2204,
+      3942,
+      3956
+    ],
+    "pending_run": [
+      49538793415,
+      49537786764,
+      49548785416
+    ],
+    "blocker": "Windows #4367 required source+installed exact job152522115848 not terminal; original D12-B P8 23/384 mismatches and separate V3-08 independent quality not accepted. No new authorized native sealed-bundle trace, physical NVDA, actual Word/Zotero, common candidate or final installed qualification.",
+    "next_action": "Consume only remaining Windows #4367 terminal source+installed original archive and confirm all16 selectors each phase; preserve original historical timeout. Recheck fresh #2204 workflow and additive union (including new two reader/MP3 selectors) before authorized exact expected-head reception. Do not duplicate CI or merge single-platform evidence. Preserve D13 historical DONE, D12-B open, P8/V3-08 and D17 final gates.",
+    "updated_utc": "2026-12-15T13:24:00Z",
+    "new_done_ceu_ids": []
   }
 }
