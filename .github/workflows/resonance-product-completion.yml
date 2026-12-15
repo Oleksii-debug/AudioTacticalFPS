@@ -176,6 +176,11 @@ env:
     tests/test_bibliography_file_admission.py::test_custom_style_uses_same_admission
     tests/test_bibliography_file_admission.py::test_metadata_stream_cleanup_preserves_primary_and_retry
     tests/test_bibliography_file_admission.py::test_metadata_descriptor_cleanup_records_secondary_control_failure
+    tests/reader/test_res02_reading_state_write_settlement.py
+    tests/ui/test_res13_job_control_state.py
+    tests/e2e/test_epub_reading_desk.py
+    tests/ui/test_res12_evidence_draft_read_close.py
+    tests/storage/test_evidence_draft_file_admission.py::test_read_size_bound_matches_admitted_file
   PRODUCT_P8_SOURCE_REQUIRED_SUITES: |
     tests/packaging/test_p8_windows_preparation.py
     tests/packaging/test_p8_installed_preparation.py
@@ -347,13 +352,24 @@ jobs:
           }, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
               output.write('CARR_FFMPEG=' + str(binary) + '\n')
+          if os.name == 'nt':
+              # Real media fixtures also discover FFmpeg/FFprobe through PATH.
+              # Expose only the directory of the already verified pinned runtime.
+              with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as output:
+                  output.write(str(binary.parent) + '\n')
 
       - name: Run every required source suite under the existing offline policy
         id: source
         timeout-minutes: 21
         run: |
-          import json, os, subprocess
+          import json, os, shutil, subprocess
           from pathlib import Path
+          binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
+          probe = binary.with_name('ffprobe' + binary.suffix)
+          for executable, expected in (('ffmpeg', binary), ('ffprobe', probe)):
+              found = shutil.which(executable)
+              assert found and expected.is_file() and Path(found).samefile(expected), (
+                  f'{executable} discovery does not match the reviewed local runtime: {found!r}')
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
           suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
           windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
@@ -416,8 +432,14 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 21
         run: |
-          import json, os, subprocess
+          import json, os, shutil, subprocess
           from pathlib import Path
+          binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
+          probe = binary.with_name('ffprobe' + binary.suffix)
+          for executable, expected in (('ffmpeg', binary), ('ffprobe', probe)):
+              found = shutil.which(executable)
+              assert found and expected.is_file() and Path(found).samefile(expected), (
+                  f'{executable} discovery does not match the reviewed local runtime: {found!r}')
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
           suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
           windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()

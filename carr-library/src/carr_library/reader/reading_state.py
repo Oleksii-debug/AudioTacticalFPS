@@ -331,12 +331,21 @@ class ReadingState:
         raw = _encode(positions, bookmarks).encode('utf-8')
         temporary = None
         try:
-            with NamedTemporaryFile(mode='wb', prefix='.reading-state-', suffix='.tmp',
-                                    dir=self.root, delete=False) as output:
+            output = NamedTemporaryFile(mode='wb', prefix='.reading-state-', suffix='.tmp',
+                                        dir=self.root, delete=False)
+            try:
                 temporary = Path(output.name)
                 output.write(raw)
                 output.flush()
                 os.fsync(output.fileno())
+            except BaseException as primary:
+                try:
+                    output.close()
+                except Exception as cleanup:
+                    primary.add_note(f'Reading-state stage close also failed ({type(cleanup).__name__}).')
+                raise
+            else:
+                output.close()
             # Run the final caller callback before checking destination identity.
             # A callback may yield to external work; do not overwrite a change
             # made while it ran. The cooperative lock is not a storage CAS.
@@ -350,9 +359,13 @@ class ReadingState:
                 raise ValueError('Reading state changed before saving. Try the action again.')
             os.replace(temporary, self.path)
             temporary = None
-        finally:
+        except BaseException as primary:
             if temporary is not None:
-                temporary.unlink(missing_ok=True)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except Exception as cleanup:
+                    primary.add_note(f'Reading-state stage removal also failed ({type(cleanup).__name__}).')
+            raise
 
     @staticmethod
     def _scope(workspace, edition):

@@ -1,5 +1,4 @@
 """Stop must settle before another read or RIS parse step; retry uses the original."""
-from contextlib import contextmanager
 from hashlib import sha256
 from threading import Event
 
@@ -30,26 +29,29 @@ def test_stop_at_actual_file_read(tmp_path, monkeypatch, phase):
     path.write_bytes(payload)
     stopped = Event()
     first, second = [], []
-    descriptors = []
+    descriptors, closed = [], []
     fdopen, read = files.os.fdopen, files.os.read
 
-    @contextmanager
     def observe_open(*args, **kwargs):
-        with fdopen(*args, **kwargs) as actual:
-            descriptors.append(actual.fileno())
+        actual = fdopen(*args, **kwargs)
+        descriptors.append(actual.fileno())
 
-            class Reader:
-                def fileno(self):
-                    return actual.fileno()
+        class Reader:
+            def fileno(self):
+                return actual.fileno()
 
-                def read(self, size):
-                    first.append(size)
-                    block = actual.read(size)
-                    if phase == 'first':
-                        stopped.set()
-                    return block
+            def read(self, size):
+                first.append(size)
+                block = actual.read(size)
+                if phase == 'first':
+                    stopped.set()
+                return block
 
-            yield Reader()
+            def close(self):
+                actual.close()
+                closed.append(actual.closed)
+
+        return Reader()
 
     def observe_read(descriptor, size):
         second.append(size)
@@ -64,6 +66,7 @@ def test_stop_at_actual_file_read(tmp_path, monkeypatch, phase):
         with pytest.raises(TimeoutError, match='cancelled'):
             read_ris_file(path, cancelled=stopped.is_set)
     assert len(descriptors) == 1
+    assert closed == [True]
     with pytest.raises(OSError):
         files.os.fstat(descriptors[0])
     if phase == 'first':

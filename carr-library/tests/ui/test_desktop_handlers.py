@@ -70,7 +70,9 @@ def frame(classes):
     value.menu_bar = Mock()
     value.menu_bar.GetMenuCount.return_value = len(menus)
     value.menu_bar.GetMenu.side_effect = menus.__getitem__
-    value.menu_bar.IsEnabledTop.return_value = True
+    enabled_menus = [True] * len(menus)
+    value.menu_bar.IsEnabledTop.side_effect = enabled_menus.__getitem__
+    value.menu_bar.EnableTop.side_effect = enabled_menus.__setitem__
     value.report = Mock()
     value.executor = Mock()
     return value
@@ -452,12 +454,14 @@ def test_job_disables_mutable_controls_and_restores_them_on_completion(classes):
     assert f.working and f.busy
     f.book.Disable.assert_called_once()
     f.choice.Disable.assert_called_once()
+    assert not any(f.menu_bar.IsEnabledTop(i) for i in range(f.menu_bar.GetMenuCount()))
     future.set_result(('result',))
     assert len(classes[1]) == 1
     classes[1].pop()()
     assert not f.working and not f.busy
     f.book.Enable.assert_called_once()
     f.choice.Enable.assert_called_once()
+    assert all(f.menu_bar.IsEnabledTop(i) for i in range(f.menu_bar.GetMenuCount()))
     done.assert_called_once_with(('result',))
 
 

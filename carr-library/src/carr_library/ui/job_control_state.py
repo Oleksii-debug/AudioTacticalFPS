@@ -36,11 +36,18 @@ class JobControlState:
         # Native control updates can change the menu order. Resolve current
         # positions by identity and refuse an unowned menu rather than leaving
         # an unknown command enabled during the job.
-        if not _same_native(owner.menu_bar, self.bar):
+        def current_menus():
+            if not _same_native(owner.menu_bar, self.bar):
+                raise RuntimeError('Desktop menu changed before job admission.')
+            return tuple(self.bar.GetMenu(i) for i in range(self.bar.GetMenuCount()))
+
+        menus = current_menus()
+        if (len(menus) != len(self.menus)
+                or any(sum(_same_native(menu, captured) for menu in menus) != 1
+                       for captured, _ in self.menus)):
             raise RuntimeError('Desktop menu changed before job admission.')
         plan = []
-        for i in range(self.bar.GetMenuCount()):
-            menu = self.bar.GetMenu(i)
+        for menu in menus:
             states = [enabled for captured, enabled in self.menus
                       if _same_native(menu, captured)]
             if len(states) != 1:
@@ -48,8 +55,22 @@ class JobControlState:
             allowed = (keep_help and states[0] and self.help_menu is not None
                        and _same_native(menu, self.help_menu))
             plan.append(bool(allowed))
+
+        def require_order():
+            live = current_menus()
+            if (len(live) != len(menus)
+                    or any(not _same_native(left, right) for left, right in zip(live, menus))):
+                raise RuntimeError('Desktop menu changed before job admission.')
+
         for i, allowed in enumerate(plan):
+            # EnableTop itself may dispatch a native callback. Never apply the
+            # next positional update to a different menu, even on the last call.
+            require_order()
             self.bar.EnableTop(i, allowed)
+        require_order()
+        if any(bool(self.bar.IsEnabledTop(i)) != allowed for i, allowed in enumerate(plan)):
+            raise RuntimeError('Desktop menu changed before job admission.')
+        require_order()
 
     def restore(self, owner):
         # A rebuilt panel/menu is not owned by this operation's snapshot.
@@ -64,19 +85,23 @@ class JobControlState:
         bar = owner.menu_bar
         if not _same_native(bar, self.bar):
             return
-        try:
-            count = bar.GetMenuCount()
-        except RuntimeError:
-            # A destroyed bar cannot be restored; still deliver the job result.
-            return
-        for i in range(count):
+        # Each restoration can also dispatch native callbacks. Resolve the
+        # original menu by identity again, not a saved or advancing index.
+        for captured, enabled in self.menus:
             try:
-                menu = bar.GetMenu(i)
-                states = [enabled for captured, enabled in self.menus
-                          if _same_native(menu, captured)]
-                if len(states) == 1:
-                    bar.EnableTop(i, states[0])
+                if not _same_native(owner.menu_bar, bar):
+                    return
+                matches = []
+                for i in range(bar.GetMenuCount()):
+                    try:
+                        if _same_native(bar.GetMenu(i), captured):
+                            matches.append(i)
+                    except RuntimeError:
+                        continue
+                if (len(matches) == 1 and _same_native(owner.menu_bar, bar)
+                        and _same_native(bar.GetMenu(matches[0]), captured)):
+                    bar.EnableTop(matches[0], enabled)
             except RuntimeError:
-                # Match the destroyed-control policy above: one dead wrapper
-                # must not suppress restoration of the remaining live menus.
+                # One destroyed wrapper must not suppress the remaining live
+                # menus or mask a completed service result.
                 continue
