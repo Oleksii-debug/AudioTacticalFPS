@@ -15138,5 +15138,78 @@
     "updated_utc": "2026-12-15T07:47:12Z",
     "new_done_ceu_ids": [],
     "release_candidate_changed": false
+  },
+  "res15_office_and_current_receiver_receipt_20261215": {
+    "office": {
+      "status": "EXACT_OFFICE_NATIVE_DONOR_PASS_RECEIVER_SCOPED_SUCCESSOR_PENDING",
+      "candidate_sha": "058183cb215bb3beb23b4e3a9403f2b514436288",
+      "candidate_tree": "9a58a7351c42e505b4d288a1df0ccce6e8d5bf24",
+      "receiver_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+      "qualified_donor_sha": "6069294dcfd50b2ca6b7002ae7dc8d3212228b4f",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353#issuecomment-7728370443",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477700652/job/152313219390",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477700652/job/152313219812",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477706511",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/058183cb215bb3beb23b4e3a9403f2b514436288",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49496168546",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49496168912"
+      ],
+      "verified_scope": "Exact donor RES10 primary logs: Linux source 52+5 required groups, 1784 summed pytest executions, 0 skips; Windows development native 4/4 groups, 92 executions, 0 skips, actual LibreOffice native suite 10/10. MSI SHA256 0E6918C273EABBDBBD800EE0DACBBF130A14C13C2E4CEC861B06DD59E015BF94 and Authenticode The Document Foundation publisher verified, console runtime LibreOffice 26.8.3.1. RES07 donor 49477706511 FAIL in production-source/process-boundary; native-installed PASS; no whole-head PASS. Current receiver Office runtime blob 8f7ab9bb905e5281a378d79c2a32e49c2292d97b identical to donor. Only two remaining scoped changes: existing res10-exact-source.yml e24ea69c1943e7d631cf6b99fca521faf5bb1862 (live preimage identical to merge base) and test_office_profile.py a4b1c656b5416f55ba51b0a44284526556577fbc (only missing GeneratorExit in ordinary cleanup matrix). Existing shared product selector already includes office profile. Existing #4353 advanced nonforce expected-head; exact 14 ahead/0 behind, two changed paths, both postimages and branch/PR head read back. No unrelated changes, final build, archive rehash or CEU promotion.",
+      "pending_pr": [
+        4353
+      ],
+      "pending_run": [
+        49496168546,
+        49496168912
+      ],
+      "terminal_runs": [
+        49477700652,
+        49477706511
+      ],
+      "blocker": "New natural exact-head source/native and triggered convergence CI pending. Actual OCR quality/rights and all required D10-B/C acceptance remain separate.",
+      "next_action": "Consume exact #4353 runs without duplicate dispatch, compare current receiver and material dependencies before normal merge; retain historical failure and native receipt. No D10-B/C or release promotion until full original gates.",
+      "updated_utc": "2026-12-15T08:16:34Z",
+      "new_done_ceu_ids": []
+    },
+    "current": {
+      "status": "CURRENT_RECEIVER_RES08_SOURCE_PASS_PRODUCT_LINUX_PASS_AND_PROVIDER_SUCCESSOR_PARTIAL_TERMINAL",
+      "candidate_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+      "provider_candidate_sha": "263d23421d0f65af4c7b13f29b52697011d6b1fa",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508325/job/152359069028",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508325/job/152359069361",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367648963",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367649411",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997135/job/152360680838",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997135/job/152360681367",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997064/job/152360680669",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997064/job/152360681099",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997021",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997086",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491997030"
+      ],
+      "verified_scope": "Live #2204 exact 0b9316e8 RES08 run terminal SUCCESS: Linux 66 pytest summaries/6357 passed, Windows 102/8948, no skipped summaries, actual native media receipt output; product Linux source+installed primary log 300 pytest summaries/20595 passes and 542 installed package-file byte checks by CI; Windows still running. #4278 exact 263d2342 four of five natural checks terminal SUCCESS: RES07 five jobs, RES14 typed preferences two, RES12 recovery Windows 90 summaries/2222 passes, Linux 85/2237, exact receipt owner 10/10 each; RES14 receiver Linux 47/1565, Windows 48/1592, provider backup Stop 4/4 each, no skipped pytest summary. RES11 Ubuntu passed, Windows still in progress. #4411 exact receipt owner postimage and both #4356 transport test postimages already byte-identical on live receiver; no duplicate implementation or merge. #3307 and #4400 merged into existing product line; canonical 34f3299e and handoff b628da74 unchanged. No archive rehash, no whole-head or CEU promotion.",
+      "pending_pr": [
+        2204,
+        4278
+      ],
+      "pending_run": [
+        49491508294,
+        49491997030
+      ],
+      "terminal_runs": [
+        49491508325,
+        49491997021,
+        49491997086,
+        49491997135,
+        49491997064
+      ],
+      "blocker": "Exact common Windows source+installed and #4278 Windows convergence job pending; physical/human/rights/signing/package prerequisites remain separate.",
+      "next_action": "Consume pending exact runs, merge compatible #4278 only after required gates; no duplicate dispatch. Preserve scoped source/native evidence and historical Plan 7, no change to elected RELEASE candidate until compatible accepted-direction/route scope established.",
+      "updated_utc": "2026-12-15T08:16:34Z",
+      "new_done_ceu_ids": [],
+      "release_candidate_changed": false
+    }
   }
 }
