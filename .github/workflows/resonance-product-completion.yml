@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/resonance-product-completion.yml'
       - '.github/workflows/res07-source-qualification.yml'
+      - '.github/workflows/res08-source-qualification.yml'
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
       - 'carr-library/scripts/**'
@@ -38,6 +39,9 @@ env:
   PRODUCT_REQUIRED_SUITES: |
     tests/audio/test_res12_production_journal_failure.py
     tests/audio/test_res12_production_stage_failure.py
+    tests/audio/test_res12_windows_directory_identity.py
+    tests/audio/test_res01_named_openvoice_output_authority.py
+    tests/audio/test_res01_voice_final_admission.py
     tests/audio/test_production.py
     tests/audio/test_production_integrity.py
     tests/audio/test_res12_chunk_recovery.py
@@ -50,11 +54,13 @@ env:
     tests/audio/test_res05_pcm_warning.py
     tests/ui/test_library_lifecycle.py
     tests/ui/test_import_center.py
+    tests/search/test_res11_model_free_evaluation.py
     tests/ui/test_desktop_handlers.py
     tests/ui/test_nvda_probe_contracts.py
     tests/ui/test_res13_desktop_status_locale.py
     tests/language_qualification/test_late_cancel.py
     tests/language_qualification/test_picker_admission.py
+    tests/language_qualification/test_catalog.py
     tests/packaging/test_local_private_qualification.py
     tests/reader/test_publication_state.py
     tests/ui/test_media_overlay.py
@@ -83,6 +89,7 @@ env:
     tests/test_res07_legacy_schema_types.py
     tests/audio/test_res08_queue_replace_guard.py
     tests/audio/test_res04_recording_reopen.py
+    tests/ui/test_legacy_studio_import_stop.py
     tests/audio/test_res03_dialogue_narrative_context.py
     tests/audio/test_res05_asset_favorites.py
     tests/ui/test_res05_favorite_picker.py
@@ -91,7 +98,43 @@ env:
     tests/audio/test_span_speech.py
     tests/ui/test_clipboard_reading.py
     tests/ui/test_shared_progress.py
-
+    tests/audio/test_windows_job_limits.py
+    tests/packaging/test_res14_exclusive_publication_process.py
+    tests/assistant/test_res09_local_header_budget.py
+    tests/e2e/test_res06_local_llm_wait.py
+    tests/audio/test_res05_music_binary_guard.py
+    tests/extract/test_ocr_languages.py
+    tests/audio/test_res04_consolidation_settlement.py
+    tests/audio/test_res04_dshow_inventory_authority.py
+    tests/audio/test_res03_dialogue_reporting_context.py
+    tests/audio/test_playback.py
+    tests/audio/test_playback_devices.py
+    tests/audio/test_media_conversion.py
+    tests/conversion/test_office_profile.py
+    tests/reader/test_book_source.py
+    tests/audio/test_res08_mov_restore_settlement.py
+    tests/audio/test_res08_declared_extent.py
+    tests/audio/test_res08_aiff_comm_extent.py
+    tests/audio/test_res08_aiff_sound_extent.py
+    tests/audio/test_res08_asf_extent.py
+    tests/audio/test_res08_mp3_extent.py
+    tests/audio/test_res08_rf64_unknown_outer.py
+    tests/audio/test_res08_rf64_virtual_extent.py
+    tests/audio/test_res08_riff_unknown_outer.py
+    tests/audio/test_res08_duration_disclosure.py
+    tests/audio/test_res08_long_conversion.py
+    tests/audio/test_res03_master_playback_preflight.py
+    tests/ui/test_res08_overlay_intent.py
+    tests/ui/test_keyboard_manager.py
+    tests/reader/test_appearance.py
+    tests/reader/test_res02_epub_admission.py
+    tests/reader/test_res02_spelling_protocol.py
+    tests/reader/test_res02_legacy_anchor_stop.py
+    tests/reader/test_res02_epub_contents_admission.py
+    tests/ui/test_query_manager_actions.py
+  PRODUCT_WINDOWS_REQUIRED_SUITES: |
+    tests/audio/test_res05_music_binary_guard_native.py
+    tests/audio/test_windows_job_limits_native.py
 jobs:
   source-and-installed:
     if: startsWith(github.ref, 'refs/heads/resonance/product-completion-')
@@ -101,7 +144,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 75
     defaults:
       run:
         shell: python
@@ -246,21 +289,35 @@ jobs:
 
       - name: Run every required source suite under the existing offline policy
         id: source
-        timeout-minutes: 8
+        timeout-minutes: 21
         run: |
           import json, os, subprocess
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
+          windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
+          not_applicable = [] if os.name == 'nt' else windows_suites
+          if os.name == 'nt':
+              suites += windows_suites
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
-              '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+              '--jobs', '2', *suites]
           log = evidence / 'source-tests.txt'
-          with log.open('wb') as output:
-              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          exit_code = 124
+          timed_out = False
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=1200)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'source-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
+              'timed_out': timed_out, 'outer_timeout_seconds': 1200,
+              'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
-          raise SystemExit(result.returncode)
+          raise SystemExit(exit_code)
 
       - name: Build, verify against the exact Git tree, and install the new wheel
         id: install
@@ -293,21 +350,35 @@ jobs:
 
       - name: Run every installed suite with full exact Python inventory verification
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 8
+        timeout-minutes: 21
         run: |
           import json, os, subprocess
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
+          windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
+          not_applicable = [] if os.name == 'nt' else windows_suites
+          if os.name == 'nt':
+              suites += windows_suites
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
-              '--installed', '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+              '--installed', '--jobs', '2', *suites]
           log = evidence / 'installed-tests.txt'
-          with log.open('wb') as output:
-              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          exit_code = 124
+          timed_out = False
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=1200)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'installed-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
+              'timed_out': timed_out, 'outer_timeout_seconds': 1200,
+              'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
-          raise SystemExit(result.returncode)
+          raise SystemExit(exit_code)
 
       - name: Exercise installed Windows lifecycle controls in English and Ukrainian
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.install.outcome == 'success' }}

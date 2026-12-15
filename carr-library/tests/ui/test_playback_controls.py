@@ -17,6 +17,8 @@ from carr_library.audio.capture_types import AudioBudget
 from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.jobs import file_identity, regular_file
 from carr_library.audio.playback import PlaybackStatus
+from carr_library.audio.playback_devices import PlaybackDevice
+from carr_library.ui.audio_studio import AudioStudioDialog
 from carr_library.audio.playback_processing import PlaybackControls, PreparedPlayback
 from carr_library.audio.player import WavePlayer
 from carr_library.ui import playback_controls as module
@@ -249,8 +251,8 @@ def test_delayed_media_action_rechecks_original_scope_and_keeps_selected_positio
     assert len(value.player.native.plays) == before
 
 
-@pytest.mark.parametrize('device_index,expected_device', [(0, None), (1, 7)])
-def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals(tmp_path, monkeypatch, device_index, expected_device):
+@pytest.mark.parametrize('device_index', [0, 1])
+def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals(tmp_path, monkeypatch, device_index):
     from carr_library.ui.audio_studio import AudioStudioDialog
     source = recording(tmp_path / 'source.wav')
     root = tmp_path / 'library'; root.mkdir()
@@ -264,18 +266,22 @@ def test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals
         def Start(self, interval): self.running = True; events.append(('start', interval))
     frame = SimpleNamespace(library=object(), _closing=False)
     choice = SimpleNamespace(GetSelection=lambda: 0, SetSelection=lambda index: calls.append(('select', index)))
+    selected_device = PlaybackDevice(7, 'Synthetic output', 'synthetic-output', 1, 2, 3, 2)
+    expected_device = (None, selected_device)[device_index]
     owner = SimpleNamespace(
         busy=False, closed=False, close_pending=False, editing_dirty=False,
         controller=SimpleNamespace(private_root=root, ffmpeg=None, result=None),
         parent=frame, playback=player, playlist_choice=choice, playback_device=SimpleNamespace(GetSelection=lambda: device_index),
-        playback_device_ids=[None, 7], cancelled=threading.Event(), executor=object(),
+        playback_device_ids=[None, 7], playback_device_bindings=[None, selected_device],
+        cancelled=threading.Event(), executor=object(),
         operation_progress=object(), dialog=object(), timer=Timer(30000), playback_timer=Timer(500),
         _cancel_content_request=lambda: calls.append('cancel-content'),
         _error=lambda error: pytest.fail(str(error)),
         _refresh_playback_choices=lambda: calls.append('refresh'), refresh_playback=lambda: calls.append('status'))
+    owner._selected_playback_binding = AudioStudioDialog._selected_playback_binding.__get__(owner)
     def show(parent, workspace, **kwargs):
         assert parent is owner.dialog and workspace.player is player
-        assert workspace.device_id == expected_device
+        assert workspace.device_id is expected_device
         assert kwargs['executor'] is owner.executor and kwargs['progress'] is owner.operation_progress
         assert owner.busy and not owner.timer.running and not owner.playback_timer.running
         assert kwargs['alive']()
@@ -313,11 +319,13 @@ def test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_fu
             busy=False, closed=False, close_pending=False, editing_dirty=False,
             controller=SimpleNamespace(private_root=root, ffmpeg=None, result=None),
             parent=frame, playback=player, playlist_choice=choice, playback_device=choice,
-            playback_device_ids=[None], cancelled=threading.Event(), executor=executor,
+            playback_device_ids=[None], playback_device_bindings=[None],
+            cancelled=threading.Event(), executor=executor,
             wx=SimpleNamespace(CallAfter=post), operation_progress=None, dialog=object(),
             timer=Timer(30000), playback_timer=Timer(500), _cancel_content_request=lambda: None,
             _error=errors.append, _refresh_playback_choices=lambda: events.append('refresh'),
             refresh_playback=lambda: events.append('status'))
+        owner._selected_playback_binding = AudioStudioDialog._selected_playback_binding.__get__(owner)
         def forced_show(parent, workspace, **kwargs):
             def work():
                 workspace.begin(AudioBudget(threads=1, reserve_disk_bytes=0))
@@ -813,3 +821,298 @@ def test_unadmitted_playback_copy_retains_failed_cleanup_until_reset(workspace, 
     value.close()
     assert not replacement.audio.exists() and paths[0].read_bytes() == original_bytes
 
+
+
+
+def test_audio_studio_keeps_stable_output_bindings_and_rejects_invalid_selection(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    selected = PlaybackDevice(3, "Headphones", "opaque-headphones", 1, 2, 3, 2)
+    unselectable = PlaybackDevice(4, "Legacy output", "", 1, 2, 3, 2)
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows identity inventory must not enumerate capabilities separately"))
+    calls = []
+
+    def inventory():
+        calls.append("identity")
+        return (unselectable, selected)
+
+    monkeypatch.setattr(devices_module, "output_devices", inventory)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert calls == ["identity"]
+    assert dialog.playback_device_bindings == [None, selected]
+    assert dialog.playback_device_ids == [None, 3]
+    assert dialog.playback_device.items == ["Windows default output", "Output 4: Headphones"]
+    assert dialog.playback_device.selection == 0
+    assert messages and messages[-1][1] is True
+    assert dialog._selected_playback_binding(0) is None
+    assert dialog._selected_playback_binding(1) is selected
+    for invalid in (-1, 2, True, None):
+        with pytest.raises(ValueError, match="available playback output"):
+            dialog._selected_playback_binding(invalid)
+
+
+def test_audio_studio_hides_explicit_outputs_when_identity_enumeration_fails(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append(message)
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows identity failure must not enumerate capabilities separately"))
+
+    def failed():
+        raise RuntimeError("device identity query failed")
+
+    monkeypatch.setattr(devices_module, "output_devices", failed)
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert "default output remains available" in messages[-1]
+
+
+def test_audio_studio_reports_no_windows_outputs_from_one_identity_inventory(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    calls = []
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows no-device path must not enumerate capabilities separately"))
+
+    def empty_inventory():
+        calls.append("identity")
+        return ()
+
+    monkeypatch.setattr(devices_module, "output_devices", empty_inventory)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert calls == ["identity"]
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert messages[-1] == ("Windows reports no audio output device.", True)
+
+
+def test_audio_studio_keeps_non_windows_capability_path(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", False)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: {"available": False, "reason": "WinMM is not available here", "devices": []})
+    monkeypatch.setattr(devices_module, "output_devices",
+                        lambda: pytest.fail("Non-Windows UI must not load the WinMM identity enumerator"))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert messages[-1] == ("WinMM is not available here", True)
+
+
+def test_stable_output_identity_survives_borrowed_configuration_and_legacy_numeric_restore(tmp_path):
+    first = recording(tmp_path / 'first.wav')
+    second = recording(tmp_path / 'second.wav')
+    player = WavePlayer()
+    player.native = Device()
+    player.set_playlist([first, second])
+
+    selected = PlaybackDevice(3, 'Headphones', 'opaque-headphones', 1, 2, 3, 2)
+    player.play_index(1, device_id=selected)
+    snapshot = player.capture_configuration()
+    assert snapshot.device is selected
+
+    derivative = recording(tmp_path / 'derivative.wav')
+    player.play(derivative)
+    before = len(player.native.plays)
+
+    # An output without a stable interface must fail before mutating the
+    # currently selected playlist or starting another device.
+    unselectable = PlaybackDevice(0, 'Legacy output', '', 1, 2, 3, 2)
+    with pytest.raises(ValueError, match='Invalid saved playback output'):
+        player.restore_configuration(replace(snapshot, device=unselectable))
+    assert player.path == derivative and player._device_id is None
+
+    # Older in-memory configurations that carry the original numeric ID
+    # remain valid, while new configurations retain the stable identity.
+    player.restore_configuration(replace(snapshot, device=7))
+    assert player._device_id == 7 and len(player.native.plays) == before
+    player.restore_configuration(snapshot)
+    assert player._device_id is selected and len(player.native.plays) == before
+
+    # Subsequent playlist navigation must keep the same stable binding.
+    player.play_index(0)
+    assert player.native.plays[-1][2] is selected
+
+
+def test_audio_studio_keeps_default_output_when_windows_identity_inventory_times_out(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    calls = []
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows timeout must not trigger a second inventory"))
+    
+    def timed_out():
+        calls.append("identity")
+        raise TimeoutError("Playback output discovery exceeded its time budget. Reload devices.")
+
+    monkeypatch.setattr(devices_module, "output_devices", timed_out)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert calls == ["identity"]
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device.selection == 0
+    assert messages[-1] == (
+        "Explicit output selection is unavailable. Windows default output remains available. "
+        "Playback output discovery exceeded its time budget. Reload devices.",
+        True,
+    )
+
+
+def test_audio_studio_reports_windows_inventory_oserror_without_second_enumeration(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    calls = []
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows OSError must not trigger a second inventory"))
+
+    def unavailable():
+        calls.append("identity")
+        raise OSError("WinMM inventory unavailable")
+
+    monkeypatch.setattr(devices_module, "output_devices", unavailable)
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert calls == ["identity"]
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device.selection == 0
+    assert messages[-1] == ("WinMM inventory unavailable", True)
+
+
+def test_audio_studio_keeps_default_output_when_windows_identity_validation_fails(monkeypatch):
+    import carr_library.audio.playback as playback_module
+    import carr_library.audio.playback_devices as devices_module
+    import carr_library.ui.audio_studio as studio_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    messages = []
+    dialog = object.__new__(AudioStudioDialog)
+    dialog.playback_device = Choice()
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(playback_module, "playback_capabilities",
+                        lambda: pytest.fail("Windows identity validation must not enumerate capabilities separately"))
+    monkeypatch.setattr(devices_module, "output_devices",
+                        lambda: (_ for _ in ()).throw(ValueError("invalid playback identity")))
+    monkeypatch.setattr(studio_module, "_studio_text",
+                        lambda _studio, message, **values: message.format(**values))
+
+    dialog.reload_playback_devices(event=object())
+    assert dialog.playback_device_bindings == [None]
+    assert dialog.playback_device_ids == [None]
+    assert dialog.playback_device.items == ["Windows default output"]
+    assert dialog.playback_device.selection == 0
+    assert messages[-1] == (
+        "Explicit output selection is unavailable. Windows default output remains available. invalid playback identity",
+        True,
+    )
