@@ -675,21 +675,21 @@ class VoiceProfileStore:
                         parent = checked_directory(self.root).lstat()
                         parent_identity = (parent.st_dev, parent.st_ino)
                         info = _regular(path)
-                        identity = file_identity(info)
-                        with verified_reader(path, expected_identity=identity) as stream:
+                        reference_identity = file_identity(info)
+                        with verified_reader(path, expected_identity=reference_identity) as stream:
                             change_time = stream_change_time(stream)
                         if (info.st_size != ref['size_bytes']
-                                or sha256_file(path, cancelled=cancelled, expected_identity=identity,
+                                or sha256_file(path, cancelled=cancelled, expected_identity=reference_identity,
                                     expected_change_time=change_time) != ref['sha256']):
                             raise ValueError('An owned reference changed before deletion.')
                         # Hashing calls the Stop observer once more after its reader
                         # closes. Bind final deletion to the very object and change
                         # time admitted above, without another caller observer.
                         self._root()
-                        with verified_reader(path, expected_identity=identity,
+                        with verified_reader(path, expected_identity=reference_identity,
                                              expected_change_time=change_time):
                             pass
-                        _discard_owned_stage(path, identity[:2], parent_identity)
+                        _discard_owned_stage(path, reference_identity[:2], parent_identity)
                         self._root()
                         current_parent = checked_directory(self.root).lstat()
                         if ((current_parent.st_dev, current_parent.st_ino) != parent_identity
