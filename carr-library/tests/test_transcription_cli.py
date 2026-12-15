@@ -321,3 +321,70 @@ def test_unicode_json_receipt_survives_actual_cp1252_output(monkeypatch, channel
         assert json.loads(encoded.decode('ascii')) == value
     finally:
         stream.detach()
+
+
+@pytest.mark.parametrize('phase,expected', [
+    ('prestop', InterruptedError),
+    ('metadata_stop', InterruptedError),
+    ('growth_stop', InterruptedError),
+    ('ordinary_stop', InterruptedError),
+    ('settlement_error', RuntimeError),
+    ('oversize', ValueError),
+    ('growth', ValueError),
+    ('invalid_utf8', UnicodeDecodeError),
+    ('normal', None),
+])
+def test_reading_edit_stop_before_size_diagnostic(tmp_path, monkeypatch, phase, expected):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    path = tmp_path / 'редагування.txt'
+    if phase in ('metadata_stop', 'growth_stop', 'oversize', 'growth'):
+        raw = b'x' * (8 * 1024**2 + 1)
+    elif phase == 'invalid_utf8':
+        raw = b'\xff'
+    else:
+        raw = '\ufeffУкраїнський текст'.encode('utf-8')
+    path.write_bytes(raw)
+    digest = hashlib.sha256(raw).hexdigest()
+    stopped = phase == 'prestop'
+    metadata_calls, reader_calls = [], []
+    real_regular, real_reader = cli.regular, cli.verified_reader
+
+    def observe_size(value):
+        nonlocal stopped
+        metadata_calls.append(value)
+        actual = real_regular(value)
+        if phase == 'metadata_stop':
+            stopped = True
+        if phase in ('growth_stop', 'growth'):
+            # Model a stale size observation without changing the opened file.
+            return SimpleNamespace(st_size=1)
+        return actual
+
+    @contextmanager
+    def observe_reader(value):
+        nonlocal stopped
+        reader_calls.append(value)
+        with real_reader(value) as stream:
+            yield stream
+        if phase in ('growth_stop', 'ordinary_stop', 'settlement_error'):
+            stopped = True
+        if phase == 'settlement_error':
+            raise RuntimeError('reader settlement failed')
+
+    monkeypatch.setattr(cli, 'regular', observe_size)
+    monkeypatch.setattr(cli, 'verified_reader', observe_reader)
+    if expected is None:
+        assert cli._edit_text(path, lambda: stopped) == 'Український текст'
+    else:
+        with pytest.raises(expected) as observed:
+            cli._edit_text(path, lambda: stopped)
+        assert type(observed.value) is expected
+    if phase == 'prestop':
+        assert not metadata_calls and not reader_calls
+    elif phase in ('metadata_stop', 'oversize'):
+        assert len(metadata_calls) == 1 and not reader_calls
+    else:
+        assert len(metadata_calls) == len(reader_calls) == 1
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
