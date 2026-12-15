@@ -661,3 +661,102 @@ def test_res05_sound_cue_disk_observation_settles_before_work(
     with wave.open(str(target), 'rb') as audio:
         assert (audio.getnframes(), audio.getframerate(), audio.getnchannels()) == (600, 24000, 1)
     assert not list(tmp_path.glob('.carr-sound-cue-*'))
+
+
+@pytest.mark.parametrize('probe', [1, 2, 3, 4, 5],
+    ids=['workspace', 'initial-assembly-budget', 'missing-chunk', 'concat', 'fade'])
+@pytest.mark.parametrize('free', [0, 1024**3], ids=['low-capacity', 'sufficient-capacity'])
+def test_res05_music_stop_during_disk_observation_preserves_checkpoint(
+        tmp_path, ffmpeg, monkeypatch, probe, free):
+    from threading import Event
+    from carr_library.audio import music
+    from carr_library.audio.models import MusicDirection
+
+    target = tmp_path / 'music.wav'
+    work = tmp_path / 'music.music-work'
+    stopped = Event()
+    calls = []
+    observed = {}
+    real_usage = music.shutil.disk_usage
+    real_run = music._run
+
+    def snapshot():
+        return {p.name: p.read_bytes() for p in work.iterdir()
+                if p.name == 'state.json' or
+                (p.name.startswith('part-') and p.name.endswith('.wav')
+                 and not p.name.endswith('.partial.wav'))} if work.exists() else {}
+
+    def observe(path):
+        result = real_usage(path)
+        calls.append(path)
+        if len(calls) == probe:
+            if probe == 3:
+                # The missing-chunk decision has already been made. Stop must
+                # preserve even an unaccepted older file until the next attempt.
+                (work / 'part-00000000.wav').write_bytes(b'unaccepted old chunk')
+            observed.update(snapshot())
+            stopped.set()
+            return result._replace(free=free)
+        return result._replace(free=1024**3)
+
+    def dispatch(*args, **kwargs):
+        assert not stopped.is_set(), 'FFmpeg dispatch followed Stop during disk observation'
+        return real_run(*args, **kwargs)
+
+    settings = dict(duration=1, sample_rate=8000, tempo=120, seed=13, ffmpeg=ffmpeg,
+                    direction=MusicDirection(fade_in=.1, fade_out=.2))
+    with monkeypatch.context() as m:
+        m.setattr(music.shutil, 'disk_usage', observe)
+        m.setattr(music, '_run', dispatch)
+        with pytest.raises(InterruptedError, match='Music generation cancelled'):
+            render_music(target, cancelled=stopped.is_set, **settings)
+    assert len(calls) == probe
+    assert work.exists() == (probe != 1)
+    assert snapshot() == observed
+    assert not target.exists()
+    assert not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    assert not list(work.glob('*.partial.wav'))
+
+    stopped.clear()
+    result = render_music(target, cancelled=stopped.is_set, **settings)
+    assert result['frames'] == 8000
+    assert result['provenance']['sha256'] == digest(target)
+    assert result['provenance']['reused_chunks'] == (1 if probe >= 4 else 0)
+    if probe >= 4:
+        assert snapshot() == observed
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels()) == (8000, 8000, 1)
+
+
+@pytest.mark.parametrize('free', [0, 1024**3], ids=['low-capacity', 'sufficient-capacity'])
+def test_res05_neural_peak_capacity_stop_preserves_unpublished_assembly(
+        tmp_path, ffmpeg, monkeypatch, free):
+    from threading import Event
+    from carr_library.audio import music
+
+    assembled = tmp_path / 'assembled.partial.wav'
+    with wave.open(str(assembled), 'wb') as audio:
+        audio.setparams((1, 2, 8000, 8000, 'NONE', 'not compressed'))
+        audio.writeframes(struct.pack('<h', 30000) * 8000)
+    original = assembled.read_bytes()
+    staged = tmp_path / 'guarded.partial.wav'
+    staged.write_bytes(b'older private stage')
+    stopped = Event()
+    real_usage = music.shutil.disk_usage
+
+    def observe(path):
+        result = real_usage(path)
+        stopped.set()
+        return result._replace(free=free)
+
+    with monkeypatch.context() as m:
+        # Force the correction branch, not a claim of actual neural inference.
+        m.setattr(music, '_measure_music_true_peak', lambda *a, **k: 0.0)
+        m.setattr(music.shutil, 'disk_usage', observe)
+        m.setattr(music, '_run', lambda *a, **k: pytest.fail('Peak correction dispatched after Stop'))
+        with pytest.raises(InterruptedError, match='Music generation cancelled'):
+            music._guard_neural_assembly(assembled, frames=8000, sample_rate=8000,
+                ffmpeg=ffmpeg, cancelled=stopped.is_set, expected_sha256=digest(assembled))
+    assert assembled.read_bytes() == original
+    assert staged.read_bytes() == b'older private stage'
