@@ -37,8 +37,28 @@ class _ImmediateInventoryExecutor:
         return None
 
 
+class _InventoryFocus:
+    def __init__(self, top=None):
+        self.top = top
+        self.deleted = False
+
+    def IsBeingDeleted(self):
+        return self.deleted
+
+
+def _prepare_inventory_ui(dialog, call_after):
+    window = _InventoryFocus()
+    state = [_InventoryFocus(window)]
+    dialog.dialog = window
+    dialog.wx = SimpleNamespace(
+        CallAfter=call_after,
+        Window=SimpleNamespace(FindFocus=lambda: state[0]),
+        GetTopLevelParent=lambda focus: focus.top)
+    return state
+
+
 def _prepare_immediate_inventory(dialog):
-    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    _prepare_inventory_ui(dialog, lambda callback: callback())
     dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
 
 
@@ -881,7 +901,7 @@ def test_audio_studio_keeps_stable_output_bindings_and_rejects_invalid_selection
     messages = []
     dialog = object.__new__(AudioStudioDialog)
     dialog.playback_device = Choice()
-    dialog.wx = SimpleNamespace(CallAfter=lambda callback: callback())
+    _prepare_inventory_ui(dialog, lambda callback: callback())
     dialog._playback_inventory_executor = _ImmediateInventoryExecutor()
     dialog._playback_device_generation = 0
     dialog._playback_inventory_future = None
@@ -1046,7 +1066,7 @@ def test_audio_studio_runs_windows_inventory_off_gui_and_discards_stale_generati
     dialog.playback_device = Choice()
     dialog.playback_device_bindings = [None]
     dialog.playback_device_ids = [None]
-    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    _prepare_inventory_ui(dialog, callbacks.append)
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     dialog._playback_inventory_executor = DeferredExecutor()
     dialog._playback_device_generation = 0
@@ -1328,7 +1348,7 @@ def test_audio_studio_async_inventory_reports_missing_device_and_keeps_default(m
     dialog.playback_device = Choice()
     dialog.playback_device_bindings = [None]
     dialog.playback_device_ids = [None]
-    dialog.wx = SimpleNamespace(CallAfter=callbacks.append)
+    _prepare_inventory_ui(dialog, callbacks.append)
     dialog._message = lambda message, focus=False: messages.append((message, focus))
     dialog._playback_inventory_executor = DeferredExecutor()
     dialog._playback_device_generation = 0
@@ -1438,7 +1458,7 @@ def test_audio_studio_inventory_single_flight_is_shared_across_dialogs(monkeypat
             check()
             if call_number == 1:
                 first_entered.set()
-                if not release_first.wait(timeout=1.5):
+                if not release_first.wait(timeout=5):
                     raise AssertionError("first inventory was not released by the test")
             check()
             return tuple(native.rows)
@@ -1481,6 +1501,9 @@ def test_audio_studio_inventory_single_flight_is_shared_across_dialogs(monkeypat
 
     monkeypatch.setattr(devices_module, "IS_WINDOWS", True)
     monkeypatch.setattr(devices_module, "_INVENTORY_LOCK", threading.Lock())
+    # The real deadline is covered independently. The concurrency test uses
+    # a deterministic clock so runner scheduling cannot exhaust that budget.
+    monkeypatch.setattr(devices_module, "time", SimpleNamespace(monotonic=lambda: 0.0))
     monkeypatch.setattr(devices_module, "_winmm", lambda: library)
     monkeypatch.setattr(devices_module, "_inventory", inventory)
     monkeypatch.setattr(
@@ -1562,3 +1585,54 @@ def test_audio_studio_inventory_single_flight_is_shared_across_dialogs(monkeypat
                 thread.join(timeout=2)
                 assert not thread.is_alive()
 
+
+
+@pytest.mark.parametrize('change', ['same', 'tab', 'outside', 'none', 'deleted', 'startup', 'reentrant'])
+def test_delayed_inventory_status_preserves_current_keyboard_focus(monkeypatch, change):
+    import carr_library.audio.playback_devices as devices_module
+
+    class Choice:
+        def SetItems(self, values):
+            self.items = list(values)
+            if change == 'reentrant' and len(values) > 1:
+                focus[0] = _InventoryFocus(dialog.dialog)
+
+        def SetSelection(self, index):
+            self.selection = index
+
+    callbacks, messages = [], []
+    dialog = object.__new__(AudioStudioDialog)
+    focus = _prepare_inventory_ui(dialog, callbacks.append)
+    original = focus[0]
+    dialog.playback_device = Choice()
+    dialog.closed = dialog.close_pending = False
+    future = Future()
+    dialog._playback_inventory_executor = SimpleNamespace(submit=lambda operation: future)
+    dialog._message = lambda message, focus=False: messages.append((message, focus))
+    selected = PlaybackDevice(3, 'Headphones', 'opaque-headphones', 1, 2, 3, 2)
+    monkeypatch.setattr(devices_module, 'IS_WINDOWS', True)
+
+    dialog.reload_playback_devices(event=None if change == 'startup' else object())
+    assert dialog.playback_device_bindings == [None]
+    assert future.set_running_or_notify_cancel()
+    future.set_result((selected,))
+    assert len(callbacks) == 1
+    assert messages == []
+    if change == 'tab':
+        focus[0] = _InventoryFocus(dialog.dialog)
+    elif change == 'outside':
+        focus[0] = _InventoryFocus(_InventoryFocus())
+    elif change == 'none':
+        focus[0] = None
+    elif change == 'deleted':
+        original.deleted = True
+    callbacks.pop(0)()
+    assert dialog._playback_inventory_future is None
+    assert dialog.playback_device_bindings == [None, selected]
+    assert dialog.playback_device_ids == [None, 3]
+    assert dialog.playback_device.selection == 0
+    if change == 'startup':
+        assert messages == []
+    else:
+        assert messages == [('Playback devices refreshed. Select an output before Play.',
+                             change == 'same')]

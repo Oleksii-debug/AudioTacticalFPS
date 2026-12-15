@@ -3148,7 +3148,21 @@ class AudioStudioDialog:
             raise ValueError('Choose an available playback output.')
         return bindings[selected]
 
-    def _apply_playback_device_inventory(self, *, available, reason, identified, identity_error, show_message):
+    def _playback_inventory_focus(self):
+        # Only the still-live focus owner in this Studio can authorize delayed
+        # focus transfer. This helper is called on the GUI thread only.
+        try:
+            focus = self.wx.Window.FindFocus()
+            window = self.dialog
+            if (focus is not None and bool(focus) and not focus.IsBeingDeleted()
+                    and self.wx.GetTopLevelParent(focus) is window):
+                return focus
+        except (AttributeError, RuntimeError, ReferenceError, TypeError):
+            pass
+        return None
+
+    def _apply_playback_device_inventory(self, *, available, reason, identified, identity_error,
+                                         show_message, focus_check=None):
         self.playback_device_bindings = [None, *identified]
         self.playback_device_ids = [None, *[row.index for row in identified]]
         self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
@@ -3167,7 +3181,9 @@ class AudioStudioDialog:
                     'No playback output with a stable identity is available. Windows default output remains available.')
             else:
                 message = _studio_text(self, 'Playback devices refreshed. Select an output before Play.')
-            self._message(message, focus=True)
+            # Evaluate after updating the native choice: callbacks can reenter
+            # wx and move focus. Status publication is independent of focus.
+            self._message(message, focus=True if focus_check is None else focus_check())
 
     def _shutdown_playback_inventory(self):
         # Invalidate callbacks before cancelling queued work. A running WinMM call
@@ -3189,6 +3205,14 @@ class AudioStudioDialog:
         generation = self._playback_device_generation
         show_message = event is not None
         if IS_WINDOWS:
+            focus_ref = None
+            if show_message:
+                focus = self._playback_inventory_focus()
+                if focus is not None:
+                    try:
+                        focus_ref = weakref.ref(focus)
+                    except TypeError:
+                        pass
             # Keep Windows default usable immediately; the potentially blocking
             # WinMM inventory runs on a dedicated worker, never in the wx thread.
             self.playback_device_bindings = [None]
@@ -3249,9 +3273,18 @@ class AudioStudioDialog:
                         available, reason, identified, identity_error = True, None, (), str(error)
                     else:
                         available, reason, identified, identity_error = True, None, (), str(error)
+                    def focus_current():
+                        original = focus_ref() if focus_ref is not None else None
+                        return (original is not None
+                                and not getattr(dialog, 'closed', False)
+                                and not getattr(dialog, 'close_pending', False)
+                                and generation == dialog._playback_device_generation
+                                and dialog._playback_inventory_focus() is original)
+
                     dialog._apply_playback_device_inventory(
                         available=available, reason=reason, identified=identified,
-                        identity_error=identity_error, show_message=show_message)
+                        identity_error=identity_error, show_message=show_message,
+                        focus_check=focus_current)
 
                 if dialog_ref() is None:
                     return
