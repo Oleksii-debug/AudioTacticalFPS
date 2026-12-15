@@ -139,7 +139,7 @@ def test_short_profile_requires_the_actual_private_mkdir_capability(
 
 
 @pytest.mark.parametrize('primary_type', [InterruptedError, ConversionError,
-                                           KeyboardInterrupt, SystemExit])
+                                           KeyboardInterrupt, SystemExit, GeneratorExit])
 @pytest.mark.parametrize('cleanup_kind', ['replacement', 'rmtree'])
 def test_profile_cleanup_preserves_primary_and_retry(
         roots, monkeypatch, primary_type, cleanup_kind):
