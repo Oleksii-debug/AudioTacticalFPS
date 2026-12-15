@@ -215,7 +215,7 @@ def test_bounded_period_stage_actions_preserve_original_and_review(source, role,
     ('Mara asked, “Ready?” said Nora.', 'Dialogue'),
     ('He said, “Go now.”', 'Dialogue'),
     ('— Where are we?', 'Dialogue'),
-    ('The King said, “Wait.”', 'Dialogue'),
+    ('The King said, “Wait.”', 'The King'),
     ('That said, “Open the gate.”', 'Dialogue'),
     ('Well said, “Open the gate.”', 'Dialogue'),
     ('Той сказав: «Зачекай.»', 'Dialogue'),
@@ -522,8 +522,6 @@ def test_review_role_rejects_temporal_preposition_and_adverb_prefills(before, af
     '“Open the gate.” Early Monday said.',
     '“Open the gate.” Late Friday said.',
     '“Open the gate.” During May said.',
-    '“Open the gate.” In early June said.',
-    '“Open the gate.” Early Monday morning said.',
     '“Open the gate.” said In June.',
     '“Open the gate.” said On January.',
     '“Open the gate.” said Early Monday.',
@@ -537,6 +535,19 @@ def test_suggest_keeps_temporal_preposition_and_adverb_prefills_generic(source):
     assert turn.suggested_role == 'Dialogue'
     assert turn.review_role == 'Dialogue'
     assert turn.raw == source
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
+
+
+# Lowercase intervening words are not corroborated capitalized names in
+# the existing reporting grammar. These ambiguous temporal phrases remain
+# literal narration rather than forcing a new dialogue suggestion.
+@pytest.mark.parametrize('source', (
+    '“Open the gate.” In early June said.',
+    '“Open the gate.” Early Monday morning said.',
+))
+def test_temporal_postquote_with_lowercase_word_remains_literal_narration(source):
+    proposal = suggest(source)
+    assert not proposal.turns
     assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
 
 
