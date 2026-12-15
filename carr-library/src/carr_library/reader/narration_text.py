@@ -92,7 +92,7 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
         except BaseException as exc:
             try:
                 os.close(descriptor)
-            except BaseException:
+            except Exception:
                 exc.add_note('Additional document descriptor cleanup failure.')
             raise
         primary = None
@@ -112,7 +112,7 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
                 except BaseException as exc:
                     primary = exc
                     raise
-        except BaseException as cleanup:
+        except Exception as cleanup:
             if primary is None or cleanup is primary:
                 raise
             primary.add_note('Additional document stream cleanup failure.')
