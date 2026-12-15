@@ -57,7 +57,11 @@ def consumer(monkeypatch, app, language):
     menus = (Mock(), Mock())
     frame.menu_bar.GetMenuCount.return_value = len(menus)
     frame.menu_bar.GetMenu.side_effect = menus.__getitem__
-    frame.menu_bar.IsEnabledTop.return_value = True
+    # Model the native menu state: JobControlState verifies the actual
+    # postcondition of EnableTop before submitting the operation.
+    enabled = [True] * len(menus)
+    frame.menu_bar.IsEnabledTop.side_effect = enabled.__getitem__
+    frame.menu_bar.EnableTop.side_effect = enabled.__setitem__
 
     def submit(operation):
         future = Future()
