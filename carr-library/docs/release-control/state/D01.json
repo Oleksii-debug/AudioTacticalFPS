@@ -1720,5 +1720,54 @@
     ],
     "updated_utc": "2026-12-14T22:18:37Z",
     "new_done_ceu_ids": []
+  },
+  "res01_union_linux_scoped_receipt_and_d08_repair_20261215": {
+    "status": "LINUX_EXACT_SCOPED_NAMED_VOICE_SOURCE_INSTALLED_PASS_SHARED_GATE_FAIL",
+    "candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "pending_pr": [
+      4299,
+      4393,
+      4400
+    ],
+    "pending_run": [
+      49311217848,
+      49369257292
+    ],
+    "verified_scope": "Primary Linux product job 151937315625 exact checkout e132fcb: named OpenVoice output authority module 81/81 and voice final admission 42/42, strict runner receipts zero failed/skipped/nonzero in both source and installed phases. Explicit receipt substitution tests at gain 1 and .5 PASS. Installed runner logs full exact Python inventory match (539 declared files). Overall source+installed FAIL on Linux due to model-free ranking fixture and D08 master/navigation/modal fixture failures. Windows job 151937316244 both phases FAIL by outer 450-second timeout; no voice PASS inferred. Both artifacts unexpired with API SHA256 metadata; ZIP bytes not independently rehashed. Donor #4299 dialogue jobs remain queued. Two independent D08 fixture repair commits staged and read back; no new CI or CEU promotion.",
+    "linux": {
+      "job": 151937315625,
+      "source": {
+        "named_output_authority": 81,
+        "voice_final_admission": 42
+      },
+      "installed": {
+        "named_output_authority": 81,
+        "voice_final_admission": 42
+      },
+      "artifact": 16826970264,
+      "api_sha256": "82afc9751b6fe2f596ff7c9e31c42247983d67f5e7ea835040325ee222bcf1be"
+    },
+    "windows": {
+      "job": 151937316244,
+      "source": "FAIL_TIMEOUT_450S",
+      "installed": "FAIL_TIMEOUT_450S",
+      "artifact": 16827602028,
+      "api_sha256": "d14a65198eeb43999784f5a8289c269ab2959e47cc526ab8ca80fefcf5bddc0d"
+    },
+    "d08_repair_commits": [
+      "7af9a927b5214d0d7800b44b2da95eee5a2e0da3",
+      "38886a78cbbe30c6af33da6d2efbb7b98d1acb69"
+    ],
+    "blocker": "Shared gate failed; Windows exact named-voice execution unconfirmed. D01-A authorized local OpenVoice model/reference/output rights and runtime absent; D01-C independent held-out acoustic quality and rights absent. No external access change observed. D01-B scoped DONE retained.",
+    "next_action": "Consume existing #4299 dialogue; reanchor #4400 successor with already staged RES14 orchestration, master preflight and RES01 D08 fixture repairs plus other owner corrections, retain unrelated changes and qualify exact successor. Preserve scoped Linux receipts, do not claim whole candidate or duplicate CI.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937315625",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937316244",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718487146",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718507003",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/13bdb730e4f4b8ed663122e2798b6f4d346de97a"
+    ],
+    "updated_utc": "2026-12-15T00:18:00Z",
+    "new_done_ceu_ids": []
   }
 }
