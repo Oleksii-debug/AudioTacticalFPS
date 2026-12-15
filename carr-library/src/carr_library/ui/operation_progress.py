@@ -111,7 +111,7 @@ class _MediaRequest:
         ready = self.hold.ready
         # Native status access can re-enter the event loop. Do not start or
         # requeue an invalidated request after returning from that boundary.
-        if not self._current():
+        if not self._current() or not self.alive() or not self._current():
             self.close()
             return
         if not ready:
