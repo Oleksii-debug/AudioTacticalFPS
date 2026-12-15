@@ -352,7 +352,7 @@
     "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49328025253/job/151789143993",
     "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7b46f75cf67fe5e3efd93445c3ce4bddaa9cc826"
   ],
-  "next_action": "APSTEP69: A01 reconciliation is complete. D03-B prepared successor is at 30578a57285887598aa795c9c6ae0b74405bd99e (4 ahead/0 behind frozen #4391); it rejects temporal speaker prefills and repairs the positive May regression's escaped newline. 29 extracted guard assertions and 4 newline-literal smoke assertions PASS; full module and Actions NOT_RUN. Keep #4391 frozen until exact runs 49371512488/49371512714 terminate, then re-anchor and run full module + fresh dual-OS Source+Installed + RES-08. D08: #4393 runs 49369257300/57292 and #4397 runs 49371979226/244 remain QUEUED; prepared branch 9bd71cf0e8eb87283d6c4866694a0f5871aa717c has push runs 49380521205 PENDING (jobs queued) and 49380521244 QUEUED. #4399 PR is closed/unmerged. The deterministic timing fix 6db4d003c34605672b49d86ff2c0174816499ef4 is a sibling of 9bd71, not included; after current exact runs terminate, reapply its monotonic-clock/5s wait adjustment narrowly and requalify. D08-C physical Windows playback/hearing/keyboard/NVDA remains BLOCKED. Current #2204 run 49371285069 is PENDING with zero jobs behind stale queued run 49339015948; authorized operator must cancel only stale run. No CEU promotion.",
+  "next_action": "2026-12-15 exact receiver/gate refresh: #2204 head 90e39d17eb90a19127561c0520ebf9fbb88dff2d, current push product Source+Installed 49428142628 PENDING. Historical 49339015948 at 22651034 is SUCCESS, 70 ahead/0 behind current with 53 changed paths; no cancellation or whole-head carry. D03-B frozen #4391 product run 49371512488 IN_PROGRESS (Ubuntu source/installed reporting-context 259 PASS/1 FAIL per phase), RES08 49371512714 terminal FAIL both OS. Existing temporal successor has compatible detached test-only correction 5ae32bbe545b13ec90a5b6ccea4eb54eaeaa653c: after approved-script reopen assert review guard, undo, verify exact role prefills, redo and original plan/source. Full suite NOT_RUN. Keep frozen head until product run terminal. D08 #4393 exact 49369257300/49369257292 both terminal FAIL, existing #4400 repairs remain required; new independent Windows 42 PASS/33 FAIL audio_playback_controls fixture has detached compatible repair 5039cde6e3a9e4e31fc6259010081a1115b3b71a (real PlaybackDevice binding + two negative deferred cases). #4397 49371979226 IN_PROGRESS/49371979244 QUEUED; 9bd71cf push 49380521205 CANCELLED and 49380521244 QUEUED. Preserve earlier monotonic timing successor (6db4d003) and all existing composed fixes; receive only compatible postimages into current actual owner-union successor, run exact required RES08 and Source+Installed after reconciliation without duplicate dispatch. D08-C physical output/hearing/keyboard/NVDA, D03 independent listening, other original plan/rights and D17 gates remain open. No new CEU, candidate election or release promotion.",
   "receiver_reconciliation": {
     "receiver_sha": "3f7fa69429d2616a1ef8f5637806327d8cb868c4",
     "status": "IN_PROGRESS",
@@ -14741,5 +14741,44 @@
     "next_action": "Consume existing pending receipts. Compose only compatible postimages on current receiver, preserve D08 async inventory and all additive selectors, retain separate loopback gate requirement. Qualify resulting exact successor via existing PR after expected-head check, no duplicate dispatch or final build.",
     "updated_utc": "2026-12-15T00:19:30Z",
     "new_done_ceu_ids": []
+  },
+  "res15_receiver_and_fixture_reconciliation_20261215": {
+    "status": "IN_PROGRESS",
+    "current_receiver": "90e39d17eb90a19127561c0520ebf9fbb88dff2d",
+    "current_product_run": 49428142628,
+    "historical_success": 49339015948,
+    "prepared_d03": "5ae32bbe545b13ec90a5b6ccea4eb54eaeaa653c",
+    "prepared_d08": "5039cde6e3a9e4e31fc6259010081a1115b3b71a",
+    "source_fixture_failures": [
+      {
+        "run": 49371512488,
+        "job": 151945295480,
+        "suite": "test_res03_dialogue_reporting_context.py",
+        "per_phase": {
+          "passed": 259,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "run": 49371512714,
+        "job": 151945291814,
+        "suite": "test_audio_playback_controls.py",
+        "passed": 42,
+        "failed": 33,
+        "skipped": 0
+      }
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49428142628",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49339015948",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7719012127",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718992595",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5039cde6e3a9e4e31fc6259010081a1115b3b71a",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5ae32bbe545b13ec90a5b6ccea4eb54eaeaa653c"
+    ],
+    "limitations": "Test-only detached successors verified by exact compare/readback, not integrated or run. Local CCA executor provisioning failed; human, native and final evidence unchanged.",
+    "new_done_ceu_ids": [],
+    "release_status_unchanged": true
   }
 }
