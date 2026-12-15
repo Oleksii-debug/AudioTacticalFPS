@@ -3035,5 +3035,35 @@
     "next_action": "Consume natural merged RES11 source run 49516807490 if material; do not remerge or dispatch duplicate selector gate. Preserve D12-A/C historical DONE and D12-B IN_PROGRESS; prioritize authorized actual P8 quality trace and independent V3-08 rather than model-free replay.",
     "updated_utc": "2026-12-15T10:21:53Z",
     "new_done_ceu_ids": []
+  },
+  "res11_integrated_source_and_p8_lock_receipt_20261215_1116": {
+    "status": "INTEGRATED_SCOPED_SOURCE_QUALIFICATION_AND_STATIC_P8_LOCK_VERIFIED",
+    "candidate_sha": "e72744a3705c2f56b5c31fed5edb81edea3abb81",
+    "receiver_sha": "c1a742a5b56e560ef6555ae35625f986aa643ad3",
+    "observed_latest_receiver_sha": "92daebdcd1ebed3873ecea2ee193368bd3c3b438",
+    "verified_scope": "Natural integrated RES11 source run 49516807490 terminal SUCCESS both platforms; primary logs bind exact e72744a. Windows 138 strict junit receipt rows / 5974 passing executions; Linux 139 / 6005; zero failed/skipped/nonzero in matched strict receipts (not unique tests); both OS 34 model-free, 45 query-manager, 44 CSL, 43 RIS. Upload digests match API metadata; raw ZIP bytes not independently rehashed. Exact successor c1a742a is one commit ahead/zero behind and changes only .github/workflows/resonance-product-completion.yml (+10 RES06 selectors, no removal); source and RES11 model-free/query selectors retained. Independent P8 preparation source-lock check on c1a742a: all 12 pinned first-party source file byte counts and SHA256 verified against lock blob ac4a3cd60f0844b7ff9b865e7d1e20b19d1d58c0 (UTF8 bytes, SHA256 known-vector self-check). All 3 previously absent source files now present; evolved windows_job 02b76708, file_publication c24f6fe2 and cleanup ce4f95fc precisely match resealed pins. #4324 already merged; #3933 stale donor not merged again. This is static source custody, not acquisition, actual preparation, actual model/runtime qualification, physical NVDA or final installation.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807490/job/152446808216",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807490/job/152446808975",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807490/artifacts/16870160793",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807490/artifacts/16867766237",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e72744a3705c2f56b5c31fed5edb81edea3abb81...c1a742a5b56e560ef6555ae35625f986aa643ad3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c1a742a5b56e560ef6555ae35625f986aa643ad3/carr-library/packaging/p8-setup/source-lock.json",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4324",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517948036"
+    ],
+    "pending_pr": [
+      3942,
+      3956,
+      3933
+    ],
+    "pending_run": [
+      49517948036
+    ],
+    "blocker": "D12-B original P8 23/384 parity mismatches and separate V3-08 independent quality remain unresolved; authorized egress-isolated Linux executor with both sealed bundles and original failed report not demonstrated. Current Windows source-lock closure does not prove weights or resource execution. Physical NVDA separate.",
+    "next_action": "Consume current product Source+Installed exact run 49517948036 only if material; reconcile newer live head as needed. Do not repeat integrated 49516807490 or stale #3933 reception, and do not reseal already matched pins. Execute #3942 actual stage trace only when authorized sealed resources and isolation available, followed by generic correction and independent untouched quality qualification; retain original FAIL and thresholds.",
+    "updated_utc": "2026-12-15T11:16:00Z",
+    "new_done_ceu_ids": []
   }
 }
