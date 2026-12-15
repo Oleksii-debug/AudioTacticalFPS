@@ -68,7 +68,15 @@ def _read(path):
                              | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
     except FileNotFoundError:
         return None
-    with os.fdopen(descriptor, 'rb') as stream:
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException as primary:
+        try:
+            os.close(descriptor)
+        except BaseException as cleanup:
+            primary.add_note('Keyboard settings descriptor cleanup failure: ' + type(cleanup).__name__)
+        raise
+    try:
         metadata = os.fstat(stream.fileno())
         if (not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1
                 or metadata.st_size > MAX_BYTES):
@@ -80,6 +88,14 @@ def _read(path):
         after = os.fstat(stream.fileno())
         if stream_change_time(stream) != native_before:
             raise KeymapChangedError('Keyboard settings changed while reading them. Try again.')
+    except BaseException as primary:
+        try:
+            stream.close()
+        except BaseException as cleanup:
+            primary.add_note('Keyboard settings stream cleanup failure: ' + type(cleanup).__name__)
+        raise
+    else:
+        stream.close()
     _check_path(path, regular=True)
     if len(raw) > MAX_BYTES:
         raise KeymapError('The keyboard settings file exceeds 64 KiB.')
