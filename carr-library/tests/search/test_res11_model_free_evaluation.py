@@ -9,7 +9,14 @@ from types import ModuleType, SimpleNamespace
 import pytest
 import carr_library
 from carr_library.search.thematic import Passage, search
-from _res11_source_fixture import bound_source
+# Load the test-only helper by its exact sibling path in both pytest import modes.
+# Installed qualification uses --import-mode=importlib and must not extend sys.path.
+SOURCE_FIXTURE = Path(__file__).resolve().with_name('_res11_source_fixture.py')
+FIXTURE_SPEC = importlib.util.spec_from_file_location('_res11_source_fixture', SOURCE_FIXTURE)
+assert FIXTURE_SPEC is not None and FIXTURE_SPEC.loader is not None
+FIXTURE = importlib.util.module_from_spec(FIXTURE_SPEC)
+FIXTURE_SPEC.loader.exec_module(FIXTURE)
+bound_source = FIXTURE.bound_source
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/evaluate_retrieval.py'
 SPEC = importlib.util.spec_from_file_location('evaluate_retrieval', SCRIPT)
@@ -49,7 +56,7 @@ def app_adapter(monkeypatch, tmp_path):
             self.titles[edition_id] = title
             self.editions[edition_id] = edition
             return {'edition': edition_id, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
-        def search(self, workspace, query, *, mode, limit, on_status):
+        def search(self, workspace, query, *, mode, limit, on_status, ranking):
             assert mode == 'thematic'
             calls.append(query)
             if getattr(module, 'fallback', False):
@@ -59,7 +66,7 @@ def app_adapter(monkeypatch, tmp_path):
                         for key, text in self.docs.items()]
             results = []
             self.contexts = {}
-            for h in search(workspace, passages, query, limit):
+            for h in search(workspace, passages, query, limit, ranking=ranking):
                 edition = h['edition_id']
                 hit, page = bound_source(workspace, edition, 'r1', self.titles[edition],
                                          self.docs[edition], h['start'], h['end'])
@@ -194,10 +201,11 @@ def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_rechec
             assert isinstance(semantic_ranker, Ranker)
             super().__init__(path, semantic_ranker=None)
             self.ranker = semantic_ranker
-        def search(self, workspace, query, *, mode, limit, on_status):
+        def search(self, workspace, query, *, mode, limit, on_status, ranking):
             if mode == 'semantic':
                 self.ranker.rank(query, tuple(self.docs.items()))
-            return super().search(workspace, query, mode='thematic', limit=limit, on_status=on_status)
+            return super().search(workspace, query, mode='thematic', limit=limit,
+                                  on_status=on_status, ranking=ranking)
 
     application.LibraryApp = TwoModeApp
     result = evaluation.evaluate(gold(), 'controlled-model', 5, minimum_similarity=threshold)
@@ -276,3 +284,28 @@ def test_model_free_adapter_accepts_and_retains_optional_edition_metadata(app_ad
                  edition_id=edition_id, edition="second edition")
 
     assert app.editions == {edition_id: "second edition"}
+
+
+@pytest.mark.parametrize('ranking', ['diverse', 'relevance'])
+def test_model_free_forwards_ranking_and_ungrouped_edition(app_adapter, monkeypatch, ranking):
+    module, _ = app_adapter
+    observed_rankings = []
+    observed_editions = []
+    original_search = search
+    original_add = module.LibraryApp.add_text
+
+    def recorded_search(*args, **kwargs):
+        observed_rankings.append(kwargs['ranking'])
+        return original_search(*args, **kwargs)
+
+    def recorded_add(self, *args, **kwargs):
+        observed_editions.append(kwargs['edition'])
+        return original_add(self, *args, **kwargs)
+
+    monkeypatch.setitem(globals(), 'search', recorded_search)
+    monkeypatch.setattr(module.LibraryApp, 'add_text', recorded_add)
+    result = evaluation.evaluate(gold(), None, 5, thematic_only=True, ranking=ranking)
+    assert observed_rankings == [ranking, ranking]
+    assert observed_editions == [None, None]
+    assert result['executed_source_checks'] == 'PASS'
+    assert result['modes']['thematic']['overall']['recall'] == 1

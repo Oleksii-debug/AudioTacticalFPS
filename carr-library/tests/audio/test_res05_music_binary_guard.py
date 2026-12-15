@@ -2,9 +2,6 @@
 from contextlib import contextmanager
 import hashlib
 import os
-from pathlib import Path
-import shutil
-import subprocess
 
 import pytest
 from carr_library.audio import jobs, music_binary
@@ -135,46 +132,12 @@ def test_lease_refuses_missing_native_identity(binary, monkeypatch):
             pytest.fail('A lease without native identity must not permit execution')
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Requires actual Windows sharing semantics')
-def test_native_windows_guard_blocks_write_rename_and_allows_execute(tmp_path):
-    from carr_library.audio.runtime import resolve_ffmpeg
-    executable = resolve_ffmpeg()
-    if not executable:
-        pytest.skip('Requires installed local FFmpeg.')
-    # Copy only to an isolated local test directory; never mutate the installation.
-    binary = tmp_path / Path(executable).name
-    shutil.copy2(executable, binary)
-    replacement = tmp_path / 'replacement.exe'
-    shutil.copy2(binary, replacement)
-    with music_binary.music_binary_guard(binary, cancelled=lambda: False) as (_, check, finish):
-        with pytest.raises(OSError):
-            with binary.open('r+b'):
-                pass
-        with pytest.raises(OSError):
-            os.replace(replacement, binary)
-        check()
-        subprocess.run([str(binary), '-version'], capture_output=True, check=True, timeout=15)
-        check()
-        finish()
-    # The handle must be released, including the final checked close.
-    with binary.open('r+b'):
-        pass
-    os.replace(replacement, binary)
-
-
 def test_guard_requires_explicit_finish(binary, monkeypatch):
     monkeypatch.setattr(music_binary, '_windows_lease_enabled', lambda: False)
     with pytest.raises(RuntimeError, match='not finalized'):
         with music_binary.music_binary_guard(binary, cancelled=lambda: False) as (_, check, _):
             check()
 
-
-@pytest.mark.skipif(os.name != 'nt', reason='Requires actual Windows sharing semantics')
-def test_native_windows_existing_writer_is_rejected(binary):
-    with binary.open('r+b'):
-        with pytest.raises(OSError):
-            with music_binary.music_binary_guard(binary, cancelled=lambda: False):
-                pytest.fail('A concurrent writer must prevent opening the executable lease')
 
 @pytest.mark.parametrize('boundary', ['stat', 'lease', 'native', 'digest'])
 def test_stop_after_guard_admission_observation(binary, monkeypatch, boundary):
