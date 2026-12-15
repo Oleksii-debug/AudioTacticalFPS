@@ -1,0 +1,95 @@
+name: RES-03 independent EN and UK dialogue diagnostics after received 4118
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['.github/workflows/res03-independent-after4118.yml']
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+jobs:
+  english:
+    # Paired exposed-corpus regression after material parser change; not blind acceptance.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5d40a1e443ba200fce873b2dad1cf4012b722e24
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dbamman/litbank
+          ref: 3e50db0ffc033d7ccbb94f4d88f6b99210328ed8
+          path: litbank
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            quotations/README.md
+            original/1342_pride_and_prejudice.txt
+            quotations/tsv/1342_pride_and_prejudice_brat.txt
+            quotations/tsv/1342_pride_and_prejudice_brat.ann
+            original/730_oliver_twist.txt
+            quotations/tsv/730_oliver_twist_brat.txt
+            quotations/tsv/730_oliver_twist_brat.ann
+      - name: Frozen English annotated diagnostic (not acceptance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4118.py)" = "c924795d0023cf0de0f15f291431a28d10ea4f25"
+          test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4058.py)" = "a74d18dda6f29400ee272baf6cfeb71586b047be"
+          test "$(git hash-object carr-library/scripts/observe_res03_litbank_after4064.py)" = "7632e7785b29d2ebe51aaccd46aa45bf013cd190"
+          test "$(git hash-object carr-library/scripts/observe_res03_normalized_offsets.py)" = "20a48e07d53c0d54a513da9f0c018062380a5854"
+          python3 -B carr-library/scripts/observe_res03_normalized_offsets.py
+          python3 -B carr-library/scripts/observe_res03_litbank_after4118.py candidate 5d40a1e443ba200fce873b2dad1cf4012b722e24 litbank "$RUNNER_TEMP/english.json"
+      - name: Upload aggregate receipt only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-after4118-english-${{ github.sha }}
+          path: ${{ runner.temp }}/english.json
+          if-no-files-found: error
+  ukrainian:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5d40a1e443ba200fce873b2dad1cf4012b722e24
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dracor-org/udracor
+          ref: 2f67579dbf57dbcc0c9b6c201026dfc3a54323d4
+          path: udracor
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tei/franko-sud-sviatoho-nykolaia.xml
+            tei/dmytrenko-kum-miroshnyk-abo-satana-u-bochtsi.xml
+            tei/franko-budka-ch-27.xml
+      - name: Frozen Ukrainian visible-label diagnostic (not inferred speaker acceptance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object carr-library/scripts/observe_res03_udracor.py)" = "98befce48ed34fd455d67dcd39d9ede1c907057b"
+          python3 -B carr-library/scripts/observe_res03_udracor.py candidate 5d40a1e443ba200fce873b2dad1cf4012b722e24 6068d655785d72d595d73af44634784e651a6f15 udracor "$RUNNER_TEMP/ukrainian.json"
+      - name: Upload aggregate receipt only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-after4118-ukrainian-${{ github.sha }}
+          path: ${{ runner.temp }}/ukrainian.json
+          if-no-files-found: error

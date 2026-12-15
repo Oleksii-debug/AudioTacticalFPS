@@ -1,0 +1,58 @@
+name: RES-03 LitBank fresh independent annotation diagnostic
+on:
+  push:
+    branches: ['res04/plan2-literary-observation-20261212']
+    paths: ['carr-library/scripts/observe_res03_litbank_fresh.py', '.github/workflows/res03-litbank-fresh.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8f3efcb0fb1e8f8e398001c106036ee5afac969d
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: dbamman/litbank
+          ref: 3e50db0ffc033d7ccbb94f4d88f6b99210328ed8
+          path: litbank
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            README.md
+            quotations/README.md
+            original/145_middlemarch.txt
+            original/4276_north_and_south.txt
+            quotations/tsv/145_middlemarch_brat.txt
+            quotations/tsv/145_middlemarch_brat.ann
+            quotations/tsv/4276_north_and_south_brat.txt
+            quotations/tsv/4276_north_and_south_brat.ann
+      - name: Exact source and frozen corpus pilot (no synthesis)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "8f3efcb0fb1e8f8e398001c106036ee5afac969d"
+          test "$(git -C litbank rev-parse HEAD)" = "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8"
+          test "$(git -C candidate hash-object carr-library/src/carr_library/audio/dialogue_suggestions.py)" = "b2e9ffa07f72e6440e588d386a4ca021d135e25d"
+          PYTHONPATH="$PWD/candidate/carr-library/src" python3 -B carr-library/scripts/observe_res03_litbank_fresh.py litbank "$RUNNER_TEMP/litbank-fresh.json"
+          git -C candidate diff --exit-code HEAD -- carr-library/src
+          test -z "$(git -C candidate status --porcelain -- carr-library/src)"
+      - name: Upload aggregate receipt only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-litbank-fresh-${{ github.sha }}
+          path: ${{ runner.temp }}/litbank-fresh.json
+          if-no-files-found: error
