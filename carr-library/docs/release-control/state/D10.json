@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-15T11:16:00Z",
+  "updated_utc": "2026-12-15T13:15:27Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -4550,6 +4550,98 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517689409/job/152448591375",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505714769/job/152445962693",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/46656a61facc895eb5610b02d501bbc9d5c2235f...5a158ffd2a108951ec8781a0f9af935654a6510d"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_current_receiver_linux_and_res11_source_archive_receipts_20261215": {
+    "status": "EXACT_RECEIVER_LINUX_AND_ADJACENT_SOURCE_ARCHIVES_REHASHED_WINDOWS_PENDING",
+    "candidate_sha": "157063552e75761a11e6aaf26ace75ee13ec254f",
+    "observed_live_sha": "157063552e75761a11e6aaf26ace75ee13ec254f",
+    "updated_utc": "2026-12-15T13:15:27Z",
+    "verified_scope": {
+      "product_run": 49537786764,
+      "linux_job": 152522988001,
+      "windows_job": 152522987362,
+      "source": {
+        "suites": 180,
+        "junit_pass": 11609
+      },
+      "installed": {
+        "suites": 174,
+        "junit_pass": 11384
+      },
+      "each_phase": {
+        "ocr_languages": 150,
+        "ocr_execution_capture": 40,
+        "office_profile": 49,
+        "matrix_installed_consumer": 4,
+        "catalog_reports": 48,
+        "model_free": 34,
+        "notebook_e2e": 13,
+        "fail": 0,
+        "skip": 0
+      },
+      "receiver_linux_archive": {
+        "id": 16879144892,
+        "bytes": 3621357,
+        "sha256": "abc80bccd686b6a9d5e5ec50d3596c47dcfc36d148e796f1af191da47a7cd646",
+        "entries": 12,
+        "crc": "PASS",
+        "wheel_sha256": "4e438140878a4a6b0586991c18b8aea0b6b476c0f7b5202b87d1425429958e32",
+        "wheel_record_hashes_and_sizes_verified": 630,
+        "embedded_source_tree": "bdf63073d88b4fc8697cdde5fb48cfd8043e240c"
+      },
+      "res11_source": {
+        "run": 49528640227,
+        "sha": "5a158ffd2a108951ec8781a0f9af935654a6510d",
+        "embedded_source_tree": "a985f14f4bfaf8c1f96691faa325a577b8d9be0b",
+        "windows": {
+          "job": 152499221654,
+          "id": 16879645299,
+          "bytes": 112679,
+          "sha256": "26875c56d623a50b0847c3b8c490b44ec34144bd9629be21b06620fd769cc7b9",
+          "bibliography_suites": 11,
+          "bibliography_executions": 26
+        },
+        "linux": {
+          "job": 152499222100,
+          "id": 16876301168,
+          "bytes": 110884,
+          "sha256": "4186d44406f7f35181a11bd62c6cc8331324e8d54099c0fbb79601ce52a20f5c",
+          "bibliography_suites": 1,
+          "bibliography_executions": 31
+        },
+        "both": {
+          "archive_entries": 7,
+          "crc": "PASS",
+          "strict_source_suites": 129,
+          "strict_source_executions": 5460,
+          "notebook_suites": 4,
+          "notebook_executions": 376,
+          "literal_suites": 5,
+          "literal_executions": 138,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "compatibility": "#4413 merged; donor 46656a61 ancestor of 15706355 (11 ahead, 0 behind); 5a158ffd2→15706355 ahead 2/behind 0, sole changed path .github/workflows/resonance-product-completion.yml (+36/-2); D10/D11 source and tests unchanged from 5a158ffd2. Fresh exact receiver Linux source+installed receipts verified; Windows installed step still running. No whole-head release promotion."
+    },
+    "pending_pr": [
+      2204
+    ],
+    "pending_run": [
+      49537786764
+    ],
+    "blocker": "Current Windows job 152522987362 installed phase IN_PROGRESS. D10-B independently rights-cleared book-disjoint mandatory glyph corpus, diplomatic human reference, original CER/typography unmet. Physical keyboard/NVDA and final package not qualified. No new CEU.",
+    "next_action": "Consume natural current exact Windows job when terminal; verify original ZIP, exact 49 media selectors/171 nodes, D10 OCR/Office and D11 source+installed receipts; preserve earlier watchdog failure, no duplicate CI. Coordinate RES08/11/15; original D10-B human/rights/quality and D17 final gates unchanged.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7736254102",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4413",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49537786764/job/152522988001",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49537786764/artifacts/16879144892",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640227/artifacts/16879645299",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640227/artifacts/16876301168",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/5a158ffd2a108951ec8781a0f9af935654a6510d...157063552e75761a11e6aaf26ace75ee13ec254f"
     ],
     "new_done_ceu_ids": []
   }
