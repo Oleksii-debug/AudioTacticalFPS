@@ -4022,5 +4022,37 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7c8439061afabd47e875c23bd49e4b4fbafd2e67"
     ],
     "new_done_ceu_ids": []
+  },
+  "res15_office_native_receiver_reanchor_20261215": {
+    "status": "EXACT_OFFICE_NATIVE_DONOR_PASS_RECEIVER_SCOPED_SUCCESSOR_PENDING",
+    "candidate_sha": "058183cb215bb3beb23b4e3a9403f2b514436288",
+    "candidate_tree": "9a58a7351c42e505b4d288a1df0ccce6e8d5bf24",
+    "receiver_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "qualified_donor_sha": "6069294dcfd50b2ca6b7002ae7dc8d3212228b4f",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4353#issuecomment-7728370443",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477700652/job/152313219390",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477700652/job/152313219812",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477706511",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/058183cb215bb3beb23b4e3a9403f2b514436288",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49496168546",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49496168912"
+    ],
+    "verified_scope": "Exact donor RES10 primary logs: Linux source 52+5 required groups, 1784 summed pytest executions, 0 skips; Windows development native 4/4 groups, 92 executions, 0 skips, actual LibreOffice native suite 10/10. MSI SHA256 0E6918C273EABBDBBD800EE0DACBBF130A14C13C2E4CEC861B06DD59E015BF94 and Authenticode The Document Foundation publisher verified, console runtime LibreOffice 26.8.3.1. RES07 donor 49477706511 FAIL in production-source/process-boundary; native-installed PASS; no whole-head PASS. Current receiver Office runtime blob 8f7ab9bb905e5281a378d79c2a32e49c2292d97b identical to donor. Only two remaining scoped changes: existing res10-exact-source.yml e24ea69c1943e7d631cf6b99fca521faf5bb1862 (live preimage identical to merge base) and test_office_profile.py a4b1c656b5416f55ba51b0a44284526556577fbc (only missing GeneratorExit in ordinary cleanup matrix). Existing shared product selector already includes office profile. Existing #4353 advanced nonforce expected-head; exact 14 ahead/0 behind, two changed paths, both postimages and branch/PR head read back. No unrelated changes, final build, archive rehash or CEU promotion.",
+    "pending_pr": [
+      4353
+    ],
+    "pending_run": [
+      49496168546,
+      49496168912
+    ],
+    "terminal_runs": [
+      49477700652,
+      49477706511
+    ],
+    "blocker": "New natural exact-head source/native and triggered convergence CI pending. Actual OCR quality/rights and all required D10-B/C acceptance remain separate.",
+    "next_action": "Consume exact #4353 runs without duplicate dispatch, compare current receiver and material dependencies before normal merge; retain historical failure and native receipt. No D10-B/C or release promotion until full original gates.",
+    "updated_utc": "2026-12-15T08:16:34Z",
+    "new_done_ceu_ids": []
   }
 }
