@@ -988,7 +988,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-14T23:17:36Z",
+  "updated_utc": "2026-12-15T01:13:18Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -1768,6 +1768,69 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/13bdb730e4f4b8ed663122e2798b6f4d346de97a"
     ],
     "updated_utc": "2026-12-15T00:18:00Z",
+    "new_done_ceu_ids": []
+  },
+  "res01_dialogue_menu_fixture_successor_20261215": {
+    "status": "EXACT_DUAL_OS_DIALOGUE_FAIL_STALE_MENU_ASSERTION_CORRECTED_ON_EXISTING_DRAFT",
+    "candidate_sha": "188ecc7befade67b0587823d82d51cc61c3e0c23",
+    "tested_sha": "bd9d0e419eccf168d400a14b08bf0a79018cf94a",
+    "observed_receiver_sha": "170b7d17c943793973ce3733c08693766ff3bd60",
+    "pending_pr": 4299,
+    "pending_run": [
+      49436410977,
+      49436411101,
+      49436411060,
+      49436411178,
+      49436411115,
+      49436411131
+    ],
+    "terminal_run": 49311217848,
+    "verified_scope": "Both primary dialogue logs exact bd9d0e4: test_omnivoice_toolkit_setup.py 27 PASS/1 FAIL each OS, sole failed stale six-choice assertion (actual seven). Intentional retained scratch recovery UI at index 6, existing OmniVoice setup index 5. Updated exact fixture to assert seven and both localized entries; no production edits or threshold weakening. Expected old blob update on existing draft, exact commit and branch blob readback, PR head confirmed, compare 1 ahead/0 behind only +2/-1. New natural CI queued, correction NOT_RUN. Independently read exact bd9d0e4 OmniVoice and VoiceWorkshop logs: 2448 and 283 PASS per OS respectively; successful strict source jobs, not inference. Archives not independently extracted/hashed. Nine donor paths now must be received together (menu test only compatible with new recovery UI); preserve D08 composition and other live changes. No canonical/main or product candidate change.",
+    "fixture": {
+      "path": "carr-library/tests/ui/test_omnivoice_toolkit_setup.py",
+      "preimage_blob": "808cc89dc5657c692e05f09ba8810c7b021a565d",
+      "postimage_blob": "5f44abc5c82b7d5b6e616f7cbf96d5c64fb6e15d",
+      "windows": {
+        "job": 151961933482,
+        "passed": 27,
+        "failed": 1
+      },
+      "linux": {
+        "job": 151961933970,
+        "passed": 27,
+        "failed": 1
+      }
+    },
+    "exact_source_receipts": {
+      "omnivoice": {
+        "run": 49311217867,
+        "jobs": [
+          151728968056,
+          151728968566
+        ],
+        "passed_per_os": 2448
+      },
+      "voiceworkshop": {
+        "run": 49311217872,
+        "jobs": [
+          151728967313,
+          151728967937
+        ],
+        "passed_per_os": 283
+      }
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4299#issuecomment-7719673753",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217848/job/151961933482",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217848/job/151961933970",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/188ecc7befade67b0587823d82d51cc61c3e0c23",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49436411060",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217867",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49311217872"
+    ],
+    "blocker": "New dialogue CI queued; correction not yet tested. Both #4400 previous exact product and RES08 runs 49379165434/49379165385 terminal FAIL by job status (not independently parsed here); receiver 49428142628 no jobs at observation. D01-A authorized OpenVoice runtime/assets and rights absent, D01-C independent acoustic listening absent; D01-B scoped DONE retained.",
+    "next_action": "Consume natural exact 49436411060 dialogue receipt and other relevant new runs; reanchor nine donor paths into existing receiver union with composed audio_studio method, retaining live D08 and D17 corrections, verify exact preimages before reception. Do not separately apply seven-choice assertion to six-choice receiver; no duplicate CI or whole stale donor merge.",
+    "updated_utc": "2026-12-15T01:13:18Z",
     "new_done_ceu_ids": []
   }
 }
