@@ -211,3 +211,143 @@ def test_navigation_exact_budget_is_inclusive(monkeypatch):
     book=config(enhanced=True)['ebook']
     book['chapters'][0]['headings']=[dict(title='Heading',offset=0,level=1)]*2
     assert len(contents._navigation(book)['chapters'][0]['headings'])==2
+
+
+@pytest.mark.parametrize('field',['image_descriptions','chapter_warnings','metadata','global_warnings'])
+def test_navigation_stops_between_metadata_labels(monkeypatch,field):
+    book=config(enhanced=True)['ebook']
+    values=['Початок','Наступний']
+    if field=='image_descriptions':
+        book['chapters'][0]['image_descriptions']=values
+    elif field=='chapter_warnings':
+        book['chapters'][0]['warnings']=values
+    elif field=='metadata':
+        book['metadata_hints']={'titles':values}
+    else:
+        book['warnings']=values
+    original=contents._label
+    stopped=False
+    seen=[]
+    def label(value,**kwargs):
+        nonlocal stopped
+        result=original(value,**kwargs)
+        if value in values:
+            seen.append(value)
+            stopped=True
+        return result
+    monkeypatch.setattr(contents,'_label',label)
+    with pytest.raises(InterruptedError):
+        contents._navigation(book,cancelled=lambda:stopped)
+    assert seen==values[:1]
+    monkeypatch.setattr(contents,'_label',original)
+    result=contents._navigation(book)
+    if field=='image_descriptions':
+        assert result['chapters'][0]['image_descriptions']==values
+    elif field=='chapter_warnings':
+        assert result['chapters'][0]['warnings']==values
+    elif field=='metadata':
+        assert result['metadata_hints']['titles']==values
+    else:
+        assert result['warnings']==values
+
+
+@pytest.mark.parametrize('route',['open','chapter'])
+@pytest.mark.parametrize('settlement',['stop','failure','normal'])
+def test_epub_delivery_waits_for_successful_read_settlement(app,monkeypatch,route,settlement):
+    revision=app.add(config(enhanced=True))
+    original=app.read
+    failure=OSError('controlled read context close failure')
+    closes=[]
+    mode=settlement
+    @contextmanager
+    def read(workspace):
+        with original(workspace) as db:
+            yield db
+        closes.append(workspace)
+        if mode=='stop':
+            app.stop=True
+        elif mode=='failure':
+            raise failure
+    monkeypatch.setattr(app,'read',read)
+    def invoke():
+        if route=='open':
+            return app.open(cancelled=lambda:app.stop)
+        return app.chapter(revision,cancelled=lambda:app.stop)
+    if settlement=='stop':
+        with pytest.raises(InterruptedError):
+            invoke()
+    elif settlement=='failure':
+        with pytest.raises(OSError) as raised:
+            invoke()
+        assert raised.value is failure
+    else:
+        assert invoke()['revision']==revision
+    assert closes==['library']
+    app.stop=False
+    mode='normal'
+    result=invoke()
+    assert result['revision']==revision
+    if route=='chapter':
+        assert result['raw_text']==RAW
+    else:
+        assert result['chapters'][0]['image_descriptions']==['Опис 😀']
+    assert closes==['library','library']
+    assert app.db.execute('SELECT raw FROM page WHERE revision=?',(revision,)).fetchone()[0]==RAW
+    assert app.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+
+
+def test_historical_read_stop_precedes_geometry_diagnostic(app,monkeypatch):
+    baseline=app.add(config(enhanced=True))
+    revision=app.add(config(enhanced=True),revision='new')
+    original=contents._section_row
+    seen=[]
+    def row(db,identity,ordinal):
+        result=original(db,identity,ordinal)
+        if identity==baseline:
+            seen.append(identity)
+            app.stop=True
+            return None
+        return result
+    monkeypatch.setattr(contents,'_section_row',row)
+    with pytest.raises(InterruptedError):
+        app.chapter(revision,cancelled=lambda:app.stop)
+    assert seen==[baseline]
+    app.stop=False
+    monkeypatch.setattr(contents,'_section_row',original)
+    assert app.chapter(revision)['raw_text']==RAW
+    assert app.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+
+
+def test_legacy_fallback_stops_between_retained_image_descriptions_and_retries():
+    from types import SimpleNamespace
+
+    state = {'armed': True, 'requested': False}
+    observed = []
+
+    class StopAfterFirst(str):
+        def strip(self):
+            observed.append(str(self))
+            if state['armed'] and len(observed) == 1:
+                state['requested'] = True
+            return super().strip()
+
+    entries = tuple((index, StopAfterFirst(f'Alt {index}')) for index in range(1, 10_001))
+    chapter = SimpleNamespace(position=1, title='Legacy EPUB',
+                              resource='OPS/chapter.xhtml', linear=True)
+    shapes = ((1, None, None, 0, 1, 'a' * 64),)
+
+    def read_fallback():
+        return contents._fallback((chapter,), (), (entries,), shapes,
+                                  cancelled=lambda: state['requested'])
+
+    with pytest.raises(InterruptedError):
+        read_fallback()
+    assert observed == ['Alt 1']
+
+    # A clean explicit retry retains all old descriptions in their original order.
+    state.update(armed=False, requested=False)
+    observed.clear()
+    result = read_fallback()
+    assert result['chapters'][0]['image_descriptions'] == [
+        f'Alt {index}' for index in range(1, 10_001)
+    ]

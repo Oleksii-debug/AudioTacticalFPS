@@ -248,3 +248,68 @@ def test_model_selection_requires_complete_language_sample(language, model, trun
 def test_truncated_sample_does_not_override_existing_abstention(status):
     assert lid.choose_model({'status': status, 'language': None,
                              'sample_truncated': True}, ('eng',)) == (None, status)
+
+
+@pytest.mark.parametrize('ranking', [
+    [('uk', .95), ('en', .01), ('sk', .99)],
+    [('uk', .95), ('en', .05), ('uk', .01)],
+    [('uk', .95), ('not a language', .05)],
+    [('uk', True), ('en', False)],
+    [('uk', '0.95'), ('en', .05)],
+    [('uk', .95), ('en', float('nan'))],
+    [('uk', .95), ('en', -.01)],
+    [('uk', 1.01), ('en', .01)],
+    [('uk', .95), ('en',)],
+    {'uk': .95, 'en': .05},
+    [('uk', .95), (None, .05)],
+    [('uk', .95), ('EN', .05)],
+    [],
+])
+def test_invalid_detector_ranking_never_selects_ocr_model_and_retry_works(ranking):
+    from types import SimpleNamespace
+    detector = object.__new__(lid.Detector)
+    detector.remaining = lambda: None
+    detector._identifier = SimpleNamespace(rank=lambda text: ranking)
+    with pytest.raises(lid.DetectorUnavailable):
+        result = detector.identify(PARAGRAPHS['uk'])
+        lid.choose_model(result, ('ukr', 'eng', 'slk'))
+    detector._identifier.rank = lambda text: [('uk', .96), ('en', .03), ('sk', .01)]
+    result = detector.identify(PARAGRAPHS['uk'])
+    assert result['language'] == 'uk' and result['status'] == 'confident'
+    assert lid.choose_model(result, ('ukr', 'eng', 'slk')) == ('ukr', 'selected')
+    assert result['sample_sha256'] == sha256(PARAGRAPHS['uk'].encode('utf-8')).hexdigest()
+
+
+@pytest.mark.parametrize('ranking,expected', [
+    ([('en', .96), ('uk', .03), ('sk', .01)], ('eng', 'selected')),
+    ([('uk', .96), ('en', .03), ('sk', .01)], ('ukr', 'selected')),
+    ([('sk', .96), ('en', .03), ('uk', .01)], ('slk', 'selected')),
+    ([('en', .5), ('uk', .5)], (None, 'low_confidence')),
+    ([('und', .95), ('en', .05)], (None, 'nonlinguistic_or_undetermined')),
+    ([('zxx', 1.0)], (None, 'nonlinguistic_or_undetermined')),
+    ([('fr', .95), ('en', .05)], (None, 'outside_selected_model_pool')),
+])
+def test_valid_detector_ranking_retains_selection_and_abstention(ranking, expected):
+    from types import SimpleNamespace
+    detector = object.__new__(lid.Detector)
+    detector.remaining = lambda: None
+    detector._identifier = SimpleNamespace(rank=lambda text: ranking)
+    result = detector.identify(PARAGRAPHS['uk'])
+    assert lid.choose_model(result, ('ukr', 'eng', 'slk')) == expected
+
+
+def test_stop_after_detector_rank_precedes_invalid_ranking_diagnostic():
+    from types import SimpleNamespace
+    detector = object.__new__(lid.Detector)
+    stopped = InterruptedError('Stop at classifier return')
+    calls = 0
+    def remaining():
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise stopped
+    detector.remaining = remaining
+    detector._identifier = SimpleNamespace(rank=lambda text: [('uk', True)])
+    with pytest.raises(InterruptedError) as caught:
+        detector.identify(PARAGRAPHS['uk'])
+    assert caught.value is stopped
