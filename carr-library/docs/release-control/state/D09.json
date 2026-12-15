@@ -1332,7 +1332,7 @@
       "updated_utc": "2026-12-14T19:13:23Z"
     }
   },
-  "updated_utc": "2026-12-15T05:13:38Z",
+  "updated_utc": "2026-12-15T06:16:38Z",
   "res09_candidate_dependency_reconciliation_20261214": {
     "status": "EXACT_SCOPED_MODEL_WIRE_IDENTITY_CARRY_ONLY",
     "candidate_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
@@ -1866,6 +1866,40 @@
     "blocker": "D09-B approved exact local model runtime and independent balanced bilingual verdict missing; D09-C physical Windows/NVDA long-document acceptance missing. #4281 media cohort timeout still unresolved in last recorded evidence. Current combined candidate CI pending.",
     "next_action": "Consume natural 49469546651 and any existing scoped successor gates; coordinate #4281 with existing owner; no duplicate dispatch. Preserve D09-A historical DONE; external prerequisite recheck around 08:20Z or changed signal.",
     "updated_utc": "2026-12-15T05:13:38Z",
+    "new_done_ceu_ids": []
+  },
+  "res09_d17b_incremental_receipt_fixture_20261215": {
+    "status": "TERMINAL_PRODUCT_FAILURE_REVIEWED_ADJACENT_FIXTURE_REPAIR_PREPARED",
+    "candidate_sha": "07ec396a106c733ebf46c63536dbbcbdeef17b73",
+    "candidate_tree": "08a720dfe12e4affd5ea98a138ca11c73ea11223",
+    "parent_sha": "e7d06ea239cb6d18145d36efd220285b2875fa30",
+    "observed_live_sha": "ed47315254385221e8804a11bab8cba90c70a664",
+    "tested_sha": "5d40a1e443ba200fce873b2dad1cf4012b722e24",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469546651/job/152286814830",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469546651/job/152286815077",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212548/job/152288372036",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212548/job/152288372473",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212467/job/152288371909",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7725719583",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/07ec396a106c733ebf46c63536dbbcbdeef17b73",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e7d06ea239cb6d18145d36efd220285b2875fa30...07ec396a106c733ebf46c63536dbbcbdeef17b73",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477746038"
+    ],
+    "verified_scope": "Run49469546651 exact product5bb6a7c: Windows/Linux source and installed each 55/56 suites, RIS 4 PASS/2 FAIL per phase, 110 successful strict invocations/4518 summed PASS per OS. Union #4400 exact 5d40a1e run49470212548 RIS test6/6 in both phases on both OS; full gates FAIL, incremental receipt-owner 10 cases fail with Desktop menu changed before job admission, Windows aggregate exit124. Linux each mode 144/145 suites; do not infer Windows complete. Root cause in test consumer: IsEnabledTop always True, EnableTop does not change mock state, whereas JobControlState.lock requires readback matching actual disabled state. Controlled local replay of relevant menu-only logic reproduced old failure and passed corrected disable/restore of two menus; no full LibraryApp pytest or native. Prepared single-file detached child of existing owner-union successor, exact preimage c900bb996e9819512fede71ba5173bb93045f4ff also live ed473152, postimage d7883290e2a31fd68d7d776b200264fab86e8b26, readback exact and compare one path +9/-1, ahead1/behind0. Existing assertions untouched. No new PR, ref movement or merge. Existing #4410 closed superseded by stronger #4400 RIS fixture, do not duplicate. RES08 native job152288371909 fails exact retained queue receipt stopped en/default; existing owner scope. #4281 last media timeout unresolved; no duplicate dispatch. No model execution, final build/install or candidate promotion.",
+    "postimages": {
+      "carr-library/tests/ui/test_res12_incremental_receipt_owner.py": "d7883290e2a31fd68d7d776b200264fab86e8b26"
+    },
+    "pending_pr": [
+      4400,
+      4281
+    ],
+    "pending_run": [
+      49477746038
+    ],
+    "blocker": "D09-B approved exact local model runtime and independent balanced bilingual verdict missing; D09-C physical Windows/NVDA long-document acceptance missing. Owner-union source/installed gates fail; Windows aggregate timeout and native retained-queue failure remain. New fixture correction is detached, not integrated or full-suite qualified.",
+    "next_action": "Carry exact fixture blob via compatible existing #4400 composition, retain existing RIS fixture and RES14 budget successor, run original ten cases source/installed on both OS and accept only terminal exact receipts. Consume natural product run49477746038, coordinate #4281 media and RES08 native owner; no duplicate dispatch. Preserve historical D09-A DONE, external prerequisite recheck around 08:20Z or changed signal.",
+    "updated_utc": "2026-12-15T06:16:38Z",
     "new_done_ceu_ids": []
   }
 }
