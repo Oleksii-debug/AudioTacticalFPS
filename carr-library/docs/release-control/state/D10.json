@@ -3622,5 +3622,47 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49417431446"
     ],
     "new_done_ceu_ids": []
+  },
+  "res10_office_pinned_python_route_repaired_20261215": {
+    "status": "OFFICE_WINDOWS_PINNED_RUNTIME_SETUP_REPAIRED_NATIVE_PENDING",
+    "candidate_sha": "8ab04ae00d85603c5d588a903748b686e587a9a4",
+    "updated_utc": "2026-12-15T03:16:22Z",
+    "verified_scope": {
+      "pr": 4360,
+      "prior_sha": "562687aca3599209541f73dba8bca150b83b1b3d",
+      "prior_failed_run": 49331539020,
+      "workflow_blob": "783bb2b654a24e81ce76458d778881042e534e58",
+      "pin": "packaging/windows-python.json: cpython-3.11.18-windows-x86_64-none",
+      "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+      "change": "One Windows workflow only; bootstrap setup-python 3.11, then use repository-pinned exact archive, bounded download and hash, bounded regular archive members, isolated venv, runtime path/version/64-bit assertion and saved provenance receipt. Linux unchanged; existing dependency locks, source and Office MSI signature/hash/native checks retained. No actual Windows qualification yet.",
+      "receiver_sha": "38fe7512c217d61f2a8740e806880242f9d46b74",
+      "receiver_run": 49453920058,
+      "office_runs": [
+        {
+          "id": 49454139126,
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    "pending_pr": [
+      4205,
+      4360,
+      4400
+    ],
+    "pending_run": [
+      49453920058,
+      49454139126
+    ],
+    "blocker": "Office exact native qualification pending; D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged.",
+    "next_action": "Consume natural current #4360 and receiver runs, verify actual native Office runtime and provenance receipt, exact source and native test gates. Preserve #4377 in owner union; reconcile #4205. No duplicate dispatch, no final package or CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4360#issuecomment-7722172900",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8ab04ae00d85603c5d588a903748b686e587a9a4",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49331539020",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49453920058",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454139126"
+    ],
+    "new_done_ceu_ids": []
   }
 }
