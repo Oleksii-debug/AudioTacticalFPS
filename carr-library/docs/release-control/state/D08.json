@@ -9739,5 +9739,26 @@
     ],
     "updated_utc": "2026-12-15T00:15:00Z",
     "new_done_ceu_ids": []
+  },
+  "res08_declared_extent_terminal_fixture_repair_20261215": {
+    "status": "EXACT_PREDECESSOR_FAIL_FIXTURE_SUCCESSOR_COMMITTED_CI_QUEUED",
+    "candidate_sha": "a9f913a3dfb77590cd39e136ebd2c16c43051623",
+    "parent_sha": "7d76b19c50cb6283332e89c88b30f98afc6424df",
+    "pending_pr": 4333,
+    "pending_run": [
+      49427901896
+    ],
+    "failed_run": 49306194898,
+    "verified_scope": "Exact predecessor terminal dual-OS failure; original Linux job 151711180063 strict test_res08_declared_extent.py 130 PASS/4 FAIL/0 SKIP. Four failures are ordinary FLAC header/read primary faults combined with deliberate late Stop, yet expect ordinary error. Updated existing PR test only: 6→12 parameterized cases crossing late Stop, fault, cleanup failure. No Stop preserves original type/identity, late Stop requires InterruptedError with primary type note/context; existing cancellation, cleanup note, cursor, original bytes and independent retry assertions retained. Exact compare one file +15/-4, test blob f5a00c17582d6ab1bd67174744fecdc27ecfd495 byte-identical readback; source remains 4ae6fd6462b54a4e3858a9e085bfe050e302c235. No new test execution claimed.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4333#issuecomment-7718532471",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49306194898/job/151711180063",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a9f913a3dfb77590cd39e136ebd2c16c43051623",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49427901896"
+    ],
+    "blocker": "New exact CI queued; other reader lanes need compatible combined qualification. Common-candidate physical output, hearing, keyboard and manual NVDA absent.",
+    "next_action": "Consume natural 49427901896 both OS primary receipts, preserve original failure and independently review exact live receiver function-level composition before reception; no duplicate CI, no whole-file overwrite, no new CEU. Preserve separate selected-binding fixture work by RES01 and D08-C BLOCKED.",
+    "updated_utc": "2026-12-15T00:19:00Z",
+    "new_done_ceu_ids": []
   }
 }
