@@ -89,20 +89,34 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
             raise ValueError('The selected document could not be opened safely.') from exc
         try:
             stream = os.fdopen(descriptor, 'rb')
-        except BaseException:
-            os.close(descriptor)
+        except BaseException as exc:
+            try:
+                os.close(descriptor)
+            except BaseException:
+                exc.add_note('Additional document descriptor cleanup failure.')
             raise
-        with stream:
-            if identity(os.fstat(stream.fileno())) != expected:
-                raise ValueError('The selected document changed while opening.')
-            native_before = stream_change_time(stream)
-            if native_before != native_selected:
-                raise ValueError('The selected document changed while opening.')
-            payload = stream.read(info.st_size + 1)
-            if (len(payload) != info.st_size or stream_change_time(stream) != native_before
-                    or identity(os.fstat(stream.fileno())) != expected
-                    or identity(selected.lstat()) != expected):
-                raise ValueError('The selected document changed while reading.')
+        primary = None
+        try:
+            with stream:
+                try:
+                    if identity(os.fstat(stream.fileno())) != expected:
+                        raise ValueError('The selected document changed while opening.')
+                    native_before = stream_change_time(stream)
+                    if native_before != native_selected:
+                        raise ValueError('The selected document changed while opening.')
+                    payload = stream.read(info.st_size + 1)
+                    if (len(payload) != info.st_size or stream_change_time(stream) != native_before
+                            or identity(os.fstat(stream.fileno())) != expected
+                            or identity(selected.lstat()) != expected):
+                        raise ValueError('The selected document changed while reading.')
+                except BaseException as exc:
+                    primary = exc
+                    raise
+        except BaseException as cleanup:
+            if primary is None or cleanup is primary:
+                raise
+            primary.add_note('Additional document stream cleanup failure.')
+            raise primary from None
         return payload
 
 @dataclass(frozen=True)

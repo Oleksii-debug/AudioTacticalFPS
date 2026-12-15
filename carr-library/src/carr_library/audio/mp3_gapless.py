@@ -130,6 +130,7 @@ validate one retained writable descriptor before touching the two fields.
             exact_long_tail=exact_long_tail)
         check()
     if correction is None:
+        check()
         return False
     start, original, repaired, packed_offset, crc_offset = correction
     check()
@@ -172,4 +173,5 @@ validate one retained writable descriptor before touching the two fields.
     finally:
         if descriptor is not None:
             os.close(descriptor)
+    check()
     return True
