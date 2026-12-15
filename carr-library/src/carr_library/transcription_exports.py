@@ -51,7 +51,9 @@ def _verify_stage_inventory(stage, rows, identities, stopping):
         stopping()
         directory = jobs.checked_directory(stage.joinpath(*parts))
         remaining = set(children)
-        with os.scandir(directory) as entries:
+        with jobs._close_stage_resource(os.scandir(directory),
+                                        label='Transcription export inventory',
+                                        cleanup_failure_check=stopping) as entries:
             for entry in entries:
                 stopping()
                 if entry.name not in remaining:
