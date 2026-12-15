@@ -15285,5 +15285,39 @@
     "updated_utc": "2026-12-15T10:14:27Z",
     "new_done_ceu_ids": [],
     "release_candidate_changed": false
+  },
+  "res15_master_preflight_and_media_watchdog_20261215": {
+    "status": "EXACT_SCOPED_PASS_DONOR_RETIRED_SHARED_WINDOWS_GATE_STILL_OPEN",
+    "candidate_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "observed_product_sha": "92daebdcd1ebed3873ecea2ee193368bd3c3b438",
+    "donor_sha": "195f5ad6fab125683a29b4d66e1428b0918a9111",
+    "donor_pr": 4409,
+    "donor_disposition": "CLOSED_UNMERGED_EXACT_POSTIMAGE_ALREADY_RECEIVED",
+    "verified_scope": "One-file PR #4409 exact test blob 9f641d361a012e97f5209e410b1a0274677b0069 on donor, accepted product and observed live head. Primary 49491508294 Windows/Linux source+installed 812 each, 3248 total, zero fail/skip/nonzero. Compare accepted..live ahead37/behind0, 16 paths, no audio_studio/playback_devices/master preflight test changes. PR closed without merge after exact head check; readback confirmed. Exact RES11 convergence 49516807490 on e72744a: both OS success, target model-free 34 each, strict receipt sums Windows 6000/Linux 6005 including repeated selectors (not unique cases). Exact product 49505714769 on cd307a6: Linux success, 22405 summed strict executions; Windows source failed and installed in progress. Prior intermediate 49505346561 Windows both phases media suite timeout at different final export cases; no assertion verdict for timed-out nodes. Existing #4413 only workflow scheduling delta; media module exact blob 09724486b63a0e9504fef22129ce489136cba24b, 49 unique top-level functions, historical successful Windows and donor Linux source/installed each identical 171 unique normalized node IDs per phase. Independently checked complete primary logs; donor Windows source step SUCCESS, installed pending; existing RES09 comment 7732975018 records Windows source inventory. Current product workflow also gained 11 lines vs donor base; preserve on reception. No duplicate CI/patch. No archive rehash or final package.",
+    "pending_pr": [
+      2204,
+      4413
+    ],
+    "pending_run": [
+      49505714769,
+      49517689409,
+      49527366053
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4409#issuecomment-7733062819",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367649411",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367648963",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807490",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505714769",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505346561",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4413#issuecomment-7732975018",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517689409/job/152448591375",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527366053"
+    ],
+    "blocker": "Shared exact Windows product qualification has not passed on latest head. Donor installed Windows still in progress. Independent model rights/quality, physical keyboard/NVDA/audio and authorized final signed package remain separate.",
+    "next_action": "Consume natural #4413 exact Windows installed node inventory and terminal verdict; if PASS, reconcile only its two workflow hunks onto fresh #2204 preserving the newer selectors, validate exact 171 IDs in each Windows phase and original deadlines, receive under existing permissions. Do not duplicate #4409 or #4413 CI. Preserve Plan 7 and all existing CEU.",
+    "updated_utc": "2026-12-15T11:15:33Z",
+    "new_done_ceu_ids": [],
+    "release_candidate_changed": false
   }
 }
