@@ -43,6 +43,9 @@ env:
     tests/audio/test_res12_chunk_recovery.py
     tests/audio/test_res12_media_recovery.py
     tests/audio/test_music_directions.py
+    tests/audio/test_music.py::test_res05_sound_cue_disk_observation_settles_before_work
+    tests/audio/test_music.py::test_res05_music_stop_during_disk_observation_preserves_checkpoint
+    tests/audio/test_music.py::test_res05_neural_peak_capacity_stop_preserves_unpublished_assembly
     tests/audio/test_res05_assembly_identity.py::test_same_geometry_concat_output_tamper_rejected
     tests/audio/test_res05_assembly_identity.py::test_untransformed_assembly_digest_survives_late_observer
     tests/audio/test_res05_assembly_identity.py::test_fade_cannot_adopt_late_observer_pcm
