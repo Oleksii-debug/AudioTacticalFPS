@@ -1875,7 +1875,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-15T11:21:37Z",
+  "updated_utc": "2026-12-15T12:19:56Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -3556,6 +3556,40 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640186",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640370",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528628604"
+    ]
+  },
+  "res13_successor_native_and_media_partition_terminal_20261215": {
+    "status": "EXACT_SUCCESSOR_DOMAIN_NATIVE_PASS_MEDIA_SELECTOR_RECEIVED_SCOPED",
+    "candidate_sha": "5a158ffd2a108951ec8781a0f9af935654a6510d",
+    "observed_receiver_sha": "157063552e75761a11e6aaf26ace75ee13ec254f",
+    "qualified_media_selector_sha": "46656a61facc895eb5610b02d501bbc9d5c2235f",
+    "terminal_pr": 4413,
+    "verified_scope": "Run 49528640186 all five Windows RES02 cohorts SUCCESS (aggregate is not extra execution); primary job 152486746243 exact 5a158ffd: 35 native live-reader checks incl actual SAPI PCM, 64 appearance, 48 uk-UA speech preparation; physical playback, keyboard, NVDA and neural inference NOT_RUN. Reader job 152486746199 includes 11/11 EPUB, 68/68 locale and 72/72 engine projection; media job 152486746042 actual 171/171 complete media module in 382.41s, six strict modules all PASS. Run 49528640370 five jobs SUCCESS, exact installed-native job 152486738146 191 actual EN/UK wx checks, synthetic fixtures, inference and NVDA NOT_RUN. Artifact API digest matches primary upload for native RES02 c82fb797e0aa5efa99a80371a9c361ce23eb339ed997588b823b83603cd043ce and native RES07 da20c114c5bc4dd922501f28162ded91e0bb98af024ff800dd338a1b16b4cb4b. #4413 exact donor 46656a61 run 49517689409 both OS source/installed jobs SUCCESS, native EN/UK 31 each, no physical keys/NVDA; do not carry full donor run across changed narration_text.py, transcription_exports.py and mp3_gapless.py. Current receiver ahead2/behind0 of 5a158ffd with only .github/workflows/resonance-product-completion.yml changed (+36/-2); domain runtime and test dependency paths unchanged from exact tested successor. Donor to current receiver diff has nine paths; #4413 merged 15706355, no duplicate PR or rerun. Run 49528628604 returned no jobs, not PASS. #3956 is local research source reception, not a stand-alone independent language-quality gate. Historical CEU identities retained; no new DONE.",
+    "pending_pr": [
+      2204,
+      3956,
+      4389
+    ],
+    "pending_run": [
+      49528628604,
+      49537800297,
+      49537800822
+    ],
+    "blocker": "D16-B physical keyboard and audible NVDA on agreed candidate; D18-B incomplete actual supported model/voice rights and domain quality; D18-C independent mixed-language acceptance; full product exact current head qualification not established. Archives not independently downloaded/rehashed.",
+    "next_action": "Use queued current-head RES02/RES07 results only for changed scope, and check existing #2204 exact combined selector qualification; do not repeat already accepted 5a158ffd domain native tests solely for workflow-only change. RES08 owns media partition reception; RES11 owns #3956. Preserve historical DONE; only promote with full required evidence.",
+    "updated_utc": "2026-12-15T12:19:56Z",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640186/job/152486746243",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640186/job/152486746199",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640186/job/152486746042",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640186/artifacts/16872937799",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640370/job/152486738146",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49528640370/artifacts/16873316494",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517689409/job/152448590807",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517689409/job/152448591375",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4413",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/5a158ffd2a108951ec8781a0f9af935654a6510d...157063552e75761a11e6aaf26ace75ee13ec254f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/46656a61facc895eb5610b02d501bbc9d5c2235f...157063552e75761a11e6aaf26ace75ee13ec254f"
     ]
   }
 }
