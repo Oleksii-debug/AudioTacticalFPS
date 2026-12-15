@@ -2674,5 +2674,45 @@
     "next_action": "Consume exact new run 49408188554 once terminal, preserve both method scopes and additive workflow selectors, verify fresh #2204 preimages before expected-head reception. Do not duplicate source run or promote historical D12-A again.",
     "updated_utc": "2026-12-14T22:20:59Z",
     "new_done_ceu_ids": []
+  },
+  "res11_d12_saved_query_location_linux_primary_20261215": {
+    "status": "PARTIAL_EXACT_SOURCE_LINUX_ARCHIVE_VERIFIED",
+    "candidate_sha": "2b878eb516851ffc08dfc3192ca2c39e655cd655",
+    "observed_receiver_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3",
+    "pending_pr": [
+      4406,
+      4407
+    ],
+    "pending_run": [
+      49384097454,
+      49385159411
+    ],
+    "verified_scope": "Original Linux job 151990345056 terminal SUCCESS, exact checkout. Independently downloaded artifact 16829693572, 96881 bytes, SHA256 matches API, all 5 ZIP members CRC-clean; tested-commit.txt matches exact donor. Parsed original strict-source.txt: 116 module receipts, 5108 PASS; complete-literal-receiver.txt: 5 module receipts, 138 PASS; 121 module executions / 5246 total passing executions, no failed/skipped/nonzero; 119 distinct module names. Target module 45/45, all 12 new EN/UK root/database first-read/final-read/format cases individually PASS. No raw JUnit XML in ZIP; archived strict JUnit-derived summaries and primary named test logs checked. Source-only, not installed or native. Live receiver observed 7dd5c04 is 49 ahead/0 behind fd71566; exact two target preimages still match original donor base, strict RES11 selector workflow identical to donor and selects query manager actions. Existing #4300 and #4407 selector composition still must be reconciled, no stale merge.",
+    "artifact": {
+      "id": 16829693572,
+      "bytes": 96881,
+      "sha256": "6b63ec2a9611e92fb1c0eb82f3c5d2684e8961398b86824f558e1daba8068e83",
+      "zip_members": 5,
+      "crc": "PASS",
+      "source_tree_receipt": "660da3ea6c0292f60e956f472d80789f958d5cd8",
+      "strict_log_sha256": "325672fe6dcec227f3424e95e083ef30311c764ad7a2d242dc72c1c440b090ac",
+      "literal_log_sha256": "62a723a570e3ae8dd609f017c66f198c10f48a217b3699ba45eddefddc37c49f"
+    },
+    "preimages": {
+      "carr-library/src/carr_library/ui/query_manager.py": "e1038f7751ed2830ad600637bb5c66143fbc334c",
+      "carr-library/tests/ui/test_query_manager_actions.py": "1078890c9c649e630253733c6de1b348a37b1611"
+    },
+    "workflow_blob": "ff193757dd8f8c828075704b612f0b90d1c32e64",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4406",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384097454/job/151990345056",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49384097454/artifacts/16829693572",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/fd71566dd81fbb29442ac6eb2bc04769968c1b59...7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49385159411"
+    ],
+    "blocker": "Windows donor job 151990345532 IN_PROGRESS; both selector source/installed jobs 151994117267/151994117908 IN_PROGRESS. No new P8 trace or V3-08 independent quality; historic D12-A DONE unchanged.",
+    "next_action": "Consume only remaining Windows exact donor and selector source/installed original archives after terminal, do not repeat Linux or dispatch duplicate runs. Recheck live receiver, #4300 modal and #4407 selector union, then expected-head reception if permitted. Preserve original D12-B P8/V3-08 quality failures; no whole criterion promotion.",
+    "updated_utc": "2026-12-15T01:19:14Z",
+    "new_done_ceu_ids": []
   }
 }
