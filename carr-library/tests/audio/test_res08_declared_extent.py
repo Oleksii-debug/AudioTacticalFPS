@@ -150,7 +150,8 @@ def test_declared_extent_settles_success_after_reader_restore(tmp_path, kind, se
 
 @pytest.mark.parametrize('fault', ['invalid-header', 'read-error', 'stop-on-read'])
 @pytest.mark.parametrize('cleanup_fails', [False, True])
-def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault, cleanup_fails):
+@pytest.mark.parametrize('late_stop', [False, True])
+def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault, cleanup_fails, late_stop):
     payload = b'fLaC' if fault == 'invalid-header' else flac_header(48000, 48001)
     path = tmp_path / 'Запис Ω.flac'
     path.write_bytes(payload)
@@ -163,13 +164,23 @@ def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault
     }[fault]
     with path.open('rb') as raw:
         raw.seek(7)
-        stream = _ExtentRestoreStream(raw, stop_on_restore=True,
+        stream = _ExtentRestoreStream(raw, stop_on_restore=late_stop,
             restore_error=secondary if cleanup_fails else None,
             read_error=primary if fault == 'read-error' else None,
             stop_on_read=fault == 'stop-on-read')
-        with pytest.raises(expected_type, match=message) as exc:
+        # An ordinary primary remains authoritative unless Stop arrives during
+        # restoration. An existing InterruptedError remains authoritative.
+        superseded = late_stop and fault != 'stop-on-read'
+        outcome_type = InterruptedError if superseded else expected_type
+        outcome_message = 'Media conversion stopped' if superseded else message
+        with pytest.raises(outcome_type, match=outcome_message) as exc:
             worker.check_declared_extent(stream, 'flac', cancelled=lambda: stream.stopped)
-        if fault == 'read-error':
+        if superseded:
+            assert 'Media reader operation also failed: ' + expected_type.__name__ in exc.value.__notes__
+            assert isinstance(exc.value.__context__, expected_type)
+            if fault == 'read-error' and not cleanup_fails:
+                assert exc.value.__context__ is primary
+        elif fault == 'read-error':
             assert exc.value is primary
         if cleanup_fails:
             assert 'Media reader position restoration also failed: OSError' in exc.value.__notes__
@@ -422,3 +433,80 @@ def test_stop_during_aiff_sound_prefix_before_validation(tmp_path, kind, invalid
             assert worker.check_declared_extent(stream, 'aiff', cancelled=lambda: stopped) is None
         assert raw.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signal', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('primary_read_failure', [False, True])
+def test_declared_extent_restore_propagates_process_control(tmp_path, signal, primary_read_failure):
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4
+    path = tmp_path / 'Запис Ω.avi'
+    path.write_bytes(payload)
+    control = signal('restore interrupted')
+    primary = OSError('header read failed') if primary_read_failure else None
+    with path.open('rb') as raw:
+        raw.seek(7)
+        stream = _ExtentRestoreStream(raw, restore_error=control, read_error=primary)
+        with pytest.raises(signal) as exc:
+            worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+        assert exc.value is control
+        assert stream.restores == 1 and raw.tell() == 7
+        assert worker.check_declared_extent(raw, 'avi') is None
+        assert raw.tell() == 7
+    assert path.read_bytes() == payload
+
+
+@pytest.mark.parametrize('late_stop', [False, True])
+def test_declared_extent_restore_failure_settles_new_stop(tmp_path, late_stop):
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4
+    path = tmp_path / 'Звук Ω.avi'
+    path.write_bytes(payload)
+    cleanup = OSError('position restoration failed')
+    with path.open('rb') as raw:
+        raw.seek(7)
+        stream = _ExtentRestoreStream(raw, stop_on_restore=late_stop, restore_error=cleanup)
+        if late_stop:
+            with pytest.raises(InterruptedError, match='Media conversion stopped') as exc:
+                worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+            assert 'Media reader position restoration also failed: OSError' in exc.value.__notes__
+        else:
+            with pytest.raises(OSError) as exc:
+                worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+            assert exc.value is cleanup
+        assert stream.restores == 1 and raw.tell() == 7
+        assert worker.check_declared_extent(raw, 'avi') is None
+        assert raw.tell() == 7
+    assert path.read_bytes() == payload
+
+@pytest.mark.parametrize('restore_fails', [False, True], ids=['restore-success', 'restore-failure'])
+def test_declared_extent_late_stop_during_restore_wins_over_primary_read_failure(
+        tmp_path, restore_fails):
+    payload = b'RIFF' + struct.pack('<I', 8) + b'AVI ' + b'\0' * 4
+    assert len(payload) == 16
+    path = tmp_path / 'Звук Ω.avi'
+    path.write_bytes(payload)
+    primary = OSError('header read failed')
+    cleanup = OSError('position restoration failed') if restore_fails else None
+    with path.open('rb') as raw:
+        raw.seek(7)
+        stream = _ExtentRestoreStream(
+            raw, stop_on_restore=True, restore_error=cleanup, read_error=primary
+        )
+        with pytest.raises(InterruptedError, match='Media conversion stopped') as exc:
+            worker.check_declared_extent(stream, 'avi', cancelled=lambda: stream.stopped)
+        notes = getattr(exc.value, '__notes__', ())
+        assert any('Media reader operation also failed: OSError' in note for note in notes)
+        if restore_fails:
+            assert any(
+                'Media reader position restoration also failed: OSError' in note
+                for note in notes
+            )
+        else:
+            assert not any('position restoration also failed' in note for note in notes)
+        assert stream.restores == 1 and raw.tell() == 7
+
+        # Retry the exact retained input after the caller handles Stop.
+        raw.seek(7)
+        assert worker.check_declared_extent(raw, 'avi') is None
+        assert raw.tell() == 7
+    assert path.read_bytes() == payload
+

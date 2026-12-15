@@ -126,3 +126,126 @@ def test_large_extended_box_geometry(monkeypatch, size, short):
         else:
             worker.check_mov_extent(stream, cancelled=lambda: False)
         assert stream.tell() == 0
+
+
+@pytest.mark.parametrize('tail,read_offset,invalid', [
+    (b'x' * 7, 0, True),
+    (struct.pack('>I4s', 2, b'free'), 0, True),
+    (box(b'mdat', b'x' * 20)[:-1], 0, True),
+    (box(b'free'), 0, False),
+    (box(b'mdat', b'x', 'eof'), 0, False),
+    (box(b'uuid', b'x' * 16), 0, False),
+    (box(b'free', b'x', 'extended'), 0, False),
+    (struct.pack('>I4s', 1, b'free') + b'x' * 7, 0, True),
+    (struct.pack('>I4s', 1, b'free') + b'x' * 7, 8, True),
+    (struct.pack('>I4sQ', 1, b'free', 15), 8, True),
+    (box(b'mdat', b'x' * 20, 'extended')[:-1], 8, True),
+    (box(b'uuid', b'x' * 16, 'extended'), 8, False),
+])
+def test_stop_arriving_inside_mov_box_header_read(tmp_path, tail, read_offset, invalid):
+    prefix = box(b'ftyp', b'isom')
+    original = prefix + tail
+    path = tmp_path / 'Україна Ω.m4a'
+    path.write_bytes(original)
+
+    class StopOnRead:
+        def __init__(self, stream):
+            self.stream = stream
+            self.stopped = False
+            self.extra_reads = 0
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def read(self, size):
+            if self.stopped:
+                self.extra_reads += 1
+            offset = self.stream.tell()
+            data = self.stream.read(size)
+            if offset == len(prefix) + read_offset and size == 8:
+                self.stopped = True
+            return data
+
+    with path.open('rb') as raw:
+        raw.seek(3)
+        wrapped = StopOnRead(raw)
+        with pytest.raises(InterruptedError):
+            worker.check_mov_extent(wrapped, cancelled=lambda: wrapped.stopped)
+        assert wrapped.stopped and wrapped.extra_reads == 0
+        assert raw.tell() == 3
+        if invalid:
+            with pytest.raises(AudioError, match='declared MOV box'):
+                worker.check_mov_extent(raw, cancelled=lambda: False)
+        else:
+            worker.check_mov_extent(raw, cancelled=lambda: False)
+        assert raw.tell() == 3
+    assert path.read_bytes() == original
+
+
+class _StopOnMovExtendedHeader(bytes):
+    def __new__(cls, data, owner):
+        value = super().__new__(cls, data)
+        value.owner = owner
+        return value
+
+    def __getitem__(self, key):
+        if key == slice(None, 4, None):
+            self.owner.stopped = True
+        return super().__getitem__(key)
+
+
+class _StopDuringMovRead:
+    def __init__(self, stream, *, stop_on_seek=False, extended_header=False):
+        self.stream = stream
+        self.stop_on_seek = stop_on_seek
+        self.extended_header = extended_header
+        self.stopped = False
+        self.reads = 0
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def seek(self, offset, whence=0):
+        result = self.stream.seek(offset, whence)
+        if self.stop_on_seek and offset == 0 and whence == 0:
+            self.stopped = True
+        return result
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.reads += 1
+        if self.extended_header and self.reads == 1:
+            return _StopOnMovExtendedHeader(data, self)
+        return data
+
+
+def test_stop_after_mov_seek_precedes_header_read(tmp_path):
+    raw = box(b'free')
+    path = tmp_path / 'seek-stop.m4a'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(3)
+        observed = _StopDuringMovRead(stream, stop_on_seek=True)
+        with pytest.raises(InterruptedError):
+            worker.check_mov_extent(observed, cancelled=lambda: observed.stopped)
+        assert observed.stopped and observed.reads == 0
+        assert stream.tell() == 3
+        worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 3
+    assert path.read_bytes() == raw
+
+
+def test_stop_during_mov_extended_size_parse_precedes_extended_read(tmp_path):
+    raw = box(b'mdat', b'', mode='extended')
+    path = tmp_path / 'extended-stop.m4a'
+    path.write_bytes(raw)
+    with path.open('rb') as stream:
+        stream.seek(3)
+        observed = _StopDuringMovRead(stream, extended_header=True)
+        with pytest.raises(InterruptedError):
+            worker.check_mov_extent(observed, cancelled=lambda: observed.stopped)
+        assert observed.stopped and observed.reads == 1
+        assert stream.tell() == 3
+        worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 3
+    assert path.read_bytes() == raw
