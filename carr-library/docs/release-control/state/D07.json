@@ -1769,7 +1769,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-15T04:15:58Z",
+  "updated_utc": "2026-12-15T05:19:34Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2856,6 +2856,41 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/artifacts/16829241240",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/artifacts/16829401087",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437901925/job/152192726780"
+    ]
+  },
+  "res07_shared_terminal_four_module_receipt_20261215": {
+    "status": "FOUR_D07_MODULES_PASS_BOTH_OS_BOTH_PHASES_GLOBAL_GATE_FAILED",
+    "candidate_sha": "6a7b993d2cf7b2894ede4fbdf2ee04da6ead2bc3",
+    "observed_successor_sha": "333396decd472c1272f955436aa0973ea3ffa439",
+    "observed_live_product_sha": "30d1f42a0aac5e6e11dafd0afb78ac90438182b0",
+    "verified_scope": "Original primary logs of exact shared run49454606196 both OS and both source/installed phases: exports 38, subtitles 67, CLI 33, quality 72, total 210 PASS per phase, 840 passing executions across four phases, zero failures/skips in these four modules. Linux overall 113/114 per phase, KX47 131 PASS/27 FAIL; Windows both phases exit124, AIFF 94 SKIP, ASF 825 SKIP, MP3 14 PASS/16 FAIL/32 SKIP; native lifecycle EN/UK step SUCCESS but NVDA/physical NOT_RUN. Separate RES08 49454606030 both jobs SUCCESS by job metadata only. RES01 and RES04 already claimed and prepared NumPy/venv and FFmpeg PATH fixes; do not duplicate. RES04 reports independently rehashed four archives in comment 7724453701; not independently rehashed by RES07 this cycle. Latest observed detached owner successor 333396de has all eight D07 direct blobs byte-identical by blob identity and all four full selectors once in workflow 7dffa3b872e114108cfdd5cb5cb7394ea616e0c1; no full compatibility inference for other dependencies; successor NOT_RUN. Additional natural RES07 run49445913330 exact e99603f9 all five jobs SUCCESS, source primary log six group totals Linux 1648 PASS, Windows 1631 PASS/17 skips; process logs and exact source binding inspected, native job success by metadata, actual ASR not established. No duplicate CI or merge, no CEU promotion.",
+    "postimages": {
+      "carr-library/src/carr_library/transcription_cli.py": "e48263e7428b9a9c7570fadab31c06a17849dfcc",
+      "carr-library/src/carr_library/transcription_quality.py": "c087367d255e3653829444eeb7b24576454aebca",
+      "carr-library/tests/test_transcription_cli.py": "76d68b68485552edfddeae82732c22b18b010b15",
+      "carr-library/tests/test_transcription_quality.py": "e33eb1dec48052041b3de3441b10a73eb756e3d0",
+      "carr-library/src/carr_library/transcription_exports.py": "edeb2328c926faf686492dd58d9e9be6bdc79276",
+      "carr-library/tests/test_transcription_exports.py": "740e9d65afe1d7165da9f10d562f0db14e0b8e60",
+      "carr-library/src/carr_library/transcription_subtitles.py": "53edebcbb06ba289f0058d0a1be445ce528ae3b0",
+      "carr-library/tests/test_transcription_subtitles.py": "423951862936414469abec64c79ed71485cf4b6c"
+    },
+    "pending_pr": [
+      4400,
+      2204
+    ],
+    "pending_run": [],
+    "blocker": "Shared run failed globally on both OS; existing owner fixes not yet fully integrated/qualified. Actual approved local Windows Whisper/video, independent UA/EN/mixed acoustic WER/CER/DER/overlap, rights and physical NVDA remain outstanding.",
+    "next_action": "Preserve all four D07 selectors and exact eight postimages in shared owner union; receive existing RES01/04 fixes, other owner inputs and latest live receiver with exact scope checks, then consume new exact source/installed gate (no unchanged rerun). External availability recheck approximately 2026-12-15T10:16Z or material access signal. Do not equate synthetic metric or export tests with real acoustic performance.",
+    "updated_utc": "2026-12-15T05:19:34Z",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606196/job/152236328513",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606196/job/152236329049",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606030",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49445913330",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7724452217",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7724453701",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/333396decd472c1272f955436aa0973ea3ffa439"
     ]
   }
 }
