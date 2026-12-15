@@ -63,6 +63,13 @@ on:
       - 'carr-library/src/carr_library/backup_merge_pending.py'
       - 'carr-library/src/carr_library/incremental_backup.py'
       - 'carr-library/src/carr_library/incremental_backup_cli.py'
+      - 'carr-library/src/carr_library/ui/incremental_backup_dialog.py'
+      - 'carr-library/src/carr_library/ui/backup_capacity.py'
+      - 'carr-library/src/carr_library/ui/backup_dialog_labels.py'
+      - 'carr-library/tests/ui/test_res12_incremental_modal_settlement.py'
+      - 'carr-library/tests/ui/test_res12_incremental_receipt_owner.py'
+      - 'carr-library/tests/ui/test_incremental_backup_dialog.py'
+      - 'carr-library/tests/ui/test_backup_dialog_accessibility.py'
       - 'carr-library/src/carr_library/provider_job_backup.py'
       - 'carr-library/src/carr_library/transcription_backup.py'
       - 'carr-library/src/carr_library/ingest/restore.py'
@@ -279,6 +286,10 @@ jobs:
             tests/storage/test_transcription_backup.py \
             tests/storage/test_complete_pending_backup.py \
             tests/storage/test_backup_pending_integration.py \
+            tests/ui/test_res12_incremental_modal_settlement.py \
+            tests/ui/test_res12_incremental_receipt_owner.py \
+            tests/ui/test_incremental_backup_dialog.py \
+            tests/ui/test_backup_dialog_accessibility.py \
             tests/storage/test_res12_pending_restore_route.py \
             tests/storage/test_res12_final_pending_recheck.py \
             tests/storage/test_res12_restore_final_stop.py \
