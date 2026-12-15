@@ -6062,5 +6062,78 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399860",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399789"
     ]
+  },
+  "res04_apstep37_diagnostic_failed_contracts_local_replay_20261215": {
+    "status": "THREE_ORIGINAL_DIAGNOSTIC_SOURCE_FAILURES_REPLAYED_PASS_FULL_NATIVE_NOT_RUN",
+    "candidate_sha": "1c01e27e9e36c46fa47735cf631171d31e378357",
+    "observed_product_sha": "accd883e25029c55376fe0ec25f7f8dca2c54a6b",
+    "owner_candidate_sha": "b79f4b9eafff0cac22f2e0f1c7cde5a38c685b5b",
+    "verified_scope": "Original 49297321339/job151680078210 failed three of 15 contracts before preparation. Re-executed exactly these three original test methods in isolated local Linux CPython with copied source fragments from diagnostic candidate1c01e27, matched FNV-1a and length before execution. 3 PASS, 0 FAIL, 0 ERROR, including nine DirectShow marker subcases, original wrapped signed exit -5, and actual local subprocess exit5 with bounded private stderr, correct byte length/SHA256/markers and no raw payload in receipt/exception. The actual entire run_process function (11038 chars) and reached dependencies were used; no Windows device, full application imports, test-class setup or other 12 contract cases executed. Not an independent raw artifact hash or full source/native acceptance. Source blob a591181, qualification blob08044f4, tests43e8de8 and recording exception ff5775c. #4169 remains exact b79f4b9 draft; 49437399807 and 49437399860 each two queued jobs, adjacent 49437399789 five queued jobs. Live #2204 accd883 is one commit ahead of 7dd5c04, two reader-only paths (reading_state.py and test_res02_state_cancel_timestamp.py), no direct path overlap with ten #4169 paths. #3307 merged; existing #4400/#4393 active; no new CI, head changes, merge, or product release. Adjacent D03/D05/D06/D08/D12/D16/D17 checked; no newly confirmed complete criterion.",
+    "fragment_checks": {
+      "capture_process": "a591181edb5c285822162ed078796060a4994061",
+      "run_process": {
+        "length": 11038,
+        "fnv1a": "4812e276"
+      },
+      "diagnostic_exit_receipt": {
+        "length": 1428,
+        "fnv1a": "42065a1c"
+      },
+      "observed_worker_failure": {
+        "length": 739,
+        "fnv1a": "695b23ff"
+      },
+      "test_methods": {
+        "test_worker_failure_retains_only_bounded_fixed_observations": {
+          "length": 1146,
+          "fnv1a": "dff46a3d"
+        },
+        "test_directshow_stage_messages_are_distinguished_without_payload": {
+          "length": 1545,
+          "fnv1a": "ec6bc9ca"
+        },
+        "test_first_directshow_error_retains_cause_without_raw_output": {
+          "length": 944,
+          "fnv1a": "d058d595"
+        }
+      },
+      "local_log_sha256": "7848c3b8f76c33d450868e1bae6707a475c3537a480339f8e1bdead33dcc6e05",
+      "local_replay_sha256": "917e95f0fceb6a7efc6f34bc2de942e920e4c1e5945fa1c859ba72efa6cc7809",
+      "reproduction": "Read the exact three named original method blocks from scripts/test_res04_native_input_qualification.py at 1c01e27, and the functions from capture_process.py and qualify_res04_native_input.py plus AudioBudget/errors and DirectShowStartError. Isolate in local module namespaces, run original method bodies with unittest; no mocks in actual subprocess path. FNV hashes are on fragment with exactly one terminal LF."
+    },
+    "local_test_result": {
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "unexecuted_original_contracts": 12,
+      "platform": "Linux",
+      "full_application": false,
+      "physical": false
+    },
+    "pending_pr": [
+      4169,
+      4393,
+      4400,
+      3853
+    ],
+    "pending_run": [
+      49437399807,
+      49437399860,
+      49437399789
+    ],
+    "blocker": "Owner composition exact CI queued; other 12 full source contracts not locally run; authorized supported Windows input/monitor endpoint, manual NVDA and independent acoustic acceptance unavailable. Direct container checkout DNS failed, so used isolated copied exact source fragments, not complete repository.",
+    "next_action": "Consume exact owner source/recovery and adjacent product runs without duplicate dispatch. Keep diagnostic candidate detached until full 15 original source contracts on exact candidate and authorized native route; the three targeted failures are now locally repaired, not proof of entire gate. Reconcile compatible #4169 ten paths against refreshed #2204 before allowed reception; preserve D04-A DONE/B IN_PROGRESS/C BLOCKED.",
+    "updated_utc": "2026-12-15T02:17:54Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1c01e27e9e36c46fa47735cf631171d31e378357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1c01e27e9e36c46fa47735cf631171d31e378357/carr-library/scripts/test_res04_native_input_qualification.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49297321339/job/151680078210",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4169",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399807",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437399860",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3...accd883e25029c55376fe0ec25f7f8dca2c54a6b"
+    ]
   }
 }
