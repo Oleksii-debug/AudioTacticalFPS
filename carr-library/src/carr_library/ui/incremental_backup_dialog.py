@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .. import incremental_backup as repository
 from .backup_dialog_labels import backup_translator
+from .backup_capacity import backup_dialog_lifetime, backup_dialog_error
 
 ACTIONS = (
     ('init', 'Initialize a new local repository'),
@@ -22,11 +23,10 @@ COMMAND_ID = 'library.incremental_backup'
 
 def _directory(frame, title):
     import wx
-    dialog = wx.DirDialog(frame, backup_translator(frame)(title), style=wx.DD_DIR_MUST_EXIST)
-    try:
+    translate = backup_translator(frame)
+    dialog = wx.DirDialog(frame, translate(title), style=wx.DD_DIR_MUST_EXIST)
+    with backup_dialog_lifetime(dialog, translate):
         return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
 
 
 def _text(frame, title, message, value=''):
@@ -34,11 +34,9 @@ def _text(frame, title, message, value=''):
     translate = backup_translator(frame)
     title = translate(title)
     dialog = wx.TextEntryDialog(frame, translate(message), title, value, style=wx.OK | wx.CANCEL)
-    try:
+    with backup_dialog_lifetime(dialog, translate):
         dialog.SetName(title)
         return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
-    finally:
-        dialog.Destroy()
 
 
 def _action(frame):
@@ -49,7 +47,7 @@ def _action(frame):
         'Repositories contain readable backup data. The separate Portable snapshots workflow '
         'supports password-encrypted copies. Every restore verifies the complete library backup.'),
         translate('Incremental backup repository'), [translate(label) for _, label in ACTIONS])
-    try:
+    with backup_dialog_lifetime(dialog, translate):
         dialog.SetName(translate('Incremental backup action'))
         if dialog.ShowModal() != wx.ID_OK:
             return None
@@ -57,8 +55,6 @@ def _action(frame):
         if type(selected) is not int or not 0 <= selected < len(ACTIONS):
             raise ValueError('Choose an explicit incremental backup action.')
         return ACTIONS[selected][0]
-    finally:
-        dialog.Destroy()
 
 
 def _new_folder(frame, title, default, admitted=lambda: True):
@@ -142,11 +138,20 @@ def show_incremental_backup(frame, event=None):
     library = frame.library
     root = Path(library.root)
 
-    def current():
+    request = object()
+    delivered = False
+
+    def scope_current():
         return (not getattr(frame, '_closing', False) and frame.library is library
                 and Path(library.root) == root)
 
+    def current():
+        return scope_current() and getattr(frame, '_incremental_backup_request', None) is request
+
     def admitted():
+        return scope_current() and not getattr(frame, 'working', False)
+
+    def can_present():
         return current() and not getattr(frame, 'working', False)
 
     def stopped():
@@ -214,18 +219,44 @@ def show_incremental_backup(frame, event=None):
             return operation()
 
         def done(result):
-            # Late Cancel cannot turn a committed result into a cancelled result.
-            # A replacement/closed frame must not receive results from the old scope.
-            if current():
-                from .desktop_app import show_text
+            nonlocal delivered
+            if delivered:
+                return
+            delivered = True
+            # Finishing the desktop job restores native controls before delivering
+            # its result. A new command can be admitted during that boundary.
+            # Late Cancel alone never revokes an already returned receipt.
+            if not can_present():
+                return
+            previous = frame._incremental_backup_prompt_active
+            frame._incremental_backup_prompt_active = True
+            try:
                 result_translate = backup_translator(frame)
-                show_text(frame, result_translate('Incremental backup result'),
-                          _result_text(command, result, result_translate))
+                title = result_translate('Incremental backup result')
+                receipt = _result_text(command, result, result_translate)
+                if not can_present():
+                    return
+                try:
+                    from .desktop_app import show_text
+                    show_text(frame, title, receipt)
+                except Exception as error:
+                    if can_present():
+                        # Publication already happened. Retain the identity in
+                        # accessible status rather than implying a retry is needed.
+                        from .progress_labels import caption
+                        diagnostic = caption(getattr(frame, 'ui_language', 'en'),
+                            '{title}: result returned, but its display failed: {error}').format(
+                                title=title, error=backup_dialog_error(error))
+                        frame.report(receipt + '\n\n' + diagnostic)
+            finally:
+                frame._incremental_backup_prompt_active = previous
 
+        frame._incremental_backup_request = request
         return frame.run_job(dict(ACTIONS)[command], work, done)
     except (OSError, ValueError, RuntimeError) as exc:
-        if current():
-            frame.report(backup_translator(frame)(str(exc)))
+        if scope_current():
+            current_translate = backup_translator(frame)
+            frame.report('\n'.join((current_translate(str(exc)), *getattr(exc, '__notes__', ()))))
     finally:
         frame._incremental_backup_prompt_active = False
 
