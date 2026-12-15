@@ -110,7 +110,7 @@ def _outline_resource(resource):
     finally:
         try:
             resource.close()
-        except BaseException as cleanup:
+        except Exception as cleanup:
             if primary is None:
                 raise
             primary.add_note('Additional research outline cleanup failure: ' + type(cleanup).__name__)
