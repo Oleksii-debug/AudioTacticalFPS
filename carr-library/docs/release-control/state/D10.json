@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-15T02:20:18Z",
+  "updated_utc": "2026-12-15T04:13:13Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3703,6 +3703,63 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/6a8673eb8797685f631f4f273dd0e4d21e66ef09",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49453920058",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454139126"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_execution_capture_owner_union_prepared_20261215": {
+    "status": "SOURCE_QUALIFIED_CAPTURE_DETACHED_OWNER_UNION_INPUT_NATIVE_PENDING",
+    "candidate_sha": "73328f7b5221367c7a37fa47850c4a54cbfa9db3",
+    "updated_utc": "2026-12-15T04:13:13Z",
+    "verified_scope": {
+      "parent": "6a7b993d2cf7b2894ede4fbdf2ee04da6ead2bc3",
+      "tree": "db735862a0fa74751ed108c3db9c05c46458d49a",
+      "pr": 4205,
+      "owner_union": 4400,
+      "source_runs": [
+        49318643200,
+        49318643158
+      ],
+      "postimages": {
+        "carr-library/src/carr_library/extract/ocr_process.py": "606f61cea46965e753a0e3832bf805ba8ed471c3",
+        "carr-library/tests/extract/test_ocr_execution_capture.py": "7f16e73e92817798ebd1ee5d8aeec8ca45875ddb",
+        ".github/workflows/resonance-product-completion.yml": "f542a7fe0e6b6e8a48e0cbfafdc755ad8d2944ea"
+      },
+      "compatibility": "Both exact preimages match reanchored donor parent; four direct dependency blobs jobs.py/native_file_metadata.py/ocr_languages.py/ocr_runtime.py match reanchored donor. Exact compare 1 ahead/0 behind and three paths; postimages read back; 115 unique portable selectors, exactly one additive selector, native selectors unchanged. Detached commit, no branch advance, no installed execution or full transitive equivalence.",
+      "office": {
+        "pr": 4360,
+        "run": 49454139126,
+        "source_job": 152234754095,
+        "source_conclusion": "success",
+        "windows_job": 152234753860,
+        "windows_status": "in_progress",
+        "completed_steps": [
+          "Acquire and bind the pinned Windows CPython 3.11.18",
+          "Prepare pinned dependencies and identify exact source"
+        ],
+        "pending_step": "Install pinned LibreOffice 26.8.3 and verify publisher"
+      },
+      "live_receiver": "9df504a508ecd46384c90b24c5d88453265e8d9b"
+    },
+    "pending_pr": [
+      4205,
+      4360,
+      4400
+    ],
+    "pending_run": [
+      49454139126,
+      49454606196,
+      49454606030,
+      49454697832
+    ],
+    "blocker": "D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged. Office native and owner-union qualification pending.",
+    "next_action": "RES-15 reconcile detached three-path capture input into existing owner union after pending gates; preserve newer live #2204 changes and all selectors, require exact Source+Installed capture receipts. Consume #4360 terminal native provenance/strict gate, no duplicate dispatch or branch advance while frozen runs active.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7723183390",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/73328f7b5221367c7a37fa47850c4a54cbfa9db3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454139126",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606196",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606030",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454697832"
     ],
     "new_done_ceu_ids": []
   }
