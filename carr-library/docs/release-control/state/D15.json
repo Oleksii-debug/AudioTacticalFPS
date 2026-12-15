@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-15T05:21:00Z",
+  "updated_utc": "2026-12-15T06:14:24Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12694,6 +12694,40 @@
     "blocker": "Four exact natural successor runs 49470109512:queued/pending, 49470109506:queued/pending, 49470109491:queued/pending, 49470109489:queued/pending; physical/manual, final package and common candidate separate.",
     "next_action": "Consume current natural runs when terminal; verify current receiver changes, then normal expected-head merge. No duplicate CI/old donor log repeat or competing branch.",
     "updated_utc": "2026-12-15T05:21:00Z",
+    "new_done_ceu_ids": []
+  },
+  "res12_4278_receipt_fixture_regression_20261215": {
+    "status": "SOURCE_FAILURE_DIAGNOSED_FIX_COMMITTED_PENDING_CI",
+    "candidate_sha": "6bf67d85884b108ce0a2fbfc1ca1bda6f1c33c8f",
+    "tested_sha": "d8a728e7da27c8040eb1733d50e61acb77a07a40",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4278",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470109512/job/152288042450",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470109512/job/152288042833",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470109506",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470109491",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470109489",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/6bf67d85884b108ce0a2fbfc1ca1bda6f1c33c8f",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477719596",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477719667",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477719605",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477719673",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477719735"
+    ],
+    "verified_scope": "Exact predecessor d8a728e7 primary recovery jobs: Linux 2272 passing executions/10 FAIL, Windows 2268/10 FAIL, zero skip. All ten failures in test_res12_incremental_receipt_owner.py. Provider preference run 49470109506 19 strict receipts/550 PASS each; provider receiver 49470109491 Windows 47/1559 PASS, Linux 49/1575 PASS, all four provider_backup_stop cases each, no fail/skip. RES07 companion 49470109489 all five jobs success metadata only. Root cause in test fixture: IsEnabledTop always True even after EnableTop; newer actual JobControlState.lock requires readback matching disabled states before executor submission, so all ten tests could not start. Updated existing #4278 only: stateful native menu mock using list __getitem__/__setitem__, no assertion or production change. Expected blob c900bb996e9819512fede71ba5173bb93045f4ff, new blob 9faf1e22a7fdb8ef6275fd25043e7fe8e24fedcf, readback exact; predecessor→successor one commit, one path, +5/-1, PR head readback exact. New natural CI observed; no fresh PASS for successor, no duplicate dispatch, no merge. Historical D15-A/B/C DONE unchanged, no common candidate promotion, no archive rehash or physical/NVDA/final acceptance.",
+    "pending_pr": [
+      4278
+    ],
+    "pending_run": [
+      49477719596,
+      49477719667,
+      49477719605,
+      49477719673,
+      49477719735
+    ],
+    "blocker": "New natural CI pending; recovery predecessor 10 FAIL on each platform retained. Common candidate, independent quality and physical/manual/final package separate.",
+    "next_action": "Consume 49477719596 exact ten receipt-owner cases on both platforms and companion runs; if successful reconcile live receiver preimages and selectors, expected-head normal merge #4278 and readback. Do not duplicate CI.",
+    "updated_utc": "2026-12-15T06:14:24Z",
     "new_done_ceu_ids": []
   }
 }
