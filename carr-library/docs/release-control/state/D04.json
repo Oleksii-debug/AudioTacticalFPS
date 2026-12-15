@@ -6568,5 +6568,34 @@
     "updated_utc": "2026-12-15T11:20:11Z",
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false
+  },
+  "res08_d04_windows_aggregate_watchdog_terminal_successor_20261215": {
+    "candidate_sha": "b109c04a0952aacff303c08fa100d1712a0d9198",
+    "observed_current_receiver_sha": "56370542d1a8d39565c7b66703bfeac6dcb00691",
+    "pending_pr": [
+      2204
+    ],
+    "pending_run": [
+      49537786764,
+      49548785416
+    ],
+    "terminal_runs": [
+      49527366053,
+      49538070802
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527366053/job/152485642308",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527366053/job/152485641746",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49538070802/job/152519582369",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49538070802/job/152519581814",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b109c04a0952aacff303c08fa100d1712a0d9198...56370542d1a8d39565c7b66703bfeac6dcb00691"
+    ],
+    "updated_utc": "2026-12-15T13:16:56Z",
+    "new_done_ceu_ids": [],
+    "release_candidate_changed": false,
+    "status": "ADJACENT_WINDOWS_AGGREGATE_WATCHDOG_PASS_SCOPED",
+    "verified_scope": "RES-08 independently consumed the D04-referenced exact 49527366053 Windows original logs on 92daebdc. The unpartitioned media module completed 171/171 with strict JUnit elapsed 598.06s source, 590.83s installed, both under unchanged 600s watchdog. All other strict receipts succeeded; 23001 Windows and 22993 Linux summed passes. #4414 exact b109c04a later dual-OS source+installed PASS (23147 Windows, 23139 Linux); MP3 gapless 43/43 and reader document admission 30/30 each phase, 171 unique media nodes identical to unpartitioned run. Windows partition elapsed sums 491.56s/472.85s, not single-process watchdog proof. #4414 already received at 56370542, zero tree changes. Preserve historical timeout FAILs and no inference about hardware.",
+    "blocker": "D04-B actual supported capture/monitoring, physical keyboard/manual NVDA, independent acoustic quality and elected candidate not established. D04-C physical recording/mix route not run.",
+    "next_action": "Use exact qualified media and gapless evidence instead of rerunning watchdog. Continue D04 hardware/independent acceptance on authorized compatible candidate. No duplicate workflow or merge; retain D04-A DONE/B IN_PROGRESS/C BLOCKED."
   }
 }
