@@ -347,14 +347,25 @@ jobs:
           }, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
               output.write('CARR_FFMPEG=' + str(binary) + '\n')
+          if os.name == 'nt':
+              # Strict media fixtures also discover both verified tools via PATH.
+              with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as output:
+                  output.write(str(binary.parent) + '\n')
 
       - name: Run every required source suite under the existing offline policy
         id: source
         timeout-minutes: 21
         run: |
-          import json, os, subprocess
+          import json, os, shutil, subprocess
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          if os.name == 'nt':
+              binary = Path(os.environ['CARR_FFMPEG'])
+              probe = binary.with_name('ffprobe' + binary.suffix)
+              selected = shutil.which('ffmpeg')
+              selected_probe = shutil.which('ffprobe')
+              assert selected and Path(selected).samefile(binary), 'PATH must select the verified FFmpeg'
+              assert selected_probe and Path(selected_probe).samefile(probe), 'PATH must select the verified sibling FFprobe'
           suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
           windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
           p8_source_suites = os.environ['PRODUCT_P8_SOURCE_REQUIRED_SUITES'].split()
@@ -416,9 +427,16 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         timeout-minutes: 21
         run: |
-          import json, os, subprocess
+          import json, os, shutil, subprocess
           from pathlib import Path
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          if os.name == 'nt':
+              binary = Path(os.environ['CARR_FFMPEG'])
+              probe = binary.with_name('ffprobe' + binary.suffix)
+              selected = shutil.which('ffmpeg')
+              selected_probe = shutil.which('ffprobe')
+              assert selected and Path(selected).samefile(binary), 'PATH must select the verified FFmpeg'
+              assert selected_probe and Path(selected_probe).samefile(probe), 'PATH must select the verified sibling FFprobe'
           suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
           windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
           assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
