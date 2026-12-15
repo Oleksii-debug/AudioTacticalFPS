@@ -1034,6 +1034,7 @@ def check_adts_extent(stream, *, cancelled):
     """
     position = stream.tell()
     error = 'Local audio worker failed: declared ADTS frame or tag is truncated or invalid.'
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -1076,8 +1077,44 @@ def check_adts_extent(stream, *, cancelled):
                 raise AudioError(error)
             offset += size
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        cleanup = None
+        try:
+            stream.seek(position)
+        except Exception as failure:
+            cleanup = failure
+
+        # A Stop arriving during restoration must not be hidden by an earlier
+        # ordinary read/parse failure. Existing process-control and cancellation
+        # exceptions remain authoritative.
+        if primary is None or not isinstance(
+                primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+            try:
+                check(cancelled)
+            except BaseException as cancellation:
+                if cleanup is not None and cancellation is not cleanup:
+                    cancellation.add_note(
+                        'Media reader position restoration also failed: '
+                        + type(cleanup).__name__
+                    )
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        'Media reader operation also failed: '
+                        + type(primary).__name__
+                    )
+                raise
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
+            if cleanup is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
 
 
 def check_asf_extent(stream, *, cancelled):
@@ -1096,6 +1133,7 @@ def check_asf_extent(stream, *, cancelled):
         raise AudioError('Local audio worker failed: inconsistent or truncated declared ASF extent.')
     def number(data, start, length=8):
         return int.from_bytes(data[start:start + length], 'little')
+    primary = None
     try:
         check(cancelled)
         total = os.fstat(stream.fileno()).st_size
@@ -1154,8 +1192,44 @@ def check_asf_extent(stream, *, cancelled):
         if minimum and maximum == minimum and packets * minimum != data_size - 50:
             fail()
         check(cancelled)
+    except BaseException as failure:
+        primary = failure
+        raise
     finally:
-        stream.seek(position)
+        cleanup = None
+        try:
+            stream.seek(position)
+        except Exception as failure:
+            cleanup = failure
+
+        # A Stop arriving during restoration must not be hidden by an earlier
+        # ordinary read/parse failure. Existing process-control and cancellation
+        # exceptions remain authoritative.
+        if primary is None or not isinstance(
+                primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError)):
+            try:
+                check(cancelled)
+            except BaseException as cancellation:
+                if cleanup is not None and cancellation is not cleanup:
+                    cancellation.add_note(
+                        'Media reader position restoration also failed: '
+                        + type(cleanup).__name__
+                    )
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        'Media reader operation also failed: '
+                        + type(primary).__name__
+                    )
+                raise
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
+            if cleanup is not primary:
+                primary.add_note(
+                    'Media reader position restoration also failed: '
+                    + type(cleanup).__name__
+                )
 
 
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
