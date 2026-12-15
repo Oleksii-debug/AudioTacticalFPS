@@ -150,7 +150,8 @@ def test_declared_extent_settles_success_after_reader_restore(tmp_path, kind, se
 
 @pytest.mark.parametrize('fault', ['invalid-header', 'read-error', 'stop-on-read'])
 @pytest.mark.parametrize('cleanup_fails', [False, True])
-def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault, cleanup_fails):
+@pytest.mark.parametrize('late_stop', [False, True])
+def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault, cleanup_fails, late_stop):
     payload = b'fLaC' if fault == 'invalid-header' else flac_header(48000, 48001)
     path = tmp_path / 'Запис Ω.flac'
     path.write_bytes(payload)
@@ -163,13 +164,23 @@ def test_declared_extent_preserves_primary_during_reader_restore(tmp_path, fault
     }[fault]
     with path.open('rb') as raw:
         raw.seek(7)
-        stream = _ExtentRestoreStream(raw, stop_on_restore=True,
+        stream = _ExtentRestoreStream(raw, stop_on_restore=late_stop,
             restore_error=secondary if cleanup_fails else None,
             read_error=primary if fault == 'read-error' else None,
             stop_on_read=fault == 'stop-on-read')
-        with pytest.raises(expected_type, match=message) as exc:
+        # An ordinary primary remains authoritative unless Stop arrives during
+        # restoration. An existing InterruptedError remains authoritative.
+        superseded = late_stop and fault != 'stop-on-read'
+        outcome_type = InterruptedError if superseded else expected_type
+        outcome_message = 'Media conversion stopped' if superseded else message
+        with pytest.raises(outcome_type, match=outcome_message) as exc:
             worker.check_declared_extent(stream, 'flac', cancelled=lambda: stream.stopped)
-        if fault == 'read-error':
+        if superseded:
+            assert 'Media reader operation also failed: ' + expected_type.__name__ in exc.value.__notes__
+            assert isinstance(exc.value.__context__, expected_type)
+            if fault == 'read-error' and not cleanup_fails:
+                assert exc.value.__context__ is primary
+        elif fault == 'read-error':
             assert exc.value is primary
         if cleanup_fails:
             assert 'Media reader position restoration also failed: OSError' in exc.value.__notes__
