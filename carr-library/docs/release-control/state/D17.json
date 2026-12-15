@@ -13772,5 +13772,33 @@
     "updated_utc": "2026-12-15T11:15:33Z",
     "new_done_ceu_ids": [],
     "release_candidate_changed": false
+  },
+  "res14_publication_consolidation_donor_retirement_20261215": {
+    "status": "EXACT_SCOPED_PASS_TWO_REDUNDANT_DONORS_CLOSED_UNMERGED",
+    "candidate_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "observed_product_sha": "92daebdcd1ebed3873ecea2ee193368bd3c3b438",
+    "verified_scope": "Exact #4355 two-path delta received: test blob d2d732002dbc47ec289ea033e00e1bf811d23d15 identical on donor, qualified and live; qualified/live publication primitive c24f6fe20ee66fcad86aae4e17c9302fa0925071. #4370 one-line selector received. Both selectors occur exactly once in live workflow 9bc68ff71c5787779ebe7e6a3f36eef49194011d. Exact qualified/live consolidation test 74454d2280b1aa851eca12f6e54d8a186861ff35 and clip_consolidation, clip_audio, jobs, models unchanged. Primary 49491508294 Windows/Linux source+installed receipts 2 publication +374 consolidation each OS/phase =1504 executions, zero fail/skip/nonzero. Compare qualified..live ahead37/behind0, 16 changed paths, no relevant runtime/test or ci_check changes. Donor 49394726651 Linux success/Windows failure retained; 49342567763 both OS success. Both PRs closed unmerged after exact head verification and evidence comment; readback confirmed. No new runtime change, whole-head qualification, archive rehash, final package or CEU.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4355#issuecomment-7733141344",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4370#issuecomment-7733143239",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367649411",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367648963",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49394726651",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49342567763",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/0b9316e88c781150d8d67f2f92b77176b7267c0c...92daebdcd1ebed3873ecea2ee193368bd3c3b438"
+    ],
+    "pending_pr": [
+      2204,
+      4413
+    ],
+    "pending_run": [
+      49505714769,
+      49517689409,
+      49527366053
+    ],
+    "blocker": "Live exact whole-product gate not accepted: prior 49505714769 Windows source FAIL/installed running; existing #4413 Windows source PASS/installed running; current run 49527366053 no jobs at inspection. Independent quality, rights, physical Windows/NVDA/audio and authorized final signed package remain distinct.",
+    "next_action": "Consume existing #4413 Windows installed exact 171-node inventory and terminal verdict; if PASS reconcile only workflow hunks on fresh #2204, retain newer selectors and thresholds. No duplicate #4355/#4370 or rerun of already qualified unchanged scope. Preserve all CEU/Plan7 and final authorization gates.",
+    "updated_utc": "2026-12-15T11:19:45Z",
+    "new_done_ceu_ids": []
   }
 }
