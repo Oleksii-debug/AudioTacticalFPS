@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-bounded-local-regression/1",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-tv8xw57%3Achat%3Ageneration-2:26",
+  "base_sha": "3e5529d0c1fd8724fd2035ea8ba5a6d20ea23620",
+  "canonical_sha": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "historical_wheel": {
+    "source_sha": "77fe68c15e7edf9ec906a5c3b7db2ca152205766",
+    "run": 49206443771,
+    "artifact": 16722858363,
+    "archive_sha256": "61691921f80d42b6195f82765b4c1856eab2dc5308083e2ff1dc977dca92e87c",
+    "wheel_sha256": "f0d24b512842bd0450c3edb39de1de1ed7e53dfee1c9fcfce14a2fedcf67593b"
+  },
+  "retained_inputs": {
+    "daisy": {
+      "sha256": "c37bd76740c2670f185df3e6f37c366882d1503863fa8a0d7a266da17e107881",
+      "origin": "APSTEP25 original real export fixture retained from earlier execution"
+    },
+    "epub": {
+      "sha256": "938dc0d18d17603847d2fc9f21e7199de00c9d0bdbfa33ab21daa1f3624fa740",
+      "size": 19309,
+      "origin": "Generated before either replay with original publication service and synthetic PCM"
+    }
+  },
+  "runtime": {
+    "preimage": "d495ebf3b7761c96e104a77a712cadfaab559880",
+    "postimage": "4989127636a51f72c98266eacbfd684642741dc8",
+    "base_overlay": "audio/playback_processing.py:8ba10d865b970c6b1fa945e9e2d38cc42ea1b6ed",
+    "daisy_original": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda",
+    "loaded_modules": 33,
+    "ordered_path_blob_fnv64": {
+      "baseline": "ec41e72af183b42b",
+      "fixed": "947ef40a35d7526c"
+    },
+    "loaded_manifest_sha256": {
+      "baseline": "ff01dc98623b84eb424517f85f5f1ccd22ef473d68a86689c04fe9fdeda727e7",
+      "fixed": "f82269f123abcefbe0ac6a2b25e68ceac7b50e42819da1571290ce3fa1fd0ef5"
+    }
+  },
+  "test_fragment_sha256": "fa3de510f18235a0f11920cbc8f181232b20aed11d4512f00cc774e11342cc2f",
+  "local": {
+    "python": "3.13.5",
+    "ffmpeg": "7.1.5",
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "ffprobe_sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46",
+    "method": "Retained real ZIP and EPUB produced by PublicationService; exact additive pytest function with adapted environment fixture pointing at frozen archives; real prepare_overlay, FFmpeg decode, ResourceBroker, verified_reader, OverlaySession, PublicationPositions. Controlled output peer and observation wrappers, no physical audio. Historical wheel with exact current loaded module overlays. Complete official test module not run locally.",
+    "baseline": {
+      "pass": 2,
+      "fail": 6,
+      "skip": 0,
+      "junit_sha256": "e2bcb63031428f4924c7938e57e6afeef9072701bca3b2befde7582497de7958",
+      "log_sha256": "1f1a31f1d3f72e36dd7ea32ef050b1e2be788ec5cf4d65472e9c2c61976f92ae",
+      "failures": [
+        "EOF Stop classified as changed (both formats)",
+        "Held identity Stop classified as changed (both formats)",
+        "Secondary close failure replaced primary read failure (both formats)"
+      ]
+    },
+    "fixed": {
+      "pass": 8,
+      "fail": 0,
+      "skip": 0,
+      "junit_sha256": "6e3db28dbbd3fdb136fba0dc89ced09afcdf357f80f6514cc6601eb17100e690",
+      "log_sha256": "315af93b37b675c12c438052ce2a5c1c3dc52629525ee9c4f2fdb9ec6e4f96be",
+      "elapsed_seconds": 1.48
+    },
+    "assertions": "Previous cursor receipt and retained publication unchanged, same decoded PCM, no autoplay, held owner retained until Stop, failed new reader unpublished, successful retry and saved cursor reload, private stage removed and broker leases empty; ordinary mismatch still rejected."
+  },
+  "reproduce": "cd carr-library && python -B -m pytest -q tests/reader/test_media_overlay.py -k test_retained_overlay_verification_preserves_stop_and_primary_error",
+  "pending": "Complete three dual-OS source modules, current preimages and independent review; source gate only. No installed/native/manual/physical/model or CEU promotion."
+}
