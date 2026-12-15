@@ -1,7 +1,10 @@
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from carr_library.catalog import read_views
 from carr_library.catalog.membership import Catalog
 from carr_library.catalog.read_views import active_collections, browse_editions, get_edition
 
@@ -112,3 +115,115 @@ class CatalogReadTests(unittest.TestCase):
         self.db.commit()
         with self.assertRaisesRegex(ValueError, 'caller snapshot'):
             get_edition(self.a, 'e1')
+
+    def _assert_failed_read_releases_cursor(self, route, column_count):
+        # Ensure the result has multiple rows: a failed row factory must not
+        # leave an unfinished statement holding a file-backed read lock.
+        self.a.create_collection('z', 'Second')
+        self.db.commit()
+        self.db.execute('BEGIN')
+        expected = route(self.a)
+        self.db.rollback()
+        self.assertGreaterEqual(len(expected), 2)
+        self.db.execute('BEGIN')
+        failure = ValueError('synthetic row conversion failure')
+
+        def fail_selected_statement(cursor, row):
+            if len(cursor.description) == column_count:
+                raise failure
+            return row
+
+        self.db.row_factory = fail_selected_statement
+        try:
+            route(self.a)
+        except ValueError as error:
+            self.assertIs(error, failure)
+            retained = error  # Keep the cursor-owning traceback alive.
+        else:
+            self.fail('original read failure was lost')
+        finally:
+            self.db.row_factory = None
+            self.db.rollback()
+        with closing(sqlite3.connect(Path(self.tmp.name)/'catalog.db', timeout=0)) as writer:
+            writer.execute('INSERT INTO workspace VALUES(?)', ('new',))
+            writer.commit()
+        self.assertIs(retained, failure)
+        self.db.execute('BEGIN')
+        self.assertEqual(route(self.a), expected)
+        self.db.rollback()
+
+    def test_failed_collection_read_releases_cursor(self):
+        self._assert_failed_read_releases_cursor(active_collections, 2)
+
+    def test_failed_edition_read_releases_cursor(self):
+        self._assert_failed_read_releases_cursor(browse_editions, 8)
+
+    def _assert_cursor_cleanup_failure(self, cleanup):
+        expected = active_collections(self.a)
+        db, scope = read_views._snapshot(self.a)
+        closed = []
+        cursors = []
+
+        class CursorProxy:
+            def __init__(self, cursor):
+                self.cursor = cursor
+
+            def __iter__(self):
+                return iter(self.cursor)
+
+            def close(self):
+                closed.append(True)
+                self.cursor.close()
+                raise cleanup
+
+        class DatabaseProxy:
+            def execute(self, *args, **kwargs):
+                cursor = CursorProxy(db.execute(*args, **kwargs))
+                cursors.append(cursor)
+                return cursor
+
+        primary = ValueError('synthetic row conversion failure')
+
+        def fail_selected_statement(cursor, row):
+            if len(cursor.description) == 2:
+                raise primary
+            return row
+
+        self.db.row_factory = fail_selected_statement
+        expected_error = primary if isinstance(cleanup, Exception) else cleanup
+        try:
+            with patch.object(read_views, '_snapshot', return_value=(DatabaseProxy(), scope)):
+                with self.assertRaises(type(expected_error)) as caught:
+                    active_collections(self.a)
+        finally:
+            self.db.row_factory = None
+            self.db.rollback()
+
+        self.assertIs(caught.exception, expected_error)
+        self.assertEqual(closed, [True])
+        self.assertEqual(len(cursors), 1)
+
+        # A second connection must be able to write; the failed reader no longer
+        # owns a live statement even while the original exception is retained.
+        with closing(sqlite3.connect(Path(self.tmp.name)/'catalog.db', timeout=0)) as writer:
+            writer.execute('INSERT INTO workspace VALUES(?)', ('new',))
+            writer.commit()
+        self.db.execute('BEGIN')
+        self.assertEqual(active_collections(self.a), expected)
+        self.db.rollback()
+        return caught.exception, primary
+
+    def test_failed_read_preserves_primary_when_cursor_close_raises_oserror(self):
+        cleanup = OSError('synthetic cursor close failure')
+        error, primary = self._assert_cursor_cleanup_failure(cleanup)
+        self.assertIs(error, primary)
+        self.assertIn(
+            'Catalog read cursor cleanup also failed: OSError',
+            error.__notes__,
+        )
+
+    def test_keyboard_interrupt_during_cursor_close_is_not_suppressed(self):
+        interrupt = KeyboardInterrupt('synthetic cursor close interrupt')
+        error, primary = self._assert_cursor_cleanup_failure(interrupt)
+        self.assertIs(error, interrupt)
+        self.assertIs(error.__context__, primary)

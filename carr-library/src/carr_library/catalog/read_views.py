@@ -1,4 +1,5 @@
 """Read-only scoped views for the existing Catalog; no migration or new index."""
+from contextlib import contextmanager
 from dataclasses import dataclass
 from .membership import Catalog, _identity, _metadata
 
@@ -26,12 +27,31 @@ def _snapshot(catalog):
     return db, scope
 
 
+@contextmanager
+def _owned_cursor(cursor):
+    """Finalize a read statement without replacing its original failure."""
+    try:
+        yield cursor
+    except BaseException as primary:
+        try:
+            cursor.close()
+        except Exception as cleanup:
+            if cleanup is not primary:
+                primary.add_note(
+                    'Catalog read cursor cleanup also failed: ' + type(cleanup).__name__
+                )
+        raise
+    else:
+        cursor.close()
+
+
 def active_collections(catalog: Catalog):
     """PR64 callback: ordered (id, name) pairs in the authorized snapshot."""
     db, scope = _snapshot(catalog)
-    rows = tuple(tuple(r) for r in db.execute(
+    with _owned_cursor(db.execute(
         'SELECT id,name FROM catalog_collection WHERE workspace=? AND archived=0 '
-        'ORDER BY id COLLATE BINARY LIMIT 10001', (scope,)))
+        'ORDER BY id COLLATE BINARY LIMIT 10001', (scope,))) as cursor:
+        rows = tuple(tuple(r) for r in cursor)
     if len(rows) > 10000:
         raise ValueError('too many collections for this view')
     return rows
@@ -88,11 +108,12 @@ def browse_editions(catalog: Catalog, *, collection=None, title=None, author=Non
       ORDER BY s.id COLLATE BINARY,a.position''',
         dict(params, limit=limit))
     grouped = {}
-    for row in rows:
-        fields, name = tuple(row)[:7], row[7]
-        names = grouped.setdefault(fields, [])
-        if name is not None:
-            names.append(name)
+    with _owned_cursor(rows) as cursor:
+        for row in cursor:
+            fields, name = tuple(row)[:7], row[7]
+            names = grouped.setdefault(fields, [])
+            if name is not None:
+                names.append(name)
     return tuple(EditionView(*fields, tuple(names)) for fields, names in grouped.items())
 
 
