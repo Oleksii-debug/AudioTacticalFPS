@@ -123,3 +123,42 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
         if fault=='runtime':
             # This is the late mutation test, not the initial admission test.
             assert calls.count('synthesize') == calls.count('transfer') == 1
+
+
+@pytest.mark.parametrize('replace_copy', [False, True])
+def test_managed_reference_rollback_preserves_same_byte_replacement(tmp_path, monkeypatch, replace_copy):
+    from carr_library.audio.voice_profiles import VoiceProfileStore
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    source = make_wav(tmp_path / 'source.wav', frames=24000)
+    store = VoiceProfileStore(library)
+    review = store.inspect_reference(source)
+    original = source.read_bytes()
+    displaced = tmp_path / 'displaced.wav'
+    observed = []
+
+    def fail_save(before, profiles):
+        target = store.root / profiles[0]['versions'][0]['reference']['filename']
+        assert target.read_bytes() == original
+        observed.append(target)
+        if replace_copy:
+            target.rename(displaced)
+            target.write_bytes(original)
+            assert target.stat().st_ino != displaced.stat().st_ino
+        raise OSError('synthetic catalog publication failure')
+
+    monkeypatch.setattr(store, '_save', fail_save)
+    with pytest.raises(OSError, match='synthetic catalog publication failure'):
+        store.prepare(review, name='Synthetic voice', speaker='Synthetic',
+            languages=['en'], consent=dict(authority='self', statement='Synthetic fixture',
+                local_synthesis=True, protected_export=False), listened=True,
+            accept_warnings=True, expected_revision=0)
+    assert len(observed) == 1
+    assert source.read_bytes() == original
+    assert store.snapshot().revision == 0
+    if replace_copy:
+        assert observed[0].read_bytes() == original
+        assert displaced.read_bytes() == original
+    else:
+        assert not observed[0].exists()
