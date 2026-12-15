@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-15T00:17:59Z",
+  "updated_utc": "2026-12-15T02:20:18Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3489,6 +3489,86 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49334450685",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49427754437"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_pdf_retry_received_inventory_terminal_20261215": {
+    "status": "PDF_RETRY_QUALIFIED_RECEIVED_IN_PRODUCT_INVENTORY_TERMINAL_PASS",
+    "candidate_sha": "377a369f891f19bd20be309a90bde0ceac12018c",
+    "updated_utc": "2026-12-15T02:20:18Z",
+    "verified_scope": {
+      "pdf": {
+        "pr": 4095,
+        "receiver_before": "3b7df8606ad9b8c10455c135925826a5dac8a838",
+        "donor_head": "6715eba3ea2efb796eccd2761b4707cb8067d963",
+        "tested_sha": "e19b1310ba9cdcf125d9c7e904e0f58d80086b5e",
+        "run": 49383974521,
+        "windows": {
+          "job": 151989906012,
+          "strict_receipts": 83,
+          "passed": 1969
+        },
+        "linux": {
+          "job": 151989906557,
+          "strict_receipts": 78,
+          "passed": 1984
+        },
+        "each_os": {
+          "large_source_profiles": 94,
+          "catalog_publication_recovery": 51,
+          "failed": 0,
+          "skipped": 0
+        },
+        "postimages": {
+          "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "00e471b4eab7fdaafd20447785f33ef12ff12303",
+          "carr-library/tests/ingest/test_large_source_profiles.py": "a16102c21b20c7641cfd1a3d3973191f2d8e4534",
+          "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py": "d6408a5dfe1ad948ed81ddc8dd8d6d41a1893646"
+        },
+        "compatibility": "All three live preimages identical to current merge base; all three postimages identical to tested donor. Ten direct production imports and pyproject.toml match; newer recovery workflow retains both selectors. Normal merge with expected head; live #2204 readback exact; compare 10 ahead/0 behind and exactly three paths. No full transitive equivalence."
+      },
+      "inventory": {
+        "pr": 4377,
+        "tested_sha": "a68d05f1fa31ebc06bdecd50099d1bb2fb567c14",
+        "run": 49417431446,
+        "jobs": [
+          152108584608,
+          152108584956
+        ],
+        "each_os": {
+          "strict_receipts": 112,
+          "passed": 4304,
+          "ocr_source": 150,
+          "ocr_installed": 150,
+          "failed": 0,
+          "skipped": 0
+        },
+        "artifacts": [
+          16835008403,
+          16832519595
+        ],
+        "disposition": "Exact terminal source and installed donor proof; historical CRLF failure retained. Not yet received. Original ZIP bytes not independently rehashed."
+      }
+    },
+    "pending_pr": [
+      4205,
+      4377,
+      4369,
+      4360,
+      4380
+    ],
+    "pending_run": [
+      49446502947,
+      49427754437
+    ],
+    "blocker": "Shared successor qualification pending; D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged.",
+    "next_action": "Consume natural 49446502947 without duplicate dispatch. Preserve #4095 postimages, #4314 and #4097; receive exact #4377 two paths via existing shared selector composition after checking live preimages, dependencies and selector union. Resolve #4360 pinned Windows interpreter provenance/ACL prerequisite without weakening locks. No CEU promotion or final release.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204#issuecomment-7721099125",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/377a369f891f19bd20be309a90bde0ceac12018c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/3b7df8606ad9b8c10455c135925826a5dac8a838...377a369f891f19bd20be309a90bde0ceac12018c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49383974521",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49417431446",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49446502947"
     ],
     "new_done_ceu_ids": []
   }
