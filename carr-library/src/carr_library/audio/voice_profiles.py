@@ -24,7 +24,7 @@ from ..backup_files import optional_present
 from ..progress import without_progress_observers
 from .cleanup import AudioCleanupPending
 from .ffmpeg import measure_peak
-from .jobs import (_json_bytes, atomic_json, checked_directory, file_identity,
+from .jobs import (_discard_owned_stage, _json_bytes, atomic_json, checked_directory, file_identity,
                    publish_new, regular_file, sha256_file, verified_reader)
 from .model_manifest import _read_json_snapshot
 
@@ -441,10 +441,10 @@ class VoiceProfileStore:
             validate_catalog(dict(kind='managed-voice-references', schema=1,
                 revision=before.revision + 1, profiles=profiles))
             self.reserve_reference(current.size_bytes, cancelled=cancelled)
-            published = False
+            publication = None
             try:
-                publish_new(current.path, target, cancelled=cancelled, expected_identity=current.identity)
-                published = True
+                publication = publish_new(current.path, target, cancelled=cancelled,
+                                          expected_identity=current.identity)
                 self._verified_version(row, cancelled)
                 _cancel(cancelled)
                 saved = self._save(before, profiles)
@@ -454,10 +454,12 @@ class VoiceProfileStore:
                 try:
                     retained = any(version['reference']['filename'] == filename
                         for item in self.snapshot().profiles for version in item['versions'])
-                    if published and not retained and optional_present(target):
-                        _regular(target)
-                        if sha256_file(target) == current.sha256:
-                            target.unlink()
+                    if publication is not None and not retained and optional_present(target):
+                        owner, parent_identity = publication
+                        info = _regular(target)
+                        if ((info.st_dev, info.st_ino) == owner
+                                and sha256_file(target, expected_identity=file_identity(info)) == current.sha256):
+                            _discard_owned_stage(target, owner, parent_identity)
                 except (OSError, ValueError, RuntimeError):
                     pass
                 raise
