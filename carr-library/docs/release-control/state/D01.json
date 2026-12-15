@@ -978,7 +978,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-15T10:15:49Z",
+  "updated_utc": "2026-12-15T11:18:00Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -2065,6 +2065,66 @@
     "blocker": "D01-A actual authorized OpenVoice runtime/assets and exact model/reference/output rights; D01-C independent held-out acoustic quality and rights; D01-B scoped DONE retained. No changed external signal. Current shared candidate not separately qualified.",
     "next_action": "Consume only material natural successor qualification and preserve exact donor scope. No duplicate merge of #4299/#4373/#4356; reconcile only missing proven scope. Obtain approved local OpenVoice rights/runtime and independent held-out quality when prerequisites change.",
     "updated_utc": "2026-12-15T10:15:49Z",
+    "new_done_ceu_ids": []
+  },
+  "res01_exact_source_artifact_custody_20261215": {
+    "status": "SCOPED_SOURCE_ARTIFACTS_VERIFIED",
+    "candidate_sha": "92daebdcd1ebed3873ecea2ee193368bd3c3b438",
+    "evidence_sha": "e72744a3705c2f56b5c31fed5edb81edea3abb81",
+    "pending_pr": [
+      2204
+    ],
+    "pending_run": [
+      49527376814,
+      49505714769
+    ],
+    "verified_scope": "Independent original ZIP byte verification: 4 archives, 60,125 bytes total; all SHA256 match GitHub artifact API, all ZIP members CRC OK, exact tested-commit.txt and product-tree.txt read from each archive. JUnit 0 errors/failures/skips. e72744a3 OmniVoice 2448 per OS, current 92daebdc VoiceWorkshop 283 per OS (5462 test executions, not unique criteria; no repeat dispatch). e72744a3 -> 92daebdc 5 ahead/0 behind; only product workflow (+11), transcription_exports.py and test_res07_export_boundaries.py changed; no direct voice source/test paths changed. 0b9316e8 -> 92daebdc 37 ahead/0 behind; changes include dialogue_suggestions.py, provider_job_backup.py, transcription exports and workflow/test paths; no full integrated acceptance carry asserted. Historical e72744a3 run 49516808844 VoiceWorkshop 283 per OS from logs only; not counted in 5462. Current OmniVoice 49527376814 Ubuntu success Windows in progress; shared run49505714769 Ubuntu success Windows in progress. Existing #4063 and #3961 historical diagnostics already recorded; no merge/repeat. D01-B scoped DONE retained, A/C blocked. No new code or CEU, no new model inference, final packaging, human or rights proof.",
+    "artifacts": [
+      {
+        "id": 16868475187,
+        "sha256": "70ae07116c9f6fba921bd09c3e4ae42852b6e4416a37e6a3771d1b03449d83ba",
+        "bytes": 26546,
+        "os": "windows",
+        "tests": 2448,
+        "tree": "cc8498de24723a57a5b05e2d709a15868d5b0b17"
+      },
+      {
+        "id": 16865974622,
+        "sha256": "ff2f7effd0bc0feb38cd84ee489b968b7df05a961d8d0246ff8bce8eef53229c",
+        "bytes": 24902,
+        "os": "ubuntu",
+        "tests": 2448,
+        "tree": "cc8498de24723a57a5b05e2d709a15868d5b0b17"
+      },
+      {
+        "id": 16872635999,
+        "sha256": "10a763b1be50d812fd6ae9ad01d3c4eb14df629f8d7ab473a4d36cea247cea9d",
+        "bytes": 4638,
+        "os": "ubuntu",
+        "tests": 283,
+        "tree": "374b09db64fe58e7782e00fde04bc01616284eeb"
+      },
+      {
+        "id": 16871892692,
+        "sha256": "eeed31344af9b67d7e1cc7daa996a650af4fcfd11747f8292eb77ab6064a4e8c",
+        "bytes": 5039,
+        "os": "windows",
+        "tests": 283,
+        "tree": "374b09db64fe58e7782e00fde04bc01616284eeb"
+      }
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807552/artifacts/16868475187",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49516807552/artifacts/16865974622",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527376883/artifacts/16872635999",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527376883/artifacts/16871892692",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e72744a3705c2f56b5c31fed5edb81edea3abb81...92daebdcd1ebed3873ecea2ee193368bd3c3b438",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527376814",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49505714769"
+    ],
+    "blocker": "D01-A approved actual local OpenVoice assets/runtime and model/reference/output rights; D01-C independent held-out acoustic quality and rights; no changed external signal. Adjacent D03-B active Linux retry, D07/D17 active qualification and separate external prerequisites; no duplicate implementation.",
+    "next_action": "Consume natural terminal current OmniVoice and shared qualification, verify exact artifact identity and material scope; no duplicate dispatch, no historical reacceptance. On changed authorization, obtain actual OpenVoice and independent held-out listening/quality evidence.",
+    "updated_utc": "2026-12-15T11:18:00Z",
     "new_done_ceu_ids": []
   }
 }
