@@ -9930,5 +9930,29 @@
     "new_done_ceu_ids": [],
     "whole_criterion_promoted": false,
     "release_candidate_changed": false
+  },
+  "res08_mov_extended_slice_fixture_20261215": {
+    "status": "PREPARED_NOT_RUN",
+    "candidate_sha": "82f5be188bee225996bba7c350818aa7a0b25381",
+    "parent_sha": "76c0a41d5bf2753429265b463054ad186eb6cc24",
+    "test_blob": "fdc8c23f53bd3a3ce14f12e661cfa2aad0000988",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4348#issuecomment-7723381024",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454475355/job/152235886328",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/82f5be188bee225996bba7c350818aa7a0b25381"
+    ],
+    "verified_scope": "Exact Linux MOV group 181 PASS/1 FAIL. Fixture compares slice(0,4,None), production head[:4] yields slice(None,4,None); correct exact trigger, preserving InterruptedError, one-read, cursor, retry and original bytes assertions. Prepared one-file +1/-1 Git commit; exact blob/content readback. No product runtime change or new test execution. Qualified ADTS/ASF and declared extent donors have disjoint function changes with matching preimages on receiver 082615376e907dba48b7bf8eae60cc8dc1ffbfbe; receiver moved to 747e52a36e05ad2eedcf0cfed2f5efaf1499d7dd before composition. No ref advance.",
+    "pending_pr": [
+      4348,
+      4284,
+      4333
+    ],
+    "pending_run": [
+      49454475355
+    ],
+    "blocker": "Windows job152235885952 in progress at review. Physical playback/hearing, keyboard and manual NVDA not available. Combined receiver not qualified.",
+    "next_action": "Consume exact Windows terminal receipt, verify PR head and receive 82f5be non-force if unchanged, then exact dual-OS source gate. Recheck live receiver function preimages and existing claims before composing #4284/#4333 qualified scopes. #4400 successor already tracks selected-binding fixture failures; no duplicate implementation or CI. D08-A/B historical DONE preserved; D08-C BLOCKED.",
+    "updated_utc": "2026-12-15T04:21:03Z",
+    "new_done_ceu_ids": []
   }
 }
