@@ -13289,5 +13289,32 @@
     "next_action": "Consume active exact runs first; reanchor prepared successor against latest receiver with any necessary fixes and qualify once. Do not duplicate dispatch or claim DONE.",
     "updated_utc": "2026-12-15T05:23:00Z",
     "new_done_ceu_ids": []
+  },
+  "res01_windows_media_exclusive_required_suite_20261215": {
+    "status": "EXCLUSIVE_SCHEDULING_PATCH_PREPARED_FOCUSED_REPLAY_PASS_NOT_INTEGRATED",
+    "candidate_sha": "4f246afcd02637eee2ab1c8379c8254abb34f484",
+    "candidate_tree": "2bf97e178781c31490c01f5bacc35099e954d622",
+    "parent_sha": "e7d06ea239cb6d18145d36efd220285b2875fa30",
+    "observed_tested_sha": "5d40a1e443ba200fce873b2dad1cf4012b722e24",
+    "pending_pr": [
+      4400
+    ],
+    "pending_run": [],
+    "verified_scope": "Exact Windows source and installed both media suite timeout 600s; dedicated prior source gate passed 171 cases in 557.38s. Contention hypothesis only. Existing per-suite deadline retained; optional exact unique exclusive selector runs first, all remaining suites retain two workers and all results; no failure masking. Windows source/installed opt in; Linux unchanged except additive regression selector. All 157 prior selectors preserved byte-order; one new selector. Exact three changed paths and blob readback, compare 1 ahead/0 behind. Focused local replay copied exact changed main() with mocked run_suite, actual ThreadPool and byte-identical new regression file (Git hash verified): 5/5 PASS; full runner/Windows/media not executed. No ref movement or competing dispatch. Separate RES14 aggregate correction retained as dependency; no threshold weakened.",
+    "blobs": {
+      "carr-library/scripts/ci_check.py": "146d24caf1e7a6c307e0b3ac1b73b5b67695dc91",
+      ".github/workflows/resonance-product-completion.yml": "7363a543525f0caf9a25a3f4c87b9ebe9a0f79dd",
+      "carr-library/tests/packaging/test_ci_check_exclusive.py": "8a88f3946168fb1a05036a12e0a39b3dfdbefd00"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4f246afcd02637eee2ab1c8379c8254abb34f484",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7725835610",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212548/job/152288372473",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212467/job/152288371909"
+    ],
+    "blocker": "Not integrated or tested on Windows. Shared gate also fails incremental receipt owner, Windows ReportLab, native retained queue and aggregate timeout; owner fixes prepared. D17-B cannot pass until required exact shared gate is successful; D17-C final package conditions remain.",
+    "next_action": "Compose three exact postimages/additive workflow hunks once on compatible #4400 successor with RES14 aggregate budget and other owner fixes; qualify source/installed Windows media all 171 cases within unchanged 600s and every remaining suite, no duplicate CI. If isolated media still exceeds 600s, inspect real per-case timing and product bottleneck, not raise the suite deadline. No final package.",
+    "updated_utc": "2026-12-15T06:17:48Z",
+    "new_done_ceu_ids": []
   }
 }
