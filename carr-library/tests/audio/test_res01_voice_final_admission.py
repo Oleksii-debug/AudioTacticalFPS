@@ -123,3 +123,97 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
         if fault=='runtime':
             # This is the late mutation test, not the initial admission test.
             assert calls.count('synthesize') == calls.count('transfer') == 1
+
+
+@pytest.mark.parametrize('replace_copy', [False, True])
+def test_managed_reference_rollback_preserves_same_byte_replacement(tmp_path, monkeypatch, replace_copy):
+    from carr_library.audio.voice_profiles import VoiceProfileStore
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    source = make_wav(tmp_path / 'source.wav', frames=24000)
+    store = VoiceProfileStore(library)
+    review = store.inspect_reference(source)
+    original = source.read_bytes()
+    displaced = tmp_path / 'displaced.wav'
+    observed = []
+
+    def fail_save(before, profiles):
+        target = store.root / profiles[0]['versions'][0]['reference']['filename']
+        assert target.read_bytes() == original
+        observed.append(target)
+        if replace_copy:
+            target.rename(displaced)
+            target.write_bytes(original)
+            assert target.stat().st_ino != displaced.stat().st_ino
+        raise OSError('synthetic catalog publication failure')
+
+    monkeypatch.setattr(store, '_save', fail_save)
+    with pytest.raises(OSError, match='synthetic catalog publication failure'):
+        store.prepare(review, name='Synthetic voice', speaker='Synthetic',
+            languages=['en'], consent=dict(authority='self', statement='Synthetic fixture',
+                local_synthesis=True, protected_export=False), listened=True,
+            accept_warnings=True, expected_revision=0)
+    assert len(observed) == 1
+    assert source.read_bytes() == original
+    assert store.snapshot().revision == 0
+    if replace_copy:
+        assert observed[0].read_bytes() == original
+        assert displaced.read_bytes() == original
+    else:
+        assert not observed[0].exists()
+
+
+@pytest.mark.parametrize('fault', ['none', 'same-byte-replacement', 'same-inode-rewrite', 'stop'])
+def test_managed_reference_delete_rechecks_after_digest(tmp_path, monkeypatch, fault):
+    from carr_library.audio import voice_profiles
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    source = make_wav(tmp_path / 'source.wav', frames=24000)
+    store = voice_profiles.VoiceProfileStore(library)
+    review = store.inspect_reference(source)
+    prepared = store.prepare(review, name='Synthetic voice', speaker='Synthetic',
+        languages=['en'], consent=dict(authority='self', statement='Synthetic fixture',
+            local_synthesis=True, protected_export=False), listened=True,
+        accept_warnings=True, expected_revision=0)
+    identity = prepared['profile']['id']
+    path = store.root / prepared['profile']['versions'][0]['reference']['filename']
+    original = path.read_bytes()
+    displaced = tmp_path / 'displaced.wav'
+    real_hash = voice_profiles.sha256_file
+
+    def hash_then_fault(value, **kwargs):
+        digest = real_hash(value, **kwargs)
+        if value == path:
+            if fault == 'same-byte-replacement':
+                path.rename(displaced)
+                path.write_bytes(original)
+                assert path.stat().st_ino != displaced.stat().st_ino
+            elif fault == 'same-inode-rewrite':
+                inode = path.stat().st_ino
+                path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+                assert path.stat().st_ino == inode
+            elif fault == 'stop':
+                raise InterruptedError('synthetic Stop after digest')
+        return digest
+
+    monkeypatch.setattr(voice_profiles, 'sha256_file', hash_then_fault)
+    result = store.delete(identity, expected_revision=prepared['revision'])
+    tombstone = store.snapshot().profile(identity)
+    assert tombstone['state'] == 'deleted'
+    assert source.read_bytes() == original
+    if fault == 'none':
+        assert result['pending_files'] == 0
+        assert not path.exists()
+        assert tombstone['pending_delete'] == []
+    else:
+        assert result['pending_files'] == 1
+        assert len(tombstone['pending_delete']) == 1
+        assert path.exists()
+        if fault == 'same-byte-replacement':
+            assert path.read_bytes() == displaced.read_bytes() == original
+        elif fault == 'same-inode-rewrite':
+            assert path.read_bytes() != original
+        else:
+            assert path.read_bytes() == original
