@@ -4,9 +4,11 @@ name: Resonance canonical native delivery probe policy
 # This gate does not build, install or qualify a native Windows release.
 on:
   push:
-    branches: ['resonance/res14-canonical-native-delivery-fd5478-20261210']
+    branches: ['resonance/res14-canonical-native-delivery-fd5478-20261210', 'res11/receive-installed-retrieval-2c8c-20261210']
     paths:
       - '.github/workflows/resonance-canonical-native-delivery.yml'
+      - 'carr-library/packaging/prepare_p8_windows.py'
+      - 'carr-library/tests/packaging/test_p8_windows_preparation.py'
   pull_request:
     branches: ['resonance/cloud-handoff', 'res14/receive-product-privacy-https-20261208']
     paths:
@@ -109,9 +111,33 @@ jobs:
               platform=sys.platform, required=execution,
               windows_only_cmd_cases='REQUIRED_ON_WINDOWS_NOT_APPLICABLE_ON_LINUX'), indent=2) + '\n', encoding='utf-8')
           (result / 'required-suites.json').write_text(json.dumps(suites, indent=2) + '\n', encoding='utf-8')
+          # This additional inventory belongs to the existing retrieval receiver
+          # branch only. Retain the original four native-delivery policy suites.
+          retrieval_suites = [
+              'tests/audio/test_windows_job_limits.py',
+              'tests/audio/test_owned_audio_processes.py',
+              'tests/packaging/test_p8_windows_preparation.py',
+              'tests/packaging/test_p8_installed_preparation.py',
+              'tests/packaging/test_retrieval_launcher_decline.py',
+              'tests/packaging/test_windows_bundle.py',
+              'tests/packaging/test_res14_staged_wheel_runtime.py',
+              'tests/packaging/test_res14_bundle_publication.py',
+              'tests/packaging/test_res14_final_bundle_admission.py',
+              'tests/packaging/test_res14_sbom_validation.py',
+              'tests/packaging/test_managed_launch_boundary.py',
+              'tests/packaging/test_installer_command_help.py',
+              'tests/packaging/test_installer_launcher_streams.py',
+              'tests/packaging/test_installer_research_launcher_smoke.py',
+              'tests/packaging/test_local_research_model_setup.py',
+              'tests/test_installed_setup.py',
+          ] if os.environ.get('GITHUB_REF_NAME') == 'res11/receive-installed-retrieval-2c8c-20261210' else []
+          assert len(retrieval_suites) == len(set(retrieval_suites))
+          assert all(Path(suite).is_file() and '::' not in suite for suite in retrieval_suites)
+          (result / 'retrieval-receiving-suites.json').write_text(
+              json.dumps(retrieval_suites, indent=2) + '\n', encoding='utf-8')
           paths = ['src', 'bootstrap', 'scripts', 'packaging', 'pyproject.toml',
                    'tests/conftest.py',
-                   *suites, '../.github/workflows/resonance-canonical-native-delivery.yml']
+                   *suites, *retrieval_suites, '../.github/workflows/resonance-canonical-native-delivery.yml']
           subprocess.check_call(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--', *paths])
           tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', *paths]).decode('utf-8').split('\0')
           files = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -191,6 +217,88 @@ jobs:
               source_commit=os.environ['QUALIFICATION_SHA'], scope='native-delivery-probe-policy',
               required_platform_suites=suites, exit_code=code, status='PASS' if code == 0 else 'FAIL'),
               indent=2) + '\n', encoding='utf-8')
+          raise SystemExit(code)
+          PY
+      - name: Qualify the exact retrieval receiving source (no resource acquisition)
+        if: ${{ github.event_name == 'push' && github.ref_name == 'res11/receive-installed-retrieval-2c8c-20261210' }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee canonical-native-delivery-results/retrieval-receiving.txt
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import socket
+          import subprocess
+          import sys
+          import unittest
+
+          result = Path('canonical-native-delivery-results')
+          suites = json.loads((result / 'retrieval-receiving-suites.json').read_text(encoding='utf-8'))
+          assert len(suites) == 16 and len(set(suites)) == 16
+          launcher = 'tests/packaging/test_installer_launcher_streams.py'
+          limits = 'tests/audio/test_windows_job_limits.py'
+          # Launcher already runs in the retained policy step (full Windows
+          # module, exact original portable guard on Linux). Do not count twice.
+          required = [name for name in suites if name != launcher
+                      and (sys.platform == 'win32' or name != limits)]
+          # The exact research setup module uses actual numeric loopback HTTP.
+          # It is already explicitly allowlisted by ci_check.py; all other
+          # required suites must retain the original strict offline mode.
+          loopback = 'tests/packaging/test_local_research_model_setup.py'
+          assert required.count(loopback) == 1
+          offline_required = [name for name in required if name != loopback]
+          assert len(offline_required) + 1 == len(required)
+          assert set(offline_required) | {loopback} == set(required)
+          command = [sys.executable, '-I', '-B', '-X', 'utf8',
+                     'scripts/ci_check.py', '--jobs', '2', *offline_required]
+          print(json.dumps(dict(command=command)), flush=True)
+          offline_code = subprocess.call(command)
+          loopback_command = [sys.executable, '-I', '-B', '-X', 'utf8',
+                              'scripts/ci_check.py', '--allow-loopback', loopback]
+          print(json.dumps(dict(command=loopback_command)), flush=True)
+          loopback_code = subprocess.call(loopback_command)
+          code = offline_code or loopback_code
+          portable = None
+          if sys.platform != 'win32':
+              # The original Windows job test is not applicable on Linux. Run
+              # every other test in this exact unittest class, without skip,
+              # and record the precise excluded native case. No model or network.
+              def offline(*args, **kwargs):
+                  raise OSError('Network disabled for portable job-limit verification')
+              socket.socket.connect = socket.socket.connect_ex = offline
+              socket.create_connection = socket.getaddrinfo = offline
+              root = Path.cwd().resolve(strict=True)
+              sys.path[:0] = [str(root / 'src'), str(root)]
+              spec = importlib.util.spec_from_file_location('retrieval_job_limits', root / limits)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              cls = module.JobLimitControls
+              names = unittest.defaultTestLoader.getTestCaseNames(cls)
+              native = 'test_native_child_observes_limit_before_work_and_owned_cleanup'
+              skipped = [name for name in names
+                         if getattr(getattr(cls, name), '__unittest_skip__', False)]
+              assert skipped == [native], skipped
+              selected = [name for name in names if name != native]
+              assert len(selected) == 6, selected
+              outcome = unittest.TextTestRunner(verbosity=2).run(
+                  unittest.TestSuite(cls(name) for name in selected))
+              ok = outcome.wasSuccessful() and outcome.testsRun == len(selected) and not outcome.skipped
+              portable = dict(required=selected, passed=ok, tests_run=outcome.testsRun,
+                              native_not_applicable=native)
+              if not ok:
+                  code = code or 1
+          receipt = dict(source_commit=os.environ['QUALIFICATION_SHA'],
+                         scope='retrieval-receiving-source-only', required=required,
+                         offline_required=offline_required, offline_exit_code=offline_code,
+                         numeric_loopback_required=[loopback], numeric_loopback_exit_code=loopback_code,
+                         retained_launcher_policy=launcher, portable_job_limits=portable,
+                         exit_code=code, status='PASS' if code == 0 else 'FAIL',
+                         actual_resource_preparation='NOT_RUN', model_inference='NOT_RUN',
+                         installed_native_acceptance='NOT_RUN', final_delivery='NOT_RUN')
+          (result / 'retrieval-receiving-contracts.json').write_text(
+              json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt), flush=True)
           raise SystemExit(code)
           PY
       - name: Require unchanged source bytes after the complete suite attempt
