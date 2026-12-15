@@ -3629,5 +3629,32 @@
     ],
     "updated_utc": "2026-12-15T13:16:27Z",
     "new_done_ceu_ids": []
+  },
+  "res13_4414_exact_tree_automated_qualification_20261215": {
+    "status": "EXACT_TREE_EQUIVALENT_DUAL_OS_PRODUCT_SOURCE_INSTALLED_ACCEPTED_AUTOMATED_SCOPE",
+    "candidate_sha": "56370542d1a8d39565c7b66703bfeac6dcb00691",
+    "tested_sha": "b109c04a0952aacff303c08fa100d1712a0d9198",
+    "terminal_pr": 4414,
+    "terminal_run": 49538070802,
+    "verified_scope": "Original primary logs independently inspected for both exact checkout b109c04 jobs: Linux 182/182 source, 176/176 installed; Windows 232/232 source, 226/226 installed. Each strict summary zero fail/skip/nonzero. In every OS/phase keyboard_manager 84, language catalog60, picker48, late_cancel23, reader document admission30 and MP3 gapless43 PASS. Windows installed native lifecycle EN and UK both PASS (installed module origins); physical keyboard, audible NVDA and native folder picker NOT_RUN. Compare b109c04→56370542 ahead1/behind0 with zero changed paths, so automated source/installed receipt is compatible with integrated receiver. This qualifies the exact automated product gate on the observed tree, not the separate RES02 full-module timed-out gate or full release acceptance. Raw ZIPs not independently rehashed. No new DONE IDs, no new CI or merge. RES02 owner recorded source-only partition reconciliation in D02, no competing patch.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4414",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49538070802/job/152519581814",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49538070802/job/152519582369",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/b109c04a0952aacff303c08fa100d1712a0d9198...56370542d1a8d39565c7b66703bfeac6dcb00691"
+    ],
+    "pending_pr": [
+      2204,
+      3956,
+      4389
+    ],
+    "pending_run": [
+      49548800931,
+      49548801568
+    ],
+    "blocker": "D16-B independent physical/manual keyboard and NVDA, D18-B actual supported model/voice rights/quality and D18-C independent mixed-language acceptance; agreed common-candidate election and final release gates remain separate. Historical separate RES02 source-only media timeout retained.",
+    "next_action": "Do not repeat or wait for duplicate product run solely to requalify the identical tree. Consume domain owner material changes and reconcile live scope; coordinate source-only media scheduler with RES02. Carry exact compatible automated receipt to RES15, preserve independent gates and historical CEU identities.",
+    "updated_utc": "2026-12-15T13:16:27Z",
+    "new_done_ceu_ids": []
   }
 }
