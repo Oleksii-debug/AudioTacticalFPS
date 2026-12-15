@@ -9713,5 +9713,31 @@
     ],
     "updated_utc": "2026-12-15T00:15:00Z",
     "new_done_ceu_ids": []
+  },
+  "res01_d08_modal_binding_fixture_successor_20261215": {
+    "status": "EXACT_MODAL_FIXTURE_REPAIR_STAGED_NOT_RUN",
+    "candidate_sha": "38886a78cbbe30c6af33da6d2efbb7b98d1acb69",
+    "parent_sha": "7af9a927b5214d0d7800b44b2da95eee5a2e0da3",
+    "pending_pr": [
+      4393,
+      4400
+    ],
+    "pending_run": [
+      49369257300,
+      49369257292
+    ],
+    "verified_scope": "Exact union Linux product primary job 151937315625 shows 4 FAIL / 39 PASS in each source and installed phase for test_playback_controls.py. Two tests use SimpleNamespace owner with missing actual _selected_playback_binding method; cleanup test never reaches actual modal cleanup path. One-file detached successor binds actual shipped method, supplies stable synthetic device identity and [None] default, verifies exact selected object, preserves real background future, cleanup and timer assertions. Readback exact and compare one path +11/-5. No runtime edits; NOT_RUN.",
+    "path": "carr-library/tests/ui/test_playback_controls.py",
+    "preimage": "c572dfceeff8d56ea345e07442e9f4e306c88678",
+    "postimage": "c8f8a6837eea27d4f5b608cd087281286ed6d128",
+    "blocker": "Not integrated or tested on exact successor. Newer async inventory successors carry other changes to this file.",
+    "next_action": "Splice only two modified fixture functions into newer D08 file after exact method preimage check, retaining other async changes. Compose with existing D17/D08 successor and qualify actual candidate, no frozen ref mutation.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/38886a78cbbe30c6af33da6d2efbb7b98d1acb69",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718507003",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937315625"
+    ],
+    "updated_utc": "2026-12-15T00:15:00Z",
+    "new_done_ceu_ids": []
   }
 }
