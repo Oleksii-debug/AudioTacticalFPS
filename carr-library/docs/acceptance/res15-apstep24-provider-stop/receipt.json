@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "scope": "D15-A finite provider backup Stop; extracted exact methods, not an installed or full application run",
+  "apstep": "scenario-work%3Ascenario-mxmk9shj-dqw35eq%3Achat%3Ageneration-2:24",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_preimage": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+  "method_fingerprints": {
+    "algorithm": "FNV-1a UTF-8/ASCII method text including following blank lines",
+    "state_paths": {
+      "before": "6a7d720e",
+      "after": "937c30e6"
+    },
+    "digest_file": {
+      "before": "3d6b5ce7",
+      "after": "d4d034cf"
+    }
+  },
+  "local": {
+    "python": "3.13.5",
+    "platform": "Linux",
+    "fixture": "synthetic retained provider derivative on real filesystem; file-info and snapshot-reader peer adapters, reduced typed constants; no provider dispatch",
+    "retained_bytes": 266240,
+    "retained_sha256": "ec6b91db317a8e05b3c44f8de19c83598023d586e6c2b7e45b508d65351940cd",
+    "before": {
+      "pass": 2,
+      "fail": 4
+    },
+    "after": {
+      "pass": 6,
+      "fail": 0
+    },
+    "cases": [
+      "inventory-last-metadata",
+      "inventory-missing-prestop",
+      "digest-eof",
+      "digest-close",
+      "normal-inventory",
+      "normal-digest"
+    ],
+    "retry": "same retained bytes re-read and SHA-256 checked after each case; no mutation"
+  },
+  "ordinary_consumer": {
+    "status": "NOT_RUN",
+    "command": "cd carr-library && python -B scripts/ci_check.py --jobs 1 tests/storage/test_provider_jobs_backup.py",
+    "expected": "all existing and four new cases pass on Windows/Linux; actual controlled LOCAL_ONLY completed job, full backup/restore, typed validation, identical retained bytes and no repeated dispatch",
+    "workflow": ".github/workflows/res12-recovery-source.yml"
+  },
+  "limits": [
+    "No full checkout in current container (GitHub DNS unavailable).",
+    "No native/installed/manual/model/physical or new CEU claim.",
+    "No new provider request, final package or canonical merge."
+  ]
+}
