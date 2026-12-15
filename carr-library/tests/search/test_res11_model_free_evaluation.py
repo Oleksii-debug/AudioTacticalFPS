@@ -9,7 +9,14 @@ from types import ModuleType, SimpleNamespace
 import pytest
 import carr_library
 from carr_library.search.thematic import Passage, search
-from _res11_source_fixture import bound_source
+# Load the test-only helper by its exact sibling path in both pytest import modes.
+# Installed qualification uses --import-mode=importlib and must not extend sys.path.
+SOURCE_FIXTURE = Path(__file__).resolve().with_name('_res11_source_fixture.py')
+FIXTURE_SPEC = importlib.util.spec_from_file_location('_res11_source_fixture', SOURCE_FIXTURE)
+assert FIXTURE_SPEC is not None and FIXTURE_SPEC.loader is not None
+FIXTURE = importlib.util.module_from_spec(FIXTURE_SPEC)
+FIXTURE_SPEC.loader.exec_module(FIXTURE)
+bound_source = FIXTURE.bound_source
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/evaluate_retrieval.py'
 SPEC = importlib.util.spec_from_file_location('evaluate_retrieval', SCRIPT)
