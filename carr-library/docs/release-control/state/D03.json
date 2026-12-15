@@ -7176,5 +7176,33 @@
     ],
     "updated_utc": "2026-12-15T00:17:07Z",
     "new_done": []
+  },
+  "res15_d03_explicit_role_reopen_guard_fixture_20261215": {
+    "status": "EXACT_PRODUCT_LINUX_FAIL_TEST_ONLY_SUCCESSOR_PREPARED_NOT_RUN",
+    "candidate_sha": "5ae32bbe545b13ec90a5b6ccea4eb54eaeaa653c",
+    "parent_sha": "30578a57285887598aa795c9c6ae0b74405bd99e",
+    "candidate_tree": "4763cfba9d9d2463df1366f2f202bffd247f9fcd",
+    "failed_candidate_sha": "f2cc6f79da2a3a36895324aa4fc7033cf3b97429",
+    "pending_pr": 4391,
+    "pending_run": 49371512488,
+    "primary_job": 151945295480,
+    "module_per_phase": {
+      "passed": 259,
+      "failed": 1,
+      "skipped": 0
+    },
+    "verified_scope": "Exact primary Ubuntu source and installed phase logs: the explicit-role reopen regression preserves original source bytes and approved plan, then incorrectly requests fresh suggestions in approved structured-script mode. Existing prepared temporal successor still contains failing call. Shipped public approval method sets script; undo of REVIEW_REASON restores narration, redo restores script. Detached one-path fixture adds expected rejection of direct re-review, actual public undo before verifying the preserved role prefills, and actual redo with preserved source and plan assertions. Compare +10/-0, ahead1/behind0, exact full blob readback. No production/runtime change, ref movement or CI; full suite NOT_RUN.",
+    "path": "carr-library/tests/audio/test_res03_dialogue_reporting_context.py",
+    "preimage": "2be610e046447caf2158437bb7b3ce38b69a809b",
+    "postimage": "b89634076545d4302f8b2d7faba30718146dad20",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5ae32bbe545b13ec90a5b6ccea4eb54eaeaa653c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371512488/job/151945295480",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4391#issuecomment-7719012127"
+    ],
+    "blocker": "Local CCA executor provisioning failed. Frozen product run still in progress at observation; RES08 exact run failed independently. Fresh full test module, dual-OS source+installed and independent listening remain unverified.",
+    "next_action": "Reconcile with current owner temporal successor after frozen exact runs terminate. Receive only compatible fixture change, preserving all previous temporal and name tests; qualify exact successor via full affected module and required source/installed/RES08 gates. Do not promote D03-B.",
+    "new_done_ceu_ids": [],
+    "updated_utc": "2026-12-15T00:41:22Z"
   }
 }
