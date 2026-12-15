@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 DATA = "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8"
-PARSER = "eeea5b1425405b691eb1c006e915c2d5b349e341"
-REGRESSION = "f6b697ae765d3760600b1e95c32001e4f5b72659"
+PARSER = "6068d655785d72d595d73af44634784e651a6f15"
+REGRESSION = "5147d9d4dc3274c1476b967d002563eb436db6d8"
 PARSER_PATH = "carr-library/src/carr_library/audio/dialogue_suggestions.py"
 REGRESSION_PATH = "carr-library/tests/audio/test_res03_dialogue_narrative_context.py"
 WORKS = (
@@ -99,7 +99,7 @@ def main():
                    status="DIAGNOSTIC_ONLY_NO_THRESHOLD_NO_CEU",
                    citation="Sims and Bamman 2020 https://aclanthology.org/2020.emnlp-main.47/",
                    dataset_notice="LitBank CC BY4.0 repository; article mentions ShareAlike; aggregates only",
-                   limits="Two EN works not scored in prior named diagnostics; whole-history blindness unproven. No cross-variant pooling, named-speaker acceptance, Ukrainian or human listening proof.",
+                   limits="Two previously scored EN works; exposed paired regression diagnostic, not blind or independent holdout. No cross-variant pooling, named-speaker acceptance, Ukrainian or human listening proof.",
                    results=results, micro_by_variant_and_scorer=micro)
     output.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(receipt, ensure_ascii=False))
