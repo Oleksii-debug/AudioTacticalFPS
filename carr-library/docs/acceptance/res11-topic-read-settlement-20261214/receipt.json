@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-14",
+  "scope": [
+    "D13-A scoped regression",
+    "D15-A data integrity prerequisite"
+  ],
+  "whole_ceu_promoted": false,
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "tested_source_commit": "f1fccbe41ecc963fce1cde345403cdef1e009a1e",
+  "tested_tree": "56c780cb5f2e304f88c785d4b5bf737e45a23c06",
+  "runtime": {
+    "os": "Linux",
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "scope": "exact extracted standalone module, original test DDL and two complete test modules; not full checkout or native installed product"
+  },
+  "preimages": {
+    "topic_tree": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+    "read_admission_tests": "023ea1c5f34fd2444dddd9ba55faf712474e8498",
+    "unchanged_topic_tests": "6434bdf6316b3ab38c697f98c37360116827212b",
+    "unchanged_test_ddl": "3799fc4425bb5867e89e22e7ec192fe48032f083"
+  },
+  "postimages": {
+    "topic_tree": "5bfbcbdeb644ed4fa47b4451bcc69534384c566d",
+    "read_admission_tests": "c188e62c96d63d7e8ebf642ebc954f61e23a5044",
+    "source_workflow": "0d6bde270720f6760ab188c7ffad934c84e35c75"
+  },
+  "baseline": {
+    "focused": 6,
+    "pass": 2,
+    "fail": 4,
+    "skip": 0,
+    "exit": 1,
+    "failures": [
+      "inventory active: secondary SQLite close fault replaced invalid-name ValueError",
+      "inventory archive-inclusive: secondary SQLite close fault replaced invalid-name ValueError",
+      "valid restore: expected close failure was not raised and update was permitted",
+      "invalid restore: primary ValueError lacked settlement diagnostic because explicit close was absent"
+    ]
+  },
+  "fixed": {
+    "focused": 6,
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0
+  },
+  "full_two_modules": {
+    "pass": 51,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "focused_cases_included": 6,
+    "local_junit_sha256": "ce76f964e57e4fc4f429c8abb42c06d885ec4a49acb1ef3c623882e8d8d44442",
+    "local_junit_archived_in_repo": false,
+    "command": "PYTHONPATH=src python -m pytest -q tests/reader/test_res11_topic_tree_read_admission.py tests/reader/test_topic_tree.py",
+    "observations": [
+      "real file-backed SQLite with Unicode paths",
+      "close fault injected after actual cursor close",
+      "primary error preserved",
+      "successful read with close error does not return result or authorize restore",
+      "rollback, repair, commit, retry and other workspace state verified"
+    ]
+  },
+  "windows": "NOT_RUN",
+  "installed": "NOT_RUN",
+  "manual": "NOT_RUN",
+  "release": "NOT_RUN",
+  "next_action": "Require terminal exact existing RES-11 dual-OS source gate and independent review, reconcile additive selector and fresh receiver preimages before expected-head integration. No final release."
+}
