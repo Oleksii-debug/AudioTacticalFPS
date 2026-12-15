@@ -1332,7 +1332,7 @@
       "updated_utc": "2026-12-14T19:13:23Z"
     }
   },
-  "updated_utc": "2026-12-15T01:22:21Z",
+  "updated_utc": "2026-12-15T03:15:42Z",
   "res09_candidate_dependency_reconciliation_20261214": {
     "status": "EXACT_SCOPED_MODEL_WIRE_IDENTITY_CARRY_ONLY",
     "candidate_sha": "9161bd33eb3e496c9def64c8a0f587ca9fcc41c2",
@@ -1764,5 +1764,38 @@
     "next_action": "Reconcile #4293 current base and merge via ordinary permission if compatible, consume pending CI once terminal. Preserve D09-A historical DONE; no duplicate CI or new model run without approved runtime/reviewer. Next external availability check approximately 2026-12-15T08:20Z or material signal.",
     "updated_utc": "2026-12-15T02:20:37Z",
     "new_done_ceu_ids": []
+  },
+  "res09_catalog_settlement_merged_20261215": {
+    "status": "D09_SOURCE_RECEIPTS_ACCEPTED_ADJACENT_CATALOG_REGRESSION_MERGED",
+    "candidate_sha": "599fc17278156df4be6eb3c73d1b729fd0ae60ef",
+    "tested_sha": "7ae488c53ce2fbbac07009e64e0cb682a3309468",
+    "previous_receiver_sha": "0ff4ff54dc5c7eac40648c0d62716fbbba7fe262",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4266",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49427288158/job/152142885704",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49427288158/job/152142886105",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/599fc17278156df4be6eb3c73d1b729fd0ae60ef",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/0ff4ff54dc5c7eac40648c0d62716fbbba7fe262...599fc17278156df4be6eb3c73d1b729fd0ae60ef",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49453753817",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437149373",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437149326",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437149163",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49437149195",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49436465201"
+    ],
+    "verified_scope": "Exact donor Windows/Linux each 122 strict invocations, 5252 summed PASS, no failed/skipped/nonzero; insights budget module 18/18 each. Fresh receiver test/workflow preimages matched merge base; application.py d7fdb166ecdcb1639371ecd00f66e225ef46b389 and insights.py c8b20c64444dd91537473a0f47a5e015e27fcc4a match tested donor. Marked existing #4266 ready and normal expected-head merge succeeded into #2204. Readback confirms receiver head and exactly two changed paths: workflow ff8efd895693d2a12ce715d557a375f7329f3bf5; additive tests 212be2a481b1b55edab694adbdadb2c16f964930. Previous receiver ancestor (ahead 4, behind 0). No runtime change, raw archive rehash, new native or final acceptance. D09 exact 7dd5c04 checkout: receiver 36 strict invocations/3083 summed PASS each OS, Qwen 6/481 each, framing Windows 47/1563 Linux 49/1579, source admission 98 PASS. Four new Stop-at-first-checkpoint UA↔EN cases PASS on both OS; source admission final build/install NOT_RUN. Comparison to premerge live 50 ahead/0 behind with 19 paths, including shared progress and publication changes; not blanket compatible acceptance. Adjacent #4281 media-integrity failed due to TimeoutExpired in required test_media_conversion.py; four other cohorts passed, aggregate queued. No model quality or physical NVDA claim.",
+    "pending_pr": [
+      4293,
+      4281
+    ],
+    "pending_run": [
+      49453753817,
+      49436465201
+    ],
+    "blocker": "D09-B independent balanced bilingual verdict and approved runtime still missing; D09-C physical Windows/NVDA long-document acceptance missing. #4293 mergeable=false stale base; #4281 required media cohort timeout, not PASS.",
+    "next_action": "Consume natural product gate 49453753817, preserve #4266 exact two blobs, reconcile #4293 normal permissions/base and coordinate #4281 timeout investigation with existing owner; no duplicate dispatch. Preserve D09-A historical DONE and D09-B/C unaccepted; next external availability check around 08:20Z or changed signal.",
+    "updated_utc": "2026-12-15T03:15:42Z",
+    "new_done_ceu_ids": [],
+    "d09_tested_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3"
   }
 }
