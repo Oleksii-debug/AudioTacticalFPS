@@ -411,3 +411,71 @@ def test_source_changed_at_final_book_boundary_is_never_published(
     assert repaired['status'] == 'complete' and target.is_file()
     assert len(tone.calls) == 2
 
+
+
+@pytest.mark.parametrize('boundary', ['archive_close', 'audio_eof', 'audio_close', 'ordinary_mismatch'])
+def test_daisy_retained_stop_before_result_or_digest_classification(rendered, tmp_path, monkeypatch, boundary):
+    from carr_library.audio import daisy
+    _, studio, tone, service, result = rendered
+    output = tmp_path / 'Книга.zip'
+    record = _export(service, result, output, 'daisy')
+    receipt_path = service.root / ('publication-' + record['id'] + '.json')
+    original = {p: p.read_bytes() for p in (output, receipt_path, studio.project_path,
+                                            Path(result['manifest']), Path(result['output']))}
+    proof = daisy.inspect_daisy(output)
+    stop, seen = Event(), []
+    actual_zip = daisy.ZipFile
+
+    class AudioObserver:
+        def __init__(self, stream):
+            self.stream = stream
+            self.first = True
+        def __enter__(self):
+            self.stream.__enter__()
+            return self
+        def __exit__(self, *exc):
+            verdict = self.stream.__exit__(*exc)
+            if boundary == 'audio_close':
+                seen.append(boundary)
+                stop.set()
+            return verdict
+        def read(self, size):
+            block = self.stream.read(size)
+            if not block and boundary == 'audio_eof':
+                seen.append(boundary)
+                stop.set()
+            if block and self.first:
+                self.first = False
+                # The read observer simulates one stale/corrupt observation;
+                # the retained archive itself is never changed.
+                return bytes([block[0] ^ 1]) + block[1:]
+            return block
+
+    class ObservedZip(actual_zip):
+        def __exit__(self, *exc):
+            verdict = super().__exit__(*exc)
+            if boundary == 'archive_close':
+                seen.append(boundary)
+                stop.set()
+            return verdict
+        def open(self, name, *args, **kwargs):
+            stream = super().open(name, *args, **kwargs)
+            if name == 'master.mp3' and boundary != 'archive_close':
+                return AudioObserver(stream)
+            return stream
+
+    with monkeypatch.context() as patch:
+        patch.setattr(daisy, 'ZipFile', ObservedZip)
+        error = ValueError if boundary == 'ordinary_mismatch' else publishing.PublicationCancelled
+        match = 'differs from its verified source derivative' if boundary == 'ordinary_mismatch' else 'cancelled'
+        with pytest.raises(error, match=match):
+            if boundary == 'archive_close':
+                daisy.inspect_daisy(output, cancelled=stop.is_set)
+            else:
+                service.verify(record['id'], cancelled=stop.is_set)
+    assert seen == ([] if boundary == 'ordinary_mismatch' else [boundary])
+    assert all(p.read_bytes() == b for p, b in original.items())
+    assert daisy.inspect_daisy(output) == proof
+    assert service.verify(record['id'])['status'] == 'complete'
+    assert len(tone.calls) == 2
+    assert all(p.read_bytes() == b for p, b in original.items() if p != receipt_path)
