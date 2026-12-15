@@ -243,3 +243,63 @@ def test_split_parts_propagates_stop_to_retained_landmark_walk(monkeypatch, kind
         assert parts[0].start == 0 and parts[-1].end == 300
         assert all(left.end == right.start for left, right in zip(parts, parts[1:]))
     assert snapshot == before
+
+
+@pytest.mark.parametrize('phase', ['desk', 'state'])
+def test_bookmark_discovery_stops_between_owned_read_boundaries(tmp_path, monkeypatch, phase):
+    """Stop after the catalog or state construction must not begin the next read."""
+    _, snapshot = fixture('bookmarks')
+    snapshot['records'][1]['location']['revision'] = 'historical-revision'
+    state = reading_state.ReadingState(tmp_path)
+    state.path.write_text(json.dumps(dict(kind='carr-reading-state', version=1,
+                                         positions=[], bookmarks=snapshot['records']),
+                                     ensure_ascii=False), encoding='utf-8')
+    before = state.path.read_bytes()
+    expected = state.bookmarks('workspace', 'edition')
+    events = []
+    stopped = False
+    armed = True
+    real_state = reading_state.ReadingState
+    real_bookmarks = real_state.bookmarks
+
+    def desk(*args, **kwargs):
+        nonlocal stopped
+        events.append('desk')
+        if armed and phase == 'desk':
+            stopped = True
+        return SimpleNamespace(revision='revision', identity=SimpleNamespace(asset_sha256=DIGEST))
+
+    def open_state(root):
+        nonlocal stopped
+        events.append('state')
+        assert not stopped, 'Must not open the retained state after Stop'
+        opened = real_state(root)
+        if armed and phase == 'state':
+            stopped = True
+        return opened
+
+    def read(owner, *args, **kwargs):
+        events.append('read')
+        assert not stopped, 'Must not start reading retained bookmarks after Stop'
+        return real_bookmarks(owner, *args, **kwargs)
+
+    monkeypatch.setattr(reading_desk, 'ReadingDesk', desk)
+    monkeypatch.setattr(landmarks, 'ReadingState', open_state)
+    monkeypatch.setattr(real_state, 'bookmarks', read)
+    library = SimpleNamespace(root=tmp_path)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        landmarks.available_bookmarks(library, 'workspace', 'edition', cancelled=lambda: stopped)
+    assert events == (['desk'] if phase == 'desk' else ['desk', 'state'])
+    assert state.path.read_bytes() == before
+
+    # An explicit retry reads the same old sidecar and preserves ordering and staleness.
+    armed = stopped = False
+    events.clear()
+    actual = landmarks.available_bookmarks(library, 'workspace', 'edition', cancelled=lambda: stopped)
+    assert events == ['desk', 'state', 'read']
+    assert tuple(row['bookmark'] for row in actual) == expected
+    assert [row['current_revision'] for row in actual] == [
+        bookmark.location.revision == 'revision' for bookmark in expected]
+    assert {row['current_revision'] for row in actual} == {False, True}
+    assert state.path.read_bytes() == before
+    assert not list(tmp_path.glob('.reading-state-*.tmp'))

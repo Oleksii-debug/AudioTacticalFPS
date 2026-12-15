@@ -1072,6 +1072,8 @@ def test_named_openvoice_pure_stop_during_final_authority(input_data, monkeypatc
 @pytest.mark.parametrize('operation', ['enroll', 'transfer'])
 @pytest.mark.parametrize('error_type', [InterruptedError, OSError, ValueError, KeyboardInterrupt])
 def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data, monkeypatch, operation, error_type):
+    from carr_library.audio import cleanup
+
     root, recording, embedding = input_data
     before = recording.read_bytes()
     if operation == 'transfer':
@@ -1080,7 +1082,7 @@ def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data
     output = embedding if operation == 'enroll' else embedding.with_suffix('.wav')
     stages, markers = [], []
     primary = error_type('Original synthetic voice failure.')
-    original_cleanup = module.TemporaryDirectory.cleanup
+    original_cleanup = module.PrivateScratchDirectory.cleanup
 
     def fail_child(*args, cwd, **kwargs):
         marker = Path(cwd) / 'owned-private-scratch.bin'
@@ -1101,7 +1103,7 @@ def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data
 
     with monkeypatch.context() as scoped:
         scoped.setattr(module, 'run_engine', fail_child)
-        scoped.setattr(module.TemporaryDirectory, 'cleanup', fail_cleanup)
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail_cleanup)
         try:
             with pytest.raises(error_type) as caught:
                 invoke()
@@ -1114,10 +1116,12 @@ def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data
             assert recording.read_bytes() == before
             if embedding_before is not None:
                 assert embedding.read_bytes() == embedding_before
+            # Failed ordinary cleanup has an explicit owner even without a native error.
+            assert cleanup.retry_retained_private_cleanup() == 1
+            assert markers[0].read_bytes() == b'local synthetic scratch'
         finally:
-            # Explicitly clean the same owned synthetic stage, not another path.
-            for stage in stages:
-                original_cleanup(stage)
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', original_cleanup)
+            assert cleanup.retry_retained_private_cleanup() == 0
     assert not list(embedding.parent.glob('.kx47-*'))
     receipt = invoke()
     assert receipt['sha256'] == sha256(output.read_bytes()).hexdigest()
@@ -1128,7 +1132,9 @@ def test_openvoice_preserves_primary_error_when_scratch_cleanup_fails(input_data
 
 
 def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_path, monkeypatch):
-    original_cleanup = module.TemporaryDirectory.cleanup
+    from carr_library.audio import cleanup
+
+    original_cleanup = module.PrivateScratchDirectory.cleanup
     stages = []
     failure = PermissionError('Synthetic cleanup failure without a primary error.')
 
@@ -1137,13 +1143,262 @@ def test_openvoice_scratch_cleanup_without_primary_error_is_not_silenced(tmp_pat
         raise failure
 
     with monkeypatch.context() as scoped:
-        scoped.setattr(module.TemporaryDirectory, 'cleanup', fail_cleanup)
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail_cleanup)
         try:
             with pytest.raises(PermissionError) as caught:
                 with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
                     (Path(stage) / 'scratch.bin').write_bytes(b'local synthetic scratch')
             assert caught.value is failure
+            assert cleanup.retry_retained_private_cleanup() == 1
+            assert (Path(stage) / 'scratch.bin').read_bytes() == b'local synthetic scratch'
         finally:
-            for stage in stages:
-                original_cleanup(stage)
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', original_cleanup)
+            assert cleanup.retry_retained_private_cleanup() == 0
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('signal_type', [KeyboardInterrupt, SystemExit, GeneratorExit])
+@pytest.mark.parametrize('with_primary', [False, True])
+def test_openvoice_retains_private_scratch_when_cleanup_interrupted(tmp_path, monkeypatch, signal_type, with_primary):
+    from carr_library.audio import cleanup
+
+    signal = signal_type('Synthetic cleanup interruption.')
+    primary = ValueError('Synthetic original voice failure.') if with_primary else None
+    stages = []
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+
+    def interrupted(stage):
+        stages.append(stage)
+        raise signal
+
+    try:
+        with monkeypatch.context() as scoped:
+            scoped.setattr(module.PrivateScratchDirectory, 'cleanup', interrupted)
+            with pytest.raises(signal_type) as caught:
+                with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                    marker = Path(stage) / 'private.bin'
+                    marker.write_bytes(b'local synthetic scratch')
+                    if primary is not None:
+                        raise primary
+            assert caught.value is signal
+            if primary is not None:
+                assert caught.value.__context__ is primary
+            assert marker.read_bytes() == b'local synthetic scratch'
+            assert stages[0] in cleanup._PRIVATE_STAGE_OWNERS
+            with pytest.raises(signal_type) as retried:
+                cleanup.retry_retained_private_cleanup()
+            assert retried.value is signal
+            assert marker.read_bytes() == b'local synthetic scratch'
+        assert cleanup.retry_retained_private_cleanup() == 0
+        assert not marker.exists()
+        assert stages[0] not in cleanup._PRIVATE_STAGES
+        assert stages[0] not in cleanup._PRIVATE_STAGE_OWNERS
+    finally:
+        # Isolate a failing regression without weakening the assertions above.
+        for owned in stages:
+            original_cleanup(owned)
+        cleanup.retry_retained_private_cleanup()
+
+
+@pytest.mark.parametrize('timing', ['deferred', 'already-quiet'])
+@pytest.mark.parametrize('fault', ['none', 'transient', 'permanent'])
+def test_openvoice_private_scratch_settlement_is_separate_from_native_quiescence(tmp_path, monkeypatch, timing, fault):
+    from carr_library.audio import cleanup
+
+    native_calls, notifications, attempts = [], [], []
+    owner = cleanup.CleanupOwner(lambda: native_calls.append(1) or True)
+    owner.add_quiescent_callback(lambda: notifications.append(1))
+    if timing == 'already-quiet':
+        assert owner.close()
+    primary = cleanup.AudioCleanupPending('Synthetic pending native process.', cleanup_owner=owner)
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+
+    def fail(stage):
+        attempts.append(1)
+        if fault == 'permanent' or (fault == 'transient' and len(attempts) == 1):
+            raise PermissionError(f'Synthetic denial: {stage.name}')
+        return original_cleanup(stage)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        with pytest.raises(cleanup.AudioCleanupPending) as caught:
+            with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                marker = Path(stage) / 'private.bin'
+                marker.write_bytes(b'synthetic private scratch')
+                raise primary
+        assert caught.value is primary
+        if timing == 'deferred':
+            assert marker.is_file() and owner.private_cleanup_pending
+            assert not owner.retry_private_cleanup()
+            assert attempts == []
+        assert owner.close() and owner.close()
+        assert owner.quiescent and owner.last_error is None
+        assert native_calls == notifications == attempts == [1]
+        assert owner.private_cleanup_pending == (fault != 'none')
+        assert marker.exists() == (fault != 'none')
+        if fault != 'none':
+            assert owner.retry_private_cleanup() == (fault == 'transient')
+            assert attempts == [1, 1]
+            assert owner.private_cleanup_pending == (fault == 'permanent')
+            assert marker.exists() == (fault == 'permanent')
+    assert owner.retry_private_cleanup()
+    assert not owner.private_cleanup_pending and not marker.exists()
+    assert native_calls == notifications == [1]
+    assert owner not in cleanup._PRIVATE_RETAINED
+
+
+@pytest.mark.parametrize('replacement', ['stage', 'parent'])
+def test_openvoice_private_scratch_retry_rejects_replaced_directory(tmp_path, monkeypatch, replacement):
+    from carr_library.audio import cleanup
+
+    parent = tmp_path / 'parent'
+    parent.mkdir()
+    owner = cleanup.CleanupOwner(lambda: True)
+    with monkeypatch.context() as scoped:
+        def fail(stage):
+            raise PermissionError('Synthetic transient cleanup denial.')
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        with pytest.raises(cleanup.AudioCleanupPending):
+            with module._retained_stage(prefix='.kx47-', directory=parent) as stage:
+                owned = Path(stage)
+                (owned / 'private.bin').write_bytes(b'original synthetic scratch')
+                raise cleanup.AudioCleanupPending('Synthetic pending.', cleanup_owner=owner)
+        assert owner.close() and owner.private_cleanup_pending
+    target = owned if replacement == 'stage' else parent
+    moved = target.with_name(target.name + '-moved')
+    target.rename(moved)
+    target.mkdir()
+    if replacement == 'parent':
+        owned.mkdir()
+    (owned / 'replacement.bin').write_bytes(b'independent bytes')
+    assert not owner.retry_private_cleanup()
+    assert owner.quiescent and owner.private_cleanup_pending and owner.last_error is None
+    assert (owned / 'replacement.bin').read_bytes() == b'independent bytes'
+    moved_stage = moved if replacement == 'stage' else moved / owned.name
+    assert (moved_stage / 'private.bin').read_bytes() == b'original synthetic scratch'
+    other = target.with_name(target.name + '-replacement')
+    target.rename(other)
+    moved.rename(target)
+    assert owner.retry_private_cleanup()
+    assert not owned.exists() and not owner.private_cleanup_pending
+    other_stage = other if replacement == 'stage' else other / owned.name
+    assert (other_stage / 'replacement.bin').read_bytes() == b'independent bytes'
+    assert owner not in cleanup._PRIVATE_RETAINED
+
+
+def test_openvoice_private_scratch_retention_survives_caller_release(tmp_path, monkeypatch):
+    from carr_library.audio import cleanup
+    from weakref import ref
+    import gc
+
+    def leave_pending():
+        owner = cleanup.CleanupOwner(lambda: True)
+        with pytest.raises(cleanup.AudioCleanupPending):
+            with module._retained_stage(prefix='.kx47-', directory=tmp_path) as stage:
+                marker = Path(stage) / 'private.bin'
+                marker.write_bytes(b'synthetic scratch')
+                raise cleanup.AudioCleanupPending('Synthetic pending.', cleanup_owner=owner)
+        assert owner.close() and owner.private_cleanup_pending
+        return ref(owner), marker
+
+    with monkeypatch.context() as scoped:
+        def fail(stage):
+            raise PermissionError('Synthetic transient cleanup denial.')
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        owner_ref, marker = leave_pending()
+        gc.collect()
+        assert owner_ref() is not None and marker.exists()
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not marker.exists()
+    gc.collect()
+    assert owner_ref() is None
+
+
+@pytest.mark.parametrize('timing', ['deferred', 'already-quiet'])
+def test_openvoice_private_scratch_parent_waits_for_failed_nested_stage(tmp_path, monkeypatch, timing):
+    from carr_library.audio import cleanup
+
+    owner = cleanup.CleanupOwner(lambda: True)
+    if timing == 'already-quiet':
+        assert owner.close()
+    original_cleanup = module.PrivateScratchDirectory.cleanup
+    attempts = []
+
+    def fail(stage):
+        attempts.append(Path(stage.name).name)
+        if Path(stage.name).name.startswith('.kx47-inner-'):
+            raise PermissionError('Synthetic nested cleanup denial.')
+        return original_cleanup(stage)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(module.PrivateScratchDirectory, 'cleanup', fail)
+        with pytest.raises(cleanup.AudioCleanupPending):
+            with module._retained_stage(prefix='.kx47-outer-', directory=tmp_path) as outer:
+                outer_marker = Path(outer) / 'outer.bin'
+                outer_marker.write_bytes(b'outer scratch')
+                with module._retained_stage(prefix='.kx47-inner-', directory=outer) as inner:
+                    inner_marker = Path(inner) / 'inner.bin'
+                    inner_marker.write_bytes(b'inner scratch')
+                    raise cleanup.AudioCleanupPending('Synthetic pending.', cleanup_owner=owner)
+        assert owner.close() and owner.private_cleanup_pending
+        assert attempts == [Path(inner).name]
+        assert inner_marker.exists() and outer_marker.exists()
+        assert not owner.retry_private_cleanup()
+        assert attempts == [Path(inner).name, Path(inner).name]
+        assert inner_marker.exists() and outer_marker.exists()
+    assert owner.retry_private_cleanup()
+    assert not owner.private_cleanup_pending and not Path(outer).exists()
+    assert owner not in cleanup._PRIVATE_RETAINED
+
+def test_openvoice_ordinary_nested_replacement_survives_parent_cleanup(tmp_path):
+    from carr_library.audio import cleanup
+
+    primary = InterruptedError('Primary synthetic cancellation.')
+    with pytest.raises(InterruptedError) as caught:
+        with module._retained_stage(prefix='.kx47-outer-', directory=tmp_path) as outer:
+            with module._retained_stage(prefix='.kx47-inner-', directory=outer) as inner_str:
+                inner = Path(inner_str)
+                moved = inner.with_name(inner.name + '-moved')
+                (inner / 'private.bin').write_bytes(b'original synthetic scratch')
+                inner.rename(moved)
+                inner.mkdir()
+                (inner / 'replacement.bin').write_bytes(b'independent bytes')
+                raise primary
+    assert caught.value is primary
+    assert (inner / 'replacement.bin').read_bytes() == b'independent bytes'
+    assert (moved / 'private.bin').read_bytes() == b'original synthetic scratch'
+    assert cleanup.retry_retained_private_cleanup() == 2
+    replacement = tmp_path / 'replacement'
+    inner.rename(replacement)
+    moved.rename(inner)
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not Path(outer).exists()
+    assert (replacement / 'replacement.bin').read_bytes() == b'independent bytes'
+
+
+def test_openvoice_parent_owner_waits_for_active_unowned_nested_stage(tmp_path):
+    from carr_library.audio import cleanup
+
+    outer = cleanup.PrivateScratchDirectory(prefix='.kx47-outer-', dir=tmp_path)
+    owner = cleanup.CleanupOwner(lambda: True)
+    owner.retain_private_stage(outer, settle_on_quiescence=False)
+    inner = cleanup.PrivateScratchDirectory(prefix='.kx47-inner-', dir=outer.name)
+    marker = Path(inner.name) / 'private.bin'
+    marker.write_bytes(b'active nested private scratch')
+    assert owner.close()
+
+    # The inner stage is live but has not failed or transferred to an owner.
+    # A parent retry must not recursively remove bytes still owned by that
+    # active nested operation.
+    assert cleanup.retry_retained_private_cleanup() == 1
+    assert marker.read_bytes() == b'active nested private scratch'
+    assert Path(outer.name).is_dir()
+    assert owner.private_cleanup_pending
+
+    inner.cleanup()
+    assert cleanup.retry_retained_private_cleanup() == 0
+    assert not Path(outer.name).exists()
+    assert not owner.private_cleanup_pending
+    assert owner not in cleanup._PRIVATE_RETAINED
+    assert outer not in cleanup._PRIVATE_STAGES
+    assert inner not in cleanup._PRIVATE_STAGES

@@ -71,15 +71,32 @@ class EbookActions:
             raise ValueError('The selected book, library or topic changed. Open the reader again.')
 
     def _restore_focus(self, selected):
-        if not self._current(selected) or self.frame.working or getattr(self.frame, 'busy', False):
+        def current():
+            return (self._current(selected) and not self.frame.working
+                    and not getattr(self.frame, 'busy', False))
+
+        if not current():
             return
+        status_target = False
         try:
-            if selected.notebook.GetSelection() == 1:
-                selected.panel.books.SetFocus()
-            else:
+            page = selected.notebook.GetSelection()
+            # Native selection queries and focus delivery can reenter the
+            # desktop. Never retarget a replacement scope or a busy owner.
+            if not current():
+                return
+            status_target = page != 1
+            target = self.frame.status if status_target else selected.panel.books
+            target.SetFocus()
+        except (AttributeError, RuntimeError) as primary:
+            if not current():
+                return
+            if status_target:
+                raise  # The status control was already attempted.
+            try:
                 self.frame.status.SetFocus()
-        except (AttributeError, RuntimeError):
-            self.frame.status.SetFocus()
+            except (AttributeError, RuntimeError) as cleanup:
+                primary.add_note('Fallback focus also failed: ' + type(cleanup).__name__)
+                raise primary from cleanup
 
     def open(self, event=None):
         t = ebook_translator(self.frame)
@@ -119,7 +136,13 @@ class EbookActions:
                                   if self._background_chapters else {})
                     self.reader(self.frame, load_contents, load_chapter,
                                 still_current=lambda: self._current(selected), **background)
-                finally:
+                except BaseException as primary:
+                    try:
+                        self._restore_focus(selected)
+                    except Exception as cleanup:
+                        primary.add_note('EPUB focus restoration also failed: ' + type(cleanup).__name__)
+                    raise
+                else:
                     self._restore_focus(selected)
 
             self.frame.run_job(t('Loading electronic-book contents'), load, ready)

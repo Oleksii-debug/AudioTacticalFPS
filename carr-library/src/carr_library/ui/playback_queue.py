@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from ..audio.managed import ManagedProjects
 from ..audio.playlist import PlaylistStore, QueueChangeCommittedError
+from ..audio.playback_devices import PlaybackDevice
 from ..audio.playback_processing import PlaybackControls
 from .save_all import SaveResult
 from .studio_labels import studio_text
@@ -233,10 +234,18 @@ class StudioQueue:
                 selector = self.owner.playback_device
                 ids = self.owner.playback_device_ids
                 inventory = tuple(ids)
+                bindings = self.owner.playback_device_bindings
+                binding_inventory = tuple(bindings)
                 selected = selector.GetSelection()
-                if type(selected) is not int or not 0 <= selected < len(inventory):
+                if (type(selected) is not int or not 0 <= selected < len(inventory)
+                        or len(inventory) != len(binding_inventory)):
                     raise ValueError('Choose an output device before resuming the saved position.')
-                return selector, ids, inventory, selected
+                device = self.owner._selected_playback_binding(selected)
+                if (selected == 0 and (device is not None or inventory[0] is not None)
+                        or selected != 0 and (type(device) is not PlaybackDevice
+                            or not device.selectable or device.index != inventory[selected])):
+                    raise ValueError('Choose an output device before resuming the saved position.')
+                return selector, ids, inventory, selected, bindings, binding_inventory, device
 
             output = selected_output() if resume else None
 
@@ -272,12 +281,14 @@ class StudioQueue:
                         require_current()
                         current = selected_output()
                         if (current[0] is not output[0] or current[1] is not output[1]
-                                or current[2:] != output[2:]):
+                                or current[2:4] != output[2:4]
+                                or current[4] is not output[4]
+                                or current[5] != output[5] or current[6] is not output[6]):
                             raise ValueError('The output device selection changed. Choose Resume again.')
                         if bookmark is not None:
                             store.bookmark_position(value, bookmark)
                         result = player.play_index(
-                            index, device_id=output[2][output[3]],
+                            index, device_id=output[6],
                             start_seconds=frame / state.items[index].sample_rate)
                         if bookmark is not None and result:
                             # The requested coordinate is retained until the

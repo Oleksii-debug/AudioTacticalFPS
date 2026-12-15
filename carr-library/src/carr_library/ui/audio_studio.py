@@ -5,16 +5,18 @@ mixing to the reviewed local production service, never execute script text,
 and preserve original text separately from explicit performance edits.
 """
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import ExitStack
 from dataclasses import asdict, is_dataclass, replace
 import hashlib
 from itertools import chain
 import json
 import os
+import queue
 from pathlib import Path
 import shutil
 import threading
+import weakref
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -1023,6 +1025,68 @@ def _studio_text(studio, message, **values):
     return studio_text(language, message, **values)
 
 
+class _DaemonSingleWorkerExecutor:
+    """Single daemon worker for native inventory calls that may not be interruptible."""
+
+    def __init__(self, *, thread_name_prefix):
+        self._tasks = queue.Queue()
+        self._lock = threading.Lock()
+        self._shutdown = False
+        self._thread = None
+        self._thread_name_prefix = thread_name_prefix
+
+    def submit(self, operation):
+        future = Future()
+        with self._lock:
+            if self._shutdown:
+                raise RuntimeError('Cannot schedule new futures after shutdown.')
+            if self._thread is None:
+                self._thread = threading.Thread(
+                    target=self._worker, name=self._thread_name_prefix, daemon=True)
+                try:
+                    self._thread.start()
+                except Exception:
+                    self._thread = None
+                    raise
+            self._tasks.put((future, operation))
+        return future
+
+    def _worker(self):
+        while True:
+            task = self._tasks.get()
+            if task is None:
+                return
+            future, operation = task
+            if not future.set_running_or_notify_cancel():
+                continue
+            try:
+                result = operation()
+            except BaseException as exc:
+                future.set_exception(exc)
+            else:
+                future.set_result(result)
+
+    def shutdown(self, wait=False, cancel_futures=True):
+        with self._lock:
+            if self._shutdown:
+                thread = self._thread
+            else:
+                self._shutdown = True
+                if cancel_futures:
+                    while True:
+                        try:
+                            task = self._tasks.get_nowait()
+                        except queue.Empty:
+                            break
+                        if task is not None:
+                            task[0].cancel()
+                if self._thread is not None:
+                    self._tasks.put(None)
+                thread = self._thread
+        if wait and thread is not None:
+            thread.join()
+
+
 class AudioStudioDialog:
     """Native notebook and readable job status, with one cancellable worker."""
 
@@ -1032,6 +1096,12 @@ class AudioStudioDialog:
         self.dialog = wx.Dialog(parent, title=_studio_text(self, 'Audio Studio — Local only'), size=(940, 760),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='audio-studio')
+        # WinMM enumeration is synchronous and cannot be interrupted mid-call. Keep it off
+        # the GUI and audio-operation executors so a slow driver cannot freeze Studio work.
+        self._playback_inventory_executor = _DaemonSingleWorkerExecutor(
+            thread_name_prefix='audio-playback-inventory')
+        self._playback_device_generation = 0
+        self._playback_inventory_future = None
         self.cancelled = threading.Event()
         self._active_render_pause = None
         self.busy = self.closed = self.close_pending = False
@@ -1186,6 +1256,7 @@ class AudioStudioDialog:
         self.playback_device.SetName(_studio_text(self, 'Playback output device; changes apply on the next Play'))
         self.playback_device.SetSelection(0)
         self.playback_device_ids = [None]
+        self.playback_device_bindings = [None]
         self.controls.append(self.playback_device)
         self.windows_playback_controls.append(self.playback_device)
         device_row.Add(self.playback_device, 1, wx.RIGHT, 8)
@@ -1970,7 +2041,7 @@ class AudioStudioDialog:
                 'Source lines and suggested roles; literary dashes do not identify a speaker.'))
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             review = wx.TextCtrl(dlg, value='\n'.join(
-                f'{index}. {turn.suggested_role}: {turn.raw}'
+                f'{index}. {turn.review_role}: {turn.raw}'
                 for index, turn in enumerate(proposal.turns, 1)), style=wx.TE_MULTILINE | wx.TE_READONLY)
             review.SetName(label)
             layout.Add(review, 1, wx.EXPAND | wx.ALL, 8)
@@ -1982,7 +2053,7 @@ class AudioStudioDialog:
             # Keep each row explicitly numbered; trailing rejected rows must
             # survive native multiline normalization and cannot shift identities.
             field = wx.TextCtrl(dlg, value='\n'.join(
-                f'{index}: {turn.suggested_role}' for index, turn in enumerate(proposal.turns, 1)),
+                f'{index}: {turn.review_role}' for index, turn in enumerate(proposal.turns, 1)),
                 style=wx.TE_MULTILINE)
             field.SetName(label)
             layout.Add(field, 1, wx.EXPAND | wx.ALL, 8)
@@ -2372,7 +2443,7 @@ class AudioStudioDialog:
                             current()
                             controller._assert_clip_snapshot(value['fingerprint'])
                             index = self.playback_device.GetSelection()
-                            device = self.playback_device_ids[index] if 0 <= index < len(self.playback_device_ids) else None
+                            device = self._selected_playback_binding(index)
                             self.playback.play(path, device_id=device)
                             self.playback.set_segments([])
                             self._refresh_playback_choices()
@@ -2585,12 +2656,7 @@ class AudioStudioDialog:
         if (self.busy or self.closed or getattr(self, 'close_pending', False)
                 or getattr(self, '_omnivoice_setup_active', False)):
             return
-        from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
-        from ..operations import ResourceRequest
-        from ..progress import report_progress
-        from .speech_preparation import choose_kx47_installation
         from .research_actions import localize_dialog_buttons
-        from uuid import uuid4
 
         wx, window = self.wx, self.dialog
         controller = getattr(self, 'controller', None)
@@ -2625,7 +2691,8 @@ class AudioStudioDialog:
                  _studio_text(self, 'Register an OpenVoice profile as a local speaking voice'),
                  _studio_text(self, 'Create and register a local speaking voice from WAV recordings'),
                  _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'),
-                 _studio_text(self, 'Set up local OmniVoice from supplied files')])
+                 _studio_text(self, 'Set up local OmniVoice from supplied files'),
+                 _studio_text(self, 'Retry retained KX-47 private scratch cleanup')])
             try:
                 localize_dialog_buttons(mode, self.parent, wx)
                 if mode.ShowModal() != wx.ID_OK or abandoned():
@@ -2633,12 +2700,32 @@ class AudioStudioDialog:
                 selected = mode.GetSelection()
             finally:
                 mode.Destroy()
-            if abandoned() or type(selected) is not int or selected not in (0, 1, 2, 3, 4, 5):
+            if abandoned() or type(selected) is not int or selected not in (0, 1, 2, 3, 4, 5, 6):
                 return
             if selected == 5:
                 from .omnivoice_toolkit_dialog import show_toolkit_setup
                 show_toolkit_setup(self, continued=True)
                 return
+            if selected == 6:
+                from ..audio.cleanup import retry_retained_private_cleanup
+
+                def retried(remaining):
+                    self._message(_studio_text(
+                        self, 'KX-47 private scratch cleanup retry finished. Remaining cleanup owners: {count}.',
+                        count=remaining), focus=True)
+
+                self._run(
+                    'Retrying retained KX-47 private scratch cleanup',
+                    retry_retained_private_cleanup,
+                    retried,
+                    stop_playback=False,
+                )
+                return
+            from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
+            from ..operations import ResourceRequest
+            from ..progress import report_progress
+            from .speech_preparation import choose_kx47_installation
+            from uuid import uuid4
             enroll = selected == 0
             root = choose_kx47_installation(window, wx)
             if root is None or abandoned():
@@ -2907,7 +2994,9 @@ class AudioStudioDialog:
     def play(self, event=None):
         try:
             selector, inventory = self.playback_device, self.playback_device_ids
+            binding_inventory = self.playback_device_bindings
             devices = tuple(inventory)
+            bindings = tuple(binding_inventory)
             selected = selector.GetSelection()
             if type(selected) is not int or not 0 <= selected < len(devices):
                 raise ValueError('Choose an available playback output.')
@@ -2918,7 +3007,10 @@ class AudioStudioDialog:
                     if (self.closed or self.playback is not player or player.native is not native
                             or self.playback_device is not selector
                             or self.playback_device_ids is not inventory
-                            or tuple(inventory) != devices or selector.GetSelection() != selected):
+                            or tuple(inventory) != devices
+                            or self.playback_device_bindings is not binding_inventory
+                            or tuple(binding_inventory) != bindings
+                            or selector.GetSelection() != selected):
                         raise ValueError('Playback changed while this command was waiting. Choose the command again.')
                     self._play_after_progress(event)
                 except Exception as exc:
@@ -2937,9 +3029,7 @@ class AudioStudioDialog:
                 raise ValueError('The script has unsaved edits. Preview and render it before playing a current result.')
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
-            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
-                raise ValueError('Choose an available playback output.')
-            device = self.playback_device_ids[selected]
+            device = self._selected_playback_binding(selected)
             labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
@@ -3010,9 +3100,7 @@ class AudioStudioDialog:
                     raise ValueError('Choose an explicit local playlist recording first.')
                 source = original_choices[original_selection]
             selected = self.playback_device.GetSelection()
-            if type(selected) is not int or not 0 <= selected < len(self.playback_device_ids):
-                raise ValueError('Choose an available playback output.')
-            device = self.playback_device_ids[selected]
+            device = self._selected_playback_binding(selected)
             self.cancelled.clear()
             def current():
                 return (not self.closed and self.controller is controller
@@ -3070,18 +3158,166 @@ class AudioStudioDialog:
         except Exception as exc:
             self._error(exc)
 
+    def _selected_playback_binding(self, selected):
+        bindings = self.playback_device_bindings
+        if type(selected) is not int or not 0 <= selected < len(bindings):
+            raise ValueError('Choose an available playback output.')
+        return bindings[selected]
+
+    def _playback_inventory_focus(self):
+        # Only the still-live focus owner in this Studio can authorize delayed
+        # focus transfer. This helper is called on the GUI thread only.
+        try:
+            focus = self.wx.Window.FindFocus()
+            window = self.dialog
+            if (focus is not None and bool(focus) and not focus.IsBeingDeleted()
+                    and self.wx.GetTopLevelParent(focus) is window):
+                return focus
+        except (AttributeError, RuntimeError, ReferenceError, TypeError):
+            pass
+        return None
+
+    def _apply_playback_device_inventory(self, *, available, reason, identified, identity_error,
+                                         show_message, focus_check=None):
+        self.playback_device_bindings = [None, *identified]
+        self.playback_device_ids = [None, *[row.index for row in identified]]
+        self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
+            [_studio_text(self, 'Output {number}: {name}', number=row.index + 1, name=row.name)
+             for row in identified])
+        self.playback_device.SetSelection(0)
+        if show_message:
+            if not available:
+                message = reason
+            elif identity_error:
+                message = _studio_text(self,
+                    'Explicit output selection is unavailable. Windows default output remains available. {reason}',
+                    reason=identity_error)
+            elif not identified:
+                message = _studio_text(self,
+                    'No playback output with a stable identity is available. Windows default output remains available.')
+            else:
+                message = _studio_text(self, 'Playback devices refreshed. Select an output before Play.')
+            # Evaluate after updating the native choice: callbacks can reenter
+            # wx and move focus. Status publication is independent of focus.
+            self._message(message, focus=True if focus_check is None else focus_check())
+
+    def _shutdown_playback_inventory(self):
+        # Invalidate callbacks before cancelling queued work. A running WinMM call
+        # may not be interruptible, but it must never update a closed/reopened dialog.
+        self._playback_device_generation = getattr(self, '_playback_device_generation', 0) + 1
+        future = getattr(self, '_playback_inventory_future', None)
+        if future is not None:
+            future.cancel()
+        executor = getattr(self, '_playback_inventory_executor', None)
+        if executor is not None:
+            executor.shutdown(wait=False, cancel_futures=True)
+
     def reload_playback_devices(self, event=None):
         from ..audio.playback import playback_capabilities
+        from ..audio.playback_devices import IS_WINDOWS, output_devices as identified_output_devices
+        if getattr(self, 'closed', False) or getattr(self, 'close_pending', False):
+            return
+        self._playback_device_generation = getattr(self, '_playback_device_generation', 0) + 1
+        generation = self._playback_device_generation
+        show_message = event is not None
+        if IS_WINDOWS:
+            focus_ref = None
+            if show_message:
+                focus = self._playback_inventory_focus()
+                if focus is not None:
+                    try:
+                        focus_ref = weakref.ref(focus)
+                    except TypeError:
+                        pass
+            # Keep Windows default usable immediately; the potentially blocking
+            # WinMM inventory runs on a dedicated worker, never in the wx thread.
+            self.playback_device_bindings = [None]
+            self.playback_device_ids = [None]
+            self.playback_device.SetItems([_studio_text(self, 'Windows default output')])
+            self.playback_device.SetSelection(0)
+            previous = getattr(self, '_playback_inventory_future', None)
+            if previous is not None:
+                previous.cancel()
+            # The completion closure must not keep a closed dialog alive while an
+            # uninterruptible native WinMM call remains in flight.
+            dialog_ref = weakref.ref(self)
+            call_after = self.wx.CallAfter
+            try:
+                future = self._playback_inventory_executor.submit(identified_output_devices)
+            except RuntimeError as exc:
+                if not getattr(self, 'closed', False):
+                    self._apply_playback_device_inventory(
+                        available=True, reason=None, identified=(), identity_error=str(exc),
+                        show_message=show_message)
+                return
+            self._playback_inventory_future = future
+
+            def completed(done):
+                try:
+                    inventory = tuple(done.result())
+                    error = None
+                except Exception as exc:
+                    inventory, error = (), exc
+
+                def apply():
+                    dialog = dialog_ref()
+                    if dialog is None:
+                        return
+                    if (getattr(dialog, 'closed', False) or getattr(dialog, 'close_pending', False)
+                            or generation != dialog._playback_device_generation):
+                        return
+                    window = getattr(dialog, 'dialog', None)
+                    try:
+                        if window is not None and window.IsBeingDeleted():
+                            return
+                    except Exception:
+                        return
+                    if getattr(dialog, '_playback_inventory_future', None) is done:
+                        dialog._playback_inventory_future = None
+                    if error is None:
+                        available = bool(inventory)
+                        reason = None if available else 'Windows reports no audio output device.'
+                        identified = tuple(row for row in inventory if row.selectable)
+                        identity_error = None
+                    elif isinstance(error, InterruptedError):
+                        return
+                    elif isinstance(error, TimeoutError):
+                        available, reason, identified, identity_error = True, None, (), str(error)
+                    elif isinstance(error, OSError):
+                        available, reason, identified, identity_error = False, str(error), (), None
+                    elif isinstance(error, (RuntimeError, ValueError)):
+                        available, reason, identified, identity_error = True, None, (), str(error)
+                    else:
+                        available, reason, identified, identity_error = True, None, (), str(error)
+                    def focus_current():
+                        original = focus_ref() if focus_ref is not None else None
+                        return (original is not None
+                                and not getattr(dialog, 'closed', False)
+                                and not getattr(dialog, 'close_pending', False)
+                                and generation == dialog._playback_device_generation
+                                and dialog._playback_inventory_focus() is original)
+
+                    dialog._apply_playback_device_inventory(
+                        available=available, reason=reason, identified=identified,
+                        identity_error=identity_error, show_message=show_message,
+                        focus_check=focus_current)
+
+                if dialog_ref() is None:
+                    return
+                try:
+                    call_after(apply)
+                except Exception:
+                    # The native window may be shutting down; the generation
+                    # and closed checks above remain the authority for updates.
+                    return
+
+            future.add_done_callback(completed)
+            return
+
         capabilities = playback_capabilities()
-        self.playback_device_ids = [None] + [row['id'] for row in capabilities['devices']]
-        self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
-            [_studio_text(self, 'Output {number}: {name}', number=row['id'] + 1, name=row['name'])
-             for row in capabilities['devices']])
-        self.playback_device.SetSelection(0)
-        if event is not None:
-            message = ('Playback devices refreshed. Select an output before Play.' if capabilities['available']
-                       else capabilities['reason'])
-            self._message(message, focus=True)
+        self._apply_playback_device_inventory(
+            available=capabilities['available'], reason=capabilities['reason'],
+            identified=(), identity_error=None, show_message=show_message)
 
     def _stop_for_project_change(self):
         self._cancel_content_request()
@@ -3318,14 +3554,16 @@ class AudioStudioDialog:
                 raise ValueError('Choose a recording in the current playlist.')
             devices = self.playback_device_ids
             inventory = tuple(devices)
+            bindings = self.playback_device_bindings
+            binding_inventory = tuple(bindings)
             selected = self.playback_device.GetSelection()
-            if type(selected) is not int or not 0 <= selected < len(inventory):
-                raise ValueError('Choose an available playback output.')
-            device = inventory[selected]
+            device = self._selected_playback_binding(selected)
 
             def play():
                 require_current()
-                if self.playback_device_ids is not devices or tuple(devices) != inventory:
+                if (self.playback_device_ids is not devices or tuple(devices) != inventory
+                        or self.playback_device_bindings is not bindings
+                        or tuple(bindings) != binding_inventory):
                     raise ValueError('Playback changed while this command was waiting. Choose the command again.')
                 return player.play_index(index, device_id=device)
 
@@ -3429,6 +3667,7 @@ class AudioStudioDialog:
                 event.Veto()
             return
         self.closed = True
+        self._shutdown_playback_inventory()
         getattr(self, '_progress_unregister_player', lambda: None)()
         getattr(self, '_save_unregister', lambda: None)()
         if getattr(self, 'queue_state', None) is not None:
@@ -3449,6 +3688,7 @@ class AudioStudioDialog:
             self.dialog.ShowModal()
         finally:
             self.closed = True
+            self._shutdown_playback_inventory()
             self._cancel_content_request()
             getattr(self, '_progress_unregister_player', lambda: None)()
             getattr(self, '_save_unregister', lambda: None)()

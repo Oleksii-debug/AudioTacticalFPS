@@ -12,6 +12,7 @@ import sqlite3
 from time import monotonic
 
 from .membership import _identity
+from ._progress import clear_progress_handler
 
 
 _WHITESPACE = ' \t\n\r\v\f\x1c\x1d\x1e\x1f\x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000'
@@ -105,14 +106,22 @@ class _Budget:
 def _progress(db, budget):
     budget.check()
     db.set_progress_handler(lambda: int(budget.stopped()), 1000)
+    primary = None
     try:
-        yield
-        budget.check()
-    except sqlite3.OperationalError:
-        budget.check()
+        try:
+            yield
+            budget.check()
+        except sqlite3.OperationalError:
+            budget.check()
+            raise
+    except BaseException as failure:
+        primary = failure
         raise
     finally:
-        db.set_progress_handler(None, 0)
+        clear_progress_handler(db, primary)
+    # A successful query may still receive Stop while the handler is removed.
+    # Do not replace an exception from the body with a late cancellation.
+    budget.check()
 
 
 def _one(db, sql, parameters, budget):

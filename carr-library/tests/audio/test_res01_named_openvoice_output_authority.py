@@ -45,6 +45,7 @@ def local_voice(tmp_path, monkeypatch):
         assert kw['expected_profile_sha256'] == 'a' * 64
         write_pcm(output)
         stages.append(output)
+        return {'sha256': sha256(output.read_bytes()).hexdigest()}
 
     monkeypatch.setattr(named, 'transfer_voice_profile', transfer)
     return engine, stages
@@ -327,6 +328,7 @@ def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
     def stereo(toolkit, recording, embedding, output, **kwargs):
         write_pcm(output, channels=2)
         stages.append(output)
+        return {'sha256': sha256(output.read_bytes()).hexdigest()}
 
     monkeypatch.setattr(named, 'transfer_voice_profile', stereo)
     target = tmp_path / 'take.wav'
@@ -380,6 +382,7 @@ def test_named_content_binding_reaches_the_last_pcm_block(
         # Exceeds a verification block; checking only a prefix must not pass.
         write_pcm(output, frames=600000)
         stages.append(output)
+        return {'sha256': sha256(output.read_bytes()).hexdigest()}
 
     monkeypatch.setattr(named, 'transfer_voice_profile', transfer)
 
@@ -492,3 +495,26 @@ def test_named_pcm_final_authority_excludes_bound_progress_observer(local_voice,
     assert len(outside) >= 3
     assert target.is_file()
     assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+def test_named_rejects_changed_transfer_before_first_reader(local_voice, tmp_path, monkeypatch, volume):
+    """The receipt from the direct adapter must survive the named admission gap."""
+    engine, stages = local_voice
+    original = named.regular_file
+    changed = []
+
+    def substitute_before_admission(path):
+        if stages and Path(path) == stages[0] and not changed:
+            digest = sha256(path.read_bytes()).hexdigest()
+            write_pcm(path, sample=b'\x21\x22')
+            assert sha256(path.read_bytes()).hexdigest() != digest
+            changed.append(path)
+        return original(path)
+
+    monkeypatch.setattr(named, 'regular_file', substitute_before_admission)
+    target = tmp_path / 'take.wav'
+    with pytest.raises(ValueError, match='transfer output differs from its reviewed digest'):
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
+    assert len(changed) == 1
+    assert not target.exists() and not stages[0].parent.exists()

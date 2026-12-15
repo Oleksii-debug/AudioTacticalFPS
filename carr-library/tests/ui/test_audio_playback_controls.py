@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 from carr_library.audio.playback import PlaybackStatus
+from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.ui.audio_studio import AudioStudioDialog, LocalPlayback, _runtime_description
 
 
@@ -21,6 +22,18 @@ class Text:
     def ChangeValue(self, value):
         self.value = value
         self.changes.append(value)
+
+
+def _device_binding(index):
+    if index is None:
+        return None
+    return PlaybackDevice(index, f'Synthetic output {index}',
+                          f'synthetic-output-{index}', 1, 2, 3, 2)
+
+
+def _set_playback_inventory(view, inventory):
+    view.playback_device_ids = list(inventory)
+    view.playback_device_bindings = [_device_binding(index) for index in inventory]
 
 
 def studio(state='playing', position=40, total=80):
@@ -131,9 +144,11 @@ def test_play_uses_pcm_master_and_the_explicit_selected_output_device(tmp_path):
     view.controller = SimpleNamespace(result={'output': str(tmp_path / 'book.mp3')})
     view.playback_device = Mock()
     view.playback_device.GetSelection.return_value = 1
-    view.playback_device_ids = [None, 7]
+    _set_playback_inventory(view, [None, 7])
     view.play()
-    view.playback.play.assert_called_once_with(tmp_path / 'master.wav', device_id=7, segment_frames=[])
+    binding = view.playback_device_bindings[1]
+    view.playback.play.assert_called_once_with(tmp_path / 'master.wav', device_id=binding, segment_frames=[])
+    assert view.playback.play.call_args.kwargs['device_id'] is binding
 
 @pytest.mark.parametrize('selection,inventory', [
     (-1, [None, 7]), (2, [None, 7]), (0, []), (True, [None, 7]),
@@ -144,7 +159,7 @@ def test_rendered_master_rejects_missing_or_invalid_output_choice(tmp_path, sele
     view.editing_dirty = False
     view.controller = SimpleNamespace(result={'output': str(tmp_path / 'master.wav')})
     view.playback_device = SimpleNamespace(GetSelection=lambda: selection)
-    view.playback_device_ids = inventory
+    _set_playback_inventory(view, inventory)
     view.play()
     view.playback.play.assert_not_called()
     view.playback.stop.assert_not_called()
@@ -153,7 +168,7 @@ def test_rendered_master_rejects_missing_or_invalid_output_choice(tmp_path, sele
 
 
 @pytest.mark.parametrize('change', [
-    'selection', 'inventory-value', 'inventory-owner', 'selector-owner',
+    'selection', 'inventory-value', 'inventory-owner', 'binding-value', 'binding-owner', 'selector-owner',
     'player-owner', 'native-owner', 'closed',
 ])
 def test_deferred_rendered_master_never_retargets_output(tmp_path, change):
@@ -163,7 +178,7 @@ def test_deferred_rendered_master_never_retargets_output(tmp_path, change):
     view.controller = SimpleNamespace(result={'output': str(master)})
     view.playback_device = Mock()
     view.playback_device.GetSelection.return_value = 1
-    view.playback_device_ids = [None, 7]
+    _set_playback_inventory(view, [None, 7])
     pending = []
     view._with_quiet_output = pending.append
     original = view.playback
@@ -176,6 +191,10 @@ def test_deferred_rendered_master_never_retargets_output(tmp_path, change):
         view.playback_device_ids[1] = 9
     elif change == 'inventory-owner':
         view.playback_device_ids = [None, 7]
+    elif change == 'binding-value':
+        view.playback_device_bindings[1] = _device_binding(9)
+    elif change == 'binding-owner':
+        view.playback_device_bindings = list(view.playback_device_bindings)
     elif change == 'selector-owner':
         view.playback_device = SimpleNamespace(GetSelection=lambda: 1)
     elif change == 'player-owner':
@@ -198,14 +217,17 @@ def test_deferred_rendered_master_honors_unchanged_explicit_output(tmp_path, sel
     master = tmp_path / 'master.wav'
     view.controller = SimpleNamespace(result={'output': str(master)})
     view.playback_device = SimpleNamespace(GetSelection=lambda: selection)
-    view.playback_device_ids = [None, 7]
+    _set_playback_inventory(view, [None, 7])
     pending = []
     view._with_quiet_output = pending.append
     view.play()
     view.playback.play.assert_not_called()
     assert len(pending) == 1
     pending[0]()
-    view.playback.play.assert_called_once_with(master, device_id=device, segment_frames=[])
+    binding = view.playback_device_bindings[selection]
+    assert (binding.index if binding is not None else None) == device
+    view.playback.play.assert_called_once_with(master, device_id=binding, segment_frames=[])
+    assert view.playback.play.call_args.kwargs['device_id'] is binding
     view._error.assert_not_called()
 
 
@@ -227,7 +249,7 @@ def test_independent_studio_rejects_invalid_output_before_borrowing_player(
     view.playback.playlist = (path,)
     view.playlist_choice = SimpleNamespace(GetSelection=lambda: 0, SetSelection=Mock())
     view.playback_device = SimpleNamespace(GetSelection=lambda: selection)
-    view.playback_device_ids = inventory
+    _set_playback_inventory(view, inventory)
     view.cancelled = Mock()
     view._cancel_content_request = Mock()
     view.refresh_playback = Mock()
@@ -258,12 +280,13 @@ def test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation(tmp_
     })
     view.playback_device = Mock()
     view.playback_device.GetSelection.return_value = 1
-    view.playback_device_ids = [None, 7]
+    _set_playback_inventory(view, [None, 7])
     view.play()
     view.playback.play.assert_called_once_with(
-        master, device_id=7,
+        master, device_id=view.playback_device_bindings[1],
         segment_frames=[(0, 'First'), (17, 'Marker: Початок'),
                         (320, 'Second — Marker: Cue')])
+    assert view.playback.play.call_args.kwargs['device_id'] is view.playback_device_bindings[1]
     view.playback.set_segments.assert_not_called()
     view._error.assert_not_called()
 
@@ -284,7 +307,7 @@ def test_invalid_navigation_metadata_never_starts_playback(tmp_path, chapter, ma
     })
     view.playback_device = Mock()
     view.playback_device.GetSelection.return_value = 0
-    view.playback_device_ids = [None]
+    _set_playback_inventory(view, [None])
     view.play()
     view.playback.play.assert_not_called()
     view.playback.set_segments.assert_not_called()
