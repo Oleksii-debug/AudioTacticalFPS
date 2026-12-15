@@ -1835,7 +1835,7 @@
       "updated_utc": "2026-12-12T15:19:51Z"
     }
   ],
-  "updated_utc": "2026-12-15T00:23:00Z",
+  "updated_utc": "2026-12-15T00:44:06Z",
   "res15_d16_keymap_reentry_regression_20261214": {
     "status": "SOURCE_NATIVE_CI_PENDING_TEST_ONLY",
     "pr": 4335,
@@ -3051,5 +3051,38 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371498006/artifacts/16827826568",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/90e39d17eb90a19127561c0520ebf9fbb88dff2d...06975bf86c68921922c4798347d7427ba7e2fd56"
     ]
+  },
+  "res13_keymap_successor_received_20261215": {
+    "status": "EXACT_SCOPED_TEST_DONOR_RECEIVED",
+    "candidate_sha": "4ff5120128a64ecd5017e37cc13aaf3b70d480f2",
+    "receiver_parent": "90e39d17eb90a19127561c0520ebf9fbb88dff2d",
+    "qualified_donor_sha": "06975bf86c68921922c4798347d7427ba7e2fd56",
+    "qualified_run": 49371498006,
+    "qualified_job": 151945233695,
+    "verified_scope": "Reused RES-07 independently verified original Windows archive and primary logs (554 source tests, 97 cleanup cases included, two native programmatic EN/UK wx checks, zero failures/skips; artifact 16827826568 SHA256 1ca53df6f6f8eee134e62a5066c3600323efe9796ea30b18120133b4ef9388be). This run independently rechecked job steps, exact donor/current receiver keymap source and six direct dependency blobs, unchanged standalone selector, and preferences delta limited to library location write cleanup. Normal expected-head merge #4335 into #2204; exact parent-to-merge compare only one test module +332/-0; qualified test blob 8c880e99413b13f46882e353adc64314be5134b1 read back; receiver head verified. Archive independently rehashed by RES-07, not repeated in this run. No physical or whole-product qualification.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4335",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371498006/job/151945233695",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49371498006/artifacts/16827826568",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4ff5120128a64ecd5017e37cc13aaf3b70d480f2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/90e39d17eb90a19127561c0520ebf9fbb88dff2d...4ff5120128a64ecd5017e37cc13aaf3b70d480f2"
+    ],
+    "pending_pr": [
+      4298,
+      4349,
+      4274,
+      4281
+    ],
+    "pending_run": [
+      49428430891,
+      49428430966,
+      49394392349,
+      49418706039,
+      49321012193
+    ],
+    "blocker": "D16-B physical keyboard, actual audible NVDA and focus on agreed common candidate remain unaccepted; no new DONE.",
+    "next_action": "Preserve exact test postimage in next receiver union and permanent selector, consume existing relevant runs when terminal. Keep D16-A/C historical DONE and D16-B BLOCKED. No duplicate donor dispatch.",
+    "updated_utc": "2026-12-15T00:44:06Z",
+    "new_done_ceu_ids": []
   }
 }
