@@ -324,3 +324,156 @@ def test_wrapped_quote_controller_save_reopen_undo_redo(tmp_path):
     assert restored.redo_preparation()
     assert restored.script == script
     assert restored.plan() == plan
+
+
+@pytest.mark.parametrize('source,expected', (
+    ('“Bring the lamp,” said Mara. The room was dark.',
+     [('Bring the lamp,', '', 'said Mara. The room was dark.')]),
+    ('«Зачекай!» — сказала Олена. За вікном було темно.',
+     [('Зачекай!', '', '— сказала Олена. За вікном було темно.')]),
+    ('The door opened. Mara asked, “Ready?” “Yes,” said Nora. The lamp flickered.',
+     [('Ready?', 'The door opened. Mara asked,', ''),
+      ('Yes,', '', 'said Nora. The lamp flickered.')]),
+    ('“I can walk,” said Mara. The room fell silent. Nora asked, “How far?”',
+     [('I can walk,', '', 'said Mara.'),
+      ('How far?', 'The room fell silent. Nora asked,', '')]),
+    ('«Я готова», — сказала Олена. Марко запитав: «Куди?»',
+     [('Я готова', '', ', — сказала Олена.'),
+      ('Куди?', 'Марко запитав:', '')]),
+))
+def test_segmented_reporting_boundaries_preserve_raw_partition(source, expected):
+    proposal = suggest(source)
+    assert [(t.spoken, t.narration_before, t.narration_after)
+            for t in proposal.turns] == expected
+    assert all(t.suggested_role == 'Dialogue' for t in proposal.turns)
+    assert ''.join(t.raw for t in proposal.turns) == source
+    assert all(source[t.start:t.end] == t.raw for t in proposal.turns)
+    assert proposal == suggest(source)
+    roles = tuple('Actor' for _ in expected)
+    script = approved_script(source, proposal, roles)
+    parts = [(r, s) for spoken, before, after in expected for r, s in
+             (('Narrator', before), ('Actor', spoken), ('Narrator', after)) if s]
+    assert script == '\n'.join(r + ': ' + s for r, s in parts)
+
+
+@pytest.mark.parametrize('source', (
+    '“The Lamp,” she said, was a title. The room was dark.',
+    '“Bring the lamp,” Mara never said. Nora asked, “Ready?”',
+    'Mara asked, “Ready?” Then “Unknown.”',
+    '“Unknown.” The room was dark. Nora asked, “Ready?”',
+    '“Bring the lamp,” Mara walked out. She said nothing.',
+    '“Unknown.” She said, “Ready?”',
+    '“A title” appeared. Nora asked, “Ready?”',
+    '«Назва», — сказала вона, була заголовком. Марко запитав: «Куди?»',
+))
+def test_segmented_partial_or_indirect_attribution_abstains(source):
+    assert not suggest(source).turns
+
+
+def test_segmented_mixed_review_keeps_rejected_raw_and_exact_original():
+    source = '“I can walk,” said Mara. The room fell silent. Nora asked, “How far?”'
+    proposal = suggest(source)
+    first, second = proposal.turns
+    assert first.end == second.start
+    assert approved_script(source, proposal, ('', 'Nora')) == (
+        'Narrator: ' + first.raw.strip()
+        + '\nNarrator: The room fell silent. Nora asked,\nNora: How far?')
+    assert approved_script(source, proposal, ('Mara', '')) == (
+        'Mara: I can walk,\nNarrator: said Mara.\nNarrator: ' + second.raw.strip())
+
+
+# Authored independently of the external literary observation labels. The
+# paragraph review unit may contain several spans; its raw partition retains
+# the exact source even when the approved reading copy joins soft wraps.
+@pytest.mark.parametrize('source,expected', (
+    ('Mara asked, “Will you\ncome?” Nora replied, “Yes, I will.”',
+     [('Will you come?', 'Mara asked,', ''),
+      ('Yes, I will.', 'Nora replied,', '')]),
+    ('“Keep the lantern\nlit,” said Mara. “Why?” asked Nora.',
+     [('Keep the lantern lit,', '', 'said Mara.'),
+      ('Why?', '', 'asked Nora.')]),
+    ('Олена запитала: «Ти вже\r\nвдома?» Марко відповів: «Так».',
+     [('Ти вже вдома?', 'Олена запитала:', ''),
+      ('Так.', 'Марко відповів:', '')]),
+    ('  Mara asked, “Will you \r\n  come?”\r\n Nora replied, “Yes,\r\n I will.”  ',
+     [('Will you come?', 'Mara asked,', ''),
+      ('Yes, I will.', 'Nora replied,', '')]),
+    ('“Bring the lantern\nhere,” said Mara. The room was dark. Nora asked, “Why?”',
+     [('Bring the lantern here,', '', 'said Mara.'),
+      ('Why?', 'The room was dark. Nora asked,', '')]),
+))
+def test_multiple_explicit_wrapped_turns_partition_exact_source(source, expected):
+    prefix = 'Narrative introduction.\r\n\r\n'
+    suffix = '\r\n\r\n— Ready?'
+    text = prefix + source + suffix
+    proposal = suggest(text)
+    assert proposal == suggest(text)
+    assert proposal.source_sha256 == hashlib.sha256(text.encode()).hexdigest()
+    first, second, final = proposal.turns
+    assert (first.line, second.line) == (3, 3)
+    assert (first.start, second.end) == (len(prefix), len(prefix) + len(source))
+    assert first.end == second.start
+    assert first.raw + second.raw == source
+    assert all(text[t.start:t.end] == t.raw for t in proposal.turns)
+    assert [(t.spoken, t.narration_before, t.narration_after)
+            for t in (first, second)] == expected
+    assert all(t.suggested_role == 'Dialogue' for t in (first, second))
+    assert final.raw == '— Ready?'
+    first_physical = source.splitlines(keepends=True)[0]
+    sep = first_physical[len(first_physical.rstrip('\r\n')):]
+    for roles in (('A', 'B'), ('', 'B'), ('A', '')):
+        parts = []
+        for role, turn in zip(roles, (first, second), strict=True):
+            if not role:
+                parts.extend(('Narrator', row.strip())
+                             for row in turn.raw.splitlines() if row.strip())
+            else:
+                parts.extend((r, v) for r, v in (
+                    ('Narrator', turn.narration_before), (role, turn.spoken),
+                    ('Narrator', turn.narration_after)) if v)
+        expected_copy = sep.join(r + ': ' + v for r, v in parts)
+        assert approved_script(text, proposal, roles + ('Other',)) == (
+            'Narrator: Narrative introduction.\r\n\r\n' + expected_copy
+            + '\r\n\r\nOther: Ready?')
+    rejected = ''.join('Narrator: ' + row.rstrip('\r\n').strip()
+                       + row[len(row.rstrip('\r\n')):]
+                       for row in source.splitlines(keepends=True))
+    assert approved_script(text, proposal, ('', '', 'Other')) == (
+        'Narrator: Narrative introduction.\r\n\r\n' + rejected
+        + '\r\n\r\nOther: Ready?')
+
+
+@pytest.mark.parametrize('source', (
+    'Mara asked, “Will you\ncome?” Then “Unknown\nanswer.”',
+    'Mara asked, “Will you\ncome?” Nora never said, “Yes,\nI will.”',
+    'Mara asked, “Will you\ncome?” Nora replied, «Так,\nприйду».',
+    'Mara asked, “Will you\n\ncome?” Nora replied, “Yes,\nI will.”',
+    'Mara asked, “Will you ar-\nrive?” Nora replied, “Yes,\nI will.”',
+))
+def test_multiple_wrapped_turns_abstain_without_full_evidence(source):
+    assert not suggest(source).turns
+
+
+def test_multiple_wrapped_turns_mixed_review_save_reopen(tmp_path):
+    source = 'Mara asked, “Will you\r\ncome?” Nora replied, “Yes, I will.”'
+    private = tmp_path / 'private'
+    private.mkdir()
+    controller = StudioController(private_root=private)
+    controller.new(source)
+    proposal = controller.dialogue_suggestions()
+    assert len(proposal.turns) == 2
+    controller.approve_dialogue_suggestions(proposal, ('', 'Nora'))
+    script = controller.script
+    assert script == ('Narrator: Mara asked, “Will you\r\nNarrator: come?”\r\n'
+                      'Narrator: Nora replied,\r\nNora: Yes, I will.')
+    plan = controller.plan()
+    path = tmp_path / 'wrapped.json'
+    controller.save(path)
+    restored = StudioController(private_root=private)
+    restored.open(path)
+    assert restored.draft.source_text == source
+    assert restored.plan() == plan
+    assert restored.undo_preparation()
+    assert restored.script == source
+    assert restored.redo_preparation()
+    assert restored.plan() == plan

@@ -16,6 +16,7 @@ import time
 from .ffmpeg import wav_info
 from .jobs import check_cancelled
 from .model_manifest import local_path
+from .playback_devices import PlaybackDevice
 from .playback import PlaybackStatus
 
 _DEVICE_UNSET = object()
@@ -301,6 +302,7 @@ class WavePlayer:
         loop, segments = self._ab, tuple(self.segments)
         device, sleep_deadline = self._device_id, self._sleep_deadline
         self.stop()
+        check_cancelled(cancelled)
         states = tuple(_snapshot_item(item.path, cancelled=cancelled) for item in queue)
         if any(state[0] != item for state, item in zip(states, queue)):
             raise ValueError('A queued recording changed. Review the playlist before opening playback controls.')
@@ -361,10 +363,13 @@ class WavePlayer:
             segments = self._checked_segments(saved.segments, info)
             if segments != saved.segments:
                 raise ValueError('Invalid saved playback segment frame mapping.')
-        if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
+        if saved.device is not None and not (
+                type(saved.device) is int and 0 <= saved.device <= 4095
+                or type(saved.device) is PlaybackDevice and saved.device.selectable):
             raise ValueError('Invalid saved playback output.')
         check_cancelled(cancelled)
         self.stop()
+        check_cancelled(cancelled)
         self._queue, self.playlist_index = tuple(row[0] for row in checked), saved.index
         self._path, self._duration = (None, 0) if current is None else (current[0].path, duration)
         self._ab, self.segments, self._device_id = saved.loop, segments, saved.device

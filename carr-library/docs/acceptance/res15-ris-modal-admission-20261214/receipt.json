@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-14",
+  "scope": "D13-A/D17-B bounded RIS controller admission; no CEU promotion",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_preimage": "757f2a12de23f3e7d9467246c92f3c14fb93d505",
+  "tests_preimage": "e35ad848ef91be3aeda7590c96757bf4f8890d0f",
+  "controller_slice": {
+    "from": "def _same_scope(frame, app, scope):",
+    "through": "EOF",
+    "baseline_length": 5608,
+    "baseline_fnv32": "05e5c426",
+    "fixed_length": 5957,
+    "fixed_fnv32": "68158101",
+    "baseline_sha256": "3b7a6c48c3728862289a4e683aa305ff96718b3559bdfbebc6063a14c7e924c9",
+    "fixed_sha256": "c88c580f34cd39aaf1ec85eb2a335cf878f37119074f625589430f56b108cd23"
+  },
+  "local_execution": {
+    "runtime": "Python 3.13.5 Linux; exact controller slice executed, controlled wx and frame worker, synthetic SQLite writer (not full LibraryApp)",
+    "baseline": {
+      "pass": 2,
+      "fail": 4,
+      "log_sha256": "862c74fc951dd19cf2a7aa353f4bd428c7ff862cc82c6cb34aae5cda40d7d73c"
+    },
+    "fixed": {
+      "pass": 6,
+      "fail": 0,
+      "log_sha256": "bca3457ee0893f73fc03bdc0a543b9a8ce95b3809b90a25da5790838f921ec71"
+    },
+    "cases": [
+      "ordinary",
+      "old-stop-before-new-file",
+      "busy-after-file",
+      "busy-before-review",
+      "busy-after-review",
+      "stop-after-review"
+    ],
+    "negative_observation": "All four baseline negative routes admitted the writer and changed the synthetic database; all four fixed routes retained original metadata and made zero writer calls.",
+    "limits": "Native Stop event delivery and actual LibraryApp, Windows, installed/NVDA and full test suites NOT_RUN locally. Actual desktop cancel_current_operation checks working; the late Stop test injects an already-set cancellation flag rather than asserting physical Stop can be dispatched in an idle modal."
+  },
+  "next": "Run existing res15-receiver-research-interchange exact Windows/Linux source workflow; full existing module plus eight additive disk-backed regressions. Independent review, current preimages and expected-head reception. #4218 read/parse and #4210 application scopes remain disjoint. No final package."
+}

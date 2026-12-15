@@ -6,6 +6,8 @@ import pytest
 
 from carr_library.audio.player import WavePlayer
 from tests.audio.test_playback import player_fixture, wait
+# Keep the existing source gate selecting the shared backend regression.
+from tests.audio.test_res04_recording_reopen import test_reopen_settles_stop_after_outer_reader_exit
 from tests.ui.test_recording_dialog import discovered, handlers, view
 
 

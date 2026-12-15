@@ -190,3 +190,41 @@ def test_genuinely_absent_saved_location_retains_valid_default_backup(
     recovered = LibraryApp(restored)
     assert [row.id for row in recovered.workspaces()] == [workspace]
     assert not settings.exists()
+
+
+@pytest.mark.parametrize('operation', ['backup', 'list', 'search'])
+@pytest.mark.parametrize('problem', ['boolean-version', 'float-version',
+                                     'duplicate-version', 'duplicate-location'])
+def test_ambiguous_saved_location_refuses_all_implicit_commands(
+        tmp_path, locations, capsys, operation, problem):
+    settings, fallback = locations
+    other, _, _ = retained_library(fallback)
+    selected, workspace, _ = retained_library(tmp_path / 'Обрана бібліотека')
+    a = json.dumps(str(selected.root), ensure_ascii=False)
+    b = json.dumps(str(other.root), ensure_ascii=False)
+    raw = {
+        'boolean-version': f'{{"version":true,"active_data_dir":{a}}}',
+        'float-version': f'{{"version":1.0,"active_data_dir":{a}}}',
+        'duplicate-version': f'{{"version":1,"version":1,"active_data_dir":{a}}}',
+        'duplicate-location': f'{{"version":1,"active_data_dir":{b},"active_data_dir":{a}}}',
+    }[problem].encode('utf-8')
+    settings.write_bytes(raw)
+    backup = tmp_path / 'must not publish'
+    args = {'backup': ['--backup', str(backup)],
+            'list': ['--list-libraries'],
+            'search': ['--search', 'Exact quotation', '--workspace', workspace]}[operation]
+    originals = {app.root: {p.name: p.read_bytes() for p in app.assets_dir.iterdir()
+                            if p.is_file()} for app in (other, selected)}
+
+    assert __main__.main(args) == 1
+    _assert_location_refused(capsys, backup)
+    assert settings.read_bytes() == raw
+    for app in (other, selected):
+        assert {p.name: p.read_bytes() for p in app.assets_dir.iterdir()
+                if p.is_file()} == originals[app.root]
+    # The explicit intended selection still works and does not rewrite settings.
+    assert __main__.main(['--list-libraries', '--data-dir', str(selected.root)]) == 0
+    output = capsys.readouterr()
+    assert output.err == ''
+    assert [row['id'] for row in json.loads(output.out)] == [workspace]
+    assert settings.read_bytes() == raw

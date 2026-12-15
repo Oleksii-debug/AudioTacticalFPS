@@ -21,9 +21,14 @@ on:
       - 'carr-library/src/carr_library/operations/facade.py'
       - 'carr-library/tests/ui/test_recording_dialog.py'
       - 'carr-library/tests/ui/test_recording_preview_lifecycle.py'
+      - 'carr-library/tests/audio/test_res04_recording_reopen.py'
+      - 'carr-library/tests/storage/test_recording_backup.py'
       - 'carr-library/tests/ui/test_operation_progress.py'
+      - 'carr-library/tests/ui/test_shared_progress.py'
       - 'carr-library/tests/audio/test_playback.py'
       - 'carr-library/tests/audio/test_res04_dshow_inventory_authority.py'
+      - 'carr-library/tests/audio/test_res04_monitor_cancel.py'
+      - 'carr-library/tests/storage/test_res12_recording_inventory_settlement.py'
       - 'carr-library/scripts/ci_check.py'
       - 'carr-library/packaging/windows*-cp311.lock'
       - 'carr-library/pyproject.toml'
@@ -111,6 +116,17 @@ jobs:
           assert not any(case.find(kind) is not None for case in cases for kind in ('failure', 'error', 'skipped'))
           print('43 strict microphone inventory and command contracts passed')
           PY
+      - name: Require recording inventory primary-fault and retained-original recovery
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q tests/storage/test_res12_recording_inventory_settlement.py --junitxml=recording-preview-results/recording-inventory.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('recording-preview-results/recording-inventory.xml').iter('testcase'))
+          assert len(cases) == 6, len(cases)
+          assert not any(case.find(kind) is not None for case in cases for kind in ('failure', 'error', 'skipped'))
+          print('6 strict recording inventory and retained-original recovery cases passed')
+          PY
       - name: Require recording callbacks and shared media handoff
         run: |
           set -euo pipefail
@@ -118,20 +134,58 @@ jobs:
             tests/ui/test_recording_dialog.py \
             tests/ui/test_recording_preview_lifecycle.py \
             tests/ui/test_operation_progress.py \
+            tests/storage/test_recording_backup.py \
             2>&1 | tee recording-preview-results/source-tests.txt
           python - <<'PY'
           import re
           from pathlib import Path
           log = Path('recording-preview-results/source-tests.txt').read_text(encoding='utf-8')
           for suite, minimum in (('test_recording_dialog', 247),
-                                 ('test_recording_preview_lifecycle', 2),
+                                 ('test_recording_preview_lifecycle', 98),
                                  ('test_operation_progress', 1)):
               rows = re.findall(r'^PASS: tests/ui/' + suite + r'\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
               if len(rows) != 1 or int(rows[0]) < minimum:
                   raise SystemExit('Missing complete recording source receipt: ' + suite)
+          backup = re.findall(r'^PASS: tests/storage/test_recording_backup\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          if len(backup) != 1 or int(backup[0]) < 25:
+              raise SystemExit('Missing complete retained recording backup source receipt')
           PY
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           git diff --exit-code -- src tests scripts
+      - name: Require live monitor PCM read and cancellation settlement
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res04_monitor_cancel.py \
+            2>&1 | tee recording-preview-results/monitor-cancel.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('recording-preview-results/monitor-cancel.txt').read_text(encoding='utf-8')
+          rows = re.findall(r'^PASS: tests/audio/test_res04_monitor_cancel\.py: junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          if len(rows) != 1 or int(rows[0]) < 48:
+              raise SystemExit('Missing complete live-monitor cancellation receipt (48 cases minimum).')
+          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git diff --exit-code -- src tests scripts
+      - name: Require shared progress notification suppression and settlement regressions
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q tests/ui/test_shared_progress.py --junitxml=recording-preview-results/shared-progress.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('recording-preview-results/shared-progress.xml').iter('testcase'))
+          required = [case for case in cases if case.get('classname', '').endswith('NotificationSettlementTests')]
+          races = [case for case in cases if case.get('name', '').startswith(
+              'test_notification_configure_suppresses_retained_boundary_before_worker_wakes[')]
+          failed = [case.get('name') for case in cases
+                    if any(case.find(kind) is not None for kind in ('failure', 'error', 'skipped'))]
+          assert len(required) == 5, len(required)
+          assert len(races) == 16 and len({case.get('name') for case in races}) == 16, len(races)
+          assert not failed, failed
+          print(f'PASS: complete shared-progress module ({len(cases)} cases), including 16 suppression races and five settlement cases.')
+          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

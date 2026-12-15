@@ -1,11 +1,13 @@
 """Shared source authority on actual retained originals and current SQLite."""
+from contextlib import contextmanager
 from dataclasses import asdict
 from hashlib import sha256
+import json
 
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.reader import book_source as source
+from carr_library.reader import _capture_original as capture, book_source as source
 from carr_library.reader.reading_desk import ReadingDesk
 from tests.reader.test_reading_desk import _mutate_page
 from tests.reader.test_ebook_contents import _published
@@ -229,4 +231,61 @@ def test_fragment_metadata_cannot_be_repaired_by_guard_after_admission(library):
         source.validate_fragments(app, [origin], metadata=metadata, guard=repair)
     assert called
     assert reviewed == captured['source_metadata']
+    assert app._selections == {}
+
+
+@pytest.mark.parametrize('operation', ['capture', 'validate-saved'])
+@pytest.mark.parametrize('boundary', ['stop', 'deadline', 'guard'])
+def test_original_close_cannot_deliver_expired_reading_selection(tmp_path, monkeypatch, operation, boundary):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Source capture')
+    book = app.add_text(workspace, 'Two sections', 'First exact.\fКиїв — другий.')
+    asset = app.assets.resolve(book['asset'])
+    original = asset.read_bytes()
+    saved = source.capture_source(app, workspace, book['edition'])
+    snapshot = tmp_path / 'saved-selection.json'
+    snapshot.write_text(json.dumps(saved, ensure_ascii=False), encoding='utf-8')
+    retained = snapshot.read_bytes()
+    saved = json.loads(retained)
+    actual, closed = capture.verified_reader, []
+    clock, stopped, revoked = [0], [False], [False]
+    final_close = 2 if operation == 'capture' else 1
+
+    @contextmanager
+    def reader(path, **kwargs):
+        with actual(path, **kwargs) as stream:
+            yield stream
+        assert stream.closed
+        closed.append(path)
+        if len(closed) == final_close:
+            if boundary == 'stop':
+                stopped[0] = True
+            elif boundary == 'deadline':
+                clock[0] = 60_000_000_000
+            else:
+                revoked[0] = True
+
+    def guard():
+        if revoked[0]:
+            raise PermissionError('The selected source scope was revoked.')
+
+    def run():
+        options = dict(cancelled=lambda: stopped[0], guard=guard, timeout=60)
+        if operation == 'capture':
+            return source.capture_source(app, workspace, book['edition'], **options)
+        return source.validate_source(app, saved['text'], saved['source_anchor'],
+                                      saved['source_metadata'], **options)
+
+    expected = {'stop': InterruptedError, 'deadline': TimeoutError, 'guard': PermissionError}[boundary]
+    with monkeypatch.context() as patch:
+        patch.setattr(capture, 'verified_reader', reader)
+        patch.setattr(source, 'monotonic_ns', lambda: clock[0])
+        with pytest.raises(expected):
+            run()
+    assert len(closed) == final_close and all(path == asset for path in closed)
+    assert app._selections == {}
+    assert asset.read_bytes() == original and snapshot.read_bytes() == retained
+    stopped[0] = revoked[0] = False
+    assert run() == saved
+    assert asset.read_bytes() == original and snapshot.read_bytes() == retained
     assert app._selections == {}

@@ -161,15 +161,17 @@ def _selected_output(service, identity, relative, cancelled):
 
 
 def _edit_text(path, cancelled):
-    path = local_path(path)
-    if regular(path).st_size > 8 * 1024**2:
-        raise ValueError('Choose a UTF-8 reading edit of at most 8 MiB.')
     check_cancelled(cancelled)
+    path = local_path(path)
+    size = regular(path).st_size
+    check_cancelled(cancelled)
+    if size > 8 * 1024**2:
+        raise ValueError('Choose a UTF-8 reading edit of at most 8 MiB.')
     with verified_reader(path) as stream:
         raw = stream.read(8 * 1024**2 + 1)
+    check_cancelled(cancelled)
     if len(raw) > 8 * 1024**2:
         raise ValueError('The reading edit grew beyond its byte budget.')
-    check_cancelled(cancelled)
     return raw.decode('utf-8-sig')
 
 

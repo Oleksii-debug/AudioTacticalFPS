@@ -60,14 +60,18 @@ def _local_path(path, label):
     return requested
 
 
-def read_local_metadata_file(path, *, max_bytes, label, size_message):
+def read_local_metadata_file(path, *, max_bytes, label, size_message,
+                             check_cancelled=lambda: None):
     """Admit one regular file, with two bounded observations of its bytes.
 
     Path and handle observations detect ordinary replacement or mutation.
     They are not a native filesystem sandbox or a snapshot of hostile writes.
     """
+    check_cancelled()
     requested = _local_path(path, label)
+    check_cancelled()
     before = requested.lstat()
+    check_cancelled()
     if _linked(before) or not stat.S_ISREG(before.st_mode):
         raise ValueError(f'Choose a regular local {label} file.')
     if before.st_size > max_bytes:
@@ -77,12 +81,32 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message):
     descriptor = os.open(requested, flags)
     # Keep descriptor ownership explicit even if the buffered wrapper fails.
     try:
-        with os.fdopen(descriptor, 'rb', closefd=False) as source:
+        check_cancelled()
+        source = os.fdopen(descriptor, 'rb', closefd=False)
+        try:
+            check_cancelled()
             info = os.fstat(source.fileno())
+            check_cancelled()
             if _linked(info) or _state(info) != _state(before):
                 raise ValueError(f'The {label} file changed before reading. Choose it again.')
             native_before = stream_change_time(source)
-            data = source.read(before.st_size + 1)
+            check_cancelled()
+            chunks = []
+            remaining = before.st_size + 1
+            while remaining:
+                check_cancelled()
+                size = min(65536, remaining)
+                block = source.read(size)
+                check_cancelled()
+                if not block:
+                    break
+                chunks.append(block)
+                remaining -= len(block)
+                if len(block) < size:
+                    break
+            data = b''.join(chunks)
+            del chunks
+            check_cancelled()
             if len(data) > max_bytes:
                 raise ValueError(size_message)
             if (len(data) != before.st_size or _state(os.fstat(source.fileno())) != _state(before)
@@ -91,32 +115,53 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message):
             # Windows timestamps (including native change time) may not distinguish
             # a rapid same-size rewrite. Compare a second bounded observation on the
             # same descriptor, bypassing the first read's buffered data. No reopen.
+            check_cancelled()
             os.lseek(source.fileno(), 0, os.SEEK_SET)
+            check_cancelled()
             expected = memoryview(data)
             offset = 0
             while offset < len(expected):
+                check_cancelled()
                 chunk = os.read(source.fileno(), min(65536, len(expected) - offset))
+                check_cancelled()
                 if not chunk or chunk != expected[offset:offset + len(chunk)]:
                     raise ValueError(f'The {label} file changed while reading. Choose it again.')
                 offset += len(chunk)
-            if (os.read(source.fileno(), 1)
+            check_cancelled()
+            extra = os.read(source.fileno(), 1)
+            check_cancelled()
+            if (extra
                     or _state(os.fstat(source.fileno())) != _state(before)
                     or stream_change_time(source) != native_before):
                 raise ValueError(f'The {label} file changed while reading. Choose it again.')
+            check_cancelled()
             after = requested.lstat()
+            check_cancelled()
             if _linked(after) or _state(after) != _state(before):
                 raise ValueError(f'The {label} file changed while reading. Choose it again.')
+        except BaseException as error:
+            try:
+                source.close()
+            except Exception as cleanup:
+                error.add_note('Local metadata stream cleanup also failed; release could not be confirmed.')
+            raise
+        else:
+            source.close()
     except BaseException as error:
         # Do not let a secondary descriptor-close failure replace the read or
         # cancellation failure. Never retry close: the descriptor may already
         # have been released and reused by another thread.
         try:
             os.close(descriptor)
-        except BaseException:
-            error.add_note('Local metadata descriptor cleanup also failed; release could not be confirmed.')
+        except BaseException as cleanup:
+            # Keep the established first-failure identity, including cancellation.
+            # Record the secondary control/cleanup class without private details.
+            error.add_note('Local metadata descriptor cleanup also failed; '
+                           f'release could not be confirmed ({type(cleanup).__name__}).')
         raise
     else:
         os.close(descriptor)
+    check_cancelled()
     return data
 
 

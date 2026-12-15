@@ -192,6 +192,10 @@ def test_numbered_dialogue_review_preserves_rejection_identity_and_localized_nam
     proposal = controller.dialogue_suggestions()
     assert len(proposal.turns) == 2
     assert (proposal.turns[0].line == proposal.turns[1].line) is segments
+    # Explicit reporting clauses supply editable review names, without
+    # promoting the generic detection role or approving any suggestion.
+    assert tuple(turn.suggested_role for turn in proposal.turns) == ('Dialogue', 'Dialogue')
+    assert tuple(turn.review_role for turn in proposal.turns) == ('Alice', 'Bob')
     dialog, events = harness(locale, controller)
     dialog.busy = False
     dialog._script_dirty = False
@@ -234,9 +238,7 @@ def test_numbered_dialogue_review_preserves_rejection_identity_and_localized_nam
             assert ('review-focus', controls[0]) in events
             assert controls[0].style & 8
             assert not controls[1].style & 8
-            assert controls[1].value == '\n'.join(
-                f'{index}: {turn.suggested_role}'
-                for index, turn in enumerate(proposal.turns, 1))
+            assert controls[1].value == '1: Alice\n2: Bob'
             controls[1].value = '1: Actor A\n2:'
             return 2 if decision == 'cancel-review' else 1
 

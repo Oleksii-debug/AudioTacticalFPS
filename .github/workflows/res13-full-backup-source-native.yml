@@ -2,11 +2,16 @@ name: RES-13 full backup bilingual source and native controls
 
 on:
   pull_request:
-    branches: [res14/receive-product-privacy-https-20261208]
+    branches: [res14/receive-product-privacy-https-20261208, resonance/product-completion-current-20261204]
     paths:
       - '.github/workflows/res13-full-backup-source-native.yml'
       - 'carr-library/src/carr_library/ui/desktop_app.py'
       - 'carr-library/src/carr_library/ui/backup_capacity.py'
+      - 'carr-library/src/carr_library/ui/incremental_backup_dialog.py'
+      - 'carr-library/tests/ui/test_res12_incremental_modal_settlement.py'
+      - 'carr-library/tests/ui/test_res12_incremental_receipt_owner.py'
+      - 'carr-library/tests/ui/test_incremental_backup_dialog.py'
+      - 'carr-library/tests/ui/test_backup_dialog_accessibility.py'
       - 'carr-library/src/carr_library/ui/backup_dialog_labels.py'
       - 'carr-library/src/carr_library/ui/progress_labels.py'
       - 'carr-library/tests/ui/test_backup_capacity.py'
@@ -74,7 +79,7 @@ jobs:
       - name: Required complete desktop and backup source suites
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 tests/ui/test_desktop_handlers.py tests/ui/test_backup_capacity.py tests/ui/test_res13_full_backup_locale.py tests/ui/test_res13_desktop_status_locale.py 2>&1 | tee res13-backup-results/source.txt
+          python scripts/ci_check.py --jobs 2 tests/ui/test_desktop_handlers.py tests/ui/test_backup_capacity.py tests/ui/test_res13_full_backup_locale.py tests/ui/test_res13_desktop_status_locale.py tests/ui/test_res12_incremental_modal_settlement.py tests/ui/test_res12_incremental_receipt_owner.py tests/ui/test_incremental_backup_dialog.py tests/ui/test_backup_dialog_accessibility.py 2>&1 | tee res13-backup-results/source.txt
       - name: Required real wx capacity and checksum controls
         run: |
           set -euo pipefail

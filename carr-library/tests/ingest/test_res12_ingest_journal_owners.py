@@ -267,3 +267,47 @@ def test_failure_status_write_preserves_publication_error(tmp_path, monkeypatch,
             assert ingest.run("A", job, tmp_path, "book.txt")["state"] == "complete"
             assert _rows(ingest, job) == checkpoints
             storage.check()
+
+@pytest.mark.parametrize("route", ["complete", "limited", "validation"])
+def test_streamed_retained_checkpoint_reader_settles(tmp_path, monkeypatch, route):
+    """A retained traceback or early return must not keep a journal cursor open."""
+    from carr_library.ingest import streamed_ingest
+
+    target = tmp_path / "imports.sqlite"
+    (tmp_path / "book.txt").write_bytes(b"First\fSecond\fThird")
+    cursors = []
+    primary = streamed_ingest.IngestError("injected retained checkpoint failure")
+    with closing(Storage(tmp_path / "library.sqlite")) as storage:
+        with closing(_engine(target, storage, "streamed")) as ingest:
+            job = ingest.start("A", "E", tmp_path, "book.txt")
+            assert ingest.run("A", job, tmp_path, "book.txt", max_steps=1)["completed"] == 1
+            first = _rows(ingest, job)
+            read = ingest._rows
+
+            def track(*args):
+                cursor = read(*args)
+                cursors.append(cursor)
+                return cursor
+
+            monkeypatch.setattr(ingest, "_rows", track)
+            if route == "validation":
+                def fail(*args):
+                    raise primary
+                monkeypatch.setattr(streamed_ingest, "checked_checkpoint", fail)
+                with pytest.raises(streamed_ingest.IngestError) as caught:
+                    ingest.run("A", job, tmp_path, "book.txt")
+                assert caught.value is primary
+                assert ingest.inspect("A", job)["state"] == "failed"
+                assert _rows(ingest, job) == first
+            elif route == "limited":
+                result = ingest.run("A", job, tmp_path, "book.txt", max_steps=1)
+                assert result["state"] == "pending"
+                assert result["completed"] == 2
+            else:
+                assert ingest.run("A", job, tmp_path, "book.txt")["state"] == "complete"
+            assert cursors
+            for cursor in cursors:
+                with pytest.raises(sqlite3.ProgrammingError):
+                    cursor.fetchone()
+            assert _rows(ingest, job)[:1] == first
+            assert ingest.db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"

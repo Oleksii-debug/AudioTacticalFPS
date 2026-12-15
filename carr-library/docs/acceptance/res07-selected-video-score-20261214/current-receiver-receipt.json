@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-14",
+  "gate": "D07-B",
+  "scope": "Selected video absolute stream scoring, actual decoded PCM binding and final observation settlement; not ASR quality certification.",
+  "receiver": "e528f8ee57321b7851c8948bde405363a6c27794",
+  "donor": "16548d0d67d7ee9599554de3c43a628e7a1f6950",
+  "donor_root_tree": "fa480dff2a5e25fd0473d12aa3726ea626408613",
+  "donor_product_tree": "770ea5e3888ac02f6457eebb1d4155a8b3cfeda3",
+  "original_failure": {
+    "run": 49205039199,
+    "jobs": [
+      151371227290,
+      151371227521
+    ],
+    "cause": "ffmpeg -version exit 127, scoring tests NOT_RUN"
+  },
+  "qualified_run": {
+    "id": 49224108273,
+    "status": "success",
+    "source_file": "both artifacts source.txt bind exact donor and product subtree",
+    "unique_cases": 318,
+    "windows": {
+      "job": 151432276536,
+      "artifact": 16733929388,
+      "zip_bytes": 9880,
+      "zip_sha256": "04593dc230b54c43fcdec401ecddc9e11194c578ed99f0232051ce39b58c033e",
+      "junit_sha256": "f7e079b1487e7cac18596a2b061f7c89a556c89405d4b63c50d56d4deef17a0e",
+      "passed": 318,
+      "failed": 0,
+      "skipped": 0,
+      "ffmpeg": "9.1-full_build-www.gyan.dev (CI fixture only, not distribution clearance)"
+    },
+    "linux": {
+      "job": 151432277040,
+      "artifact": 16737345703,
+      "zip_bytes": 5750,
+      "zip_sha256": "e1dd3456f5fd5f1a40781a447549639df55bc7d228f0be09174e8dca98bd9aab",
+      "junit_sha256": "c25282f6679d0ec5f429b74c8d82bfeb608b43c24fb4591052c8579485c2ec5b",
+      "passed": 318,
+      "failed": 0,
+      "skipped": 0,
+      "ffmpeg": "6.1.1-3ubuntu5"
+    },
+    "independent_archive_rehash": true,
+    "all_unique_junit_cases": true
+  },
+  "preimage_check": {
+    "old_base": "c89af1fc9c100754f8db1d4cd634a286a9813dba",
+    "ahead": 211,
+    "behind": 0,
+    "all_66_qualification_directory_entries_equal": true,
+    "only_relevant_runtime_change": "transcription_timing.py review_cue_timing final Stop poll; scorer already forwards cancelled and checks after all metrics; no numeric or schema change"
+  },
+  "postimages": {
+    "score_observation.py": "57cc3516f9251e9c7408b6ee4dcf821b46a7ec5c",
+    "score_video_observation.py": "a3392f5bcbf24a46a80038075d7a73bfad8fb163",
+    "test_score_observation.py": "c0b30f25019b275b884218e6063391ebe15af051",
+    "test_score_video_observation.py": "3725875992f0d7ba3b080fcbfee7197586e0071c",
+    "verify_video_audio_stream.py": "0ac071d1a73c0873b2ed9e49774a49c110b047da"
+  },
+  "timing_compatibility": {
+    "old": "7156dba437c80900ddac424157d3a8ff4cb9bdc1",
+    "current": "7d80400aca9edfbf4048e297ae3f5d318e277b5d",
+    "prior_qualified_pr": 4219,
+    "prior_run": 49217507910,
+    "prior_jobs": [
+      151411248541,
+      151411248934
+    ],
+    "current_postimage_verified": true,
+    "local_python": "3.13.5",
+    "local_exact_source": "old historical wheel blob verified; apply exact current GitHub delta, verify new blob",
+    "tests": [
+      "five positive/empty/missing/extra result equivalence PASS",
+      "late Stop old publishes result, current InterruptedError PASS",
+      "explicit retry returns identical result PASS"
+    ]
+  },
+  "limitations": [
+    "full combined current seven-module suite NOT_RUN locally",
+    "actual supplied Whisper/model WER/CER/DER quality NOT_RUN",
+    "native installed/physical/manual NOT_RUN",
+    "D07-B remains IN_PROGRESS"
+  ]
+}

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import re
 from ..citations.anchors import Anchor, Identity, Locator, Metadata, resolve_span, validate_span
 from .evidence_export import (Evidence, SourceReference, _check_references,
-                              _identity, _validate_export_format, export_topic)
+                              _identity, _validate_export_request, export_topic)
 from .span_snapshot import EvidenceReference, MAX_PAGES, MAX_REFERENCES
 
 
@@ -98,7 +98,7 @@ def export_saved(workspace, topic, rows, load_page, *, format='text', title='Res
     saved anchor is trusted only after repository authentication, including
     its metadata snapshot and topic membership. No active-revision fallback.
     """
-    _validate_export_format(format)
+    _validate_export_request(format, title)
     try:
         _identity(workspace)
         _identity(topic)

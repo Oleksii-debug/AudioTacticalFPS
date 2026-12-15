@@ -173,7 +173,10 @@ def available_bookmarks(library, workspace, edition, *, topic=None, revision=Non
     from ..reader.reading_desk import ReadingDesk
     _check(cancelled)
     desk = ReadingDesk(library, workspace, edition, topic=topic, revision=revision, cancelled=cancelled)
-    rows = ReadingState(library.root).bookmarks(workspace, edition, cancelled=cancelled)
+    _check(cancelled)
+    state = ReadingState(library.root)
+    _check(cancelled)
+    rows = state.bookmarks(workspace, edition, cancelled=cancelled)
     # Stale entries remain visible as stale; they can never pass capture.
     result = []
     for bookmark in rows:

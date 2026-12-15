@@ -51,7 +51,9 @@ def _verify_stage_inventory(stage, rows, identities, stopping):
         stopping()
         directory = jobs.checked_directory(stage.joinpath(*parts))
         remaining = set(children)
-        with os.scandir(directory) as entries:
+        with jobs._close_stage_resource(os.scandir(directory),
+                                        label='Transcription export inventory',
+                                        cleanup_failure_check=stopping) as entries:
             for entry in entries:
                 stopping()
                 if entry.name not in remaining:
@@ -116,9 +118,28 @@ def export_results(service, identity, destination, *, formats=None, expected_com
         raise FileExistsError('Choose a new export directory; existing files are never replaced.')
     job = service._job(identity)
     stage = None
+    stage_identity = None
     published = False
     result = None
     warning = None
+
+    def published_export_exists():
+        if published or result is not None:
+            return True
+        if stage is None or stage_identity is None:
+            return False
+        try:
+            return (not optional_present(stage)
+                    and optional_present(destination)
+                    and _directory_identity(destination) == stage_identity)
+        except Exception:
+            return False
+
+    def note_published_export(error):
+        note = 'The transcript export is already published; retain the destination and verify it before retrying.'
+        if note not in getattr(error, '__notes__', ()):
+            error.add_note(note)
+
     try:
         # Match the supervisor's namespace -> job -> standalone-worker lock order.
         with jobs.project_lock(root / DIRECTORY), jobs.project_lock(job), ExitStack() as guards:
@@ -225,6 +246,9 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                         if (not optional_present(stage) and optional_present(destination)
                                 and _directory_identity(destination) == stage_identity):
                             published = True
+                            if not isinstance(error, Exception):
+                                note_published_export(error)
+                                raise
                             raise PublishedExportError(destination) from error
                         raise
                     published = True
@@ -248,10 +272,16 @@ def export_results(service, identity, destination, *, formats=None, expected_com
                             warning = 'The export is complete; an owned temporary directory needs cleanup.'
                         else:
                             raise
-    except BaseException:
+    except Exception as error:
         if result is None:
+            if published_export_exists():
+                note_published_export(error)
             raise
         warning = 'The export is complete; resource or temporary-file cleanup needs attention.'
+    except BaseException as error:
+        if published_export_exists():
+            note_published_export(error)
+        raise
     if warning:
         result['cleanup_warning'] = warning
     return result

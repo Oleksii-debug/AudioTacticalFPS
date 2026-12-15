@@ -9,6 +9,10 @@ class QueryDialogs(NativeDialogs):
         import wx
         tr = saved_search_translator(parent)
         dialog = wx.Dialog(parent, title=title, size=(660, 460))
+        def destroy():
+            if dialog.Destroy() is False:
+                raise RuntimeError(tr('The saved search dialog did not confirm closure.'))
+
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
             controls = {}
@@ -38,15 +42,23 @@ class QueryDialogs(NativeDialogs):
             dialog.SetEscapeId(wx.ID_CANCEL)
             controls['name'].SetFocus()
             if dialog.ShowModal() != wx.ID_OK:
-                return None
-            index = field.GetSelection()
-            if type(index) is not int or index not in (0, 1):
-                raise ValueError(tr('Choose saved quotations or research notes.'))
-            return dict(name=controls['name'].GetValue().strip(),
-                        query=controls['query'].GetValue().strip(),
-                        field=('quote', 'note')[index], limit=limit.GetValue())
-        finally:
-            dialog.Destroy()
+                result = None
+            else:
+                index = field.GetSelection()
+                if type(index) is not int or index not in (0, 1):
+                    raise ValueError(tr('Choose saved quotations or research notes.'))
+                result = dict(name=controls['name'].GetValue().strip(),
+                              query=controls['query'].GetValue().strip(),
+                              field=('quote', 'note')[index], limit=limit.GetValue())
+        except BaseException as error:
+            try:
+                destroy()
+            except BaseException as cleanup:
+                error.add_note(tr('Saved search dialog cleanup also failed: {error}', error=cleanup))
+            raise
+        else:
+            destroy()
+            return result
 
 
 class QueryActions:
@@ -171,27 +183,48 @@ class QueryActions:
         frame = self.frame
         tr = saved_search_translator(frame)
         settled = False
+        # A host may be rebound in place without replacing its object identity.
+        location = (scope[0].root, scope[0].database)
 
         def current():
             return (frame.library is scope[0] and frame.active == scope[1]
+                    and (frame.library.root, frame.library.database) == location
                     and not frame.working and not getattr(frame, 'busy', False)
                     and not getattr(frame, '_closing', False))
+
+        def deliverable():
+            if not current():
+                return False
+            if frame.cancel_event.is_set():
+                frame.report(tr('Saved search cancelled. No results were displayed.'))
+                return False
+            return True
+
+        def reviewed_definition():
+            if not deliverable():
+                return False
+            definition = manager.get(expected.id)
+            if not deliverable():
+                return False
+            if definition != expected:
+                frame.report(tr('The saved search changed. Run its current definition again.'))
+                return False
+            return True
 
         def complete(rows):
             nonlocal settled
             if settled:
                 return
             settled = True
-            if not current():
-                return
-            if frame.cancel_event.is_set():
-                frame.report(tr('Saved search cancelled. No results were displayed.'))
-                return
-            if manager.get(expected.id) != expected:
-                frame.report(tr('The saved search changed. Run its current definition again.'))
+            if not reviewed_definition():
                 return
             from .desktop_app import format_topic_results
-            self.dialogs.show(frame, expected.name, format_topic_results(rows, tr=tr))
+            presentation = format_topic_results(rows, tr=tr)
+            # Another editor may commit while the formatter is running. Recheck
+            # the definition and delivery scope at the final presentation boundary.
+            if not reviewed_definition():
+                return
+            self.dialogs.show(frame, expected.name, presentation)
             if current():
                 frame.status.SetFocus()
 

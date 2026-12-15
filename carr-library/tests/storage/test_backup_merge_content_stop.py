@@ -92,3 +92,182 @@ def test_native_action_forwards_its_owned_pure_query_to_both_operations(forks, w
     assert len(queries) == 2 and receipt['verified']
     frame.cancel_event.set()
     assert all(query() is True for query in queries)
+
+
+@pytest.mark.parametrize('phase', [
+    'pre-stop', 'first-setup', 'second-open', 'second-setup', 'read', 'close-only', 'late-stop', 'late-stop-close-error', 'read-late-stop', 'read-late-stop-close-error', 'success',
+])
+def test_pending_merge_preview_sqlite_settlement(tmp_path, monkeypatch, phase):
+    import sqlite3
+    from contextlib import closing
+    from carr_library import backup_merge_pending as pending
+
+    paths = [tmp_path / (side + '.sqlite') for side in ('first', 'second')]
+    for path, state in zip(paths, ('queued', 'failed')):
+        with closing(sqlite3.connect(path)) as db:
+            db.executescript(pending.pending_backup._SCHEMA)
+            db.execute('INSERT INTO job VALUES (?,?,?,?,?,?,?,?,?)',
+                       ('job', 'workspace', 'edition', 'asset', '{}', 1, None, state, None))
+            db.execute('INSERT INTO checkpoint VALUES (?,?,?,?)', ('job', 0, '{}', 'digest'))
+            db.commit()
+    before = [path.read_bytes() for path in paths]
+    expected = pending.preview(*paths)
+    assert expected['tables']['job'] == {'first': 1, 'second': 1, 'merged': 1}
+    assert expected['tables']['checkpoint'] == {'first': 1, 'second': 1, 'merged': 1}
+    assert not expected['blockers'] and len(expected['conflicts']) == 1
+    assert expected['conflicts'][0]['second_preview'] == {'state': 'failed'}
+    real_connect = sqlite3.connect
+    opened, closed, connections = [], [], []
+    primary = sqlite3.OperationalError('injected primary query failure')
+    cleanup = [OSError('first cleanup'), sqlite3.OperationalError('second cleanup')]
+    stopped = phase == 'pre-stop'
+
+    class FaultyConnection:
+        def __init__(self, connection, index):
+            self.connection, self.index = connection, index
+
+        @property
+        def row_factory(self):
+            return self.connection.row_factory
+
+        @row_factory.setter
+        def row_factory(self, value):
+            self.connection.row_factory = value
+
+        def execute(self, sql, *args):
+            if (sql == 'PRAGMA trusted_schema=OFF' and
+                    phase == ('first-setup' if self.index == 0 else 'second-setup')):
+                raise primary
+            if phase in ('read', 'read-late-stop', 'read-late-stop-close-error') and self.index == 0 and sql.startswith('SELECT'):
+                raise primary
+            return self.connection.execute(sql, *args)
+
+        def close(self):
+            nonlocal stopped
+            closed.append(self.index)
+            self.connection.close()
+            if phase in ('late-stop', 'read-late-stop') and self.index == 0:
+                stopped = True
+            if phase in ('late-stop-close-error', 'read-late-stop-close-error') and self.index == 0:
+                stopped = True
+                raise cleanup[self.index]
+            if phase in ('first-setup', 'second-open', 'second-setup', 'read', 'close-only'):
+                raise cleanup[self.index]
+
+    def connect(database, *args, **kwargs):
+        index = paths.index(next(path for path in paths if path.as_uri() + '?mode=ro' == str(database)))
+        if phase == 'second-open' and index == 1:
+            raise primary
+        db = real_connect(database, *args, **kwargs)
+        connections.append(db)
+        opened.append(index)
+        return FaultyConnection(db, index)
+
+    try:
+        with monkeypatch.context() as patcher:
+            patcher.setattr(sqlite3, 'connect', connect)
+            if phase in ('pre-stop', 'late-stop', 'late-stop-close-error', 'read-late-stop', 'read-late-stop-close-error'):
+                with pytest.raises(InterruptedError) as caught:
+                    pending.preview(*paths, cancelled=lambda: stopped)
+                if phase in ('late-stop-close-error', 'read-late-stop-close-error'):
+                    assert any('Merge SQLite connection close also failed' in note
+                               for note in caught.value.__notes__)
+                if phase in ('read-late-stop', 'read-late-stop-close-error'):
+                    assert any('Merge SQLite connection operation also failed (OperationalError)' in note
+                               for note in caught.value.__notes__)
+            elif phase in ('first-setup', 'second-open', 'second-setup', 'read', 'close-only'):
+                with pytest.raises(sqlite3.OperationalError) as caught:
+                    pending.preview(*paths, cancelled=lambda: stopped)
+                assert caught.value is (cleanup[1] if phase == 'close-only' else primary)
+                count = 1 if phase in ('first-setup', 'second-open', 'close-only') else 2
+                assert sum('close also failed' in note for note in caught.value.__notes__) == count
+            else:
+                assert pending.preview(*paths, cancelled=lambda: stopped) == expected
+            owners = ([] if phase == 'pre-stop' else [0] if phase in ('first-setup', 'second-open') else [0, 1])
+            assert opened == owners and closed == list(reversed(owners))
+            for db in connections:
+                with pytest.raises(sqlite3.ProgrammingError):
+                    db.execute('SELECT 1')
+    finally:
+        # Keep the failing baseline itself from leaking handles on Windows.
+        for db in connections:
+            db.close()
+    assert [path.read_bytes() for path in paths] == before
+    assert pending.preview(*paths) == expected
+    for path in paths:
+        with closing(sqlite3.connect(path)) as db:
+            assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+
+
+def test_catalog_preview_late_stop_then_real_merge_and_reopen(forks, monkeypatch):
+    from carr_library import backup_merge_catalog as catalog
+
+    paths = [app.database for app in forks['apps']]
+    before = [tree_bytes(path) for path in forks['folders']]
+    expected = catalog.preview(*paths)
+    stopped, closed = Event(), []
+    read = catalog.read_database
+
+    class ClosingConnection:
+        def __init__(self, db, path):
+            self.db, self.path = db, path
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def close(self):
+            self.db.close()
+            closed.append(self.path)
+            if self.path == paths[0]:
+                stopped.set()
+
+    with monkeypatch.context() as patcher:
+        patcher.setattr(catalog, 'read_database',
+                        lambda path: ClosingConnection(read(path), path))
+        with pytest.raises(InterruptedError):
+            catalog.preview(*paths, cancelled=stopped.is_set)
+    assert closed == list(reversed(paths))
+    assert not forks['destination'].exists()
+    assert catalog.preview(*paths) == expected
+    review = preview(forks)
+    receipt = apply(forks, review)
+    assert receipt['verified'] and not receipt['execution_resumed']
+    restored = LibraryApp(forks['destination'])
+    assert restored.evidence(forks['workspace'], forks['topic'])[0].note == 'second note Ω'
+    assert [tree_bytes(path) for path in forks['folders']] == before
+
+
+def test_catalog_preview_late_stop_and_close_error_preserve_stop_then_retry(forks, monkeypatch):
+    from carr_library import backup_merge_catalog as catalog
+
+    paths = [app.database for app in forks['apps']]
+    before = [tree_bytes(path) for path in forks['folders']]
+    expected = catalog.preview(*paths)
+    stopped, closed = Event(), []
+    read = catalog.read_database
+
+    class ClosingConnection:
+        def __init__(self, db, path):
+            self.db, self.path = db, path
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def close(self):
+            self.db.close()
+            closed.append(self.path)
+            if self.path == paths[0]:
+                stopped.set()
+                raise OSError('injected catalog close failure')
+
+    with monkeypatch.context() as patcher:
+        patcher.setattr(catalog, 'read_database',
+                        lambda path: ClosingConnection(read(path), path))
+        with pytest.raises(InterruptedError) as caught:
+            catalog.preview(*paths, cancelled=stopped.is_set)
+    assert any('Merge SQLite connection close also failed' in note
+               for note in caught.value.__notes__)
+    assert closed == list(reversed(paths))
+    assert not forks['destination'].exists()
+    assert [tree_bytes(path) for path in forks['folders']] == before
+    assert catalog.preview(*paths) == expected

@@ -690,10 +690,10 @@ class TranslationStore:
         path = self.path(identity)
         return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
 
-    def save(self, value, *, new=False):
+    def save(self, value, *, new=False, before_publish=None):
         value['updated'] = now()
         validate_translation_job(value)
-        self._publish(self.path(value['id']), value, new=new)
+        self._publish(self.path(value['id']), value, new=new, before_publish=before_publish)
 
     def save_cache(self, profile, value, *, before_publish=None):
         path = self.cache_path(profile)

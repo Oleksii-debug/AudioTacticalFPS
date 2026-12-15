@@ -218,3 +218,173 @@ def test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime(tmp_path, mo
     restore_backup(tmp_path / 'backup', tmp_path / 'restored', expected_manifest_sha256=digest)
     records = unverified_recording_files(tmp_path / 'restored')
     assert len(records) == 1 and records[0].read_bytes() == b''
+
+
+@pytest.mark.parametrize('boundary', ['receipt', 'pcm'])
+@pytest.mark.parametrize('stopped', [False, True])
+def test_restore_recording_stop_precedes_stale_observation_and_retry(
+        tmp_path, monkeypatch, boundary, stopped):
+    app = LibraryApp(tmp_path / 'відновлення')
+    _, item = retained(app)
+    wav = Path(item['path'])
+    receipt = wav.with_suffix('.json')
+    before = {path: sha256(path.read_bytes()).hexdigest() for path in (wav, receipt)}
+    state = {'stop': False, 'validate': 0, 'pcm': 0, 'segments': 0}
+    original_read = recording_backup.read_json
+    original_validate = recording_backup.validate_recording_receipt
+    original_audio = RecordingService._audio
+
+    def read(path, *, limit):
+        result = original_read(path, limit=limit)
+        if boundary == 'receipt':
+            state['stop'] = stopped
+            result['id'] = 'b' * 32
+        return result
+
+    def validate(value, *, recording_id):
+        state['validate'] += 1
+        return original_validate(value, recording_id=recording_id)
+
+    def verify_pcm(path, options, cancelled):
+        state['pcm'] += 1
+        result = original_audio(path, options, cancelled)
+        if boundary == 'pcm':
+            state['stop'] = stopped
+            result['frames'] += 1
+        return result
+
+    def segments(*args, **kwargs):
+        state['segments'] += 1
+        pytest.fail('A stopped or mismatched observation reached segment validation.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(recording_backup, 'read_json', read)
+        patch.setattr(recording_backup, 'validate_recording_receipt', validate)
+        patch.setattr(RecordingService, '_audio', staticmethod(verify_pcm))
+        patch.setattr(recording_backup, 'verify_recording_segments', segments)
+        expected = InterruptedError if stopped else ValueError
+        with pytest.raises(expected):
+            recording_backup.validate_state_tree(None, app.root,
+                cancelled=lambda: state['stop'])
+        assert state['segments'] == 0
+        assert state['pcm'] == (1 if boundary == 'pcm' else 0)
+        if boundary == 'receipt' and stopped:
+            assert state['validate'] == 0
+        assert {path: sha256(path.read_bytes()).hexdigest() for path in before} == before
+
+    # Actual typed producer and backup route must still accept the unchanged
+    # bytes after the fault/Stop injection is removed.
+    recording_backup.validate_state_tree(None, app.root)
+    backup = tmp_path / 'backup-after-retry'
+    verify_backup(backup, app.backup(backup))
+    assert {path: sha256(path.read_bytes()).hexdigest() for path in before} == before
+
+
+def _recording_tree_hashes(root):
+    return {p.relative_to(root).as_posix(): sha256(p.read_bytes()).hexdigest()
+            for p in root.rglob('*') if p.is_file()}
+
+
+def _recording_original_bytes(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes()
+            for p in recording_backup.state_paths(root)}
+
+
+def _recording_db_dump(app):
+    with app.read() as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert not db.execute('PRAGMA foreign_key_check').fetchall()
+        return tuple(db.iterdump())
+
+
+@pytest.mark.parametrize('route', ['backup', 'restore'])
+@pytest.mark.parametrize('boundary', ['receipt', 'pcm'])
+@pytest.mark.parametrize('stop', [False, True], ids=['mismatch', 'stop'])
+def test_recording_observation_stop_preserves_archive_and_retry(tmp_path, monkeypatch, route, boundary, stop):
+    app = LibraryApp(tmp_path / 'бібліотека')
+    workspace = app.create_workspace('Retained source')
+    app.add_text(workspace, 'Synthetic source', 'Immutable original text')
+    from carr_library.application import open_existing_library
+    _, value = retained(app)
+    before = _recording_original_bytes(app.root)
+    old_db = _recording_db_dump(app)
+    archive = tmp_path / 'archive'
+    target = tmp_path / 'відновлення'
+    if route == 'restore':
+        digest = app.backup(archive)
+        verify_backup(archive, digest)
+        archive_before = _recording_tree_hashes(archive)
+        shutil.rmtree(app.root)
+    stopped = False
+    reads = []
+    pcm_reads = []
+    validations = []
+    segments = []
+    actual_read = recording_backup.read_json
+    actual_audio = RecordingService._audio
+    actual_validate = recording_backup.validate_recording_receipt
+
+    def read(path, *, limit):
+        nonlocal stopped
+        result = actual_read(path, limit=limit)
+        reads.append(Path(path))
+        if boundary == 'receipt':
+            result['id'] = 'b' * 32
+            stopped = stop
+        return result
+
+    def audio(path, options, cancelled):
+        nonlocal stopped
+        result = actual_audio(path, options, cancelled)
+        pcm_reads.append(Path(path))
+        if boundary == 'pcm':
+            result['frames'] += 1
+            stopped = stop
+        return result
+
+    def validate(raw, *, recording_id):
+        validations.append(recording_id)
+        return actual_validate(raw, recording_id=recording_id)
+
+    def no_segments(*a, **k):
+        segments.append(True)
+        pytest.fail('A stopped or mismatched observation reached segment validation')
+
+    with monkeypatch.context() as mp:
+        mp.setattr(recording_backup, 'read_json', read)
+        mp.setattr(recording_backup, 'validate_recording_receipt', validate)
+        mp.setattr(RecordingService, '_audio', staticmethod(audio))
+        mp.setattr(recording_backup, 'verify_recording_segments', no_segments)
+        with pytest.raises(InterruptedError if stop else ValueError):
+            if route == 'backup':
+                app.backup(archive, cancelled=lambda: stopped)
+            else:
+                restore_backup(archive, target, digest, cancelled=lambda: stopped)
+    assert len(reads) == 1 and not segments
+    assert len(pcm_reads) == (1 if boundary == 'pcm' else 0)
+    assert len(validations) == (0 if boundary == 'receipt' and stop else 1)
+    assert not list(tmp_path.glob('.carr-library-backup-*'))
+    assert not list(tmp_path.glob('.carr-library-restore-*'))
+    if route == 'backup':
+        assert not (archive / 'manifest.json').exists()
+        assert _recording_original_bytes(app.root) == before
+        assert _recording_db_dump(app) == old_db
+        digest = app.backup(archive)
+        verify_backup(archive, digest)
+        archive_before = _recording_tree_hashes(archive)
+        shutil.rmtree(app.root)
+    else:
+        assert not target.exists()
+        assert _recording_tree_hashes(archive) == archive_before
+    # Same destination retry after an actual root removal, never repair source bytes.
+    restore_backup(archive, target, digest)
+    reopened = open_existing_library(target)
+    assert _recording_original_bytes(target) == before
+    assert _recording_db_dump(reopened) == old_db
+    saved = RecordingService(target).get(value['id'])
+    assert saved['audio'] == value['audio'] and saved['source'] == value['source']
+    assert Path(saved['path']).read_bytes() == before[next(k for k in before if k.endswith('.wav'))]
+    assert _recording_tree_hashes(archive) == archive_before
+    second = tmp_path / 'second'
+    verify_backup(second, reopened.backup(second))
+    assert _recording_original_bytes(target) == before

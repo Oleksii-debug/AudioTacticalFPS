@@ -117,10 +117,11 @@ def test_query_manager_paginates_native_selection_list(setup):
 
 
 def _native_formatter(monkeypatch):
-    # Use the exact current source formatter while keeping wx unavailable in
-    # headless acceptance. Only native widget construction is outside this test.
-    path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
-    nodes = [node for node in ast.parse(path.read_text()).body
+    # Bind the formatter to the imported package in source and installed mode.
+    # Native widget construction remains outside this headless test.
+    from carr_library import ui as ui_package
+    path = Path(ui_package.__file__).resolve().with_name('desktop_app.py')
+    nodes = [node for node in ast.parse(path.read_text(encoding='utf-8')).body
              if isinstance(node, ast.FunctionDef) and node.name == 'format_topic_results']
     env = {'format_citation': format_citation}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), env)
@@ -185,3 +186,148 @@ def test_busy_or_missing_topic_manager_never_opens_dialog(setup):
     frame.active = (frame.active[0], None)
     actions.manage()
     dialogs.choose.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['read_stop', 'read_scope', 'read_close',
+                                     'final_read_stop', 'final_read_scope', 'final_read_close',
+                                     'format_stop', 'format_scope',
+                                     'read_root', 'read_database',
+                                     'final_read_root', 'final_read_database',
+                                     'format_root', 'format_database', 'normal'])
+def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monkeypatch, language, boundary):
+    from contextlib import contextmanager
+    from carr_library.ui.saved_search_labels import saved_search_translator
+    actions, manager, frame, dialogs = setup
+    query = manager.create('Previously saved search', 'Railway')
+    scope = frame.active
+    retained = frame.library.evidence(*scope)
+    other = frame.library.create_topic(scope[0], 'Other topic')
+    # Reopen the already persisted evidence and definition, not a mock store.
+    frame.library = LibraryApp(frame.library.root)
+    manager = QueryManager(frame.library, *scope)
+    assert manager.get(query.id) == query
+    assert frame.library.evidence(*scope) == retained
+    frame.ui_language = language
+    _native_formatter(monkeypatch)
+    formatter = sys.modules['carr_library.ui.desktop_app'].format_topic_results
+    dialogs.choose.side_effect = [1, 0]
+    actions.manage()
+    _, operation, complete = frame.run_job.call_args.args
+    rows = operation()
+    assert len(rows) == 1 and rows[0].evidence == retained[0]
+    tr = saved_search_translator(frame)
+    expected = formatter(rows, tr=tr)
+    read = frame.library.read
+    original_location = (frame.library.root, frame.library.database)
+    observed = []
+
+    def interrupt():
+        observed.append(boundary)
+        if boundary.endswith('_stop'):
+            frame.cancel_event.set()
+        elif boundary.endswith('_scope'):
+            frame.active = (scope[0], other)
+        elif boundary.endswith('_close'):
+            frame._closing = True
+        elif boundary.endswith('_root'):
+            frame.library.root = original_location[0].with_name('other-library')
+        elif boundary.endswith('_database'):
+            frame.library.database = original_location[1].with_name('other.sqlite')
+
+    read_count = 0
+
+    @contextmanager
+    def observed_read(*args, **kwargs):
+        nonlocal read_count
+        with read(*args, **kwargs) as db:
+            yield db
+        read_count += 1
+        target_read = 2 if boundary.startswith('final_read_') else 1
+        if read_count == target_read:
+            interrupt()  # The real SQLite read has completely settled.
+
+    def observed_format(*args, **kwargs):
+        value = formatter(*args, **kwargs)
+        interrupt()
+        return value
+
+    with monkeypatch.context() as patch:
+        if boundary.startswith(('read_', 'final_read_')):
+            patch.setattr(frame.library, 'read', observed_read)
+        elif boundary.startswith('format_'):
+            patch.setattr(sys.modules['carr_library.ui.desktop_app'], 'format_topic_results', observed_format)
+        complete(rows)
+    if boundary != 'normal':
+        assert observed == [boundary]
+        dialogs.show.assert_not_called()
+        frame.status.SetFocus.assert_not_called()
+        if boundary.endswith('_stop'):
+            assert frame.report.call_args.args[0] == tr('Saved search cancelled. No results were displayed.')
+        frame.cancel_event.clear()
+        frame.active = scope
+        frame._closing = False
+        frame.library.root, frame.library.database = original_location
+        complete(rows)  # A duplicate late callback cannot resurrect the result.
+        dialogs.show.assert_not_called()
+        dialogs.choose.side_effect = [1, 0]
+        actions.manage()
+        _, retry, accepted = frame.run_job.call_args.args
+        accepted(retry())
+    dialogs.show.assert_called_once_with(frame, query.name, expected)
+    frame.status.SetFocus.assert_called_once_with()
+    reopened = LibraryApp(frame.library.root)
+    assert QueryManager(reopened, *scope).get(query.id) == query
+    assert reopened.evidence(*scope) == retained
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_saved_search_definition_edited_during_format_requires_fresh_run(setup, monkeypatch, language):
+    from carr_library.ui.saved_search_labels import saved_search_translator
+    actions, manager, frame, dialogs = setup
+    query = manager.create('Previously saved search', 'Railway')
+    scope = frame.active
+    retained = frame.library.evidence(*scope)
+    frame.library = LibraryApp(frame.library.root)
+    manager = QueryManager(frame.library, *scope)
+    assert manager.get(query.id) == query
+    frame.ui_language = language
+    _native_formatter(monkeypatch)
+    native = sys.modules['carr_library.ui.desktop_app']
+    formatter = native.format_topic_results
+    dialogs.choose.side_effect = [1, 0]
+    actions.manage()
+    _, operation, complete = frame.run_job.call_args.args
+    rows = operation()
+    assert len(rows) == 1 and rows[0].evidence == retained[0]
+    edits = []
+
+    def format_then_edit(*args, **kwargs):
+        presentation = formatter(*args, **kwargs)
+        # A separate editor commits to the actual reopened SQLite library.
+        editor = QueryManager(LibraryApp(frame.library.root), *scope)
+        edits.append(editor.update(query, 'Edited search', 'unmatched-new-criterion'))
+        return presentation
+
+    with monkeypatch.context() as patch:
+        patch.setattr(native, 'format_topic_results', format_then_edit)
+        complete(rows)
+    edited, = edits
+    assert manager.get(query.id) == edited
+    dialogs.show.assert_not_called()
+    frame.status.SetFocus.assert_not_called()
+    tr = saved_search_translator(frame)
+    assert frame.report.call_args.args[0] == tr('The saved search changed. Run its current definition again.')
+    complete(rows)
+    dialogs.show.assert_not_called()
+    dialogs.choose.side_effect = [1, 0]
+    actions.manage()
+    _, retry, accepted = frame.run_job.call_args.args
+    result = retry()
+    assert result == ()
+    accepted(result)
+    dialogs.show.assert_called_once_with(frame, edited.name, formatter(result, tr=tr))
+    frame.status.SetFocus.assert_called_once_with()
+    reopened = LibraryApp(frame.library.root)
+    assert QueryManager(reopened, *scope).get(query.id) == edited
+    assert reopened.evidence(*scope) == retained

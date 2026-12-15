@@ -1,0 +1,65 @@
+{
+  "schema": "resonance-scoped-local-proof/1",
+  "scope": "D15-A recording inventory scanner primary-fault settlement; not new CEU",
+  "step": "APSTEP:scenario-work%3Ascenario-mxmk9shj-s8ff2ap%3Achat%3Ageneration-2:25",
+  "base": "6859a53acdb356b0954e452f8768c2cb241636e6",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "base_tree": "fefd17573e05366fcc65d3c2712e60aa51577fcf",
+  "source_preimage": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040",
+  "source_postimage": "1120fe2361f85620dce806b80152d633d80b2a2e",
+  "test_blob": "65c82dee5bd2fa4701850beac7a6592ac319eaf6",
+  "artifact": {
+    "run": 49199833949,
+    "id": 16715140965,
+    "source": "698ea5e37b4d82433789afe3fc9c94d89994dd76",
+    "wheel_sha256": "cf9ca1b5035b29b156a96e13383fca70f1eb2a9cf97b4d71df0c286754207578"
+  },
+  "execution": {
+    "platform": "Linux",
+    "python": "3.13.5",
+    "pytest": "9.0.2",
+    "command": "PYTHONPATH=<unpacked-and-exact-overlay-wheel> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q test_res12_recording_inventory_settlement.py --junitxml=<receipt.xml>",
+    "actual_consumer": "LibraryApp.backup, verify_backup, restore_backup, recording_backup.state_paths; real SQLite and filesystem. Only scanner failures/Stop are injected; no microphone, model or native UI."
+  },
+  "identity": {
+    "current_carr_library_tree": "f47a1dc30c57786f8cc3540034ed2e158d5aa627",
+    "loaded_paths": 150,
+    "comparison": "Both nontruncated Git trees compared; corrected four loaded historical dependency blobs (book_store, media_worker, playback_processing, recording) against current base. Sorted manifest of Git blob SHA, two spaces, carr_library/path, LF. Independently computed GitHub and local FNV64 match; local manifest SHA256 below.",
+    "baseline_fnv64": "5ce230749357cc94",
+    "fixed_fnv64": "eb36d9b856c8f799",
+    "baseline_manifest_sha256": "fe6f8ab95b849397a5ff1b9596fc113e7cac75e565339f840810b3e603d5f39a",
+    "fixed_manifest_sha256": "a06b77a25126f185b42cb400e8a786c2f6896632af676aecaa668f10cb571d88"
+  },
+  "baseline": {
+    "pass": 2,
+    "fail": 4,
+    "skip": 0,
+    "exit": 1,
+    "failed": [
+      "stop-root",
+      "stop-pending",
+      "read-root",
+      "read-pending"
+    ],
+    "observation": "Secondary OSError EIO replaced Stop and exact original PermissionError in both scanners.",
+    "log_sha256": "c21800290804a8d6e186f18dc4184f63b30753f36bdf5a101e31c519a75609d5",
+    "junit_sha256": "300b7cfc64c1adc7e7fc38093d231699484bbcc4de904416ef28e933e9ce4af6",
+    "junit_gzip_base64": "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"
+  },
+  "corrected": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0,
+    "exit": 0,
+    "observation": "Primary Stop/read error retained, close once, errno-only note, standalone close error propagated. Failed backup had no manifest; previous verified backup and source bytes unchanged; retry and restore into new Unicode root preserve both historical originals exactly.",
+    "log_sha256": "07b2b3c1a07c6df5c10d0e6f4a708e75aef9a9861aea21f5c309d54a8e38e256",
+    "junit_sha256": "095e5e8e67fcd23c2ffec9be6b85476b9cd7c41826b497631d1a4aa908b14e98",
+    "junit_gzip_base64": "H4sIAAAAAAAC/81U227DIAz9FcTrlBTIZUnUtD+xt2mKGHE7tAQQplX79yPJNrVqPyAv2D74mGOD2O4v40DO4FFb01KeMkrAKNtrc2zpKRySiu532wAY8KSjIUaO0FJ3nSAy4/Rm/247lvLeemxprHqQejh5WAL81s5BP/szt6Vl9PTEFWleF0uAQY4uIkyUCRcJz99Y2RRlw6q0ZiXn4oWxhsUaXxbDcnJVV3kmsooX6vNXmJIIRA0ScUmZsC4q4SKuyvqp106bM5hg/bVDCGGAMUaU3BEeU53Xo4x2brOTpu/g4gat9JQe/PUdg3WJtzZ8/HXH0iyrKdmsQ5oDM/Fu1fF8Deo8yP5hcMV6pD0b3CquVQ0W4fHJifVoezI68TrL2/x/I7c+7n4Ar6M9+aUEAAA="
+  },
+  "limitations": [
+    "Historical first-party wheel with exact loaded-module overlay, not full current wheel or Windows installation.",
+    "Python 3.13 pathlib deprecation warnings, not test failures.",
+    "Full natural dual-OS source gate and independent review remain required; no physical/microphone/model/NVDA/release acceptance."
+  ],
+  "next_action": "Require all existing and six new source cases on both OS through existing recording-preview workflow; coordinate disjoint validate_state_tree change #4169, preserve both additive selectors, recheck current base and use expected-head reception only after terminal evidence."
+}

@@ -1,4 +1,5 @@
 """Synthetic PCM and named OpenVoice final-publication regressions."""
+from hashlib import sha256
 import os
 import shutil
 import struct
@@ -78,6 +79,7 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
     def transfer(toolkit, carrier_path, embedding, ready, **kwargs):
         calls.append('transfer')
         make_wav(ready,width=1 if fault=='width' else 2,truncate=fault=='truncated')
+        receipt = {'sha256': sha256(ready.read_bytes()).hexdigest()}
         if fault == 'runtime': model_identity['model']='changed'
         if fault == 'parent':
             stage = ready.parent.name
@@ -85,6 +87,7 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
             parent.mkdir()
             (parent/stage).mkdir()
             make_wav(parent/stage/'voice.wav')
+        return receipt
     def gain(source, dest, vol, cb):
         if fault=='gain': make_wav(dest,truncate=True)
         else: shutil.copyfile(source,dest)

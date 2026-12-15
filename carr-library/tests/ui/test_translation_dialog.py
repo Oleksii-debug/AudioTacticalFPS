@@ -111,6 +111,7 @@ def native_callbacks():
     factory = ast.parse('''
 def callbacks(frame, dialog, status, controls, cancel, wx):
     alive, busy = True, False
+    closing = False
     scoped_library = frame.library
     service = SimpleNamespace(root=Path(scoped_library.root).absolute())
     return begin, close, report

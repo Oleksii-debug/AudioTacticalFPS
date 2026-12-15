@@ -292,3 +292,84 @@ def test_index_open_failure_closes_source_cursor(store, monkeypatch):
     with pytest.raises(OSError, match='index open'):
         nb.search_notebook(store, 'a', 'exact')
     assert store.db.source is not None and store.db.source.closed
+
+
+class InnerReadFaultCursor:
+    """Close the real cursor exactly once, then simulate a secondary fault."""
+    def __init__(self, cursor, primary, cleanup):
+        self.cursor, self.primary, self.cleanup = cursor, primary, cleanup
+        self.closed = 0
+
+    def fetchone(self):
+        row = self.cursor.fetchone()
+        if self.primary is not None:
+            raise self.primary
+        return row
+
+    def __iter__(self):
+        rows = iter(self.cursor)
+        if self.primary is not None:
+            next(rows, None)
+            raise self.primary
+        yield from rows
+
+    def close(self):
+        self.closed += 1
+        self.cursor.close()
+        if self.cleanup is not None:
+            raise self.cleanup
+
+
+class InnerReadFaultConnection:
+    def __init__(self, conn, phase, primary, cleanup):
+        self.conn, self.phase = conn, phase
+        self.primary, self.cleanup = primary, cleanup
+        self.probes = []
+
+    def __getattr__(self, key):
+        return getattr(self.conn, key)
+
+    def execute(self, sql, args=()):
+        cursor = self.conn.execute(sql, args)
+        target = ('FROM research_topic WHERE workspace=? AND id=?'
+                  if self.phase == 'topic' else
+                  'FROM research_evidence_tag e LEFT JOIN research_tag t')
+        if target in sql:
+            probe = InnerReadFaultCursor(cursor, self.primary, self.cleanup)
+            self.probes.append(probe)
+            return probe
+        return cursor
+
+
+@pytest.mark.parametrize('route', ['fresh', 'search', 'visible', 'tag-only'])
+@pytest.mark.parametrize('phase', ['topic', 'tags'])
+@pytest.mark.parametrize('failure', [None, RuntimeError, KeyboardInterrupt,
+                                     sqlite3.OperationalError, TimeoutError],
+                         ids=['cleanup-only', 'read-error', 'interrupt',
+                              'native-sql-error', 'timeout'])
+def test_inner_cursor_preserves_primary_failure_and_retry(store, route, phase, failure):
+    original = store.db
+    before = tuple(original.iterdump())
+    changes = original.total_changes
+    primary = failure('primary notebook read') if failure is not None else None
+    cleanup = OSError('secondary cursor close')
+    wrapped = InnerReadFaultConnection(original, phase, primary, cleanup)
+    store.db = wrapped
+    with pytest.raises(BaseException) as caught:
+        invoke(store, route)
+    assert len(wrapped.probes) == 1 and wrapped.probes[0].closed == 1
+    assert caught.value is (primary if primary is not None else cleanup)
+    if primary is not None:
+        assert len(caught.value.__notes__) == 1
+    # Successful retry through the same ordinary service; no stale result,
+    # persisted change, or duplicate close from the rejected attempt.
+    wrapped.primary = wrapped.cleanup = None
+    result = invoke(store, route)
+    hit = (result if route == 'fresh' else
+           next(h for h in result.hits if h.evidence.evidence_id == 'item'))
+    assert hit.evidence.anchor.quote == 'exact source'
+    assert hit.topic_path == ('Дослідження 📚',)
+    assert hit.tags == ('valid',)
+    assert all(probe.closed == 1 for probe in wrapped.probes)
+    assert original.total_changes == changes
+    assert tuple(original.iterdump()) == before

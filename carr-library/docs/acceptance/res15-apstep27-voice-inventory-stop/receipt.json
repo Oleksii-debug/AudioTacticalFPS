@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-scoped-local-replay/1",
+  "scope": "D15-A retained voice inventory Stop; no model, rights, backup format, activation or publication changes",
+  "base_commit": "9e5ebcf84859df5a059475f40eafe9f9f7abf9c8",
+  "base_tree": "24cacc76c04fdfaa68e5c5df9ec21e63cc0d20db",
+  "source_preimage": "214659c8d270cf31b250a3907f9e58a2f9d6e399",
+  "source_postimage": "dfc96e051c1b0c820a08e3ffa89553a4c90b130c",
+  "test_preimage": "2ca517454685ddf4b0c7f3dc9da1051d18fce170",
+  "added_test_sha256": "4450e2dcc46f265b534b15ba384cfb4500d4bd45e335551cb417d4352c0aba87",
+  "added_test_fnv32": "9e139711",
+  "existing_fixture_prefix": {
+    "bytes": 2146,
+    "fnv32": "da85ee43"
+  },
+  "local": {
+    "python": "3.13.5 Linux",
+    "pytest": "9.0.2",
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q test_voice_inventory.py",
+    "baseline": {
+      "passed": 0,
+      "failed": 8,
+      "log_sha256": "2c52f6862b841e4074ca94a9acf9445a12705bb252f79b82640efe85706c33db"
+    },
+    "corrected": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "58745d8011883213acd6d3ad00c73a2860f68e432f60fc956b8cb2a8bb6d8181"
+    },
+    "observations": [
+      "root disappeared while Stop becomes active: previous ValueError, corrected InterruptedError",
+      "directory validation settles while Stop becomes active: previous scanner acquisition, corrected no acquisition",
+      "scanner acquisition settles while Stop becomes active: previous first iteration, corrected zero iterations and one close",
+      "foreign metadata settles while Stop becomes active: previous ValueError, corrected InterruptedError; one close"
+    ],
+    "retry": "All 8 corrected cases restore only fixture names and verify retained bytes unchanged; clean state_paths and validate_state_tree succeed again."
+  },
+  "dependencies": {
+    "backup_files": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+    "jobs": "3c8054ad601356cc43f740f832744cf480a6fa89",
+    "voice_profiles": "ed97bb2d7c52cb14883a7d843c03b81ce8765d05",
+    "ordinary_consumer": "library_backup.py: state_paths and validate_state_tree; blob 6927c2c70127d5ccd583655b00346f1b6a7165b9"
+  },
+  "limits": "Actual filesystem; complete exact backup module; dependency helper slices and existing controlled store fixture only, not a complete LibraryApp or installed-package execution. Original test module appended unchanged. Existing recovery workflow already selects full module. Full dual-OS source gate and ordinary full backup/restore remain required; no new CEU, physical/native/model or final release acceptance."
+}
