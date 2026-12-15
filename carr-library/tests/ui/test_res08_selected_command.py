@@ -7,6 +7,7 @@ import pytest
 
 from carr_library.audio.player import WavePlayer
 from carr_library.audio.playback import PCMPlayer
+from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.ui.audio_studio import AudioStudioDialog
 from carr_library.ui.operation_progress import OperationProgress, _MediaRequest
 from tests.audio.test_playback import SyntheticDevice, source, wait
@@ -71,7 +72,9 @@ def scenario(tmp_path):
     owner.operation_progress, owner._content_request = progress, None
     owner.playback = make_player()
     owner.playlist_choice, owner.segment_choice = Choice(), Choice()
-    owner.playback_device, owner.playback_device_ids = Choice(1), [None, 42]
+    selected_device = PlaybackDevice(42, 'Synthetic selected output', 'synthetic-selected-output', 1, 2, 3, 2)
+    owner.playback_device, owner.playback_device_ids = Choice(1), [None, selected_device.index]
+    owner.playback_device_bindings = [None, selected_device]
     owner._refresh_playback_choices = owner.refresh_playback = owner.read_playback_status = lambda: None
     owner._error = errors.append
     owner._message = lambda value, **kwargs: messages.append(value)
@@ -82,7 +85,7 @@ def scenario(tmp_path):
 
     def prepare(command):
         if command == 'selected_segment':
-            owner.playback.play(paths[0], device_id=42,
+            owner.playback.play(paths[0], device_id=selected_device,
                 segment_frames=[(1600, 'Requested chapter A'), (5600, 'Highlighted chapter B')])
             wait(owner.playback.native, lambda state: state.state == 'playing')
 
@@ -99,7 +102,8 @@ def scenario(tmp_path):
 
     try:
         yield NS(owner=owner, progress=progress, paths=paths, devices=devices,
-                 requested_devices=requested_devices, errors=errors, messages=messages,
+                 requested_devices=requested_devices, selected_device=selected_device,
+                 errors=errors, messages=messages,
                  make_player=make_player, make_native=make_native,
                  prepare=prepare, issue=issue, fire=fire)
     finally:
@@ -124,7 +128,7 @@ def test_original_explicit_choice_survives_later_highlight(scenario, command, mo
     current = wait(s.owner.playback.native, lambda state: state.state == 'playing')
     assert s.owner.playback.path == s.paths[0]
     assert current.position_frames == (1600 if command == 'selected_segment' else 0)
-    assert s.requested_devices[-1] == 42
+    assert s.requested_devices[-1] is s.selected_device
     assert len(s.devices) == before + 1 and not s.errors
     worker = s.owner.playback.native._thread
     request.action()  # A timer already delivered to wx cannot replay the command.
@@ -161,7 +165,7 @@ def _mutate_queued_source(path, change):
 
 
 @pytest.mark.parametrize('change', [
-    'queue', 'device-inventory', 'player', 'backend', 'project',
+    'queue', 'device-inventory', 'binding-inventory', 'binding-replaced', 'player', 'backend', 'project',
     'source', 'source-durable', 'source-timestamp', 'source-replaced',
     'source-truncated', 'source-removed',
 ])
@@ -173,6 +177,12 @@ def test_changed_play_identity_cannot_dispatch(scenario, change):
         s.owner.playback.set_playlist(s.paths)  # Same filenames, new validated queue.
     elif change == 'device-inventory':
         s.owner.playback_device_ids = list(s.owner.playback_device_ids)
+    elif change == 'binding-inventory':
+        s.owner.playback_device_bindings = list(s.owner.playback_device_bindings)
+    elif change == 'binding-replaced':
+        # Same numeric slot, different stable identity: never redirect a queued command.
+        s.owner.playback_device_bindings[1] = PlaybackDevice(
+            s.selected_device.index, 'Replacement output', 'synthetic-replacement', 1, 2, 3, 2)
     elif change == 'player':
         s.owner.playback = s.make_player()
     elif change == 'backend':
@@ -190,7 +200,8 @@ def test_changed_play_identity_cannot_dispatch(scenario, change):
             s.fire(request)
             wait(s.owner.playback.native, lambda state: state.state == 'playing')
             assert s.owner.playback.path == s.paths[0]
-            assert s.requested_devices == [42] and len(s.devices) == 1
+            assert len(s.requested_devices) == 1 and s.requested_devices[0] is s.selected_device
+            assert len(s.devices) == 1
             assert not s.errors
             return
         _mutate_queued_source(s.paths[0], change)
@@ -207,8 +218,11 @@ def test_changed_play_identity_cannot_dispatch(scenario, change):
             f'Changed selection was not rejected synchronously: {change}; '
             f'queued identity={original.identity!r}; observed identity={observed!r}; '
             f'worker status={s.owner.playback.native.status().state!r}; '
-            f'requested output IDs={s.requested_devices!r}; errors={s.errors!r}'
+            f'requested output bindings={s.requested_devices!r}; errors={s.errors!r}'
         )
+    if change in ('device-inventory', 'binding-inventory', 'binding-replaced'):
+        assert len(s.errors) == 1 and isinstance(s.errors[0], ValueError)
+        assert 'Playback changed' in str(s.errors[0])
 
 
 @pytest.mark.parametrize('command', ['play_selected', 'selected_segment'])

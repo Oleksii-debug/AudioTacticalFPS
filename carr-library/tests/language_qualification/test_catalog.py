@@ -199,3 +199,90 @@ def test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voic
         voices=[replace(voice, available=False)], bindings=bindings)
     assert unavailable.unmatched_voice_ids == (voice.id,)
     assert unavailable.summary()['entries_with_declared_voice_matches'] == 0
+
+
+def _execution_report(catalog, **changes):
+    row = dict(language_id=catalog.search('Українська')[0].id, capability='asr',
+               locale='uk-UA', engine='Synthetic metadata engine',
+               runtime_identity='Fixture runtime', source_commit='a' * 40,
+               proof_sha256='b' * 64, result='passed', detail='Synthetic report')
+    row.update(changes)
+    report = dict(schema='carr.language-run-evidence/1',
+                  catalog_sha256=catalog.source.sha256, observations=[row])
+    # Escaped surrogate code units survive JSON parsing; report admission must
+    # reject them before they can become native display or export metadata.
+    return json.loads(json.dumps(report, ensure_ascii=True)), row
+
+
+@pytest.mark.parametrize('field', ['language_id', 'engine', 'runtime_identity', 'detail'])
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
+def test_execution_report_rejects_unpaired_unicode_before_matrix_admission(field, code_unit):
+    catalog = load_catalog()
+    bundle, _ = _execution_report(catalog, **{field: 'Fixture' + code_unit})
+    with pytest.raises(CatalogError, match='exact source'):
+        module.parse_run_evidence(bundle, catalog)
+
+
+@pytest.mark.parametrize('detail', ['Доказ 𝄞 e\u0301', '普通话 👩‍💻', 'Українська 🇺🇦', 'A'])
+def test_execution_report_preserves_valid_unicode_roundtrip(detail):
+    catalog = load_catalog()
+    bundle, row = _execution_report(catalog, detail=detail)
+    report, = module.parse_run_evidence(bundle, catalog)
+    assert report.detail == row['detail']
+    # No normalization, truncation or replacement in retained observations.
+    matrix = build_capability_matrix(catalog=catalog, evidence=(report,))
+    encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+    assert detail.encode('utf-8') in encoded
+    assert matrix.summary()['qualified_entries'] == 0
+
+
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
+def test_binding_evidence_rejects_unpaired_unicode_before_matrix_publication(code_unit):
+    catalog = load_catalog()
+    with pytest.raises(CatalogError, match='review evidence'):
+        DeclaredLanguageBinding(catalog.entries[0].id, 'en', 'Reviewed' + code_unit)
+
+
+@pytest.mark.parametrize('field', ['id', 'name', 'engine', 'license', 'controls'])
+@pytest.mark.parametrize('code_unit', ['\ud800', '\udfff'])
+def test_matrix_rejects_unpaired_unicode_in_published_voice_metadata(field, code_unit):
+    from dataclasses import replace
+    catalog = load_catalog()
+    voice = EngineVoice('fixture:unicode', 'English fixture', ('en',), 'Metadata fixture',
+                        controls=('rate',), license='Synthetic fixture')
+    value = 'Fixture' + code_unit
+    if field == 'controls':
+        value = (value,)
+    voice = replace(voice, **{field: value})
+    binding = DeclaredLanguageBinding(catalog.entries[0].id, 'en', 'Reviewed evidence')
+    with pytest.raises(CatalogError):
+        build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+
+
+@pytest.mark.parametrize('detail', ['Доказ 𝄞 e\u0301', '普通话 👩‍💻', 'Українська 🇺🇦'])
+def test_matrix_preserves_valid_unicode_in_binding_and_voice_metadata(detail):
+    catalog = load_catalog()
+    voice = EngineVoice('fixture:𝄞', 'English 👩‍💻', ('en',), 'Engine e\u0301',
+                        controls=('rate', 'pitch 𝄞'), license='Ліцензія 🇺🇦')
+    binding = DeclaredLanguageBinding(catalog.entries[0].id, 'en', detail)
+    matrix = build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+    encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+    for value in (detail, voice.id, voice.name, voice.engine, voice.license, *voice.controls):
+        assert value.encode('utf-8') in encoded
+
+def test_matrix_does_not_publish_unpaired_surrogate_voice_language_tags():
+    catalog = load_catalog()
+    binding = DeclaredLanguageBinding(catalog.entries[0].id, 'en', 'Reviewed evidence')
+    for code_unit in ('\ud800', '\udfff'):
+        voice = EngineVoice('fixture:invalid-language', 'Invalid language fixture',
+                            ('en' + code_unit,), 'Metadata fixture',
+                            controls=('rate',), license='Synthetic fixture')
+        matrix = build_capability_matrix(catalog=catalog, voices=[voice], bindings=[binding])
+        assert voice.id in matrix.unmatched_voice_ids
+        assert all(match.voice_id != voice.id
+                   for row in matrix.entries for match in row.voices)
+        assert any('invalid declared language tag' in warning.lower()
+                   for warning in matrix.warnings)
+        encoded = json.dumps(matrix.to_dict(), ensure_ascii=False).encode('utf-8')
+        assert code_unit.encode('utf-8', 'surrogatepass') not in encoded
+        assert matrix.summary()['qualified_entries'] == 0

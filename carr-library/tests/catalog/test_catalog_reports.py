@@ -8,6 +8,8 @@ import sqlite3
 
 import pytest
 
+import carr_library.application as application_module
+from carr_library.application import LibraryApp
 from carr_library.catalog import catalog_reports
 from carr_library.catalog.catalog_reports import catalog_report
 from carr_library.catalog.membership import Catalog
@@ -383,3 +385,350 @@ def test_sqlite_errors_are_not_misreported_as_cancellation(library):
             catalog_report(db, 'a')
         db.set_authorizer(None)
         assert 'Registered editions: 4.' in catalog_report(db, 'a')
+
+
+@pytest.mark.parametrize('signal', ['cancelled', 'timed out'])
+def test_stop_or_deadline_at_progress_cleanup_discards_complete_report(library, monkeypatch, signal):
+    _, path = library
+    state = {'stopped': False, 'time': 0.0}
+    monkeypatch.setattr(catalog_reports, 'monotonic', lambda: state['time'])
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                if signal == 'cancelled':
+                    state['stopped'] = True
+                else:
+                    state['time'] = 2.0
+
+    with snapshot(path) as db:
+        before = tuple(db.iterdump())
+        with pytest.raises(TimeoutError, match=signal):
+            catalog_report(ObserveCleanup(db), 'a',
+                           cancelled=lambda: state['stopped'], timeout=1)
+        assert state['stopped'] or state['time'] == 2.0
+        assert db.execute('SELECT 42').fetchone()[0] == 42
+        state.update(stopped=False, time=0.0)
+        assert 'Registered editions: 4.' in catalog_report(
+            db, 'a', cancelled=lambda: state['stopped'], timeout=1)
+        assert tuple(db.iterdump()) == before
+
+
+def test_late_stop_does_not_replace_primary_report_failure(library):
+    _, path = library
+    state = {'stopped': False}
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                state['stopped'] = True
+
+    primary = ValueError('primary report failure')
+    with snapshot(path) as db:
+        with pytest.raises(ValueError) as caught:
+            with catalog_reports._progress(ObserveCleanup(db),
+                    catalog_reports._Budget(lambda: state['stopped'], 10)):
+                raise primary
+        assert caught.value is primary and state['stopped']
+        assert db.execute('SELECT 7').fetchone()[0] == 7
+
+
+@pytest.mark.parametrize('cleanup_type', [OSError, KeyboardInterrupt],
+                         ids=['ordinary-cleanup-error', 'process-control-cleanup'])
+def test_primary_report_failure_survives_progress_handler_cleanup_failure(library, cleanup_type):
+    _, path = library
+    primary = ValueError('primary catalog report failure')
+    cleanup = cleanup_type('progress-handler cleanup failed')
+
+    class ObserveCleanup:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def set_progress_handler(self, handler, count):
+            self.db.set_progress_handler(handler, count)
+            if handler is None:
+                raise cleanup
+
+    with snapshot(path) as db:
+        if cleanup_type is KeyboardInterrupt:
+            with pytest.raises(KeyboardInterrupt) as caught:
+                with catalog_reports._progress(ObserveCleanup(db),
+                        catalog_reports._Budget(lambda: False, 10)):
+                    raise primary
+            assert caught.value is cleanup
+            assert any('Catalog operation also failed before progress-handler cleanup: ValueError' in note
+                       for note in cleanup.__notes__)
+        else:
+            with pytest.raises(ValueError) as caught:
+                with catalog_reports._progress(ObserveCleanup(db),
+                        catalog_reports._Budget(lambda: False, 10)):
+                    raise primary
+            assert caught.value is primary
+            assert any('SQLite progress-handler cleanup also failed: OSError' in note
+                       for note in primary.__notes__)
+        # The handler was actually removed before the injected cleanup error.
+        assert db.execute('SELECT 11').fetchone()[0] == 11
+
+
+@pytest.mark.parametrize('cleanup_stage', ['rollback', 'close', 'both'])
+@pytest.mark.parametrize(
+    ('primary_type', 'cleanup_type', 'cleanup_wins'),
+    [
+        (ValueError, OSError, False),
+        (ValueError, KeyboardInterrupt, True),
+        (KeyboardInterrupt, SystemExit, False),
+    ],
+    ids=['ordinary-primary-ordinary-cleanup',
+         'ordinary-primary-process-control-cleanup',
+         'process-control-primary-process-control-cleanup'],
+)
+def test_application_read_preserves_primary_report_failure_when_teardown_fails(
+        tmp_path, monkeypatch, cleanup_stage, primary_type, cleanup_type, cleanup_wins):
+    app = LibraryApp(tmp_path / 'application-data')
+    with closing(Storage(app.database, schema_version=application_module.CURRENT_SCHEMA_VERSION)) as storage:
+        with storage.transaction():
+            storage.db.execute('INSERT INTO workspace VALUES(?)', ('a',))
+            storage.db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)',
+                               ('a', 'Main library'))
+            add_edition(storage, 'a', 'e1', title='Retained source', authors=('Author',))
+
+    primary = primary_type('primary catalog report failure')
+    rollback_cleanup = cleanup_type('rollback cleanup failure')
+    close_cleanup = cleanup_type('close cleanup failure')
+    real_connect = application_module.sqlite3.connect
+    observed = {}
+
+    class FailingConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, '_inner', inner)
+            object.__setattr__(self, 'calls', [])
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            if name in ('_inner', 'calls'):
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._inner, name, value)
+
+        def rollback(self):
+            self.calls.append('rollback')
+            self._inner.rollback()
+            if cleanup_stage in ('rollback', 'both'):
+                raise rollback_cleanup
+
+        def close(self):
+            self.calls.append('close')
+            self._inner.close()
+            if cleanup_stage in ('close', 'both'):
+                raise close_cleanup
+
+    def connect(*args, **kwargs):
+        connection = FailingConnection(real_connect(*args, **kwargs))
+        observed['connection'] = connection
+        return connection
+
+    def fail_report(*args, **kwargs):
+        raise primary
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(application_module.sqlite3, 'connect', connect)
+        scoped.setattr(catalog_reports, 'catalog_report', fail_report)
+        expected_cleanup = (rollback_cleanup if cleanup_stage in ('rollback', 'both')
+                            else close_cleanup)
+        expected = expected_cleanup if cleanup_wins else primary
+        with pytest.raises(type(expected)) as caught:
+            app.catalog_report('a')
+
+    assert caught.value is expected
+    connection = observed['connection']
+    assert connection.calls == ['rollback', 'close']
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection._inner.execute('SELECT 1')
+
+    if cleanup_wins:
+        assert any('Database read operation also failed: ValueError' in note
+                   for note in expected.__notes__)
+        if cleanup_stage == 'both':
+            assert any('Database read close cleanup also failed: ' + type(close_cleanup).__name__ in note
+                       for note in expected.__notes__)
+    else:
+        notes = tuple(primary.__notes__)
+        if cleanup_stage in ('rollback', 'both'):
+            assert any('Database read rollback cleanup also failed: ' + type(rollback_cleanup).__name__ in note
+                       for note in notes)
+        if cleanup_stage in ('close', 'both'):
+            assert any('Database read close cleanup also failed: ' + type(close_cleanup).__name__ in note
+                       for note in notes)
+
+    # A failed read snapshot must not poison the next ordinary catalog read.
+    assert 'Registered editions: 1.' in app.catalog_report('a')
+
+def test_read_closes_connection_when_interrupted_after_connect_returns(tmp_path, monkeypatch):
+    import sys
+
+    app = LibraryApp(tmp_path / 'application-data')
+    real_connect = application_module.sqlite3.connect
+    state = {'armed': False, 'connection': None}
+
+    class ObservedConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, '_inner', inner)
+            object.__setattr__(self, 'calls', [])
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            if name in ('_inner', 'calls'):
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._inner, name, value)
+
+        def rollback(self):
+            self.calls.append('rollback')
+            self._inner.rollback()
+
+        def close(self):
+            self.calls.append('close')
+            self._inner.close()
+
+    def connect(*args, **kwargs):
+        connection = ObservedConnection(real_connect(*args, **kwargs))
+        state['connection'] = connection
+        state['armed'] = True
+        return connection
+
+    read_code = LibraryApp.read.__wrapped__.__code__
+
+    def interrupt_after_connect(frame, event, arg):
+        if frame.f_code is read_code and event == 'line' and state['armed']:
+            state['armed'] = False
+            raise KeyboardInterrupt('interrupted after read connection assignment')
+        return interrupt_after_connect
+
+    previous_trace = sys.gettrace()
+    with monkeypatch.context() as scoped:
+        scoped.setattr(application_module.sqlite3, 'connect', connect)
+        sys.settrace(interrupt_after_connect)
+        try:
+            with pytest.raises(KeyboardInterrupt, match='after read connection assignment'):
+                with app.read():
+                    pytest.fail('The read context must not yield after interruption.')
+        finally:
+            sys.settrace(previous_trace)
+
+    connection = state['connection']
+    assert connection.calls == ['rollback', 'close']
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection._inner.execute('SELECT 1')
+    with app.read() as db:
+        assert db.execute('SELECT 7').fetchone()[0] == 7
+
+
+def test_read_preserves_all_cleanup_notes_when_process_control_is_promoted(
+        tmp_path, monkeypatch):
+    app = LibraryApp(tmp_path / 'application-data')
+    primary = ValueError('primary read failure')
+    progress_error = OSError('progress-handler removal failed')
+    rollback_error = OSError('rollback failed')
+    close_interrupt = KeyboardInterrupt('close interrupted')
+    real_connect = application_module.sqlite3.connect
+    observed = {}
+
+    class Budget:
+        @staticmethod
+        def stopped():
+            return False
+
+        @staticmethod
+        def check():
+            return None
+
+    class FailingConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, '_inner', inner)
+            object.__setattr__(self, 'calls', [])
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            if name in ('_inner', 'calls'):
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._inner, name, value)
+
+        def set_progress_handler(self, handler, count):
+            if handler is None:
+                self.calls.append('progress-handler-removal')
+            self._inner.set_progress_handler(handler, count)
+            if handler is None:
+                raise progress_error
+
+        def rollback(self):
+            self.calls.append('rollback')
+            self._inner.rollback()
+            raise rollback_error
+
+        def close(self):
+            self.calls.append('close')
+            self._inner.close()
+            raise close_interrupt
+
+    def connect(*args, **kwargs):
+        connection = FailingConnection(real_connect(*args, **kwargs))
+        observed['connection'] = connection
+        return connection
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(application_module.sqlite3, 'connect', connect)
+        with pytest.raises(KeyboardInterrupt) as caught:
+            with app.read(budget=Budget()):
+                raise primary
+
+    assert caught.value is close_interrupt
+    connection = observed['connection']
+    assert connection.calls == ['progress-handler-removal', 'rollback', 'close']
+    notes = tuple(close_interrupt.__notes__)
+    assert any(
+        'Earlier database read cleanup (progress-handler removal) also failed: OSError' in note
+        for note in notes
+    )
+    assert any(
+        'Database read rollback cleanup also failed: OSError' in note
+        for note in notes
+    )
+    assert any('Database read operation also failed: ValueError' in note for note in notes)
+    with pytest.raises(sqlite3.ProgrammingError):
+        connection._inner.execute('SELECT 1')
+    with app.read() as db:
+        assert db.execute('SELECT 7').fetchone()[0] == 7
+
+def test_read_preserves_connection_open_failure_without_teardown(tmp_path, monkeypatch):
+    app = LibraryApp(tmp_path / 'application-data')
+    failure = OSError('SQLite connection open failed')
+
+    def fail_connect(*args, **kwargs):
+        raise failure
+
+    monkeypatch.setattr(application_module.sqlite3, 'connect', fail_connect)
+    with pytest.raises(OSError) as caught:
+        with app.read():
+            pytest.fail('The read context must not yield when connection creation fails.')
+    assert caught.value is failure

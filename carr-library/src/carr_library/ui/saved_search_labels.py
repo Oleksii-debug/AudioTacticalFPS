@@ -9,6 +9,8 @@ _UK = {
     'Research notes': 'Дослідницькі нотатки',
     'Search within saved quotations or research notes': 'Пошук у збережених цитатах або дослідницьких нотатках',
     'Maximum results, 1 to 100': 'Максимальна кількість результатів, від 1 до 100',
+    'The saved search dialog did not confirm closure.': 'Закриття діалогу збереженого пошуку не підтверджено.',
+    'Saved search dialog cleanup also failed: {error}': 'Також не вдалося закрити діалог збереженого пошуку: {error}',
     'Choose saved quotations or research notes.': 'Виберіть збережені цитати або дослідницькі нотатки.',
     'Wait for the current operation or choose Cancel current operation.': 'Дочекайтеся завершення або виберіть «Скасувати поточну операцію».',
     'Open a research topic before managing its saved searches.': 'Відкрийте тему дослідження, перш ніж керувати її збереженими пошуками.',

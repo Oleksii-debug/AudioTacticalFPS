@@ -6,12 +6,14 @@ paths to open. They are session choices, never restored hardware authority.
 import ctypes
 from dataclasses import dataclass
 import os
+import threading
 import time
 
 IS_WINDOWS = os.name == 'nt'
 MAX_DEVICES = 128
 MAX_INTERFACE_BYTES = 64 * 1024
 MAX_ENUMERATION_SECONDS = 2.0
+_INVENTORY_LOCK = threading.Lock()
 # Reviewed Microsoft SDK mmddk.h at b07213e28bcc48221c155024f9c5e0e1a92c6497.
 DRV_QUERYDEVICEINTERFACE = 0x0800 + 12
 DRV_QUERYDEVICEINTERFACESIZE = 0x0800 + 13
@@ -76,6 +78,40 @@ def _text(raw, label):
         return raw[:end].decode('utf-16-le', 'strict')
     except UnicodeError as exc:
         raise RuntimeError(f'Windows returned an invalid {label}. Reload devices.') from exc
+
+
+def output_interface(library, device_id, *, cancelled=lambda: False):
+    """Read an opaque interface identity using an enumerated waveOut device ID."""
+    if type(device_id) is not int or not 0 <= device_id < MAX_DEVICES:
+        raise ValueError('Invalid enumerated playback device index.')
+
+    def check():
+        if cancelled():
+            raise InterruptedError('Playback output verification was cancelled.')
+
+    # waveOutMessage takes a device ID cast to HWAVEOUT, not an open HWAVEOUT handle.
+    message = library.waveOutMessage
+    size = ctypes.c_uint32(0xffffffff)
+    check()
+    status = message(ctypes.c_void_p(device_id), DRV_QUERYDEVICEINTERFACESIZE,
+                     ctypes.addressof(size), 0)
+    check()
+    if status != 0:
+        raise RuntimeError('Windows could not inspect the selected playback output.')
+    if size.value < 2 or size.value > MAX_INTERFACE_BYTES or size.value % 2:
+        raise RuntimeError('Windows returned an invalid opened playback interface size.')
+    buffer = ctypes.create_string_buffer(size.value)
+    ctypes.memset(ctypes.addressof(buffer), 0xff, size.value)
+    check()
+    status = message(ctypes.c_void_p(device_id), DRV_QUERYDEVICEINTERFACE,
+                     ctypes.addressof(buffer), size.value)
+    check()
+    if status != 0:
+        raise RuntimeError('Windows could not read the selected playback output identity.')
+    interface = _text(buffer.raw, 'opened playback interface')
+    if not interface:
+        raise RuntimeError('Windows returned an empty playback interface identity.')
+    return interface
 
 
 def _winmm():
@@ -148,6 +184,8 @@ def output_devices(*, cancelled=lambda: False, timeout_seconds=MAX_ENUMERATION_S
 
     WinMM has no cancellation handle for these synchronous queries. The deadline
     prevents another query or a late result, but cannot interrupt an OS call.
+    A process-wide nonblocking lock prevents a second dialog from starting a
+    concurrent native enumeration while an earlier driver call is still running.
     """
     if (type(timeout_seconds) not in (int, float)
             or not 0 < timeout_seconds <= MAX_ENUMERATION_SECONDS):
@@ -159,13 +197,19 @@ def output_devices(*, cancelled=lambda: False, timeout_seconds=MAX_ENUMERATION_S
         if time.monotonic() >= deadline:
             raise TimeoutError('Playback output discovery exceeded its time budget. Reload devices.')
     check()
-    library = _winmm()
-    first = _inventory(library, check=check)
-    second = _inventory(library, check=check)
-    check()
-    if first != second:
-        raise RuntimeError('The playback devices changed while being listed. Reload devices.')
-    return first
+    if not _INVENTORY_LOCK.acquire(blocking=False):
+        raise TimeoutError('Playback output discovery is already running. Reload devices.')
+    try:
+        check()
+        library = _winmm()
+        first = _inventory(library, check=check)
+        second = _inventory(library, check=check)
+        check()
+        if first != second:
+            raise RuntimeError('The playback devices changed while being listed. Reload devices.')
+        return first
+    finally:
+        _INVENTORY_LOCK.release()
 
 
 def resolve_output(device, *, cancelled=lambda: False):

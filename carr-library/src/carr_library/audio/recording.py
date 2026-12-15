@@ -120,9 +120,9 @@ def parse_devices(raw):
             section = 'audio' if line.startswith('DirectShow audio') else 'video'
             selected = None
             continue
-        # The generic input owner requires adjacent, complete typed rows.
-        # Only legacy dshow listings may infer media type from a section.
-        match_row = re.fullmatch if modern else re.search
+        # Both listing formats require complete owned rows, not diagnostic
+        # suffixes. Only legacy dshow listings may infer media type from a section.
+        match_row = re.fullmatch
         match = match_row(r'"([^"\r\n]+)"\s*\((audio|video)\)\s*$', line)
         legacy = re.fullmatch(r'"([^"\r\n]+)"\s*', line)
         if match is not None:

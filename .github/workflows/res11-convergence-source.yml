@@ -1,10 +1,10 @@
 name: RES-11 exact source convergence
 on:
   push:
-    branches: ['resonance/res11-convergence-*']
+    branches: ['resonance/res11-convergence-*', 'resonance/product-completion-res11-catalog-stop-20261214-apstep15']
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   pull_request:
-    branches: [carr-library]
+    branches: [carr-library, resonance/product-completion-current-20261204]
     paths: ['carr-library/**', '.github/workflows/res11-convergence-source.yml']
   workflow_dispatch:
 permissions:
@@ -158,6 +158,7 @@ jobs:
             tests/reader/test_file_export.py \
             tests/ui/test_search_panel_accessibility.py \
             tests/ui/test_query_manager_actions.py \
+            tests/ui/test_res11_query_definition_modal.py \
             tests/ui/test_literal_static_text.py \
             tests/ui/test_accessibility_provider_values.py \
             tests/search/test_res11_exact_edition.py \
@@ -193,6 +194,9 @@ jobs:
             tests/research/test_review_matrix.py \
             tests/ui/test_res11_matrix_installed_consumer.py \
             tests/catalog/test_res11_catalog_topic_preflight.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_catalog_reports.py \
+            tests/e2e/test_catalog_tools.py \
             tests/citations/test_res11_underline_exports.py \
             tests/e2e/test_res11_topic_export_cancellation.py \
             tests/search/test_thematic_budget.py \

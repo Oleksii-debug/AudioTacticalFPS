@@ -1060,6 +1060,18 @@ def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg
     return filters
 
 
+def _check_music_capacity(path, required, cancelled, message):
+    # A Stop observed during the disk query wins over admission or ENOSPC.
+    # This is a lower bound, not a reservation against other writers.
+    if cancelled():
+        raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+    free = shutil.disk_usage(path).free
+    if cancelled():
+        raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+    if free < required:
+        raise OSError(message)
+
+
 def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled,
                            content_cancelled=None, expected_sha256=None):
     """Guard intersample peaks after joins or fades using uniform attenuation.
@@ -1104,8 +1116,8 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled,
             if content_cancelled():
                 raise InterruptedError('Music generation cancelled; verified chunks are saved.')
         return None
-    if shutil.disk_usage(assembled.parent).free < frames * 2 + 8 * 1024**2:
-        raise OSError('Insufficient free disk for neural music peak correction; verified chunks are saved for resume.')
+    _check_music_capacity(assembled.parent, frames * 2 + 8 * 1024**2, cancelled,
+        'Insufficient free disk for neural music peak correction; verified chunks are saved for resume.')
     reduction = 10 ** ((-1.2 - peak) / 20)
     staged = local_path(assembled.with_name('guarded.partial.wav'), must_exist=False)
     if staged.exists():
@@ -2055,8 +2067,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     state_path = work / 'state.json'
     if credited and not state_path.exists():
         raise ValueError('Credited music checkpoints changed; retry admission.')
-    if not state_path.exists() and shutil.disk_usage(target.parent).free < assembly_bytes + frames * 2:
-        raise OSError('Insufficient free disk for music chunks and the final output.')
+    if not state_path.exists():
+        _check_music_capacity(target.parent, assembly_bytes + frames * 2, cancelled,
+            'Insufficient free disk for music chunks and the final output.')
     work.mkdir(exist_ok=True)
     if state_path.exists():
         _require_private_music_checkpoint(state_path)
@@ -2073,8 +2086,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         _reject_unclaimed_music_workspace(work, cancelled)
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
-    if shutil.disk_usage(work).free < assembly_bytes:
-        raise OSError('Insufficient free disk for music assembly; verified chunks are saved for resume.')
+    _check_music_capacity(work, assembly_bytes, cancelled,
+        'Insufficient free disk for music assembly; verified chunks are saved for resume.')
     if engine in ('procedural', 'fluidsynth'):
         chunk_size = 4 * _bar_frame_span(sample_rate, tempo, direction)
     elif engine == 'ace-step':
@@ -2137,8 +2150,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         else:
             # Keep enough space for this missing chunk and final assembly. Do
             # not discard a corrupt checkpoint before checking current capacity.
-            if shutil.disk_usage(work).free < assembly_bytes + count * 2:
-                raise OSError('Insufficient free disk for the next music chunk; verified chunks are saved for resume.')
+            _check_music_capacity(work, assembly_bytes + count * 2, cancelled,
+                'Insufficient free disk for the next music chunk; verified chunks are saved for resume.')
             # A status callback or another process may have changed installed
             # weights, runtime code or the SoundFont since the initial review.
             if model is not None:
@@ -2224,8 +2237,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     local_path(assembled, must_exist=False)
     assembled.unlink(missing_ok=True)
     try:
-        if shutil.disk_usage(work).free < assembly_bytes:
-            raise OSError('Insufficient free disk for music assembly; verified chunks are saved for resume.')
+        _check_music_capacity(work, assembly_bytes, cancelled,
+            'Insufficient free disk for music assembly; verified chunks are saved for resume.')
         check_binary()
         _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_rate, cancelled)
         check_binary()
@@ -2254,8 +2267,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             if fade_out_frames:
                 filters.append(f'afade=t=out:ss={frames - fade_out_frames}:ns={fade_out_frames}')
             try:
-                if shutil.disk_usage(work).free < frames * 2 + 8 * 1024 * 1024:
-                    raise OSError('Insufficient free disk for music fades; verified chunks are saved for resume.')
+                _check_music_capacity(work, frames * 2 + 8 * 1024 * 1024, cancelled,
+                    'Insufficient free disk for music fades; verified chunks are saved for resume.')
                 check_binary()
                 # Preserve the accepted raw PCM identity through the fade.
                 def verify_fade_input():
@@ -2610,9 +2623,12 @@ def _sound_cue_frames(cue, duration, seed):
     return round(_number(duration, .01, 600, 'Sound cue duration in seconds') * 24000)
 
 
-def _check_sound_cue_capacity(target, frames):
+def _check_sound_cue_capacity(target, frames, *, cancelled):
     # This is only a necessary lower bound, not a reservation of disk space.
-    if shutil.disk_usage(target.parent).free < frames * 2 + 44:
+    free = shutil.disk_usage(target.parent).free
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
+    if free < frames * 2 + 44:
         raise OSError('Insufficient free disk for the sound cue WAV.')
 
 
@@ -2629,7 +2645,7 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
         raise InterruptedError('Sound cue generation cancelled.')
     # Refuse known invalid work before creating even a coordination file.
     # The locked implementation repeats capacity/cancellation checks.
-    _check_sound_cue_capacity(target, frames)
+    _check_sound_cue_capacity(target, frames, cancelled=cancelled)
     with _audio_cue_lock(target):
         if cancelled():
             raise InterruptedError('Sound cue generation cancelled.')
@@ -2670,7 +2686,7 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled, c
         retained_identity = file_identity(retained)
     if cancelled():
         raise InterruptedError('Sound cue generation cancelled.')
-    _check_sound_cue_capacity(target, frames)
+    _check_sound_cue_capacity(target, frames, cancelled=cancelled)
     binary_identity = file_identity(regular_file(binary))
     binary_digest = sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity)
     with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:

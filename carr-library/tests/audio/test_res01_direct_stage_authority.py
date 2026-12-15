@@ -302,6 +302,8 @@ def test_publication_first_probe_preserves_reviewed_result(toolkit, tmp_path, mo
 
 @pytest.mark.parametrize('action', ['enroll', 'transfer'])
 def test_publication_first_probe_cannot_redirect_parent(toolkit, tmp_path, monkeypatch, action):
+    from carr_library.audio import cleanup
+
     monkeypatch.setattr(adapter, 'run_engine', lambda *a, output, **k: worker(action, output))
     directory = tmp_path / 'selected-output'
     directory.mkdir()
@@ -309,15 +311,19 @@ def test_publication_first_probe_cannot_redirect_parent(toolkit, tmp_path, monke
     stage = None
     fired = False
     saved = tmp_path / 'original-parent'
+    replacement = tmp_path / 'replacement-parent'
+    staged_bytes = None
 
     def cancelled():
-        nonlocal fired
+        nonlocal fired, staged_bytes
         if stage is not None and not fired:
             fired = True
             directory.rename(saved)
             directory.mkdir()
             # Preserve the reviewed stage inode but substitute its parent.
             (saved / stage.parent.name).rename(stage.parent)
+            staged_bytes = stage.read_bytes()
+            (directory / 'unrelated.bin').write_bytes(b'independent replacement bytes')
         return False
 
     def publish(source, destination, **kwargs):
@@ -328,11 +334,33 @@ def test_publication_first_probe_cannot_redirect_parent(toolkit, tmp_path, monke
     monkeypatch.setattr(adapter, 'publish_noreplace', publish)
     call, out, recording, source = operation(toolkit, directory, action, cancelled=cancelled)
     originals = recording.read_bytes(), source.read_bytes()
-    with pytest.raises(ValueError, match='parent changed'):
-        call()
-    assert fired and not out.exists() and not (saved / out.name).exists()
-    assert (recording.read_bytes(), (saved / source.name).read_bytes()) == originals
+    try:
+        with pytest.raises(ValueError, match='parent changed') as caught:
+            call()
+        assert fired and not out.exists() and not (saved / out.name).exists()
+        assert (recording.read_bytes(), (saved / source.name).read_bytes()) == originals
+        assert 'KX-47 private scratch cleanup failed; local cleanup is still required.' in caught.value.__notes__
+        # The same stage inode under a substituted parent is not authority to
+        # recursively delete it. Keep the original error and retained bytes.
+        assert stage.is_file() and stage.read_bytes() == staged_bytes
+        assert cleanup.retry_retained_private_cleanup() == 1
+        assert stage.read_bytes() == staged_bytes
+        assert (directory / 'unrelated.bin').read_bytes() == b'independent replacement bytes'
+    finally:
+        # Restore the exact original identities before the explicit retry.
+        # This is test-owned synthetic directory restoration, not automatic
+        # product recovery of an arbitrary substituted parent.
+        if saved.is_dir():
+            if stage is not None and stage.parent.is_dir():
+                stage.parent.rename(saved / stage.parent.name)
+            directory.rename(replacement)
+            saved.rename(directory)
+        pending = cleanup.retry_retained_private_cleanup()
+    assert pending == 0
     assert not list(directory.glob('.kx47-*'))
+    assert not out.exists()
+    assert (recording.read_bytes(), source.read_bytes()) == originals
+    assert (replacement / 'unrelated.bin').read_bytes() == b'independent replacement bytes'
 
 
 @pytest.mark.parametrize('action', ['enroll', 'transfer'])

@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/resonance-product-completion.yml'
       - '.github/workflows/res07-source-qualification.yml'
+      - '.github/workflows/res08-source-qualification.yml'
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
       - 'carr-library/scripts/**'
@@ -38,6 +39,9 @@ env:
   PRODUCT_REQUIRED_SUITES: |
     tests/audio/test_res12_production_journal_failure.py
     tests/audio/test_res12_production_stage_failure.py
+    tests/audio/test_res12_windows_directory_identity.py
+    tests/audio/test_res01_named_openvoice_output_authority.py
+    tests/audio/test_res01_voice_final_admission.py
     tests/audio/test_production.py
     tests/audio/test_production_integrity.py
     tests/audio/test_res12_chunk_recovery.py
@@ -50,13 +54,13 @@ env:
     tests/audio/test_res05_pcm_warning.py
     tests/ui/test_library_lifecycle.py
     tests/ui/test_import_center.py
+    tests/search/test_res11_model_free_evaluation.py
     tests/ui/test_desktop_handlers.py
-    tests/ui/test_page_context_ui.py
-    tests/ui/test_res11_context_settlement.py
     tests/ui/test_nvda_probe_contracts.py
     tests/ui/test_res13_desktop_status_locale.py
     tests/language_qualification/test_late_cancel.py
     tests/language_qualification/test_picker_admission.py
+    tests/language_qualification/test_catalog.py
     tests/packaging/test_local_private_qualification.py
     tests/reader/test_publication_state.py
     tests/ui/test_media_overlay.py
@@ -83,18 +87,118 @@ env:
     tests/test_res07_input_control.py
     tests/test_res07_input_identity.py
     tests/test_res07_legacy_schema_types.py
-    tests/extract/test_ocr_languages.py
+    tests/test_transcription_exports.py
+    tests/test_transcription_subtitles.py
     tests/audio/test_res08_queue_replace_guard.py
+    tests/ui/test_res08_queue_activation.py
+    tests/ui/test_managed_playback_queue.py
     tests/audio/test_res04_recording_reopen.py
+    tests/ui/test_legacy_studio_import_stop.py
     tests/audio/test_res03_dialogue_narrative_context.py
     tests/audio/test_res05_asset_favorites.py
     tests/ui/test_res05_favorite_picker.py
     tests/catalog/test_res11_ris_stop_boundaries.py
+    tests/catalog/test_quality.py
+    tests/catalog/test_catalog_reports.py
+    tests/e2e/test_catalog_tools.py
+    tests/ui/test_res11_query_definition_modal.py
     tests/ui/test_res13_task_settlement.py
     tests/audio/test_span_speech.py
     tests/ui/test_clipboard_reading.py
     tests/ui/test_shared_progress.py
-
+    tests/ui/test_operation_progress.py
+    tests/audio/test_windows_job_limits.py
+    tests/packaging/test_res14_exclusive_publication_process.py
+    tests/assistant/test_res09_local_header_budget.py
+    tests/e2e/test_res06_local_llm_wait.py
+    tests/audio/test_res05_music_binary_guard.py
+    tests/extract/test_ocr_languages.py
+    tests/extract/test_ocr_execution_capture.py
+    tests/audio/test_res04_consolidation_settlement.py
+    tests/audio/test_res04_dshow_inventory_authority.py
+    tests/audio/test_res03_dialogue_reporting_context.py
+    tests/audio/test_playback.py
+    tests/audio/test_playback_devices.py
+    tests/audio/test_media_conversion.py
+    tests/packaging/test_ci_check_exclusive.py
+    tests/conversion/test_office_profile.py
+    tests/reader/test_book_source.py
+    tests/audio/test_res08_mov_restore_settlement.py
+    tests/audio/test_res08_declared_extent.py
+    tests/audio/test_res08_aiff_comm_extent.py
+    tests/audio/test_res08_aiff_sound_extent.py
+    tests/audio/test_res08_asf_extent.py
+    tests/audio/test_res08_mp3_extent.py
+    tests/audio/test_res08_rf64_unknown_outer.py
+    tests/audio/test_res08_rf64_virtual_extent.py
+    tests/audio/test_res08_riff_unknown_outer.py
+    tests/audio/test_res08_duration_disclosure.py
+    tests/audio/test_res08_long_conversion.py
+    tests/audio/test_res03_master_playback_preflight.py
+    tests/ui/test_res08_overlay_intent.py
+    tests/ui/test_keyboard_manager.py
+    tests/reader/test_appearance.py
+    tests/reader/test_res02_epub_admission.py
+    tests/reader/test_res02_spelling_protocol.py
+    tests/reader/test_res02_legacy_anchor_stop.py
+    tests/reader/test_res02_epub_contents_admission.py
+    tests/reader/test_res02_state_cancel_timestamp.py
+    tests/ui/test_query_manager_actions.py
+    tests/audio/test_res03_landmark_cancel.py
+    tests/test_res13_publication_dialog.py
+    tests/ui/test_audio_playback_controls.py
+    tests/ui/test_res08_selected_command.py
+    tests/audio/test_res04_monitor_cancel.py
+    tests/storage/test_recording_backup.py
+    tests/test_transcription_cli.py
+    tests/test_transcription_quality.py
+    tests/audio/test_kx47_voice_profile.py
+    tests/audio/test_res01_direct_stage_authority.py
+    tests/ui/test_audio_studio.py
+    tests/ui/test_omnivoice_toolkit_setup.py
+    tests/research/test_outline_export.py
+    tests/research/test_res11_notebook_read_admission.py
+    tests/research/test_review_matrix.py
+    tests/ui/test_reader_appearance.py
+    tests/ui/test_res11_matrix_installed_consumer.py
+    tests/e2e/test_notebook_research_workflow.py
+    tests/storage/test_backup_merge_content_stop.py
+    tests/ui/test_res12_incremental_modal_settlement.py
+    tests/ui/test_res12_incremental_receipt_owner.py
+    tests/ui/test_page_context_ui.py
+    tests/ui/test_res11_context_settlement.py
+    tests/storage/test_res12_incremental_content_stop.py
+    tests/storage/test_res12_incremental_final_stop.py
+    tests/test_bibliography_file_admission.py::test_exact_bytes
+    tests/test_bibliography_file_admission.py::test_exact_budget
+    tests/test_bibliography_file_admission.py::test_oversize_rejected_before_open
+    tests/test_bibliography_file_admission.py::test_windows_aliases_rejected_before_io
+    tests/test_bibliography_file_admission.py::test_directory_rejected_before_open
+    tests/test_bibliography_file_admission.py::test_links_rejected
+    tests/test_bibliography_file_admission.py::test_replacement_before_descriptor_open
+    tests/test_bibliography_file_admission.py::test_native_change_time_contract
+    tests/test_bibliography_file_admission.py::test_custom_style_uses_same_admission
+    tests/test_bibliography_file_admission.py::test_metadata_stream_cleanup_preserves_primary_and_retry
+    tests/test_bibliography_file_admission.py::test_metadata_descriptor_cleanup_records_secondary_control_failure
+    tests/reader/test_res02_reading_state_write_settlement.py
+    tests/ui/test_res13_job_control_state.py
+    tests/e2e/test_epub_reading_desk.py
+    tests/ui/test_res12_evidence_draft_read_close.py
+    tests/storage/test_evidence_draft_file_admission.py::test_read_size_bound_matches_admitted_file
+    tests/audio/test_res05_favorite_catalog_stop.py
+    tests/audio/test_music.py::test_res05_sound_cue_disk_observation_settles_before_work
+    tests/audio/test_music.py::test_res05_music_stop_during_disk_observation_preserves_checkpoint
+    tests/audio/test_music.py::test_res05_neural_peak_capacity_stop_preserves_unpublished_assembly
+  PRODUCT_P8_SOURCE_REQUIRED_SUITES: |
+    tests/packaging/test_p8_windows_preparation.py
+    tests/packaging/test_p8_installed_preparation.py
+    tests/packaging/test_retrieval_launcher_decline.py
+    tests/packaging/test_windows_bundle.py
+    tests/packaging/test_res14_staged_wheel_runtime.py
+    tests/packaging/test_source_wheel.py
+  PRODUCT_WINDOWS_REQUIRED_SUITES: |
+    tests/audio/test_res05_music_binary_guard_native.py
+    tests/audio/test_windows_job_limits_native.py
 jobs:
   source-and-installed:
     if: startsWith(github.ref, 'refs/heads/resonance/product-completion-')
@@ -104,7 +208,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.os == 'windows-2022' && 120 || 75 }}
     defaults:
       run:
         shell: python
@@ -163,7 +267,9 @@ jobs:
               (evidence / 'python-archive.json').write_text(json.dumps({
                   'bytes': size, 'sha256': checksum, 'source': 'packaging/windows-python.json',
               }, indent=2) + '\n', encoding='utf-8')
-          subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', str(environment)], check=True)
+          # KX-47's reviewed child resolves the interpreter before hashing and launch.
+          # Copy it so POSIX resolution retains this isolated environment and its dependencies.
+          subprocess.run([str(interpreter), '-I', '-B', '-m', 'venv', '--copies', str(environment)], check=True)
           python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
           runtime_identity = json.loads(subprocess.check_output([str(python), '-I', '-B', '-c',
               'import json, struct, sys; assert sys.version_info[:3] == (3, 11, 18); '
@@ -179,9 +285,17 @@ jobs:
                   '-r', 'packaging/windows-cp311.lock', '-r', 'packaging/windows-sync-test-cp311.lock']
           else:
               requirements = list(dict.fromkeys(project['dependencies'] + project['optional-dependencies']['test']))
-              requirements += ['setuptools==84.2.1', 'wheel==0.48.0']
+              # Match the already reviewed RES-01 synthetic PCM child dependency.
+              requirements += ['setuptools==84.2.1', 'wheel==0.48.0', 'numpy==2.3.5']
           subprocess.run([str(python), '-I', '-m', 'pip', 'install', *requirements], check=True)
           subprocess.run([str(python), '-I', '-m', 'pip', 'check'], check=True)
+          # Exercise the exact resolved child before the long mandatory source/installed suites.
+          subprocess.run([str(python.resolve(strict=True)), '-I', '-B', '-c',
+              'import sys, pathlib, numpy; '
+              'assert pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.argv[1]).resolve(); '
+              'assert numpy.__version__ == sys.argv[2]; '
+              'assert numpy.ones(2, dtype=numpy.float32).tolist() == [1., 1.]',
+              str(environment), '2.4.6' if os.name == 'nt' else '2.3.5'], check=True)
           subprocess.run([str(python), '-I', '-c',
               'import importlib.metadata as m; assert not list(m.distributions(name="universal-research-library"))'], check=True)
           with (evidence / 'dependencies.json').open('wb') as output:
@@ -246,24 +360,54 @@ jobs:
           }, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
               output.write('CARR_FFMPEG=' + str(binary) + '\n')
+          if os.name == 'nt':
+              # Real media fixtures also discover FFmpeg/FFprobe through PATH.
+              # Expose only the directory of the already verified pinned runtime.
+              with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as output:
+                  output.write(str(binary.parent) + '\n')
 
       - name: Run every required source suite under the existing offline policy
         id: source
-        timeout-minutes: 8
+        timeout-minutes: ${{ matrix.os == 'windows-2022' && 41 || 21 }}
         run: |
-          import json, os, subprocess
+          import json, os, shutil, subprocess
           from pathlib import Path
+          binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
+          probe = binary.with_name('ffprobe' + binary.suffix)
+          for executable, expected in (('ffmpeg', binary), ('ffprobe', probe)):
+              found = shutil.which(executable)
+              assert found and expected.is_file() and Path(found).samefile(expected), (
+                  f'{executable} discovery does not match the reviewed local runtime: {found!r}')
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
+          windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          p8_source_suites = os.environ['PRODUCT_P8_SOURCE_REQUIRED_SUITES'].split()
+          assert p8_source_suites and all(Path(suite).is_file() for suite in p8_source_suites)
+          suites += p8_source_suites
+          assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
+          not_applicable = [] if os.name == 'nt' else windows_suites
+          if os.name == 'nt':
+              suites += windows_suites
+          exclusive = ['--exclusive-suite', 'tests/audio/test_media_conversion.py'] if os.name == 'nt' else []
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
-              '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+              '--jobs', '2', *exclusive, *suites]
           log = evidence / 'source-tests.txt'
-          with log.open('wb') as output:
-              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          exit_code = 124
+          timed_out = False
+          outer_timeout_seconds = 2400 if os.name == 'nt' else 1200
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=outer_timeout_seconds)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'source-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
+              'timed_out': timed_out, 'outer_timeout_seconds': outer_timeout_seconds,
+              'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
-          raise SystemExit(result.returncode)
+          raise SystemExit(exit_code)
 
       - name: Build, verify against the exact Git tree, and install the new wheel
         id: install
@@ -296,21 +440,43 @@ jobs:
 
       - name: Run every installed suite with full exact Python inventory verification
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        timeout-minutes: 8
+        timeout-minutes: ${{ matrix.os == 'windows-2022' && 41 || 21 }}
         run: |
-          import json, os, subprocess
+          import json, os, shutil, subprocess
           from pathlib import Path
+          binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
+          probe = binary.with_name('ffprobe' + binary.suffix)
+          for executable, expected in (('ffmpeg', binary), ('ffprobe', probe)):
+              found = shutil.which(executable)
+              assert found and expected.is_file() and Path(found).samefile(expected), (
+                  f'{executable} discovery does not match the reviewed local runtime: {found!r}')
           evidence = Path(os.environ['RUNNER_TEMP']) / 'product-completion-evidence'
+          suites = os.environ['PRODUCT_REQUIRED_SUITES'].split()
+          windows_suites = os.environ['PRODUCT_WINDOWS_REQUIRED_SUITES'].split()
+          assert len(set(suites + windows_suites)) == len(suites) + len(windows_suites)
+          not_applicable = [] if os.name == 'nt' else windows_suites
+          if os.name == 'nt':
+              suites += windows_suites
+          exclusive = ['--exclusive-suite', 'tests/audio/test_media_conversion.py'] if os.name == 'nt' else []
           command = [os.environ['CARR_PYTHON'], '-I', '-B', '-X', 'utf8', 'scripts/ci_check.py',
-              '--installed', '--jobs', '2', *os.environ['PRODUCT_REQUIRED_SUITES'].split()]
+              '--installed', '--jobs', '2', *exclusive, *suites]
           log = evidence / 'installed-tests.txt'
-          with log.open('wb') as output:
-              result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=450)
+          exit_code = 124
+          timed_out = False
+          outer_timeout_seconds = 2400 if os.name == 'nt' else 1200
+          try:
+              with log.open('wb') as output:
+                  result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, timeout=outer_timeout_seconds)
+              exit_code = result.returncode
+          except subprocess.TimeoutExpired:
+              timed_out = True
           print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
           (evidence / 'installed-tests-process.json').write_text(json.dumps({
-              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': result.returncode,
+              'source_commit': os.environ['PRODUCT_SOURCE_SHA'], 'command': command, 'exit_code': exit_code,
+              'timed_out': timed_out, 'outer_timeout_seconds': outer_timeout_seconds,
+              'required_suites': suites, 'windows_only_not_applicable': not_applicable,
           }, indent=2) + '\n', encoding='utf-8')
-          raise SystemExit(result.returncode)
+          raise SystemExit(exit_code)
 
       - name: Exercise installed Windows lifecycle controls in English and Ukrainian
         if: ${{ !cancelled() && runner.os == 'Windows' && steps.install.outcome == 'success' }}
