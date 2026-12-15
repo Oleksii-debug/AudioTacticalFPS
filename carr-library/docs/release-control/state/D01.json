@@ -1995,5 +1995,32 @@
     "new_done_ceu_ids": [],
     "reconciled_candidate_sha": "5f3997e0ce98d329574e41d10eab1b48bb3e7779",
     "reconciliation_verified": "Reverse compare from green b0b33c44 to live ed473152 identified exactly four live paths: context runtime/test identical blobs, both workflows pure 2-line additions vs merge base; both exact selectors each appear once on green. During expected-head recheck RES14 reconciled both ancestors in existing #4400, changed base to current product branch, ready for review. Independently compare b0b33c44 -> 5f3997e: ahead7, behind0, zero changed files; ed473152 -> 5f3997e ahead76, behind0, 96 changed paths. Exact source/installed receipts carry unchanged tree contents, new SHA not separately executed. No new run visible at observation. No competing patch or ref move."
+  },
+  "res01_receiver_integrated_d01_20261215": {
+    "status": "D01_DONOR_SCOPES_INTEGRATED_EXACT_LINUX_RECEIVER_PASS_WINDOWS_PENDING",
+    "candidate_sha": "0b9316e88c781150d8d67f2f92b77176b7267c0c",
+    "integrated_merge_sha": "dd5abccd012178011d8f1321597a68c9e9f2cead",
+    "qualified_predecessor": "b0b33c4482ed7df9d9872c9bbcf9d893b50f0dd3",
+    "pending_pr": [
+      2204,
+      4278
+    ],
+    "pending_run": [
+      49491508294,
+      49491997030
+    ],
+    "verified_scope": "PR #4400 merged 2026-12-15 07:17:39Z into existing #2204, not canonical. Current 0b9316e8 descends from green b0b33c44 (35 ahead/0 behind; 13 paths, including media_worker and topic tree, tests and workflows). Readback of all nine #4299 scoped paths from detached reception 8d8bd89: eight exact blobs, Studio kx47_voice method exact 7317 characters after trimming trailing whitespace, live Studio blob 2559cf98c3984b0f880192f946a7e65156c59989. All three #4373 donor postimages exact (named OpenVoice source bb6aa888cc791a1901e70e6f9a9cab5b44f34891, tests e47d1c3f57ca368ec2158e91385506c850b6ea71 and 29abd6ed99bb19e3970b8a224510e81dd5b3fd66). Neither donor requires a duplicate merge. Exact receiver Linux product job 152367648963 SUCCESS, 314 passing pytest summaries, zero failing summaries; Windows 152367649411 still IN_PROGRESS. Exact RES08 run49491508325 both OS SUCCESS, primary logs 66 Linux/102 Windows passing summaries, no failing summaries, eight Windows actual FFmpeg native media receipts; physical keyboard/audio/NVDA NOT_RUN. Adjacent #4278 exact 263d2342 four of five PR workflows SUCCESS, RES11 convergence in progress; existing owner scope, no concurrent merge. Archive bytes not independently rehashed. No new code or CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/dd5abccd012178011d8f1321597a68c9e9f2cead",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0b9316e88c781150d8d67f2f92b77176b7267c0c",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508294/job/152367648963",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49491508325",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4278"
+    ],
+    "blocker": "D01-A approved actual local OpenVoice assets/runtime and exact model/reference/output rights; D01-C independent held-out acoustic listening/quality and rights. D01-B scoped DONE retained; current receiver Windows gate pending. No final package authorization inferred.",
+    "next_action": "Consume natural current receiver Windows job 152367649411 on terminal; retain D01 qualified donor scopes, no stale donor merge or duplicate CI. Coordinate qualified #4278 reception only after its remaining workflow and current compatible preimages. Continue independent required scope; actual OpenVoice rights and human quality remain external prerequisites.",
+    "updated_utc": "2026-12-15T08:16:09Z",
+    "new_done_ceu_ids": []
   }
 }
