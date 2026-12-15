@@ -171,9 +171,12 @@ class QueryActions:
         frame = self.frame
         tr = saved_search_translator(frame)
         settled = False
+        # A host may be rebound in place without replacing its object identity.
+        location = (scope[0].root, scope[0].database)
 
         def current():
             return (frame.library is scope[0] and frame.active == scope[1]
+                    and (frame.library.root, frame.library.database) == location
                     and not frame.working and not getattr(frame, 'busy', False)
                     and not getattr(frame, '_closing', False))
 

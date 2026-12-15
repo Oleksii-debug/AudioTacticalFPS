@@ -191,7 +191,10 @@ def test_busy_or_missing_topic_manager_never_opens_dialog(setup):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('boundary', ['read_stop', 'read_scope', 'read_close',
                                      'final_read_stop', 'final_read_scope', 'final_read_close',
-                                     'format_stop', 'format_scope', 'normal'])
+                                     'format_stop', 'format_scope',
+                                     'read_root', 'read_database',
+                                     'final_read_root', 'final_read_database',
+                                     'format_root', 'format_database', 'normal'])
 def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monkeypatch, language, boundary):
     from contextlib import contextmanager
     from carr_library.ui.saved_search_labels import saved_search_translator
@@ -216,6 +219,7 @@ def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monke
     tr = saved_search_translator(frame)
     expected = formatter(rows, tr=tr)
     read = frame.library.read
+    original_location = (frame.library.root, frame.library.database)
     observed = []
 
     def interrupt():
@@ -226,6 +230,10 @@ def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monke
             frame.active = (scope[0], other)
         elif boundary.endswith('_close'):
             frame._closing = True
+        elif boundary.endswith('_root'):
+            frame.library.root = original_location[0].with_name('other-library')
+        elif boundary.endswith('_database'):
+            frame.library.database = original_location[1].with_name('other.sqlite')
 
     read_count = 0
 
@@ -259,6 +267,7 @@ def test_saved_search_rechecks_delivery_after_final_read_and_format(setup, monke
         frame.cancel_event.clear()
         frame.active = scope
         frame._closing = False
+        frame.library.root, frame.library.database = original_location
         complete(rows)  # A duplicate late callback cannot resurrect the result.
         dialogs.show.assert_not_called()
         dialogs.choose.side_effect = [1, 0]
