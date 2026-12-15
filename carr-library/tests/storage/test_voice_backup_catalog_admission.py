@@ -255,3 +255,87 @@ def test_voice_inventory_close_preserves_primary(store, monkeypatch, operation, 
     if failure != 'close-only':
         assert any('Voice profile directory scanner close also failed' in note
                    for note in getattr(caught.value, '__notes__', ()))
+
+
+@pytest.mark.parametrize('operation', ['inventory', 'validate'])
+@pytest.mark.parametrize('boundary', ['root-probe', 'directory', 'scanner', 'metadata'])
+def test_voice_inventory_honors_stop_at_settled_observation(store, monkeypatch, operation, boundary):
+    retained = {p.name: p.read_bytes() for p in store.root.iterdir()}
+    moved = store.root.with_name('retained-voice-profiles')
+    foreign = store.root / 'foreign.txt'
+    if boundary == 'metadata':
+        foreign.write_bytes(b'foreign fixture')
+    stopped = False
+    opened, advanced, closed = [], [], []
+    real_present, real_directory = backup.optional_present, backup.checked_directory
+    real_scan, real_regular = backup.os.scandir, backup._regular
+
+    def present(path):
+        nonlocal stopped
+        if path == store.root and boundary == 'root-probe':
+            store.root.rename(moved)
+            value = real_present(path)
+            stopped = True
+            return value
+        return real_present(path)
+
+    def directory(path):
+        nonlocal stopped
+        value = real_directory(path)
+        if boundary == 'directory' and path == store.root:
+            stopped = True
+        return value
+
+    class Scan:
+        def __init__(self, path):
+            nonlocal stopped
+            self.inner = real_scan(path)
+            opened.append(True)
+            if boundary == 'scanner':
+                stopped = True
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            advanced.append(True)
+            return next(self.inner)
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+
+    def regular(path):
+        nonlocal stopped
+        value = real_regular(path)
+        if boundary == 'metadata' and path == foreign:
+            stopped = True
+        return value
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(backup, 'optional_present', present)
+            patch.setattr(backup, 'checked_directory', directory)
+            patch.setattr(backup.os, 'scandir',
+                          lambda path: Scan(path) if path == store.root else real_scan(path))
+            patch.setattr(backup, '_regular', regular)
+            with pytest.raises(InterruptedError, match='cancelled'):
+                if operation == 'inventory':
+                    backup.state_paths(store.library_root, cancelled=lambda: stopped)
+                else:
+                    backup.validate_state_tree(None, store.library_root, cancelled=lambda: stopped)
+        assert stopped
+        if boundary in ('root-probe', 'directory'):
+            assert opened == advanced == closed == []
+        elif boundary == 'scanner':
+            assert opened == closed == [True] and advanced == []
+        else:
+            assert opened == closed == [True]
+    finally:
+        if moved.exists():
+            moved.rename(store.root)
+        if foreign.exists():
+            foreign.unlink()
+    assert {p.name: p.read_bytes() for p in store.root.iterdir()} == retained
+    assert {p.name for p in backup.state_paths(store.library_root)} == set(retained)
+    backup.validate_state_tree(None, store.library_root)
