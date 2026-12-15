@@ -253,3 +253,93 @@ def test_partial_preparation_and_unaccepted_raw_survive_without_becoming_complet
         recovered.run(job, approved=True, expected_plan_sha256=digest)
     assert not s.transport.calls
 
+
+def test_provider_inventory_preexisting_stop_even_when_folder_absent(tmp_path):
+    with pytest.raises(InterruptedError, match='Provider history backup cancelled'):
+        state_paths(tmp_path, cancelled=lambda: True)
+    assert state_paths(tmp_path) == ()
+    assert not (tmp_path / DIRECTORY).exists()
+
+
+def test_provider_inventory_stop_after_final_file_observation(tmp_path, monkeypatch):
+    from threading import Event
+    from carr_library import provider_job_backup as component
+
+    folder = tmp_path / DIRECTORY
+    folder.mkdir(parents=True)
+    retained = folder / ('response-' + 'a' * 64 + '.result')
+    data = 'Retained provider derivative. Український текст.\n'.encode() * 4096
+    retained.write_bytes(data)
+    stop = Event()
+    real_info = component.file_info
+
+    def observe(path):
+        result = real_info(path)
+        assert path == retained
+        stop.set()
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(component, 'file_info', observe)
+        with pytest.raises(InterruptedError, match='Provider history backup cancelled'):
+            state_paths(tmp_path, cancelled=stop.is_set)
+    assert stop.is_set() and retained.read_bytes() == data
+    assert state_paths(tmp_path) == (retained,)
+
+
+@pytest.mark.parametrize('boundary', ['eof', 'close'])
+def test_retained_provider_result_final_stop_and_retry(setup, tmp_path, monkeypatch, boundary):
+    from contextlib import contextmanager
+    from threading import Event
+    from carr_library import provider_job_backup as component
+
+    s = setup
+    app, _, _ = library(s)
+    job, digest = start(s, (s.step(s.local, 0),), mode='LOCAL_ONLY')
+    s.jobs.run(job, approved=True, expected_plan_sha256=digest)
+    backup = tmp_path / 'old-provider-backup'
+    checksum = create_backup(app, backup)
+    root = restore_backup(backup, tmp_path / 'restored-provider-stop', checksum)
+    target = root / DIRECTORY / result_names(job + '_0')[1]
+    prior = {p.relative_to(root): p.read_bytes() for p in state_paths(root)}
+    original = target.read_bytes()
+    expected = (sha256(original).hexdigest(), len(original))
+    real_reader = component.snapshot_reader
+    stop = Event()
+
+    class ObservedReader:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def read(self, size):
+            block = self.stream.read(size)
+            if boundary == 'eof' and not block:
+                stop.set()
+            return block
+
+    @contextmanager
+    def observe(path, before):
+        with real_reader(path, before) as stream:
+            yield ObservedReader(stream) if path == target else stream
+        if boundary == 'close' and path == target:
+            stop.set()
+
+    # Direct retained-result attestation must not report success after Stop.
+    with monkeypatch.context() as patch:
+        patch.setattr(component, 'snapshot_reader', observe)
+        with pytest.raises(InterruptedError, match='Provider result verification cancelled'):
+            component._digest_file(target, cancelled=stop.is_set)
+        assert stop.is_set()
+        # The same late boundary is exercised through the typed backup validator
+        # on the old, ordinarily restored result and its real receipt.
+        stop.clear()
+        with pytest.raises(InterruptedError, match='Provider result verification cancelled'):
+            component.validate_state_tree(None, root, cancelled=stop.is_set)
+        assert stop.is_set()
+
+    assert component._digest_file(target, cancelled=lambda: False) == expected
+    component.validate_state_tree(None, root)
+    assert {p.relative_to(root): p.read_bytes() for p in state_paths(root)} == prior
+    assert not (root / 'api-operations.sqlite').exists()
+    assert len(s.transport.calls) == 1
+    verify_backup(backup, checksum)

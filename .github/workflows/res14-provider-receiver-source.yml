@@ -6,6 +6,7 @@ on:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/src/carr_library/provider_audio.py'
+      - 'carr-library/src/carr_library/provider_job_backup.py'
       - 'carr-library/src/carr_library/provider_preferences.py'
       - 'carr-library/src/carr_library/provider_preference_transfer.py'
       - 'carr-library/src/carr_library/library_backup.py'
@@ -64,6 +65,7 @@ on:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/src/carr_library/provider_audio.py'
+      - 'carr-library/src/carr_library/provider_job_backup.py'
       - 'carr-library/src/carr_library/provider_preferences.py'
       - 'carr-library/src/carr_library/provider_preference_transfer.py'
       - 'carr-library/src/carr_library/library_backup.py'
@@ -189,6 +191,7 @@ jobs:
             tests/e2e/test_google_translation_v3.py \
             tests/e2e/test_offline_startup.py \
             tests/e2e/test_provider_budget_transitions.py \
+            tests/e2e/test_provider_backup_stop.py \
             tests/e2e/test_provider_gateway.py \
             tests/e2e/test_provider_ledger_lifetime.py \
             tests/e2e/test_provider_transport_boundaries.py \
