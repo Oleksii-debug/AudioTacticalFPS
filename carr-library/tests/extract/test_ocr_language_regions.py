@@ -1,6 +1,7 @@
 """Actual paragraph crops and independent second-pass evidence; synthetic OCR callback."""
 from copy import deepcopy
 from hashlib import sha256
+import subprocess
 
 import pytest
 from PIL import Image
@@ -447,3 +448,79 @@ def test_truncated_line_is_unverified_and_does_not_hide_later_conflict(
     assert bool(conflict) is expected_conflict
     if conflict:
         assert conflict['source_line'] == [1, 1, 2]
+
+
+@pytest.mark.parametrize('case', ['normal', 'primary_stop', 'late_stop',
+                                   'primary_failure', 'close_failure', 'deadline'])
+def test_region_crop_settlement_preserves_primary_and_observes_stop(monkeypatch, case):
+    class Classifier:
+        def __init__(self, *, remaining):
+            self.remaining = remaining
+
+        def identify(self, text):
+            self.remaining()
+            return {'status': 'confident', 'language': 'en', 'confidence': .99,
+                    'margin': .95, 'sample_truncated': False}
+
+    monkeypatch.setattr(regions, 'Detector', Classifier)
+    real_crop = Image.Image.crop
+    closed, calls = [], []
+    stop = InterruptedError('original region Stop')
+
+    def observed_crop(image, box):
+        crop = real_crop(image, box)
+        real_close = crop.close
+
+        def close():
+            real_close()
+            closed.append(crop)
+            if case in ('primary_stop', 'primary_failure', 'close_failure'):
+                raise OSError('secondary crop close failure')
+
+        crop.close = close
+        return crop
+
+    monkeypatch.setattr(Image.Image, 'crop', observed_crop)
+
+    def remaining():
+        if closed and case == 'late_stop':
+            raise stop
+        if closed and case == 'deadline':
+            raise subprocess.TimeoutExpired('regional review deadline', 12)
+        return 30
+
+    callback = fixture_recognize(calls)
+
+    def recognize(image, name, **kwargs):
+        if case == 'primary_stop':
+            raise stop
+        if case == 'primary_failure':
+            raise OSError('original region recognition failure')
+        return callback(image, name, **kwargs)
+
+    with Image.new('RGB', (1000, 200), 'white') as image:
+        before = sha256(image.tobytes()).hexdigest()
+        args = (image, EN, layout([EN]), Config(languages='eng', automatic_languages=True),
+                remaining, recognize)
+        if case in ('primary_stop', 'late_stop'):
+            with pytest.raises(InterruptedError) as caught:
+                regions.language_candidates(*args)
+            assert caught.value is stop
+        else:
+            result, selected = regions.language_candidates(*args)
+            assert selected is None
+            if case == 'normal':
+                assert result['status'] == 'region_candidates'
+                assert len(result['regions']) == 1
+                assert result['regions'][0]['status'] == 'ocr_candidate'
+            else:
+                assert result['status'] == 'language_review_failed_or_timed_out'
+                assert not result['regions']
+                expected = {'primary_failure': 'original region recognition failure',
+                            'close_failure': 'secondary crop close failure',
+                            'deadline': 'regional review deadline'}[case]
+                assert expected in result['detail']
+        assert sha256(image.tobytes()).hexdigest() == before
+    assert len(closed) == 1
+    with pytest.raises(ValueError):
+        closed[0].tobytes()
