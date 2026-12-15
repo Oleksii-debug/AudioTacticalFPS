@@ -7321,7 +7321,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-15T04:14:45Z",
+  "updated_utc": "2026-12-15T05:16:46Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -12616,6 +12616,49 @@
     "blocker": "Exact #4200 recording-preview and RES-07 runs QUEUED; #4278 four natural runs queued; current product gate pending. Archive independent rehash not run. External acceptance and final package remain separate.",
     "next_action": "Consume natural #4200 exact recording preview gate and #4278 exact provider/recovery gates when visible; inspect primary receipts and live target scope before expected-head integration. Preserve #4199, #4233, #4224 and #4308 reception; no duplicate CI, no whole plan/candidate promotion.",
     "updated_utc": "2026-12-15T04:14:45Z",
+    "new_done_ceu_ids": []
+  },
+  "res12_4200_exact_scoped_reception_20261215": {
+    "status": "EXACT_SCOPED_SOURCE_ACCEPTED_AND_MERGED",
+    "candidate_sha": "30d1f42a0aac5e6e11dafd0afb78ac90438182b0",
+    "tested_sha": "63c83e66308a066249344b0f03b5abce737f3ed2",
+    "receiver_sha": "5bb6a7cd83b5947b9a2342dc3a6ec4c52b613af8",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4200",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462322408/job/152262165974",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462322408/job/152262166184",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462322309",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/30d1f42a0aac5e6e11dafd0afb78ac90438182b0"
+    ],
+    "verified_scope": "Both exact original recording gate logs: five strict receipts/573 passing executions each, including 52 operation_progress; additional complete shared-progress module 67 PASS/15 subtests each, including 16 suppression races and five settlement cases. No failing/skipped/nonzero strict receipts. RES07 companion run success per job metadata (primary logs not inspected). Six direct dependency blobs and workflow identical, two target preimages unchanged on observed live receiver; 11 ahead/0 behind with eight disjoint paths. Normal expected-head merge after ready, exact parent comparison only two target paths, both postimages read back identical: operation_progress.py c916e1fbde866dcc0f4f136284948cc43d6b9596 and test_operation_progress.py 304dc95d365b37675b6027ba42d6d877c3f9b43e. No archive rehash or new CEU, whole candidate, physical/final acceptance.",
+    "pending_pr": [
+      4278
+    ],
+    "pending_run": [],
+    "blocker": "Remaining #4278 recovery selector union, common candidate and external acceptance separate.",
+    "next_action": "Consume #4278 exact terminal primary proof (recorded below), preserve both additive selector pairs and verify dependencies, then normal expected-head merge; no duplicate CI.",
+    "updated_utc": "2026-12-15T05:16:46Z",
+    "new_done_ceu_ids": []
+  },
+  "res12_4278_terminal_primary_20261215": {
+    "status": "EXACT_SOURCE_NATIVE_PROOF_REVIEWED_PENDING_RECEPTION",
+    "candidate_sha": "d1082bc0f43ff2fb61296d950ca725beb6858099",
+    "receiver_sha": "30d1f42a0aac5e6e11dafd0afb78ac90438182b0",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4278",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462182218",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462182119",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462182136",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49462182143"
+    ],
+    "verified_scope": "Exact four natural runs all completed SUCCESS. Six original source primary logs reviewed: recovery Windows 81 strict receipts/2268 PASS, Linux 83/2298, native EN/UK 98 checks each; provider receiver Windows 48/1567, Linux 50/1583 (4 target e2e provider_backup_stop cases each); provider preferences 19/550 per OS. No fail/skip/nonzero strict receipts. RES07 companion job metadata success, primary logs not inspected. Six non-workflow target preimages checked against current receiver (three modified identical, three new absent). Recovery workflow old-base d4ec2650 to donor f9fc34d adds only provider_jobs_backup path/strict selectors; live f8f29e66 adds only evidence-draft-read-close path/strict selectors; both pairs must survive. Not yet merged; remaining dependency verification/selector union. Archive rehash not run.",
+    "pending_pr": [
+      4278
+    ],
+    "pending_run": [],
+    "blocker": "Tool call limit interrupted final dependency and selector union review; no merge yet.",
+    "next_action": "Verify live receiver fresh, preserve additive provider and evidence-draft selectors, verify provider_history/provider_jobs/security._files and test harness dependencies, normal expected-head merge if compatible, readback exact scope. Do not rerun already accepted unchanged donor logs.",
+    "updated_utc": "2026-12-15T05:16:46Z",
     "new_done_ceu_ids": []
   }
 }
