@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-14T23:12:55Z",
+  "updated_utc": "2026-12-15T00:17:59Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3423,6 +3423,72 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49347325603",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a68d05f1fa31ebc06bdecd50099d1bb2fb567c14",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49417431446"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_detector_received_product_20261215": {
+    "status": "SCOPED_DETECTOR_QUALIFIED_DONOR_RECEIVED_ON_LIVE_PRODUCT",
+    "candidate_sha": "818a7dbe9f0574ee3554331cdaef5c0d4109b0ea",
+    "updated_utc": "2026-12-15T00:17:59Z",
+    "verified_scope": {
+      "receiver_before": "9f924fda21dc230b85cd351c63ae0ad3a3b5d1d1",
+      "merged_pr": 4314,
+      "donor_head": "d0d093e924de6f14d62e5adb0ae435163da7c48b",
+      "composed_head": "bc665cf164d0cf9abb645f77a304d25406288be0",
+      "tree": "5987d0558540c851a72611e2d4ab3cfca13b5765",
+      "tested_sha": "62e0f19ed6c2e2ee3df9205d889a7d178639f1cf",
+      "tested_run": 49334450685,
+      "tested_job": 151812266770,
+      "postimages": {
+        ".github/workflows/res10-product-qualification.yml": "2fb1bb6a63526e578365b758144a9a017ff19913",
+        "carr-library/src/carr_library/extract/language_detection.py": "7a95804230953e3f72e04b056e737469390f959f",
+        "carr-library/tests/extract/test_ocr_language_detection.py": "2e07cbbc1e1f9020330b8266cc53ceb3da2873fc"
+      },
+      "compatibility": "All three live preimages identical to exact merge base; seven direct dependency/config blobs identical to historical tested donor (backup_files, jobs, page_ocr, runtime_identity, pyproject, Windows lock, ci_check); ocr_languages differs but model_ids definition identical. Existing PR head fast-forward expected old ref, no force; proposed GitHub merge tree identical to prepared tree, parents exact receiver and composed head despite stale PR metadata. Normal merge with expected head; live ref, merge tree, 3 exact postimages and 3-path compare read back. Temporary branch filter absent; detector selected once each Source and Installed. No full transitive equivalence or final/native/manual acceptance.",
+      "shared_union": {
+        "pr": 4380,
+        "sha": "8256b5df42cdf1f79633458f6d77fb1eca170760",
+        "run": 49361073977,
+        "status": "FAIL_BOTH_OS",
+        "jobs": [
+          151908026771,
+          151908027474
+        ],
+        "linux_ocr_languages": {
+          "source_passed": 115,
+          "installed_passed": 115,
+          "failed": 0,
+          "skipped": 0
+        },
+        "linux_failed_modules": {
+          "tests/ui/test_playback_controls.py": 8,
+          "tests/audio/test_res03_master_playback_preflight.py": 448
+        },
+        "count_note": "Failure line counts summed over both modes; not distinct tests. Missing _selected_playback_binding in SimpleNamespace fixture in master playback. Windows console job logs show both suite steps failed, no primary per-suite output there. Existing #4359/#4393 playback claims; do not duplicate."
+      }
+    },
+    "pending_pr": [
+      4095,
+      4205,
+      4377,
+      4369,
+      4380,
+      4393
+    ],
+    "pending_run": [
+      49417431446,
+      49383974521,
+      49427754437
+    ],
+    "blocker": "New live receiver Source+Installed pending. #4380 exact run failed both OS; Windows detailed archive not inspected. D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged.",
+    "next_action": "RES-11/15: preserve all three #4314 postimages and prior #4097; reconcile existing composite with live receiver after pending exact tests, not duplicate donor or CI. Consume run 49427754437, 49417431446 and 49383974521. RES-08/03/15 own playback fixture/contract failures; inspect existing successor #4393 before new work. No CEU promotion or final release.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4314#issuecomment-7718498841",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/818a7dbe9f0574ee3554331cdaef5c0d4109b0ea",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/9f924fda21dc230b85cd351c63ae0ad3a3b5d1d1...818a7dbe9f0574ee3554331cdaef5c0d4109b0ea",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49334450685",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49361073977",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49427754437"
     ],
     "new_done_ceu_ids": []
   }
