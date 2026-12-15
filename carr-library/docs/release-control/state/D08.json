@@ -9685,5 +9685,33 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49419238850",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49419241220"
     ]
+  },
+  "res01_d08_selected_binding_fixture_successor_20261215": {
+    "status": "EXACT_UNION_LINUX_FAIL_SCOPED_TEST_REPAIR_STAGED_NOT_RUN",
+    "candidate_sha": "7af9a927b5214d0d7800b44b2da95eee5a2e0da3",
+    "parent_sha": "ab20ace734f7155943dcdf89e17521d174e7e404",
+    "failed_candidate_sha": "e132fcb063536272b631565e39a6ce0c99b0630d",
+    "pending_pr": [
+      4393,
+      4400
+    ],
+    "pending_run": [
+      49369257300,
+      49369257292
+    ],
+    "verified_scope": "Linux primary logs exact checkout e132fcb: RES08 job 151937305675 selected command 33 fail/75 pass, master preflight 224 fail/574 pass. Product job 151937315625 master preflight 224 fail/574 pass in each phase, playback controls 4 fail/39 pass each phase, model-free evaluation 7 fail/25 pass source. Missing playback_device_bindings in selected command fixture conflicts with new production binding contract. Existing RES14 master fixture successor ab20ace is reused. One-path detached child uses real stable synthetic PlaybackDevice for selected command and seek setup, checks exact object received by synthetic backend, adds two identity/list replacement cases. Readback exact and compare one path +21/-7. No source runtime edits, no CI rerun or local full suite. NOT_RUN for staged SHA.",
+    "path": "carr-library/tests/ui/test_res08_selected_command.py",
+    "preimage": "b5921f3eb2ba9d4b3a2325ca9d9359ac8581996d",
+    "postimage": "a9d7afcc1794b4b9bab3e9259b7882db00d784c9",
+    "blocker": "New fixture repair not yet executed or integrated. Windows jobs still running. Other existing product CI failures need their scoped owner fixes. Physical NVDA/audio acceptance remains separate.",
+    "next_action": "Compose exact postimage into existing reanchored successor after verifying preimage and no overlapping owner patch; retain async inventory and master navigation repairs. Run required RES08 plus strict source/installed on the actual successor when allowed. No frozen PR mutation or redundant CI.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7af9a927b5214d0d7800b44b2da95eee5a2e0da3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7718487146",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257292/job/151937305675",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49369257300/job/151937315625"
+    ],
+    "updated_utc": "2026-12-15T00:15:00Z",
+    "new_done_ceu_ids": []
   }
 }
