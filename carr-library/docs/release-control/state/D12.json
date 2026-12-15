@@ -3121,5 +3121,30 @@
     "next_action": "Retain exact dual OS receipts and corrected earlier counts; consume only material successor results, not duplicate CI. Authorized isolated #3942 trace remains critical, followed by generic correction and independent untouched quality qualification. Keep D12-B IN_PROGRESS and historical DONE unchanged. Do not retry cancelled 49517948036, stale #3933 merge, or infer native launcher/actual model quality from source-selected tests.",
     "updated_utc": "2026-12-15T12:25:00Z",
     "new_done_ceu_ids": []
+  },
+  "res11_p8_frozen_minilm_provenance_and_mask_audit_20261215": {
+    "status": "DIAGNOSTIC_READ_ONLY_ORIGINAL_FAIL_RETAINED",
+    "candidate_sha": "e8a968fd492c541def634ad41496ef48cbad771b",
+    "verified_scope": "Compared all 384 P4 and P8 archived feature rows: ordinal, query/source SHA256, whole_cosine and lexical match exactly 384/384. P4 source 029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66 feature blob 51af5c27085111c4b701e85cdbd05eb654c095c7; P8 source f4e0052574ac093ae83183fc533265a815c8dcd2 feature blob 0a882839fc5bace95a68f7af201809a7f71c514a. P8 collector reuses P4 MiniLM cosine and lexical through P7 original_inputs, runs pair scorer only. Reconstructed frozen predictions 384/384; 95 eligible, 75 admitted, zero frozen lexical matches. All 23 mismatch ordinals historically eligible; min cosine .252247922416947 (302); 367=.2578965870250776, 100=.264260677683152. Historical lexical false everywhere; four ordinary-only returns 266/292/339/367 could reflect changed pair/lexical stage, not proven. P4 embeds batches of 8; ordinary path embeds cache misses, at most 16 per batch; execution/cache differences are potential confounders, not causal findings. Original P8 direct and failed ordinary jobs both Windows; proposed isolated Linux trace is diagnostic, require reproduction before attributing original failure. No model invocation, threshold/code change or CEU promotion.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66/carr-library/scripts/plan6_p4_development.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/carr-library/scripts/plan6_p8_development.py",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492342637",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499847329",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3942"
+    ],
+    "pending_pr": [
+      3942,
+      3956,
+      4367
+    ],
+    "pending_run": [
+      49560915729,
+      49561530138
+    ],
+    "blocker": "Authorized isolated native executor with both sealed local resources and original archived FAIL unavailable; independent V3-08 quality open. Current D13 successor owned by active integration workers; no duplicate CI.",
+    "next_action": "Execute existing #3942 once when authorized: compare live cosine versus inherited P4 value separately from live pair input SHA/logits versus direct P8, lexical and final keys; require original admission reproduction before diagnosing original 23 mismatches. Retain all original thresholds and failures. Consume exact #4367 material successor only after current receiver compatibility.",
+    "updated_utc": "2026-12-15T14:19:31Z",
+    "new_done_ceu_ids": []
   }
 }
