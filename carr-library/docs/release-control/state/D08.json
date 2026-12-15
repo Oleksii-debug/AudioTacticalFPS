@@ -10033,5 +10033,50 @@
     "updated_utc": "2026-12-15T05:20:33Z",
     "new_done_ceu_ids": [],
     "release_candidate_changed": false
+  },
+  "res08_six_container_union_20261215": {
+    "status": "SIX_CONTAINER_DONORS_COMPOSED_EXISTING_PR_ADVANCED_CI_PENDING",
+    "candidate_sha": "83c7fab0c91095c01be0c8065482aed0713c9dcb",
+    "candidate_tree": "a6a7355ca1a638e9a14314968afec2c40857a4e4",
+    "receiver_sha": "ed47315254385221e8804a11bab8cba90c70a664",
+    "previous_pr_head": "e61887359c7ea56f839c64d9a08ce4d40bb5c8cd",
+    "mov_donor_sha": "82f5be188bee225996bba7c350818aa7a0b25381",
+    "pending_pr": [
+      4284,
+      4348,
+      4400
+    ],
+    "pending_run": [
+      49478867628
+    ],
+    "terminal_runs": [
+      49469919007,
+      49469925479,
+      49469726562,
+      49469733596,
+      49470212548,
+      49470212467
+    ],
+    "verified_scope": "Exact #4348 RES08 run 49469726562: Windows 100 strict groups / 8823 PASS, Linux 64 / 6268 PASS, 0 FAIL/SKIP, native conversion controls emitted actual PASS, physical audio/NVDA NOT_RUN; separate RES07 49469733596 FAIL (not accepted). #4284 combined ADTS/ASF/FLAC Linux 62/5992 PASS; Windows 101 completed groups / 8616 PASS, test_media_conversion timed out and native retained queue en/default failed; no overall Windows PASS. #4400 exact 5d40a1e retained queue same native failure, product both OS failed (including incremental receipt owner 10 failures). Composed qualified #4348 exact helper + three reader functions into #4284 current media_worker (all other parsed functions unchanged); three exact donor test postimages, retained ADTS/ASF/declared tests, added four Linux selectors without removal. Eight exact path blob readbacks, compare against ed473152 live product 17 ahead / 0 behind, media_worker +193/-21. Existing #4284 advanced nonforce expected e618873; raw ref and PR head confirmed 83c7fab. No new combined run completed and no product merge or final build. Archive bytes not independently rehashed.",
+    "postimages": {
+      "carr-library/src/carr_library/audio/media_worker.py": "5b3a25866f0c60973a3e2ee92815baee7c758e09",
+      ".github/workflows/res08-source-qualification.yml": "13b42e7eb0cd1b0fc3f3548bca7fbc0b9064fd0a",
+      "carr-library/tests/audio/test_res08_matroska_extent.py": "aa2ab8dbf96d6557a518065b331f08beeaa0007a",
+      "carr-library/tests/audio/test_res08_mov_extent.py": "fdc8c23f53bd3a3ce14f12e661cfa2aad0000988",
+      "carr-library/tests/audio/test_res08_ogg_extent.py": "fb8cb99604cf2686f12c0893dabcb9d0bd1c5772"
+    },
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/83c7fab0c91095c01be0c8065482aed0713c9dcb",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4284",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469726562",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469919007/job/152287393188",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212467/job/152288371909",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49470212548",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49478867628"
+    ],
+    "blocker": "New combined qualification pending; native retained queue en/default failure and Windows converter timeout not cleared; common candidate physical sound/manual keyboard/NVDA not available.",
+    "next_action": "Accept exact successor natural CI; coordinate retained queue failure and timeout on existing receiver lane, reconcile #4400/owner receipt changes and verify full source+installed path. No duplicate CI or CEU promotion until whole criterion verified.",
+    "updated_utc": "2026-12-15T06:17:52Z",
+    "new_done_ceu_ids": []
   }
 }
