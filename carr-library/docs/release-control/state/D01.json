@@ -983,7 +983,7 @@
     ],
     "ceu_promotion": false
   },
-  "updated_utc": "2026-12-15T11:18:00Z",
+  "updated_utc": "2026-12-15T14:16:50Z",
   "res15_d01_private_scratch_live_receiver_preflight_apstep17_20261214": {
     "status": "SOURCE_CANDIDATE_CI_QUEUED_STACKED_DONOR",
     "pr": 4299,
@@ -2156,6 +2156,37 @@
     "blocker": "D01-A actual authorized OpenVoice runtime/assets and exact model/reference/output rights; D01-C independent held-out acoustic quality and rights; D01-B scoped DONE retained. New patch requires exact source/installed qualification and permitted integration; persistent owned-copy delete authority remains separate.",
     "next_action": "Consume natural #4416 exact source results; verify both new regressions explicitly, obtain exact source+installed qualification under existing workflow on permitted receiver-compatible branch before merge; recheck current preimages and no overlap. Do not claim persistent delete solved or D01-A/C accepted. Existing product watchdog owner addresses shared timing; consume existing run only.",
     "updated_utc": "2026-12-15T13:22:01Z",
+    "new_done_ceu_ids": []
+  },
+  "res01_reference_delete_final_identity_20261215": {
+    "status": "PREDECESSOR_SOURCE_PASS_DELETE_FINAL_IDENTITY_PATCH_PENDING_CI",
+    "candidate_sha": "a45ba71d7fe324dcf2788c6cb29948d2588383aa",
+    "upstream_sha": "56370542d1a8d39565c7b66703bfeac6dcb00691",
+    "qualified_predecessor": "75461943d18e68f86401a69aea298947742e3dd1",
+    "pending_pr": [
+      4416,
+      2204
+    ],
+    "pending_run": [
+      49560848730,
+      49560848936,
+      49560848708,
+      49548785416
+    ],
+    "verified_scope": "Exact predecessor 75461943: OpenVoice source jobs 152561213363/152561213933 each 2059 PASS; selected test_res01_voice_final_admission.py includes both rollback cases, aggregate 4118; OmniVoice source jobs 152561214022/152561214473 each 2448 PASS, total 9014 across four jobs. Primary logs exact checkout and summaries; archive bytes not independently rehashed and per-test XML not separately inspected. Adjacent RES08 run49549958190 Windows FAIL on test_media_conversion.py TimeoutExpired, Linux success. Existing draft #4416 extended atomically, 1 ahead/0 behind predecessor and exactly two paths. voice_profiles.py 9251eff09150bfb6e1dcf3da7d5bc8ae4e6ef45f -> 20898ed061a504b56311e9aa4879bcc43899c917; test_res01_voice_final_admission.py 2b35c266b10c7c3f391111d2874dcefb8f633cab -> 50c50c2028640195747b7acf5b4194a157048558. New deletion fence checks same current file identity, native change time, digest and parent after final hash/Stop observer, retains durable tombstone and pending cleanup if refused; four synthetic tests ordinary cleanup, post-digest equal-byte replacement, same-inode rewrite, Stop. No persistent owner schema or guarantee against arbitrary concurrent filesystem races. Exact branch/commit readback, new tests NOT_RUN at checkpoint; current predecessor product Windows run pending. No new CEU, final build, actual model inference, or canonical change.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4416",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a45ba71d7fe324dcf2788c6cb29948d2588383aa",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/75461943d18e68f86401a69aea298947742e3dd1...a45ba71d7fe324dcf2788c6cb29948d2588383aa",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49549958195",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49549958335",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49549958190/job/152561214219",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49560848730",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49548785416"
+    ],
+    "blocker": "D01-A actual authorized OpenVoice runtime/assets and exact model/reference/output rights; D01-C independent held-out acoustic quality and rights; D01-B scoped DONE retained. New patch requires exact source and installed qualification; pre-existing equal-byte replacement before deletion admission across sessions remains unsolved; shared Windows media timeout separate.",
+    "next_action": "Consume natural run49560848730 (and adjacent existing runs); verify four new deletion cases and predecessor rollback cases explicitly; receive only after exact source+installed qualification and current expected-head compatibility. Do not duplicate active media timeout work. On changed authorization, obtain actual approved OpenVoice assets and independent listening evidence.",
+    "updated_utc": "2026-12-15T14:16:50Z",
     "new_done_ceu_ids": []
   }
 }
