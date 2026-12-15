@@ -12868,5 +12868,42 @@
     "whole_criterion_promoted": false,
     "release_candidate_changed": false,
     "workflow_blob": "169c54db4ca9dd0056608eb6dd5d07ba74439613"
+  },
+  "res14_d17b_native_smoke_stable_binding_20261215": {
+    "status": "DETACHED_NATIVE_SMOKE_REPAIR_PREPARED",
+    "candidate_sha": "e75bd2e0b741436973f317f4c30e099ae7843fe6",
+    "parent_sha": "c86739de975181ea761d761abfba0a662905888f",
+    "candidate_tree": "29e1ce8f9d106d68fe5f36bcf9f539fe7054e576",
+    "observed_receiver_sha": "7dd5c04224a37da001ebd2e9e8c1dbb66032e9c3",
+    "pending_pr": [
+      4400,
+      4397,
+      4324,
+      4355
+    ],
+    "pending_run": [
+      49406731216,
+      49406743861,
+      49394726651
+    ],
+    "terminal_failed_runs": [
+      49379165434,
+      49379165385
+    ],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7719816981",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e75bd2e0b741436973f317f4c30e099ae7843fe6",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49379165385/job/151972788704",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49379165385/job/151972788980",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49379165434/job/151972789154"
+    ],
+    "verified_scope": "Exact #4400 terminal failures: Windows shared source+installed outer 450s timeout; RES08 Windows 4 playback-controls, 33 audio playback controls, 33 selected-command, 224 master preflight failures; Linux 33 selected-command and 224 master failures. Distinct actual wx smoke failed at line443 invalid output diagnostic. One-path successor on previously prepared c86739d fixes native smoke adapter to construct actual PlaybackDevice, call actual _selected_playback_binding, retain invalid selection/UA/EN chapter-frame assertions, add two changed binding cases and identity assertion. Exact one-path ahead1/behind0 and blob readback. No test run or runtime mutation.",
+    "postimages": {
+      "carr-library/scripts/windows_playback_controls_smoke.py": "d69393c7890ff48c2374856a4d5590e0c792f41e"
+    },
+    "blocker": "Both #4400 runs failed; new composite unqualified and not integrated. Current #2204 diverged 75 commits from c86739d at observation; existing source donors and D12 reanchor required. D17-B and C remain open, physical/signing/rights conditions unchanged.",
+    "next_action": "Receive exact smoke delta on live reanchored #4400 successor with all additive selectors, #4397 D08 runtime and D12 contract; run existing source+installed and RES08 once compatible. Inspect pending #4324 and Windows #4355; Linux #4355 success is not dual-OS acceptance.",
+    "updated_utc": "2026-12-15T01:19:00Z",
+    "new_done_ceu_ids": []
   }
 }
