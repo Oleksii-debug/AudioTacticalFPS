@@ -1761,7 +1761,7 @@
       "result": "The 10-commit receiver advance is disjoint from all five RES-07 composition paths; exact preimages remain unchanged."
     }
   },
-  "updated_utc": "2026-12-14T23:17:52Z",
+  "updated_utc": "2026-12-15T00:21:17Z",
   "res07_elected_receiver_reconciliation_20261214": {
     "status": "RECEIVER_CONTAINS_ACCEPTED_FIXES_ELECTED_OLDER_PENDING_COMPOSITE",
     "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
@@ -2603,6 +2603,61 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350160224/job/151868928589",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350160224/job/151868928866",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49350160224/job/151868929118"
+    ]
+  },
+  "res07_successor_partial_archive_custody_20261215": {
+    "status": "EXACT_SUCCESSOR_PARTIAL_RECEIPTS_INDEPENDENTLY_VERIFIED",
+    "candidate_sha": "ad8d9f2817e46767eb8976f0c179570c7b3097b3",
+    "observed_receiver_sha": "90e39d17eb90a19127561c0520ebf9fbb88dff2d",
+    "updated_utc": "2026-12-15T00:21:17Z",
+    "pending_pr": [
+      4309,
+      4342
+    ],
+    "pending_run": [
+      49370947035,
+      49383786952,
+      49418452556
+    ],
+    "verified_scope": "Original exact #4309 successor primary logs: Ubuntu production 1633 passing executions, Windows process 815 passing executions/1 skip/4 deselections, installed Windows 191 PASS; inference/NVDA NOT_RUN. Three original ZIP bytes independently SHA256/size/CRC checked against metadata; all 23 outer entries intact. Windows tokenization XML 144/144 PASS, six named cases all present/pass; Linux source XML 1633/1633 PASS incl nine strict CLI Stop cases; native 191/191, inner wheel SHA256 and all 627 hashed RECORD rows verified, RECORD itself unhashed. All three source and product-tree IDs agree. Windows source and Linux process still queued; export dual OS queued, integrated product run jobs not yet materialized. Exact current receiver compare 7 ahead/49 behind donor, four production/test preimages unchanged; only shared workflow receiver difference is product trigger already present in donor. Do not blanket merge or move branch before remaining exact jobs terminal; maintain subtitle fixes and existing APT/trigger union. No CEU promoted.",
+    "artifacts": [
+      {
+        "id": 16826379257,
+        "sha256": "81045c81f926d52ebaf1de69a486c529f2ab3737c7ebd065b0749ebd39c60c10",
+        "bytes": 3633
+      },
+      {
+        "id": 16826549010,
+        "sha256": "bf3a6eb6b173f05c4d46ca9cf257841731b18d3c6aa6e5cd5d72ef50c24f1f95",
+        "bytes": 29056
+      },
+      {
+        "id": 16825497894,
+        "sha256": "ac4d6df6b38b21b532b3b8947e97d3d5661f97debf2479a3b8b2a060b2bf9fd9",
+        "bytes": 3285079
+      }
+    ],
+    "wheel_sha256": "a3bfde6343464374bca2e5b592bda373191f22ba7317eb90e0973d1cf3066f7b",
+    "product_tree": "7d8f00a6bbf2cdf32651782b75604c432c914ccc",
+    "postimages": {
+      ".github/workflows/res07-source-qualification.yml": "4d30425739f7afce52c65e0dea06d02ed4dee738",
+      "carr-library/src/carr_library/transcription_cli.py": "e48263e7428b9a9c7570fadab31c06a17849dfcc",
+      "carr-library/src/carr_library/transcription_quality.py": "c087367d255e3653829444eeb7b24576454aebca",
+      "carr-library/tests/test_transcription_cli.py": "76d68b68485552edfddeae82732c22b18b010b15",
+      "carr-library/tests/test_transcription_quality.py": "e33eb1dec48052041b3de3441b10a73eb756e3d0"
+    },
+    "blocker": "Two #4309 jobs queued; two #4342 jobs queued; product run jobs not materialized. D07-A actual local ASR/video full route, D07-B independent corpus WER/CER/DER/overlap with approved model, D07-C physical NVDA and common candidate unresolved.",
+    "next_action": "Consume remaining Windows production job151943268433 and Ubuntu process job151943268638 on exact ad8d9f28, check both missing ZIPs and six/nine case evidence. Fresh receiver scope compare and preserve workflow union before existing PR expected-head composition. Consume #4342 exact source and current integrated product run once terminal, no duplicate CI. Do not rehash three accepted archives again absent material change.",
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/job/151943267872",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/job/151943268379",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/job/151943268485",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/artifacts/16826379257",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/artifacts/16826549010",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49370947035/artifacts/16825497894",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/90e39d17eb90a19127561c0520ebf9fbb88dff2d...ad8d9f2817e46767eb8976f0c179570c7b3097b3",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4309"
     ]
   }
 }
