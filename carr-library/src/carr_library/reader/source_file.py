@@ -20,7 +20,7 @@ from ..ingest.writer_guard import exclusive_writer
 from ..research.topic_tree import TopicTree
 from ..extract.document_formats import EXTENDED_MIMES
 from ..audio.jobs import (file_identity, verified_reader, sha256_file, publish_noreplace,
-                          _sync_directory)
+                          _sync_directory, _close_stage_resource, _finish_owned_stage)
 from ..ingest.streamed_text import catalog_profile
 from ..native_file_metadata import stream_change_time
 
@@ -238,10 +238,14 @@ def _prepare_streamed_view(directory, path, original, cancelled):
     """Copy bounded chunks into an owned stage; publish only complete bytes."""
     _check_cancelled(cancelled)
     stage = directory / ('.view-stage-' + uuid4().hex + '.txt')
-    created = False
+    parent = directory.lstat()
+    parent_identity = (parent.st_dev, parent.st_ino)
+    owner = None
+    primary = None
     try:
-        with stage.open('xb') as output:
-            created = True
+        with _close_stage_resource(stage.open('xb'), label='Source viewing stage') as output:
+            info = os.fstat(output.fileno())
+            owner = (info.st_dev, info.st_ino)
             _check_cancelled(cancelled)
             with verified_reader(original.path, expected_identity=original.identity) as incoming:
                 remaining = original.size
@@ -271,9 +275,11 @@ def _prepare_streamed_view(directory, path, original, cancelled):
         # Existing native no-replace ownership. A post-move directory-sync
         # exception leaves a complete copy that a later retry rehashes/resyncs.
         publish_noreplace(stage, path, cancelled=cancelled)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        if created:
-            stage.unlink(missing_ok=True)
+        _finish_owned_stage(stage, owner, parent_identity, primary)
 
 
 def _prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None,
@@ -308,10 +314,13 @@ def _prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None
                 _prepare_streamed_view(directory, path, original, cancelled)
                 return SourceFile(path, identity, locator, ref, title, original.mime)
             # No hard links: an external editor must never gain the original inode.
-            created = False
+            parent = directory.lstat()
+            parent_identity = (parent.st_dev, parent.st_ino)
+            owner = None
             try:
-                with path.open('xb') as stream:
-                    created = True
+                with _close_stage_resource(path.open('xb'), label='Source viewing copy') as stream:
+                    info = os.fstat(stream.fileno())
+                    owner = (info.st_dev, info.st_ino)
                     stream.write(original.data)
                     stream.flush()
                     os.fsync(stream.fileno())
@@ -320,9 +329,8 @@ def _prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None
                 if cancelled():
                     raise InterruptedError('Opening the original was cancelled.')
                 return SourceFile(path, identity, locator, ref, title, original.mime)
-            except BaseException:
-                if created:
-                    path.unlink(missing_ok=True)
+            except BaseException as error:
+                _finish_owned_stage(path, owner, parent_identity, error)
                 raise
 
 
