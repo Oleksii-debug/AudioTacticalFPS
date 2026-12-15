@@ -57,7 +57,15 @@ def consumer(monkeypatch, app, language):
     menus = (Mock(), Mock())
     frame.menu_bar.GetMenuCount.return_value = len(menus)
     frame.menu_bar.GetMenu.side_effect = menus.__getitem__
-    frame.menu_bar.IsEnabledTop.return_value = True
+    # Native EnableTop changes the state subsequently read by IsEnabledTop.
+    # Keep the mock faithful to the job admission/restore contract.
+    menu_enabled = [True] * len(menus)
+    frame.menu_bar.IsEnabledTop.side_effect = menu_enabled.__getitem__
+
+    def enable_top(index, enabled):
+        menu_enabled[index] = bool(enabled)
+
+    frame.menu_bar.EnableTop.side_effect = enable_top
 
     def submit(operation):
         future = Future()
