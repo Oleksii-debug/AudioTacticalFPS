@@ -481,8 +481,18 @@ def test_explicit_role_labels_survive_saved_project_reopen(tmp_path):
     restored.open(path)
     assert restored.draft.source_text == source
     assert restored.plan() == expected_plan
+    # An approved structured script is not an unedited narration. Reopening
+    # must not silently allow approval against an already modified draft.
+    with pytest.raises(ValueError, match='unchanged original narration'):
+        restored.dialogue_suggestions()
+    assert restored.undo_preparation()
+    assert restored.script == source
+    assert restored.draft.source_text == source
     reopened = restored.dialogue_suggestions()
     assert tuple(turn.review_role for turn in reopened.turns) == expected_roles
+    assert restored.redo_preparation()
+    assert restored.draft.source_text == source
+    assert restored.plan() == expected_plan
 
 @pytest.mark.parametrize('before,after', (
     ('In June said:', ''), ('On January said:', ''),
@@ -559,3 +569,23 @@ def test_post_quote_subject_article_bearing_character_name_remains_valid():
     assert len(proposal.turns) == 1
     assert proposal.turns[0].review_role == 'The King'
     assert proposal.turns[0].raw == source
+
+
+@pytest.mark.parametrize('source,expected', (
+    ('Mara asked, “Will you\ncome?” Nora replied, “Yes, I will.”',
+     ('Mara', 'Nora')),
+    ('Олена запитала: «Ти вже\r\nвдома?» Марко відповів: «Так».',
+     ('Олена', 'Марко')),
+    ('“Bring the lantern\nhere,” said Mara. The room was dark. Nora asked, “Why?”',
+     ('Mara', 'Dialogue')),
+))
+def test_wrapped_paragraph_role_prefills_keep_exact_review_boundaries(source, expected):
+    proposal = suggest(source)
+    assert len(proposal.turns) == 2
+    assert tuple(turn.review_role for turn in proposal.turns) == expected
+    assert tuple(turn.suggested_role for turn in proposal.turns) == ('Dialogue', 'Dialogue')
+    first, second = proposal.turns
+    assert first.start == 0 and first.end == second.start and second.end == len(source)
+    assert first.raw + second.raw == source
+    assert all(source[turn.start:turn.end] == turn.raw for turn in proposal.turns)
+    assert proposal.source_sha256 == hashlib.sha256(source.encode()).hexdigest()
