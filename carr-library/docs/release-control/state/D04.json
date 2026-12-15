@@ -4679,7 +4679,7 @@
       ".github/workflows/res04-native-recording-reserve.yml": "9d24562569dbb8372cc673d6d1e3ebe96c077b68"
     }
   },
-  "updated_utc": "2026-12-15T06:24:00Z",
+  "updated_utc": "2026-12-15T07:24:00Z",
   "apstep15_late_stop_read_error_replay_20261214": {
     "status": "DONOR_PATCH_PREPARED_EXACT_DUAL_OS_CI_QUEUED_NOT_INTEGRATED",
     "source_pr": 4169,
@@ -6402,6 +6402,50 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8059e24a6df5bef2c319688081d4e41610764a3a",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7725831194",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477746038"
+    ]
+  },
+  "res04_apstep42_integrated_exclusive_suite_replay_20261215": {
+    "status": "PRODUCT_EXCLUSIVE_MEDIA_SCHEDULER_RECEIVED_EXACT_LOCAL_REPLAY_PASS_CI_PENDING",
+    "candidate_sha": "dd5abccd012178011d8f1321597a68c9e9f2cead",
+    "candidate_ref": "resonance/product-completion-current-20261204",
+    "previous_product_sha": "ed47315254385221e8804a11bab8cba90c70a664",
+    "verified_scope": "Live #4400 closed/merged at 5f3997e0, #2204 exact dd5abccd is one commit ahead/zero behind, empty path diff from #4400. All ten previously qualified #4169 postimages independently read back unchanged (all ten blob SHAs match state receipt). Product has equivalent general --exclusive-suite implementation rather than detached Windows-specific 8059e24; source and installed workflow both select entire media module exclusively on Windows, retain 600s per-suite deadline, pinned FFmpeg/ffprobe samefile guards and 2400s aggregate Windows deadline. Exact main fragment extracted from ci_check.py at dd5abccd, length 3435, FNV-1a 1178394b, local SHA256 d9ab25e7b879091299771f8cf34b4a239e80fbcd01cf88797ce1ececac43e879. Local CPython replay 8/8 PASS with runner stub: exclusive media first once for jobs=1/4; exclusive and parallel failures still run every suite and return FAIL; reject absent, duplicate, repeated and overlapping selectors before runner. Not actual Windows conversion. Predecessor run49477746038 exact ed473152 both jobs terminal failure; Ubuntu 57/58 suites PASS each phase; recording monitor46 and reopen363 pass per phase (818 total) with no failures/skips in these groups; only RIS fixture failure (4 PASS/2 FAIL per phase); Windows outer TimeoutExpired both phases. #4410 existing RIS correction already closed, current fixture returns explicit owning Reader with fileno/read/close, no duplicate patch. D03 adjacent paired parser run49478845788 English/Ukrainian terminal SUCCESS, both checked out 5d40a1e, Ukrainian harness14 synthetic checks PASS, artifacts16849479088/16851195043 retained; no actual new rendered episode or archive independent rehash. Adjacent D03/D05/D06/D08/D11/D12/D16/D17 records checked; no whole new criterion verified. No product write/merge or new dispatch in this run; current owner composition already integrated. No physical input attempt or final packaging.",
+    "script_blob": "146d24caf1e7a6c307e0b3ac1b73b5b67695dc91",
+    "workflow_blob": "99d599b76f6eb009719007023f4b32174a221b70",
+    "local_replay": {
+      "passed": 8,
+      "failed": 0,
+      "runner_stub": true,
+      "exact_main_fragment_length": 3435,
+      "fnv1a": "1178394b",
+      "sha256": "d9ab25e7b879091299771f8cf34b4a239e80fbcd01cf88797ce1ececac43e879",
+      "windows": false
+    },
+    "terminal_runs": [
+      49477746038,
+      49478845788
+    ],
+    "pending_pr": [
+      2204,
+      3853
+    ],
+    "pending_run": [
+      49486692257,
+      49486692236
+    ],
+    "blocker": "D04-B actual native input_open -5/no PCM unchanged; supported authorized device/monitor endpoint or material evidence required. D04-C physical keyboard/manual NVDA and independent acoustic acceptance unavailable. Exact current #2204 paired product and RES08 CI still in progress; Windows full media conversion within 600s not established.",
+    "next_action": "Consume current exact natural product run49486692257 and RES08 run49486692236; require all source/installed suites and real media conversions, no duplicate detached scheduler patch or dispatch. If failure persists identify exact failed suite/actual elapsed time; preserve per-suite threshold and FFmpeg pin. No unchanged native virtual-input retry; require authorized endpoint or material cause change. D04-A DONE/B IN_PROGRESS/C BLOCKED unchanged.",
+    "updated_utc": "2026-12-15T07:24:00Z",
+    "whole_criterion_promoted": false,
+    "new_done_ceu_ids": [],
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/dd5abccd012178011d8f1321597a68c9e9f2cead",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49477746038",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49486692257",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49486692236",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49478845788",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4410"
     ]
   }
 }
