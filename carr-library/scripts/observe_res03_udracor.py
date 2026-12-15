@@ -83,7 +83,7 @@ def nodes(xml):
             kind = tag(child)
             if kind == 'div':
                 yield from walk(child)
-            elif kind in ('sp', 'stage', 'head'):
+            elif kind in ('sp', 'stage', 'head', 'p'):
                 yield child
             else:
                 raise ValueError('unhandled body element: ' + kind)
@@ -110,7 +110,12 @@ def projection(elements):
             require(bool(content), 'empty speech row')
             rows.append(label + ': ' + content)
         else:
-            require(not list(node), 'unhandled head/stage markup')
+            # Unlabelled body paragraphs are retained verbatim (apart from the
+            # existing whitespace normalization), never assigned a speaker.
+            if tag(node) == 'p':
+                list(inline_stages(node))
+            else:
+                require(not list(node), 'unhandled head/stage markup')
             rows.append(flatten(node))
     return rows
 
@@ -154,14 +159,19 @@ def predict(rows, suggest):
     return predictions, source_hashes
 
 
-def score(pred, expected):
+def score(pred, expected, unlabelled_rows=()):
     lookup = {i: (label, spoken, stage) for i, label, spoken, stage in expected}
     require(len(lookup) == len(expected), 'duplicate gold rows')
     exact, detected, labels, stages = set(), set(), set(), set()
-    stage_fp = 0
+    unlabelled_rows = set(unlabelled_rows)
+    require(not unlabelled_rows.intersection(lookup), 'unlabelled row in visible-label gold')
+    stage_fp = unlabelled_predictions = 0
     for i, label, spoken, complete in pred:
         if i not in lookup:
-            stage_fp += 1
+            if i in unlabelled_rows:
+                unlabelled_predictions += 1
+            else:
+                stage_fp += 1
             continue
         want_label, want_spoken, has_stage = lookup[i]
         detected.add(i)
@@ -175,6 +185,8 @@ def score(pred, expected):
     return dict(gold=g, predictions=p, tp=tp, fp=p-tp, fn=g-tp,
                 detected_rows=len(detected), exact_visible_labels=len(labels),
                 non_speech_predictions=stage_fp,
+                unlabelled_body_rows=len(unlabelled_rows),
+                unlabelled_predictions=unlabelled_predictions,
                 stage_bearing_gold=sum(x[3] for x in expected),
                 stage_bearing_rows_with_nonexact_prediction=len(stages),
                 precision=tp/p if p else None, recall=tp/g if g else None,
@@ -219,7 +231,22 @@ def self_test():
         pass
     else:
         raise ValueError('unsupported nested markup accepted')
-    print('10 harness checks PASS (synthetic only)')
+    # A body paragraph without a speaker is neither visible-label gold nor
+    # a known non-speech stage direction. Keep it in the source projection.
+    unlabelled = nodes(xml.replace('</div>', '<p>Дядьку! <stage>(тихо)</stage> Ви тут?</p></div>'))
+    require(projection(unlabelled) == rows + ['Дядьку! (тихо) Ви тут?'], 'unlabelled projection')
+    require(gold(unlabelled) == expected, 'no invented visible label')
+    u = score(p + [(4, 'Dialogue', 'Дядьку! Ви тут?', True)], expected, {4})
+    require(u['tp'] == 1 and u['fp'] == 2 and u['fn'] == 1 and
+            u['unlabelled_body_rows'] == 1 and u['unlabelled_predictions'] == 1 and
+            u['non_speech_predictions'] == 0, 'unlabelled prediction accounting')
+    try:
+        projection(nodes(xml.replace('</div>', '<p><hi>Ні.</hi></p></div>')))
+    except ValueError:
+        pass
+    else:
+        raise ValueError('unsupported unlabelled inline markup accepted')
+    print('14 harness checks PASS (synthetic only)')
 
 
 def main():
@@ -252,11 +279,12 @@ def main():
         frozen.append((name, blob, elements, p, source_hashes, digest(json.dumps(p, ensure_ascii=False))))
     print('All predictions frozen:', [(x[0], x[5]) for x in frozen], flush=True)
     results = [dict(work=name, blob=blob, source_chunk_sha256=source_hashes, prediction_sha256=ph,
-                    **score(p, gold(elements))) for name, blob, elements, p, source_hashes, ph in frozen]
+                    **score(p, gold(elements), {i for i, node in enumerate(elements) if tag(node) == 'p'}))
+               for name, blob, elements, p, source_hashes, ph in frozen]
     require(not git(candidate, 'status', '--porcelain', '--', 'carr-library/src'), 'candidate changed')
     receipt = dict(candidate=args.sha, parser_blob=args.parser_blob, dataset=DATA,
                    status='DIAGNOSTIC_ONLY_NO_THRESHOLD_NO_CEU', row_limit=ROW_LIMIT,
-                   limits='TEI colon projection; visible role labels, not inferred speakers; stages retained; whitespace collapsed; no blind-history claim, no literary-prose or listening acceptance',
+                   limits='TEI colon projection; visible role labels, not inferred speakers; stages retained; whitespace collapsed; unlabelled body paragraphs retained without speaker attribution and counted separately; no blind-history claim, no literary-prose or listening acceptance',
                    results=results)
     Path(args.output).write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     print(json.dumps(receipt, ensure_ascii=False))
