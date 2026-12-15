@@ -7684,5 +7684,26 @@
     ],
     "updated_utc": "2026-12-15T11:15:13Z",
     "new_done_ceu_ids": []
+  },
+  "res04_independent_d03_windows_episode_archive_20261215": {
+    "status": "EXACT_WINDOWS_EPISODE_ARTIFACT_OBJECTIVE_PASS_LINUX_AND_HUMAN_PENDING",
+    "candidate_sha": "e72744a3705c2f56b5c31fed5edb81edea3abb81",
+    "source_tree": "1a9912d1b5594e6686ce8a7641572057c6fdc058",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49517692492/artifacts/16867678643",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49527604977"
+    ],
+    "verified_scope": "Independent local raw archive verification of existing authorized public authored episode only. ZIP 40664906 bytes, SHA256 19419edc0e58a33ecda2cebc5dfac018e5b53e8b5b7e687cda87374bdf746b0e matches GitHub metadata, CRC clean. All 25 delivery_sha256 payloads and all 21 complete.json declared sizes/hashes independently verified. Master 5719727 frames, PCM16 stereo 24000 Hz, 238.321958s; eight chapter WAVs exact consecutive PCM slices, four stems all same geometry and nonzero, no full-scale samples in master/stems. Local FFmpeg measurement matches receipt: WAV -16.42 LUFS/-0.46 dBTP; MP3 -16.87/-0.84, eight chapter tags, decoded PCM exactly 5719727 frames. Dry music stem peak -54.322 dBFS: balance requires independent listening, not a listening PASS. All 48 SRT cues match exact timeline role/text and measured boundaries within 0.5ms. Stage receipts: cancel12/resume36/edit1/takes A+B/replay/restore0; exactly one line changed per edit and take selection, zero replay/restore. Windows source run not installed, kernel_offline=false as recorded by primary; human listening/physical microphone/NVDA NOT_RUN. Linux targeted retry in progress. No synthesis rerun, no new CEU, no private upload or final package.",
+    "pending_pr": [
+      2204,
+      3991
+    ],
+    "pending_run": [
+      49527604977
+    ],
+    "blocker": "Linux retry and independent required quality/physical acceptance remain open; preserve D03-B IN_PROGRESS and owner historical states.",
+    "next_action": "Reuse independently verified Windows archive custody; consume existing Linux-only retry, compare actual objective outputs and qualify remaining independent requirements on compatible candidate. No duplicate execution.",
+    "updated_utc": "2026-12-15T11:20:11Z",
+    "new_done_ceu_ids": []
   }
 }
