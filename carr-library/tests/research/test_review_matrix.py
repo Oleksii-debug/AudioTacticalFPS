@@ -198,3 +198,141 @@ def test_empty_library_has_an_explicit_matrix_header(tmp_path):
     output = app.export_review_matrix(workspace)
     assert rows(output) == []
     assert next(csv.reader(io.StringIO(output))) == list(review_matrix.HEADERS)
+
+
+@pytest.mark.parametrize('mode', ['read-and-close', 'sqlite-and-close', 'stop-and-close',
+                                  'read-only', 'close-only', 'stop-at-close', 'normal'])
+def test_review_matrix_tag_cursor_retains_primary_and_reopens(library, monkeypatch, mode):
+    import sqlite3
+
+    app, workspace, collection, parent, child, outside, evidence, raw, foreign = library
+    before = app.export_review_matrix(workspace, collection=collection)
+    with app.read(workspace) as db:
+        dump = tuple(db.iterdump())
+    originals = {path.name: sha256(path.read_bytes()).hexdigest()
+                 for path in app.assets_dir.iterdir()}
+    primary = (sqlite3.OperationalError('primary tag read') if mode == 'sqlite-and-close'
+               else RuntimeError('primary tag read'))
+    cleanup = RuntimeError('secondary tag cursor close')
+    stopped = False
+    closes = []
+    original_tags = review_matrix._matrix_tags
+
+    class Cursor:
+        def __init__(self, real):
+            self.real = real
+
+        def __iter__(self):
+            for row in self.real:
+                if mode in ('read-and-close', 'sqlite-and-close', 'read-only'):
+                    raise primary
+                if mode == 'stop-and-close':
+                    nonlocal stopped
+                    stopped = True
+                yield row
+
+        def close(self):
+            nonlocal stopped
+            self.real.close()
+            closes.append(self.real)
+            if mode == 'stop-at-close':
+                stopped = True
+            if mode in ('read-and-close', 'sqlite-and-close', 'stop-and-close', 'close-only'):
+                raise cleanup
+
+    class Connection:
+        def __init__(self, real):
+            self.real = real
+
+        def execute(self, sql, params):
+            assert 'FROM research_evidence_tag e LEFT JOIN research_tag t' in sql
+            assert params[:3] == (workspace, child, evidence)
+            return Cursor(self.real.execute(sql, params))
+
+    def read_tags(db, current_workspace, topic, identity, check):
+        assert (current_workspace, topic, identity) == (workspace, child, evidence)
+        return original_tags(Connection(db), current_workspace, topic, identity, check)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(review_matrix, '_matrix_tags', read_tags)
+        if mode == 'normal':
+            assert app.export_review_matrix(workspace, collection=collection,
+                                            cancelled=lambda: stopped) == before
+            caught = None
+        else:
+            expected = (TimeoutError if mode.startswith('stop-') else
+                        sqlite3.OperationalError if mode == 'sqlite-and-close' else RuntimeError)
+            with pytest.raises(expected) as result:
+                app.export_review_matrix(workspace, collection=collection, cancelled=lambda: stopped)
+            caught = result.value
+
+    assert len(closes) == 1
+    # The actual cursor was closed once before the injected cleanup outcome.
+    with pytest.raises(sqlite3.ProgrammingError):
+        closes[0].fetchone()
+    if mode in ('read-and-close', 'sqlite-and-close', 'read-only'):
+        assert caught is primary
+    elif mode == 'close-only':
+        assert caught is cleanup
+    elif mode.startswith('stop-'):
+        assert 'cancelled' in str(caught).lower()
+    if mode in ('read-and-close', 'sqlite-and-close', 'stop-and-close'):
+        assert any('tag cursor cleanup' in note for note in getattr(caught, '__notes__', ()))
+    # Retry and a fresh ordinary application must return the identical matrix.
+    assert app.export_review_matrix(workspace, collection=collection) == before
+    reopened = LibraryApp(app.root)
+    assert reopened.export_review_matrix(workspace, collection=collection) == before
+    assert 'Secret note' not in before and foreign not in before
+    assert {path.name: sha256(path.read_bytes()).hexdigest()
+            for path in reopened.assets_dir.iterdir()} == originals
+    with reopened.read(workspace) as db:
+        assert tuple(db.iterdump()) == dump
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+
+
+@pytest.mark.parametrize('missing_count', [1, 2])
+def test_matrix_refuses_missing_retained_tags_without_mutation(library, missing_count):
+    import sqlite3
+
+    app, workspace, collection, parent, child, outside, evidence, raw, foreign = library
+    expected = app.export_review_matrix(workspace, collection=collection)
+    expected_foreign = app.export_review_matrix(foreign)
+    hashes = {path.name: sha256(path.read_bytes()).hexdigest()
+              for path in app.assets_dir.iterdir()}
+    # Damage only a disposable synthetic library to model an incomplete retained graph.
+    with sqlite3.connect(app.database) as db:
+        db.execute('PRAGMA foreign_keys=OFF')
+        missing = db.execute('SELECT workspace,id,name FROM research_tag WHERE workspace=? '
+                             'ORDER BY name LIMIT ?', (workspace, missing_count)).fetchall()
+        assert len(missing) == missing_count
+        db.executemany('DELETE FROM research_tag WHERE workspace=? AND id=?',
+                       [(scope, tag) for scope, tag, _ in missing])
+    with app.read(workspace) as db:
+        damaged = tuple(db.iterdump())
+        assert len(db.execute('PRAGMA foreign_key_check').fetchall()) == missing_count
+
+    with pytest.raises(ValueError, match='Invalid stored tags in review matrix'):
+        app.export_review_matrix(workspace, collection=collection)
+    # The ordinary opener already rejects an inconsistent retained database.
+    with pytest.raises(ValueError, match='database integrity failure'):
+        LibraryApp(app.root)
+    assert app.export_review_matrix(foreign) == expected_foreign
+    with app.read(workspace) as db:
+        assert tuple(db.iterdump()) == damaged
+        assert len(db.execute('PRAGMA foreign_key_check').fetchall()) == missing_count
+    assert {path.name: sha256(path.read_bytes()).hexdigest()
+            for path in app.assets_dir.iterdir()} == hashes
+
+    # Restore the exact removed fixture records; the product never repairs them implicitly.
+    with sqlite3.connect(app.database) as db:
+        db.execute('PRAGMA foreign_keys=ON')
+        db.executemany('INSERT INTO research_tag(workspace,id,name) VALUES(?,?,?)', missing)
+    recovered = LibraryApp(app.root)
+    assert recovered.export_review_matrix(workspace, collection=collection) == expected
+    assert recovered.export_review_matrix(foreign) == expected_foreign
+    with recovered.read(workspace) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+    assert {path.name: sha256(path.read_bytes()).hexdigest()
+            for path in recovered.assets_dir.iterdir()} == hashes
