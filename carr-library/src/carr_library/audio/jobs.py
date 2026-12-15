@@ -442,8 +442,8 @@ def _admit_json_stage(stage, owner, encoded):
 
 
 @contextmanager
-def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,)):
-    """Close exactly once, preserving an earlier operation error on declared cleanup failure."""
+def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,), cleanup_failure_check=None):
+    """Close exactly once, preserving primary errors and checking late Stop."""
     primary = None
     try:
         yield resource
@@ -451,17 +451,41 @@ def _close_stage_resource(resource, *, label, close=None, close_errors=(OSError,
         primary = error
         raise
     finally:
+        cleanup = None
         try:
             if close is None:
                 resource.close()
             else:
                 close(resource)
-        except close_errors as cleanup:
-            if primary is None:
+        except close_errors as failure:
+            cleanup = failure
+
+        detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
+                  else type(cleanup).__name__) if cleanup is not None else None
+        note = None if cleanup is None else f'{label} close also failed ({detail}).'
+
+        # Stop can arrive while close() runs. Check after both successful and
+        # failed close even when an ordinary operation error is already active.
+        # An existing process-control or cancellation primary remains authoritative.
+        if cleanup_failure_check is not None and (
+                primary is None or not isinstance(
+                    primary, (KeyboardInterrupt, SystemExit, GeneratorExit, InterruptedError))):
+            try:
+                cleanup_failure_check()
+            except BaseException as cancellation:
+                if note is not None and cancellation is not cleanup:
+                    cancellation.add_note(note)
+                if primary is not None and cancellation is not primary:
+                    cancellation.add_note(
+                        f'{label} operation also failed ({type(primary).__name__}).'
+                    )
                 raise
-            detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
-                      else type(cleanup).__name__)
-            primary.add_note(f'{label} close also failed ({detail}).')
+
+        if cleanup is not None:
+            if primary is None:
+                raise cleanup
+            if cleanup is not primary:
+                primary.add_note(note)
 
 
 def atomic_json(path, value, *, guard=None, limit=None, create_only=False):

@@ -12,7 +12,8 @@ import sqlite3
 from . import pending_backup
 from .backup_files import optional_present
 from .backup_merge_catalog import (Table, paired, read_database, conflict_id,
-                                   immutable_diff, display_value, MAX_CONFLICTS)
+                                   immutable_diff, display_value, MAX_CONFLICTS,
+                                   close_merge_database)
 from .backup_merge_history import canonical, check_stop, stage_record
 
 TABLES = (
@@ -32,7 +33,9 @@ def ensure_journal(root):
 def preview(first, second, *, cancelled=lambda: False):
     conflicts, blockers, counts = [], [], {}
     identities = [sha256(), sha256()]
-    with closing(read_database(first)) as a, closing(read_database(second)) as b:
+    check_stop(cancelled)
+    with close_merge_database(read_database(first), cancelled=cancelled) as a, \
+            close_merge_database(read_database(second), cancelled=cancelled) as b:
         for table in TABLES:
             totals = [0, 0, 0]
             for key, left, right in paired(a, b, table, cancelled):
@@ -58,6 +61,7 @@ def preview(first, second, *, cancelled=lambda: False):
                             for name in table.mutable if left[name] != right[name]}
                     conflicts.append(item)
             counts[table.name] = dict(zip(('first', 'second', 'merged'), totals))
+    check_stop(cancelled)
     return {'conflicts': conflicts, 'blockers': blockers, 'tables': counts,
         'first_sha256': identities[0].hexdigest(), 'second_sha256': identities[1].hexdigest()}
 
