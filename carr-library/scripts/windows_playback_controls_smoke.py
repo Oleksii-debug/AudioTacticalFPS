@@ -409,6 +409,10 @@ def main():
 
         # Native device choice admission from Studio's production methods.
         # The device owner below only records calls: no hardware is opened.
+        from carr_library.audio.playback_devices import PlaybackDevice
+        named_output = PlaybackDevice(7, 'Synthetic named output', 'synthetic-interface-7', 1, 2, 3, 2)
+        changed_output = PlaybackDevice(7, 'Synthetic named output', 'synthetic-interface-8', 1, 2, 3, 2)
+
         def output_view():
             selector = wx.Choice(choice_owner, choices=['System default', 'Synthetic named output'])
             selector.SetSelection(1)
@@ -418,6 +422,7 @@ def main():
             view = SimpleNamespace(
                 parent=locale, closed=False, editing_dirty=False, playback=output,
                 playback_device=selector, playback_device_ids=[None, 7],
+                playback_device_bindings=[None, named_output],
                 controller=SimpleNamespace(result={
                     'output': str(original),
                     'chapters': [{'start_frame': 0, 'title': 'Початок'}],
@@ -426,6 +431,7 @@ def main():
                 _cancel_content_request=lambda: cancellations.append(True),
                 _refresh_playback_choices=lambda: None, refresh_playback=lambda: None,
                 _message=lambda *args, **kwargs: None)
+            view._selected_playback_binding = lambda selected: audio_studio.AudioStudioDialog._selected_playback_binding(view, selected)
             view._play_after_progress = lambda event: audio_studio.AudioStudioDialog._play_after_progress(view, event)
             return view, selector, calls, errors, pending, cancellations
 
@@ -437,6 +443,7 @@ def main():
                 selector.Clear()
             else:
                 view.playback_device_ids = [None]
+                view.playback_device_bindings = [None]
             audio_studio.AudioStudioDialog.play(view)
             check('native Studio rejects missing output before scheduling: ' + invalid,
                   not pending and not calls and cancellations == [True])
@@ -445,7 +452,8 @@ def main():
             selector.Destroy()
 
         for change in ('selection', 'cleared-selection', 'cleared-control',
-                       'inventory-value', 'inventory-owner', 'native-owner', 'closed'):
+                       'inventory-value', 'inventory-owner', 'binding-value', 'binding-owner',
+                       'native-owner', 'closed'):
             view, selector, calls, errors, pending, cancellations = output_view()
             audio_studio.AudioStudioDialog.play(view)
             check('native Studio defers explicit named output: ' + change,
@@ -460,6 +468,10 @@ def main():
                 view.playback_device_ids[1] = 9
             elif change == 'inventory-owner':
                 view.playback_device_ids = [None, 7]
+            elif change == 'binding-value':
+                view.playback_device_bindings[1] = changed_output
+            elif change == 'binding-owner':
+                view.playback_device_bindings = [None, named_output]
             elif change == 'native-owner':
                 view.playback.native = object()
             else:
@@ -474,7 +486,7 @@ def main():
         for language, marker_label in (('en', 'Marker: Boundary'),
                                        ('uk', 'Маркер: Boundary')):
             locale.ui_language = language
-            for index, device in ((0, None), (1, 7)):
+            for index, device in ((0, None), (1, named_output)):
                 tag = f'{language}/{index}'
                 view, selector, calls, errors, pending, cancellations = output_view()
                 selector.SetSelection(index)
@@ -485,6 +497,7 @@ def main():
                 check('native Studio preserves output and exact chapter/marker frames: ' + tag,
                       calls == [((original,), {'device_id': device,
                                  'segment_frames': [(0, 'Початок'), (1, marker_label)]})]
+                      and calls[0][1]['device_id'] is device
                       and not errors and not cancellations)
                 selector.Destroy()
 
