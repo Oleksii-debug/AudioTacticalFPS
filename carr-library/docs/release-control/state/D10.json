@@ -1524,7 +1524,7 @@
       "decision": "After exact run49306681766 passes, recompose against current receiver 9161bd33 and require new exact-head dual-OS run before integration."
     }
   },
-  "updated_utc": "2026-12-15T04:13:13Z",
+  "updated_utc": "2026-12-15T05:18:25Z",
   "res10_ocr_capture_public_executor_saved_result_apstep18_20261214": {
     "status": "EXACT_HEAD_DUAL_OS_SOURCE_AND_RECOVERY_CI_QUEUED",
     "observed_at_utc": "2026-12-14T14:35:45.860Z",
@@ -3760,6 +3760,68 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606196",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454606030",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454697832"
+    ],
+    "new_done_ceu_ids": []
+  },
+  "res10_office_console_probe_native_retry_20261215": {
+    "status": "OFFICE_WINDOWS_CONSOLE_PROBE_REPAIRED_NATIVE_QUALIFICATION_PENDING",
+    "candidate_sha": "122643bcb2b7f46bdd1ba1e733c863c3cfb2bd65",
+    "updated_utc": "2026-12-15T05:18:25Z",
+    "verified_scope": {
+      "pr": 4360,
+      "prior_sha": "8ab04ae00d85603c5d588a903748b686e587a9a4",
+      "prior_run": 49454139126,
+      "source_job": {
+        "id": 152234754095,
+        "conclusion": "success"
+      },
+      "windows_job": {
+        "id": 152234753860,
+        "conclusion": "cancelled",
+        "cancelled_at": "2026-12-15T04:35:02Z",
+        "last_step": "Install pinned LibreOffice 26.8.3 and verify publisher",
+        "artifact": 16844248655,
+        "completed": "Pinned CPython 3.11.18 x64, dependencies, exact source receipt",
+        "observed": "Runner cleanup found orphan soffice.bin. No version/publisher runtime receipt or native test result. GUI version probe is plausible but not proven cause."
+      },
+      "workflow_blob": "e24ea69c1943e7d631cf6b99fca521faf5bb1862",
+      "change": "Single exact-source workflow; use supported soffice.com headless console for version and selected native executable, fresh runner-only profile, stdout/stderr files, bounded 60s probe with targeted process-tree termination on timeout; explicit hash/publisher/MSI completion markers. Require both installed executables, retain pinned MSI SHA-256, valid Authenticode signer, pinned Python and all strict suites; no product source changes. Blob exact readback, compare 1 ahead/0 behind and one path. New natural run queued.",
+      "owner_union": {
+        "pr": 4400,
+        "head": "6a7b993d2cf7b2894ede4fbdf2ee04da6ead2bc3",
+        "run": 49454606196,
+        "conclusion": "failure",
+        "res08_run": 49454606030,
+        "res08_conclusion": "success",
+        "detached_successor": "c670d11c8aaa861f4ae75d8c95c16da4abc3f921",
+        "disposition": "RELEASE.json res15_live_p8_ocr_kx47_union_137_20261215 records two OCR capture postimages in detached successor; do not duplicate. No installed qualification of capture."
+      },
+      "live_receiver": {
+        "pr": 2204,
+        "head": "5bb6a7cd83b5947b9a2342dc3a6ec4c52b613af8",
+        "run": 49469546651,
+        "status": "queued",
+        "capture": "Two capture blobs and selector not yet present at live head."
+      }
+    },
+    "pending_pr": [
+      4205,
+      4360,
+      4400
+    ],
+    "pending_run": [
+      49469927357,
+      49469546651
+    ],
+    "blocker": "D10-B independent human/right-cleared corpus, mandatory glyphs, CER and typography unchanged. Native Office runtime receipt and strict Windows test gates not yet obtained. Owner union capture Installed qualification pending.",
+    "next_action": "Consume natural 49469927357, require actual version/hash/publisher and strict native ACL/legacy format/publication/worker receipts; no duplicate dispatch. RES-15 already composed detached capture successor; qualify existing combined candidate, preserve newer receiver paths and all selectors. No CEU promotion or final build.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4360#issuecomment-7724475767",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49454139126/job/152234753860",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/122643bcb2b7f46bdd1ba1e733c863c3cfb2bd65",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469927357",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/4400#issuecomment-7723334431",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/49469546651"
     ],
     "new_done_ceu_ids": []
   }
