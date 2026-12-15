@@ -68,15 +68,46 @@ def separate_profile(root, stage):
         return
     if shutil.disk_usage(root).free < PROFILE_BYTES:
         raise ConversionError('Not enough free disk for the private LibreOffice profile.')
-    path = Path(tempfile.mkdtemp(prefix=_PREFIX, dir=root))
-    identity = _identity(path)
+    path = None
+    identity = None
+    primary = None
     try:
+        path = Path(tempfile.mkdtemp(prefix=_PREFIX, dir=root))
+        identity = _identity(path)
         check_profile(path, identity)
         yield dict(path=str(path), identity=list(identity))
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        # Never recursively delete a replacement or a substituted reparse point.
-        check_profile(path, identity)
-        shutil.rmtree(path)
+        if path is not None and identity is not None:
+            # Never recursively delete a replacement or a substituted reparse point.
+            try:
+                check_profile(path, identity)
+                shutil.rmtree(path)
+            except BaseException as cleanup_error:
+                if primary is None:
+                    raise
+                if isinstance(cleanup_error, Exception) or isinstance(
+                        primary, (KeyboardInterrupt, SystemExit, GeneratorExit)):
+                    if cleanup_error is not primary:
+                        primary.add_note(
+                            'Private LibreOffice profile cleanup also failed: '
+                            + type(cleanup_error).__name__
+                        )
+                else:
+                    if cleanup_error is not primary:
+                        cleanup_error.add_note(
+                            'Private LibreOffice profile operation also failed: '
+                            + type(primary).__name__
+                        )
+                    raise
+        elif path is not None and primary is not None:
+            # Without a captured identity, preserving the path is safer than
+            # recursively deleting a directory that could have been replaced.
+            primary.add_note(
+                'Private LibreOffice profile cleanup skipped because ownership identity was not established.'
+            )
 
 
 def admit_profile(receipt, stage):

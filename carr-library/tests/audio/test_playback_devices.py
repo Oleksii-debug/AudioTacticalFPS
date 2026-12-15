@@ -4,6 +4,7 @@ These portable tests do not enumerate or qualify physical Windows sound cards.
 """
 import ctypes
 from dataclasses import replace
+import threading
 from types import SimpleNamespace
 import wave
 
@@ -253,3 +254,41 @@ def test_terminal_state_wins_over_failed_native_result(monkeypatch, stage, kind)
     with pytest.raises(expected):
         devices.output_devices(cancelled=lambda: kind == 'cancel' and stopped[0])
     assert len(native.calls) == {'caps': 2, 'size': 3, 'interface': 4, 'recount': 5}[stage]
+
+
+def test_process_wide_inventory_lock_rejects_concurrent_native_enumeration(monkeypatch):
+    monkeypatch.setattr(devices, "_INVENTORY_LOCK", threading.Lock())
+    native = WinMM((device(),))
+    started, release = threading.Event(), threading.Event()
+    calls, results, failures = [], [], []
+    monkeypatch.setattr(devices, "_winmm", lambda: native)
+
+    def inventory(library, *, check):
+        calls.append(True)
+        if len(calls) == 1:
+            started.set()
+            assert release.wait(timeout=1.5)
+        return tuple(library.rows)
+
+    monkeypatch.setattr(devices, "_inventory", inventory)
+
+    def first_request():
+        try:
+            results.append(devices.output_devices())
+        except BaseException as exc:
+            failures.append(exc)
+
+    worker = threading.Thread(target=first_request, daemon=True)
+    worker.start()
+    try:
+        assert started.wait(timeout=1.5)
+        with pytest.raises(TimeoutError, match="already running"):
+            devices.output_devices()
+    finally:
+        release.set()
+        worker.join(timeout=2)
+
+    assert not worker.is_alive()
+    assert failures == []
+    assert results == [native.rows]
+    assert len(calls) == 2

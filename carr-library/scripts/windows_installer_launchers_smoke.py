@@ -6,7 +6,7 @@ The optional model-helper gate exercises explicit decline through the installed
 CMD files and Python, without downloading or starting the model.
 """
 import argparse
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -226,6 +226,72 @@ def _translator_declines(cmd, bundle):
             checks.append(name + ': installed interactive decline left all selected files unchanged')
     return checks
 
+RETRIEVAL_FILES = (
+    'SetupRetrievalResource.cmd', 'LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt',
+    *('tools/p8-setup/' + name for name in (
+        'packaging/prepare_p8_windows.py', 'packaging/p8-setup/source-lock.json',
+        'packaging/wheel-notices/flatbuffers-LICENSE.txt',
+        'scripts/prepare_p8_qwen3_scoring_head.py',
+        'src/carr_library/__init__.py', 'src/carr_library/installation_lease.py',
+        'src/carr_library/offline_policy.py', 'src/carr_library/p8_resource_transform.py',
+        'src/carr_library/semantic_p8_registry.py', 'src/carr_library/file_publication.py',
+        'src/carr_library/audio/__init__.py', 'src/carr_library/audio/windows_job.py',
+        'src/carr_library/audio/cleanup.py', 'src/carr_library/audio/capture_types.py')),
+)
+
+
+def _decline_tree(root):
+    """Compare every name and file byte, including files outside the sealed helper."""
+    pending, snapshot = [root], {}
+    while pending:
+        for path in pending.pop().iterdir():
+            _require(not path.is_symlink() and not getattr(path.lstat(), 'st_file_attributes', 0) & 0x400,
+                     'A decline check encountered a link or reparse point.')
+            name = path.relative_to(root).as_posix()
+            if path.is_dir():
+                snapshot[name] = None
+                pending.append(path)
+            else:
+                _require(path.is_file(), 'A decline check encountered an unexpected file type.')
+                with path.open('rb') as stream:
+                    snapshot[name] = file_digest(stream, 'sha256').digest()
+    return snapshot
+
+
+def _retrieval_resource_decline(cmd, bundle):
+    import carr_library
+    environment = (bundle / '.venv').resolve(strict=True)
+    _require(Path(sys.prefix).resolve(strict=True) == environment
+             and Path(sys.base_prefix).resolve(strict=True) == (bundle / 'runtime').resolve(strict=True)
+             and Path(sys.executable).resolve(strict=True) == (environment / 'Scripts/python.exe').resolve(strict=True)
+             and Path(carr_library.__file__).resolve(strict=True).is_relative_to(environment / 'Lib/site-packages'),
+             'Retrieval decline requires the installed bundled interpreter and wheel.')
+    _model_snapshot(bundle, RETRIEVAL_FILES)
+    installed = _decline_tree(bundle)
+    with TemporaryDirectory(prefix='carr retrieval decline ') as temporary:
+        root = Path(temporary).resolve(strict=True)
+        _require(not root.is_relative_to(bundle), 'Retrieval selections must be external.')
+        resources, evidence = root / 'Ресурси пошуку', root / 'Ліцензії та докази'
+        (root / 'keep.bin').write_bytes(b'Unrelated data must remain unchanged.\x00')
+        before = _decline_tree(root)
+        child_environment = dict(os.environ, LOCALAPPDATA=str(root / 'Unused local data'),
+                                 APPDATA=str(root / 'Unused roaming data'))
+        answers = f'{resources}\n{evidence}\nNO\n\n'
+        code, output = _run_model_decline(cmd, bundle, 'SetupRetrievalResource.cmd',
+                                          answers, child_environment, root)
+        _require(code == 0, f'Retrieval consent decline failed: exit={code}.')
+        _require('"execution_status"' not in output, 'Retrieval setup continued past decline.')
+        output = output.replace('\r\n', '\n')
+        for prompt in ('New external resource folder;', 'New external evidence and license folder;',
+                       f'Resources: {resources}\n', f'Evidence and licenses: {evidence}\n',
+                       'Accept Apache-2.0 and prepare? Enter YES:', 'Скасовано / Cancelled.'):
+            _, found, output = output.partition(prompt)
+            _require(found, 'Retrieval setup did not confirm both folders and cancel in order.')
+        _require(_decline_tree(root) == before, 'Retrieval decline changed the external test tree.')
+    _require(_decline_tree(bundle) == installed, 'Retrieval decline changed the installation.')
+    return ['SetupRetrievalResource.cmd: declined; installation and both external selections unchanged']
+
+
 CPU_VOICE_FILES = ('SetupCpuVoice.cmd',
     'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py',
     'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json',
@@ -328,7 +394,7 @@ def _research_declines(cmd, bundle):
     return checks
 
 
-def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=False,
+def exercise(bundle, *, retrieval_resource_helper=False, local_model_helpers=False, local_translator_helpers=False,
              cpu_voice_helper=False, local_research_helpers=False):
     system_root = os.environ.get('SystemRoot')
     _require(system_root, 'Windows did not provide SystemRoot.')
@@ -385,6 +451,8 @@ def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=Fals
         _require(marker.is_file(), 'The real installation completion marker disappeared.')
         checks.append(name + ': completed install passed')
     checks.extend(_command_helps(cmd, bundle))
+    if retrieval_resource_helper:
+        checks.extend(_retrieval_resource_decline(cmd, bundle))
     if local_model_helpers:
         checks.extend(_model_declines(cmd, bundle))
     if local_translator_helpers:
@@ -399,6 +467,8 @@ def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=Fals
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', type=Path, required=True)
+    parser.add_argument('--retrieval-resource-helper', action='store_true',
+                        help='Decline installed retrieval setup after both folder selections; no download or inference')
     parser.add_argument('--local-model-helpers', action='store_true',
                         help='Also run both installed model CMD consent-decline paths; no downloads or inference')
     parser.add_argument('--local-translator-helpers', action='store_true',
@@ -413,7 +483,8 @@ def main(argv=None):
                           'nvda': 'NOT_RUN'}, separators=(',', ':')), flush=True)
         return 77
     try:
-        checks = exercise(arguments.bundle, local_model_helpers=arguments.local_model_helpers,
+        checks = exercise(arguments.bundle, retrieval_resource_helper=arguments.retrieval_resource_helper,
+                          local_model_helpers=arguments.local_model_helpers,
                           local_translator_helpers=arguments.local_translator_helpers,
                           cpu_voice_helper=arguments.cpu_voice_helper,
                           local_research_helpers=arguments.local_research_helpers)
@@ -422,6 +493,7 @@ def main(argv=None):
                          separators=(',', ':')), flush=True)
         return 1
     print(json.dumps({'status': 'PASS', 'checks': len(checks), 'cases': checks,
+                      'retrieval_resource_helper': 'DECLINE_CHECKED' if arguments.retrieval_resource_helper else 'NOT_RUN',
                       'local_model_helpers': 'DECLINE_CHECKED' if arguments.local_model_helpers else 'NOT_RUN',
                       'local_translator_helpers': 'DECLINE_CHECKED' if arguments.local_translator_helpers else 'NOT_RUN',
                       'cpu_voice_helper': 'DECLINE_CHECKED' if arguments.cpu_voice_helper else 'NOT_RUN',

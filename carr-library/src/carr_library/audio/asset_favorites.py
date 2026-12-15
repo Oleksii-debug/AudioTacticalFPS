@@ -83,7 +83,11 @@ def make_favorite(clipboard, fields, *, cancelled=lambda: False):
     if type(path) is not str:
         raise ValueError('Choose a local generated audio recipe or leave its path empty.')
     if path.strip():
-        recipe = read_document(local_path(path.strip()), byte_budget=MAX_RECIPE_BYTES).decode('utf-8')
+        selected = local_path(path.strip())
+        check_cancelled(cancelled)
+        payload = read_document(selected, byte_budget=MAX_RECIPE_BYTES)
+        check_cancelled(cancelled)
+        recipe = payload.decode('utf-8')
     check_cancelled(cancelled)
     name = _text(fields['name'], 'favorite name', 120)
     clip = replace(clipboard.clip, start=0, title=name)

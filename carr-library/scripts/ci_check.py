@@ -525,6 +525,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jobs', type=int, choices=range(1, 5), default=1,
                         help='Run up to four isolated required suites concurrently; default: one')
+    parser.add_argument('--exclusive-suite', action='append', default=[], metavar='SUITE',
+                        help='Run an already required suite alone before the parallel group')
     parser.add_argument('--allow-loopback', action='store_true',
                         help='Only explicitly allowlisted synthetic fixtures may use numeric loopback TCP')
     parser.add_argument('--installed', action='store_true',
@@ -550,15 +552,22 @@ def main() -> int:
                     or path in selected.parents or selected in path.parents):
                 parser.error(f'Overlapping required suites: {suite!r} and {label!r}')
         selected_paths[identity] = suite
+    exclusive = set(args.exclusive_suite)
+    if len(exclusive) != len(args.exclusive_suite) or not exclusive.issubset(args.suites):
+        parser.error('Each exclusive suite must identify a distinct exact required selector')
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
+    # Keep the existing per-suite deadline and strict receipt; only remove
+    # contention with sibling suites during the explicitly selected heavy work.
+    results = [runner(suite) for suite in args.suites if suite in exclusive]
+    remaining = [suite for suite in args.suites if suite not in exclusive]
     if args.jobs == 1:
-        results = [runner(suite) for suite in args.suites]
-    else:
+        results.extend(runner(suite) for suite in remaining)
+    elif remaining:
         # Every suite retains its own interpreter, offline policy, deadline and
         # JUnit verdict. Consume every future: one failing suite cannot hide
         # another missing, skipped or unfinished required suite.
         with ThreadPoolExecutor(max_workers=args.jobs, thread_name_prefix='required-suite') as executor:
-            results = list(executor.map(runner, args.suites))
+            results.extend(executor.map(runner, remaining))
     print(f'Required suites complete: {len(results)}; passed={sum(results)}; '
           f'failed={len(results) - sum(results)}', flush=True)
     return 0 if all(results) else 1

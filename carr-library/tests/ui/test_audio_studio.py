@@ -949,3 +949,67 @@ def test_studio_playback_preflight_preserves_new_operation_authority(boundary, m
                 assert enabled == {'work': False, 'cancel': True}
                 settle(0)
                 assert new_done == ['new'] and not view.busy
+
+@pytest.mark.parametrize('remaining', [0, 2])
+def test_kx47_menu_exposes_explicit_private_scratch_cleanup_retry(monkeypatch, remaining):
+    from threading import Event
+    from carr_library.audio import cleanup
+    from carr_library.ui import audio_studio, research_actions
+
+    dialogs, calls = [], {}
+
+    class Choice:
+        def __init__(self, _window, _prompt, _title, choices):
+            self.choices = choices
+            self.destroyed = False
+        def ShowModal(self):
+            return 1
+        def GetSelection(self):
+            return 6
+        def Destroy(self):
+            self.destroyed = True
+
+    def choice(*args):
+        dialog = Choice(*args)
+        dialogs.append(dialog)
+        return dialog
+
+    monkeypatch.setattr(audio_studio, '_studio_text',
+                        lambda _studio, message, **values: message.format(**values))
+    monkeypatch.setattr(research_actions, 'localize_dialog_buttons', lambda *args: None)
+    monkeypatch.setattr(cleanup, 'retry_retained_private_cleanup', lambda: remaining)
+
+    studio = audio_studio.AudioStudioDialog.__new__(audio_studio.AudioStudioDialog)
+    studio.busy = False
+    studio.closed = False
+    studio.close_pending = False
+    studio._omnivoice_setup_active = False
+    studio.wx = SimpleNamespace(ID_OK=1, SingleChoiceDialog=choice)
+    studio.dialog = object()
+    studio.parent = object()
+    studio.controller = object()
+    studio._job_token = None
+    studio.cancelled = Event()
+    studio._message = lambda message, focus=False: calls.update(message=message, focus=focus)
+
+    def run(label, action, done, **kwargs):
+        calls['label'] = label
+        calls['stop_playback'] = kwargs.get('stop_playback', True)
+        calls['result'] = action()
+        done(calls['result'])
+        return True
+
+    studio._run = run
+    studio.kx47_voice()
+
+    assert dialogs[0].choices[-1] == 'Retry retained KX-47 private scratch cleanup'
+    assert dialogs[0].destroyed
+    assert calls['label'] == 'Retrying retained KX-47 private scratch cleanup'
+    assert calls['stop_playback'] is False
+    assert calls['result'] == remaining
+    assert calls['message'] == (
+        'KX-47 private scratch cleanup retry finished. Remaining cleanup owners: '
+        f'{remaining}.'
+    )
+    assert calls['focus'] is True
+    assert not studio.cancelled.is_set()

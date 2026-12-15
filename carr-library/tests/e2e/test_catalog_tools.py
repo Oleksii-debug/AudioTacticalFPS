@@ -5,7 +5,9 @@ import json
 
 import pytest
 
+import carr_library.application as application_module
 from carr_library.application import LibraryApp
+from carr_library.catalog import catalog_reports
 from carr_library.catalog.ris_preview import preview_ris
 from carr_library.library_backup import create_backup, restore_backup
 from carr_library.research import export_file
@@ -24,6 +26,43 @@ def seed(tmp_path):
     hit, = app.search(workspace, 'exact research')
     app.save_hit(workspace, topic, hit.ref, hit.revision, 'PRIVATE RESEARCH NOTE')
     return app, workspace, collection
+
+
+def _install_read_cleanup_failures(monkeypatch, *, rollback_error=None, close_error=None):
+    original_connect = application_module.sqlite3.connect
+    calls = []
+
+    class ConnectionProxy:
+        def __init__(self, connection):
+            object.__setattr__(self, "_connection", connection)
+
+        def __getattr__(self, name):
+            return getattr(self._connection, name)
+
+        def __setattr__(self, name, value):
+            if name == "_connection":
+                object.__setattr__(self, name, value)
+            else:
+                setattr(self._connection, name, value)
+
+        def rollback(self):
+            calls.append("rollback")
+            self._connection.rollback()
+            if rollback_error is not None:
+                raise rollback_error
+
+        def close(self):
+            calls.append("close")
+            self._connection.close()
+            if close_error is not None:
+                raise close_error
+
+    monkeypatch.setattr(
+        application_module.sqlite3,
+        "connect",
+        lambda *args, **kwargs: ConnectionProxy(original_connect(*args, **kwargs)),
+    )
+    return calls
 
 
 def test_public_tools_compose_sources_bibliography_reports_and_verified_matrix(tmp_path):
@@ -109,3 +148,119 @@ def test_cancelled_export_without_previous_file_creates_nothing(tmp_path):
         export_file.write_export(destination, 'Pending content',
                                  private_root=tmp_path / 'private', cancelled=lambda: True)
     assert not destination.exists() and list(tmp_path.glob('.research-export-*')) == []
+
+@pytest.mark.parametrize('phase', ['normal', 'none', 'stop', 'callback',
+                                   'primary', 'cleanup'])
+def test_catalog_report_settles_read_before_return(tmp_path, monkeypatch, phase):
+    from contextlib import contextmanager
+
+    app, workspace, collection = seed(tmp_path)
+    expected = app.catalog_report(workspace, collection=collection)
+    original_read = app.read
+    with original_read(workspace) as db:
+        original_rows = tuple(db.iterdump())
+    state = {'armed': True, 'late': False}
+    callback_error = RuntimeError('late cancellation callback failed')
+    cleanup_error = OSError('read cleanup failed')
+
+    @contextmanager
+    def read(scope):
+        try:
+            with original_read(scope) as db:
+                yield db
+        finally:
+            if state['armed']:
+                state['late'] = True
+                if phase == 'cleanup':
+                    raise cleanup_error
+
+    def cancelled():
+        if state['late'] and phase in ('callback', 'primary'):
+            raise callback_error
+        return state['late'] and phase in ('stop', 'cleanup')
+
+    monkeypatch.setattr(app, 'read', read)
+    if phase == 'stop':
+        with pytest.raises(TimeoutError, match='Catalog report cancelled'):
+            app.catalog_report(workspace, collection=collection, cancelled=cancelled)
+    elif phase == 'callback':
+        with pytest.raises(RuntimeError) as caught:
+            app.catalog_report(workspace, collection=collection, cancelled=cancelled)
+        assert caught.value is callback_error
+    elif phase == 'primary':
+        with pytest.raises(ValueError):
+            app.catalog_report(workspace, collection='foreign-collection', cancelled=cancelled)
+    elif phase == 'cleanup':
+        with pytest.raises(OSError) as caught:
+            app.catalog_report(workspace, collection=collection, cancelled=cancelled)
+        assert caught.value is cleanup_error
+    else:
+        callback = None if phase == 'none' else cancelled
+        assert app.catalog_report(workspace, collection=collection, cancelled=callback) == expected
+    assert state['late']
+    state.update(armed=False, late=False)
+    assert app.catalog_report(workspace, collection=collection, cancelled=cancelled) == expected
+    with original_read(workspace) as db:
+        assert tuple(db.iterdump()) == original_rows
+
+
+
+def test_read_preserves_primary_report_failure_when_rollback_and_close_fail(tmp_path, monkeypatch):
+    app, workspace, collection = seed(tmp_path)
+    primary = ValueError("primary catalog report failure")
+    rollback_error = OSError("read rollback failed")
+    close_error = OSError("read connection close failed")
+
+    def fail_report(*args, **kwargs):
+        raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(catalog_reports, "catalog_report", fail_report)
+        calls = _install_read_cleanup_failures(
+            patch, rollback_error=rollback_error, close_error=close_error
+        )
+        with pytest.raises(ValueError) as caught:
+            app.catalog_report(workspace, collection=collection)
+
+    assert caught.value is primary
+    assert calls == ["rollback", "close"]
+    notes = "\n".join(primary.__notes__)
+    assert "Database read rollback cleanup also failed: OSError" in notes
+    assert "Database read close cleanup also failed: OSError" in notes
+    assert "Registered editions: 1." in app.catalog_report(workspace, collection=collection)
+
+
+def test_read_process_control_cleanup_interrupts_primary_report_failure(tmp_path, monkeypatch):
+    app, workspace, collection = seed(tmp_path)
+    primary = ValueError("primary catalog report failure")
+    interrupt = KeyboardInterrupt("read connection close interrupted")
+
+    def fail_report(*args, **kwargs):
+        raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(catalog_reports, "catalog_report", fail_report)
+        calls = _install_read_cleanup_failures(patch, close_error=interrupt)
+        with pytest.raises(KeyboardInterrupt) as caught:
+            app.catalog_report(workspace, collection=collection)
+
+    assert caught.value is interrupt
+    assert calls == ["rollback", "close"]
+    assert any("Database read operation also failed: ValueError" in note
+               for note in interrupt.__notes__)
+    assert "Registered editions: 1." in app.catalog_report(workspace, collection=collection)
+
+
+def test_read_cleanup_only_failure_propagates_after_connection_close(tmp_path, monkeypatch):
+    app, workspace, collection = seed(tmp_path)
+    cleanup_error = OSError("read rollback failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(catalog_reports, "catalog_report", lambda *args, **kwargs: "report")
+        calls = _install_read_cleanup_failures(patch, rollback_error=cleanup_error)
+        with pytest.raises(OSError) as caught:
+            app.catalog_report(workspace, collection=collection)
+
+    assert caught.value is cleanup_error
+    assert calls == ["rollback", "close"]
+    assert "Registered editions: 1." in app.catalog_report(workspace, collection=collection)

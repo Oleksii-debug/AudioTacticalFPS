@@ -23,6 +23,7 @@ from .ffmpeg import WaveInfo, wav_info
 from .jobs import file_identity, regular_file, verified_reader
 from ..native_file_metadata import stream_change_time
 from .model_manifest import local_path
+from .playback_devices import PlaybackDevice, output_interface, resolve_output
 
 
 class PlaybackError(RuntimeError):
@@ -120,6 +121,7 @@ def _api():
         "waveOutGetDevCapsW": ([UPTR, C.POINTER(_WAVEOUTCAPSW), U32], U32),
         "waveOutOpen": ([C.POINTER(HANDLE), U32, C.POINTER(_WAVEFORMATEX), UPTR, UPTR, U32], U32),
         "waveOutGetID": ([HANDLE, C.POINTER(U32)], U32),
+        "waveOutMessage": ([HANDLE, U32, UPTR, UPTR], U32),
         "waveOutPrepareHeader": ([HANDLE, C.POINTER(_WAVEHDR), U32], U32),
         "waveOutWrite": ([HANDLE, C.POINTER(_WAVEHDR), U32], U32),
         "waveOutUnprepareHeader": ([HANDLE, C.POINTER(_WAVEHDR), U32], U32),
@@ -216,30 +218,98 @@ class _NativeBuffer:
 
 class _WinMMBackend:
     """Only the player worker may call this object or inspect its headers."""
-    def __init__(self, info: WaveInfo, device_id=None):
+    def __init__(self, info: WaveInfo, device_id=None, *, cancelled=lambda: False):
         if _UNRELEASED_DEVICES:
             raise PlaybackUnavailable("A driver did not release an earlier audio buffer. Restart the application before playing again.")
         self.dll, self.handle, self.buffers = _api(), HANDLE(), []
         self.info = info
         self.counter = _PositionCounter(info.rate, info.channels * 2)
+        requested_device = device_id if isinstance(device_id, PlaybackDevice) else None
+        if requested_device is not None and not requested_device.selectable:
+            raise PlaybackUnavailable("Choose a playback output with a stable device identity.")
         count = int(self.dll.waveOutGetNumDevs())
         if not count:
             raise PlaybackUnavailable("Windows reports no audio output device.")
+        if requested_device is not None:
+            try:
+                resolved = resolve_output(requested_device, cancelled=cancelled)
+            except InterruptedError:
+                raise
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise PlaybackUnavailable(
+                    "The selected playback output is unavailable or changed. Choose an output explicitly; no fallback was used."
+                ) from exc
+            device_id = resolved.index
         if device_id is not None and device_id >= count:
             raise PlaybackUnavailable("The selected output device is no longer installed.")
+        if cancelled():
+            raise InterruptedError("Playback output selection was cancelled.")
         fmt = _WAVEFORMATEX(1, info.channels, info.rate, info.rate * info.channels * 2, info.channels * 2, 16, 0)
-        _check(self.dll, self.dll.waveOutOpen(C.byref(self.handle), 0xffffffff if device_id is None else device_id,
-               C.byref(fmt), 0, 0, 0), "Open audio output", opening=True)
         try:
+            # The native handle becomes our cleanup responsibility as soon as
+            # waveOutOpen succeeds. Keep the open itself inside this boundary:
+            # Stop/KeyboardInterrupt immediately after return must still close it.
+            _check(self.dll, self.dll.waveOutOpen(C.byref(self.handle), 0xffffffff if device_id is None else device_id,
+                   C.byref(fmt), 0, 0, 0), "Open audio output", opening=True)
+            if cancelled():
+                raise InterruptedError("Playback output selection was cancelled.")
             actual = U32()
             _check(self.dll, self.dll.waveOutGetID(self.handle, C.byref(actual)), "Identify audio output")
+            if cancelled():
+                raise InterruptedError("Playback output selection was cancelled.")
+            if requested_device is not None:
+                try:
+                    actual_interface = output_interface(self.dll, actual.value, cancelled=cancelled)
+                except InterruptedError:
+                    raise
+                except (OSError, RuntimeError, ValueError) as exc:
+                    raise PlaybackUnavailable(
+                        "Windows could not verify the selected playback output. Choose it again; no fallback was used."
+                    ) from exc
+                if cancelled():
+                    raise InterruptedError("Playback output selection was cancelled.")
+                if actual_interface != requested_device.interface:
+                    raise PlaybackUnavailable(
+                        "The selected playback output changed while opening. Choose it again; no fallback was used."
+                    )
             self.device = _device(self.dll, actual.value)
+            if cancelled():
+                raise InterruptedError("Playback output selection was cancelled.")
             self.pause()
-        except BaseException:
+        except BaseException as primary:
+            cleanup = None
             try:
                 self.close()
-            except Exception as exc:
-                raise _PlaybackCleanupError(str(exc)) from exc
+            except BaseException as exc:
+                cleanup = exc
+            if cleanup is not None:
+                process_control = (KeyboardInterrupt, SystemExit, GeneratorExit)
+                if isinstance(primary, process_control):
+                    if cleanup is not primary:
+                        detail = str(cleanup)
+                        primary.add_note(
+                            "Audio output cleanup also failed: "
+                            + type(cleanup).__name__
+                            + (": " + detail if detail else "")
+                        )
+                    raise
+                if isinstance(cleanup, process_control):
+                    if cleanup is not primary:
+                        detail = str(primary)
+                        cleanup.add_note(
+                            "Audio output initialization also failed: "
+                            + type(primary).__name__
+                            + (": " + detail if detail else "")
+                        )
+                    raise cleanup from primary
+                error = _PlaybackCleanupError(str(cleanup))
+                detail = str(primary)
+                error.add_note(
+                    "Audio output initialization also failed: "
+                    + type(primary).__name__
+                    + (": " + detail if detail else "")
+                )
+                raise error from cleanup
             raise
 
     def submit(self, data):
@@ -369,8 +439,14 @@ class PCMPlayer:
             raise ValueError("Choose a Boolean initial playback pause state.")
         if self._thread is threading.current_thread():
             raise PlaybackError("Schedule a new play request outside the playback status callback.")
-        if device_id is not None and (type(device_id) is not int or not 0 <= device_id <= 4095):
-            raise ValueError("Choose an installed numeric output device ID or the default output.")
+        if isinstance(device_id, PlaybackDevice):
+            if not device_id.selectable:
+                raise ValueError("Choose a playback output with a stable device identity.")
+            requested_device_id = device_id.index
+        else:
+            if device_id is not None and (type(device_id) is not int or not 0 <= device_id <= 4095):
+                raise ValueError("Choose an installed numeric output device ID or the default output.")
+            requested_device_id = device_id
         if self._native and sys.platform != "win32":
             message = "Native PCM playback requires Windows."
             self._update(state="unavailable", error=message)
@@ -396,7 +472,7 @@ class PCMPlayer:
             self._wake.clear()
         self._update(_expected_generation=generation, state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
-            device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
+            device_id=requested_device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
         # Stop/Close from the synchronous starting observer must not start a
         # new device after the observer returns.
         # Publish and start the thread atomically with respect to stop/close.
@@ -539,7 +615,8 @@ class PCMPlayer:
                 source.seek(info.data_offset + start * align)
                 if self._cancel.is_set():
                     return
-                backend = self._factory(info, device_id)
+                backend = (self._factory(info, device_id, cancelled=self._cancel.is_set)
+                           if self._native else self._factory(info, device_id))
                 self._update(_unless_cancelled=True, device_id=backend.device.id, device_name=backend.device.name)
                 while not self._cancel.is_set():
                     # Bound command draining so a producer cannot postpone the

@@ -18,7 +18,7 @@ import sys
 import tempfile
 import time
 
-from ..audio.jobs import file_identity
+from ..audio.jobs import _close_stage_resource, file_identity
 from ..native_file_metadata import stream_change_time
 from .ocr_languages import model_ids
 from .ocr_runtime import OcrRuntimeError, PackOcrRuntime
@@ -204,7 +204,8 @@ def _execute(command, cwd, remaining):
 
     # Like the language-inventory probe, use file-backed stdout and stderr.
     # Poll both sizes before and after the child exits; read only bounded bytes.
-    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+    with (_close_stage_resource(tempfile.TemporaryFile(), label='OCR stdout capture') as output,
+          _close_stage_resource(tempfile.TemporaryFile(), label='OCR stderr capture') as errors):
         streams = (output, errors)
         seconds_left()
         with subprocess.Popen(command, stdout=output, stderr=errors, cwd=cwd,
@@ -230,12 +231,14 @@ def _execute(command, cwd, remaining):
                 seconds_left()
                 result = subprocess.CompletedProcess(command, code, *captured)
                 result.check_returncode()
-                return result
             except BaseException:
                 if process.poll() is None:
                     process.kill()
                 process.wait()
                 raise
+    # A successful child result is not committed until capture resources settle.
+    seconds_left()
+    return result
 
 def normalize_ocr_query_output(data, directory):
     """Map only the real engine's validated relative header to its source."""

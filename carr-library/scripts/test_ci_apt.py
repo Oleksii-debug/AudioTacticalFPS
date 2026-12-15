@@ -77,5 +77,52 @@ class AptFixtureTests(unittest.TestCase):
         self.assertEqual(self.run_script().returncode,2)
         self.assertFalse(self.log.exists())
 
+    def official_sources(self):
+        official = self.d/'ubuntu.sources'
+        official.write_text('Types: deb\nURIs: https://archive.ubuntu.com/ubuntu\nSuites: noble noble-updates\nComponents: main universe\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n')
+        vendor = self.d/'vendor.list'
+        vendor.write_text('deb https://example.org/ubuntu noble main\n')
+        return official, vendor
+
+    def test_official_only_scopes_both_commands_and_preserves_sources(self):
+        official, vendor = self.official_sources()
+        before = official.read_bytes(), vendor.read_bytes()
+        result = self.run_script('--official-only', 'ffmpeg')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        update, install = self.log.read_text().splitlines()
+        for line in (update, install):
+            self.assertIn('Dir::Etc::sourcelist=' + str(official), line)
+            self.assertIn('Dir::Etc::sourceparts=-', line)
+            self.assertIn('Acquire::Retries=2', line)
+            self.assertNotIn('AllowUnauthenticated', line)
+        self.assertIn('APT::Update::Error-Mode=any', update)
+        self.assertTrue(install.endswith('install -y --no-install-recommends ffmpeg'))
+        self.assertEqual((official.read_bytes(), vendor.read_bytes()), before)
+
+    def test_official_only_missing_or_empty_sources_never_calls_apt(self):
+        for empty in (False, True):
+            with self.subTest(empty=empty):
+                if empty:
+                    (self.d/'ubuntu.sources').touch()
+                self.assertNotEqual(self.run_script('--official-only', 'ffmpeg').returncode, 0)
+                self.assertFalse(self.log.exists())
+
+    def test_official_only_no_packages_never_calls_apt(self):
+        self.official_sources()
+        self.assertEqual(self.run_script('--official-only').returncode, 2)
+        self.assertFalse(self.log.exists())
+
+    def test_official_only_failed_update_does_not_install(self):
+        self.official_sources()
+        self.assertEqual(self.run_script('--official-only', 'ffmpeg', FAIL_UPDATE='42').returncode, 42)
+        self.assertEqual(len(self.log.read_text().splitlines()), 1)
+        self.assertIn('Dir::Etc::sourceparts=-', self.log.read_text())
+
+    def test_official_only_failed_install_propagates(self):
+        self.official_sources()
+        self.assertEqual(self.run_script('--official-only', 'ffmpeg', FAIL_INSTALL='43').returncode, 43)
+        self.assertEqual(len(self.log.read_text().splitlines()), 2)
+        self.assertIn('Dir::Etc::sourceparts=-', self.log.read_text().splitlines()[1])
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

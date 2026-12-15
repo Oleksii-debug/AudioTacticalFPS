@@ -4,12 +4,13 @@ This is a proposal, not diarization or inferred character identity. Only
 explicit speaker labels (including corroborated period-labelled play blocks),
 paragraph-initial literary dialogue dashes, and a single explicitly attributed
 quotation per line are recognized, plus a complete quotation directly bounded
-by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs and explicit single quotations
-crossing a physical soft line wrap within one paragraph. Multiple turns on one source
+by two explicit reporting clauses with matching quotation typography, including\ncorroborated consecutive quotation paragraphs and explicitly attributed quotations
+crossing physical soft line wraps within one paragraph. Multiple turns on one source
 line require complete, explicit reporting clauses for every segment. Ambiguous
 multi-dash rows remain narration until manually split by the user. The original
 source is never edited or executed as a directive.
 """
+from bisect import bisect_right
 from dataclasses import dataclass
 import re
 
@@ -520,6 +521,95 @@ def _numeric_document_field(value):
     return False
 
 
+
+# A role prefill is a review suggestion, not a resolved character identity.
+# Use only the entire adjacent reporting clause, never a name in surrounding
+# prose, a pronoun antecedent, or a guessed alternating speaker sequence.
+_REVIEW_NAME = rf"{_NAME_WORD}(?:[ \t]+{_NAME_WORD}){{0,2}}"
+_REVIEW_BEFORE = re.compile(rf"(?P<name>{_REVIEW_NAME})[ \t]+(?i:{_REPORT_VERB})[ \t]*[:,]")
+_REVIEW_AFTER_SUBJECT = re.compile(
+    rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?P<name>{_REVIEW_NAME})[ \t]+(?i:{_REPORT_VERB})[ \t]*[.!?…]")
+_REVIEW_AFTER_INVERTED = re.compile(
+    rf"(?:,[ \t]*)?(?:[—–-][ \t]*)?(?i:{_REPORT_VERB})[ \t]+(?P<name>{_REVIEW_NAME})[ \t]*[.!?…]")
+_REVIEW_NON_NAMES = frozenset((
+    "i",
+    "you",
+    "we",
+    "they",
+    "it",
+    'i', 'he', 'she', 'it', 'we', 'you', 'they', 'that', 'this', 'these', 'those',
+    'so', 'well', 'as', 'thus', 'indeed', 'later', 'earlier', 'recently', 'previously', 'once', 'meanwhile', 'at last', 'finally', 'first', 'today', 'yesterday', 'tomorrow', 'tonight', 'soon', 'afterwards', 'afterward', 'subsequently', 'beforehand', 'eventually', 'shortly', 'someone', 'somebody',
+    'long ago', 'long before', 'at dawn', 'at sunrise', 'at sunset', 'at midnight', 'at noon', 'at night', 'last night', 'last evening', 'last week', 'last month', 'next morning', 'next evening', 'on monday', 'on tuesday', 'on wednesday', 'on thursday', 'on friday', 'on saturday', 'on sunday',
+    'anyone', 'anybody', 'everyone', 'everybody', 'nobody', 'no', 'one',
+    'none', 'nothing', 'something', 'anything', 'everything', 'all', 'both',
+    'each', 'either', 'neither', 'some', 'many', 'others', 'not', 'never',
+    'then', 'now', 'there', 'here', 'the', 'a', 'an', 'narrator', 'dialogue',
+    'я', 'він', 'вона', 'воно', 'ми', 'ти', 'ви', 'вони', 'цей', 'ця', 'це',
+    'ці', 'той', 'та', 'те', 'ті', 'хтось', 'ніхто',
+    'кожен', 'кожна', 'усі', 'всі', 'обидва', 'обидві', 'не', 'ніколи',
+    'потім', 'згодом', 'тоді', 'тепер', 'сьогодні', 'учора', 'вчора', 'завтра', 'позавчора', 'післязавтра', 'нині', 'незабаром', 'невдовзі', 'нещодавно', 'щойно', 'раніше', 'вранці', 'увечері', 'пізніше', 'зараз', 'опівночі', 'вночі', 'торік', 'надвечір', 'тут', 'там', 'щось', 'ніщо',
+    'так', 'тож', 'отже', 'однак', 'але', 'як', 'коли', 'нарешті', 'врешті', 'після',
+    'оповідач', 'діалог'))
+
+# Articles may occur inside a corroborated proper name (for example, The King).
+# Keep rejecting an article when it is the entire candidate label.
+_REVIEW_NAME_ARTICLES = frozenset(('a', 'an', 'the'))
+_REVIEW_NON_NAME_WORDS = _REVIEW_NON_NAMES - _REVIEW_NAME_ARTICLES
+
+_REVIEW_TEMPORAL_PREFIXES = frozenset((
+    'next', 'last', 'previous', 'following', 'coming', 'past', 'upcoming'))
+_REVIEW_TEMPORAL_UNITS = frozenset((
+    'day', 'week', 'month', 'year', 'morning', 'afternoon', 'evening', 'night', 'weekend',
+    'dawn', 'sunrise', 'sunset', 'midnight', 'noon', 'hour', 'minute', 'second',
+    'quarter', 'decade', 'century', 'fortnight', 'spring', 'summer', 'autumn', 'fall', 'winter',
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+    'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+    'september', 'october', 'november', 'december'))
+
+# Temporal openers are not character identities when followed only by a
+# bounded date/time phrase. Keep one-word names such as May, Dawn and Spring.
+_REVIEW_TEMPORAL_MODIFIERS = frozenset(('in', 'on', 'during', 'early', 'late'))
+_REVIEW_TEMPORAL_STARTERS = _REVIEW_TEMPORAL_PREFIXES | _REVIEW_TEMPORAL_MODIFIERS
+_REVIEW_TEMPORAL_WORDS = _REVIEW_TEMPORAL_STARTERS | _REVIEW_TEMPORAL_UNITS | _REVIEW_NAME_ARTICLES
+
+
+def _review_temporal_prefill(words):
+    normalized = tuple(word.casefold() for word in words)
+    remainder = normalized[1:]
+    return (len(normalized) >= 2 and normalized[0] in _REVIEW_TEMPORAL_STARTERS
+            and any(word in _REVIEW_TEMPORAL_UNITS for word in remainder)
+            and all(word in _REVIEW_TEMPORAL_WORDS for word in remainder))
+
+
+def _review_name(match):
+    if match is None:
+        return None
+    words = match.group('name').split()
+    name = ' '.join(words)
+    if (len(name) > 80 or name.casefold() in _REVIEW_NON_NAMES
+            or _review_temporal_prefill(words)
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS | _NON_SPEAKERS | _DOCUMENT_FIELDS
+            or re.fullmatch(_REPORT_VERB, word, re.IGNORECASE)
+            for word in words)):
+        return None
+    return name
+
+
+def _review_attribution(before, after):
+    # Both nonempty sides must support the same exact label; contextual
+    # narration, titles, pronouns and conflicting attributions stay generic.
+    candidates = []
+    if before:
+        candidates.append(_review_name(_REVIEW_BEFORE.fullmatch(before)))
+    if after:
+        candidates.append(_review_name(_REVIEW_AFTER_SUBJECT.fullmatch(after)
+                                      or _REVIEW_AFTER_INVERTED.fullmatch(after)))
+    if candidates and candidates[0] and all(name == candidates[0] for name in candidates):
+        return candidates[0]
+    return None
+
+
+
 @dataclass(frozen=True)
 class Turn:
     line: int
@@ -530,6 +620,13 @@ class Turn:
     suggested_role: str
     narration_before: str = ''
     narration_after: str = ''
+
+    @property
+    def review_role(self):
+        """Editable role prefill based on literal attribution, never approval."""
+        if self.suggested_role != 'Dialogue':
+            return self.suggested_role
+        return _review_attribution(self.narration_before, self.narration_after) or self.suggested_role
 
 
 @dataclass(frozen=True)
@@ -585,6 +682,14 @@ def _named(line):
     if (not 1 <= len(words) <= 3 or len(label) > 80
             or label != ' '.join(words) or label.casefold() in _NON_SPEAKERS
             or _numbered_division(words)
+            or label.casefold() in _REVIEW_NON_NAMES
+            or any(word.casefold() in _REVIEW_NON_NAME_WORDS for word in words)
+            or _review_temporal_prefill(words)
+            # A lowercase final reporting verb is prose ("Lena said:"); title-case
+            # surnames ("Edward Said:") and deliberately uppercase role labels
+            # ("SAID:") remain valid explicit labels.
+            or (words[-1].islower()
+                and re.fullmatch(_REPORT_VERB, words[-1], re.IGNORECASE))
             or not spoken.startswith(' ') or not spoken.strip()
             or not all(word[0].isupper() and all(
                 char.isalpha() or char in "-’'" for char in word) for word in words)):
@@ -664,12 +769,14 @@ def _period_roles(lines, named):
 
 
 def _wrapped_quote_turns(lines, occupied, named, structural):
-    """Recognize a single explicitly reported quote crossing a soft line wrap.
+    """Recognize fully reported quote turns crossing a soft line wrap.
 
     The raw span is the complete contiguous paragraph, with its original
     physical line endings. Only the approved reading copy joins soft wraps.
     Never cross a blank paragraph boundary, consume an existing suggestion,
-    or infer how an end-of-line hyphen should be repaired.
+    or infer how an end-of-line hyphen should be repaired. Multiple turns
+    share the paragraph's first review row, just as same-line segments do;
+    their individual raw spans partition the original paragraph exactly.
     """
     start = offset = 0
     while start < len(lines):
@@ -708,6 +815,49 @@ def _wrapped_quote_turns(lines, occupied, named, structural):
                     raw = ''.join(block).rstrip('\r\n')
                     yield Turn(start + 1, offset, offset + len(raw), raw,
                                spoken, 'Dialogue', before, after)
+            else:
+                # The single-quote grammar deliberately abstains on multiple
+                # delimiters. Reuse the complete multi-turn reporting grammar
+                # on a soft-wrapped paragraph rather than treating each
+                # physical line as an independent dialogue boundary.
+                segments = (_explicit_paragraph_segments(paragraph, dash=False)
+                            or _segmented_quote_turns(paragraph))
+                if len(segments) > 1:
+                    normalized_starts, raw_starts, wraps = [], [], []
+                    normalized_pos = raw_pos = 0
+                    for physical, part in zip(block, parts, strict=True):
+                        normalized_starts.append(normalized_pos)
+                        raw_starts.append(raw_pos + len(physical) - len(physical.lstrip()))
+                        normalized_pos += len(part)
+                        wraps.append(normalized_pos)
+                        normalized_pos += 1
+                        raw_pos += len(physical)
+                    wraps.pop()
+                    # Require an actual quote crossing, not merely unrelated
+                    # already-complete lines next to one another.
+                    crosses = False
+                    for a, b, _, _, _ in segments:
+                        token = _quote_match(paragraph[a:b])
+                        if token is not None:
+                            k = bisect_right(wraps, a + token.start())
+                            if k < len(wraps) and wraps[k] < a + token.end() - 1:
+                                crosses = True
+                                break
+                    if crosses:
+                        raw = ''.join(block).rstrip('\r\n')
+
+                        def raw_boundary(position):
+                            if position == 0:
+                                return 0
+                            if position == len(paragraph):
+                                return len(raw)
+                            row = bisect_right(normalized_starts, position) - 1
+                            return raw_starts[row] + position - normalized_starts[row]
+
+                        for a, b, spoken, before, after in segments:
+                            first, last = raw_boundary(a), raw_boundary(b)
+                            yield Turn(start + 1, offset + first, offset + last,
+                                       raw[first:last], spoken, 'Dialogue', before, after)
         offset += sum(map(len, block))
         start = end
 
@@ -842,16 +992,18 @@ def approved_script(source, proposal, roles, *, title='Audio project',
             # When approved, emit the joined reading copy and consume only
             # those exact physical source rows. Rejected wraps fall through
             # to ordinary per-line narration, including their original breaks.
-            if len(reviewed) == 1:
-                role, turn = reviewed[0]
-                if role and ('\r' in turn.raw or '\n' in turn.raw):
-                    consumed_through = index + len(turn.raw.splitlines()) - 1
-                    final_raw = source_lines[consumed_through - 1]
-                    ending = final_raw[len(final_raw.rstrip('\r\n')):]
+            group_raw = ''.join(turn.raw for _, turn in reviewed)
+            if '\r' in group_raw or '\n' in group_raw:
+                consumed_through = index + len(group_raw.splitlines()) - 1
+                final_raw = source_lines[consumed_through - 1]
+                ending = final_raw[len(final_raw.rstrip('\r\n')):]
             parts = []
             for role, turn in reviewed:
                 if not role:
-                    parts.append(('Narrator', turn.raw.strip()))
+                    # In a mixed review a rejected wrapped segment remains
+                    # literal narration, never a multiline script directive.
+                    parts.extend(('Narrator', row.strip())
+                                 for row in turn.raw.splitlines() if row.strip())
                     continue
                 parts.extend((r, t) for r, t in (
                     ('Narrator', turn.narration_before), (role, turn.spoken),

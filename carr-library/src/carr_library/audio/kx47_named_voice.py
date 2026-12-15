@@ -365,7 +365,7 @@ class NamedOpenVoiceEngine:
             carrier_audio, ready = (Path(folder) / name for name in ('carrier.wav', 'voice.wav'))
             self.carriers.synthesize(text, carrier_audio, voice=carrier.id, language=selected_language,
                                      cancelled=cancelled, volume=1, **settings)
-            transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
+            transfer_receipt = transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
             # Keep the admitted transfer and gain output under the same reader
             # fence used by OmniVoice until registration/runtime checks settle.
@@ -377,6 +377,12 @@ class NamedOpenVoiceEngine:
                 if info['channels'] != 1:
                     raise ValueError('Unexpected OpenVoice output geometry.')
                 output_identity = _replacement_identity(raw_stat)
+                # Bind the named adapter's first admission to the exact PCM
+                # already reviewed and published by the direct transfer.
+                raw_digest = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
+                                         expected_identity=output_identity[:5])
+                if not isinstance(transfer_receipt, dict) or raw_digest != transfer_receipt.get('sha256'):
+                    raise ValueError('OpenVoice transfer output differs from its reviewed digest.')
                 if volume < 1:
                     adjusted = ready.with_name('gain.wav')
                     _apply_pcm16_gain(ready, adjusted, volume, cancelled)
